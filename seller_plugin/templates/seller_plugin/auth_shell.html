@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · Plugin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:clamp(32px,12vh,110px) 16px;background:#f4f5f7;color:#18223b;font:16px/1.55 system-ui,sans-serif}
+main{max-width:470px;margin:auto;padding:clamp(18px,5vw,38px);border:1px solid #dce0e9;border-radius:16px;background:white}
+header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{margin:25px 0 20px;font-size:clamp(1.5rem,5vw,2.15rem);letter-spacing:-.035em;line-height:1.18}
+nav{display:flex;flex-wrap:wrap;gap:12px}
+a{color:#214784} a[aria-current]{font-weight:650}
+input{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid #a8b3c4;border-radius:7px;font:inherit}
+.helptext{display:block;color:#42506a;font-size:.85rem}
+ul.errorlist,p[role=alert]{color:#9a1733}
+button{padding:9px 16px;border:0;border-radius:7px;background:#183d79;color:white;font:inherit;cursor:pointer}
+.links{border-top:1px solid #dce0e9;margin-top:22px;padding-top:16px}
+</style>
+</head>
+<body><main>
+<header>
+<strong>Plugin</strong>
+<nav>
+<a lang="ru" href="?lang=ru" {% if lang == "ru" %}aria-current="page"{% endif %}>Русский</a>
+<a lang="kk" href="?lang=kk" {% if lang == "kk" %}aria-current="page"{% endif %}>Қазақша</a>
+</nav>
+</header>
+{% block content %}{% endblock %}
+</main></body></html>

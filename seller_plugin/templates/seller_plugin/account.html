@@ -1,0 +1,16 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if problem == "invalid_link" or validlink == False %}<p role="alert">{{ t.invalid_link }}</p>{% endif %}
+{% if problem == "rate_limited" %}<p role="alert">{{ t.rate_limited }}</p>{% endif %}
+{% if problem == "mail_failed" %}<p role="alert">{{ t.mail_failed }}</p>{% endif %}
+{% if notice %}<p>{{ t.notice }}</p>{% endif %}
+{% if form %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">{{ t.continue }}</button></form>
+{% endif %}
+<nav class="links">
+<a href="{% url 'login' %}">{{ t.login }}</a>
+{% if page == "activate" and problem == "invalid_link" %}<a href="{% url 'register' %}">{{ t.register }}</a>{% endif %}
+{% if validlink == False %}<a href="{% url 'password_reset' %}">{{ t.reset }}</a>{% endif %}
+</nav>
+{% endblock %}

@@ -1,0 +1,25 @@
+[Unit]
+Description=Isolated Plugin calculation
+
+[Service]
+ExecStart=/runner
+StandardInput=socket
+StandardOutput=socket
+StandardError=null
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+RootDirectory=/opt/seller-plugin/sandbox-root
+ProtectSystem=strict
+WorkingDirectory=/
+ProtectHome=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX
+LimitCORE=0
+MemoryMax=64M
+MemorySwapMax=0
+TasksMax=16
+CPUQuota=100%
+RuntimeMaxSec=5s
+Slice=seller-plugin-sandbox.slice

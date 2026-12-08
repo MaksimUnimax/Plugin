@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.db import models
+from django.db.models import F, Q
 
 
 class Provider(models.TextChoices):
@@ -56,3 +57,61 @@ class PermissionEvent(models.Model):
     action = models.CharField(max_length=32)
     operations = models.JSONField(default=list)
     at = models.DateTimeField(auto_now_add=True)
+
+
+class CustomerAccount(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    email = models.EmailField(max_length=150, unique=True)
+    owner = models.OneToOneField(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE,
+        related_name="customer_account",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class AccountRequestLimit(models.Model):
+    bucket = models.CharField(primary_key=True, max_length=64)
+    expires_at = models.DateTimeField(db_index=True)
+    count = models.PositiveIntegerField(default=1)
+
+
+class Plan(models.Model):
+    code = models.SlugField(max_length=40, unique=True)
+    name_ru = models.CharField(max_length=90)
+    name_kk = models.CharField(max_length=90)
+    price_kzt = models.DecimalField(max_digits=12, decimal_places=2)
+    period_days = models.PositiveSmallIntegerField()
+    listed = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(price_kzt__gte=0), name="plan_price_nonnegative"),
+            models.CheckConstraint(condition=Q(period_days__gte=1), name="plan_period_positive"),
+        ]
+
+
+class Subscription(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    plan = models.ForeignKey(Plan, on_delete=models.PROTECT)
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(ends_at__gt=F("starts_at")), name="subscription_ordered"),
+        ]
+
+
+class Checkout(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    plan = models.ForeignKey(Plan, on_delete=models.PROTECT)
+    invoice_number = models.CharField(max_length=6, unique=True)
+    amount_kzt = models.DecimalField(max_digits=12, decimal_places=2)
+    period_days = models.PositiveSmallIntegerField()
+    checkout_url = models.URLField(max_length=1024, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    declined_at = models.DateTimeField(null=True, blank=True)
+    transaction_id = models.CharField(max_length=80, unique=True, null=True, blank=True)

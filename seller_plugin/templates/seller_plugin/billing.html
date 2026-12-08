@@ -1,0 +1,21 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% load l10n tz %}
+{% block content %}
+<h1>{{ title }}</h1>
+<h2>{{ t.current }}</h2>
+{% if subscription %}
+<p><strong>{% if lang == "kk" %}{{ subscription.plan.name_kk }}{% else %}{{ subscription.plan.name_ru }}{% endif %}</strong></p>
+<p>{{ t.until }} <time datetime="{{ subscription.ends_at|date:'c' }}">{{ subscription.ends_at|localtime|date:"d.m.Y H:i" }}</time></p>
+{% else %}<p>{{ t.none }}</p>{% endif %}
+<h2>{{ t.plans }}</h2>
+{% for plan in plans %}
+<p><strong>{% if lang == "kk" %}{{ plan.name_kk }}{% else %}{{ plan.name_ru }}{% endif %}</strong><br>
+{{ plan.price_kzt|localize }} ₸ · {{ plan.period_days }} {{ t.per_period }}</p>
+{% if test_plan == plan.code and plan.price_kzt > 0 %}
+<form method="post" action="{% url 'begin_checkout' %}">{% csrf_token %}
+<button type="submit">{{ t.checkout }}</button></form>
+{% endif %}
+{% empty %}<p>{{ t.no_plans }}</p>{% endfor %}
+{% if not test_plan %}<p>{{ t.payment }}</p>{% endif %}
+<nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>
+{% endblock %}

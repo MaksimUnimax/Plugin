@@ -1,0 +1,15 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<style>
+textarea{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #a8b3c4;border-radius:7px;font:14px/1.45 ui-monospace,monospace;resize:vertical}
+pre{padding:12px;background:#f4f5f7;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<h1>{{ title }}</h1>
+{% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
+{% if form %}
+<p>{{ t.instructions }}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">{{ t.run }}</button></form>
+{% endif %}
+{% if result %}<h2>{{ t.result }}</h2><pre>{{ result }}</pre>{% endif %}
+<nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>
+{% endblock %}

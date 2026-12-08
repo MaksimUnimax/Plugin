@@ -1,12 +1,24 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from . import views
+from . import accounts, billing, sandbox, views
 
 urlpatterns = [
     path("", views.cabinet, name="cabinet"),
     path("login/", views.CabinetLogin.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
+    path("register/", accounts.register, name="register"),
+    path("register/sent/", accounts.register_done, name="register_done"),
+    path("register/confirm/<str:token>/", accounts.activation_link, name="activation_link"),
+    path("register/confirm/", accounts.activate, name="activate"),
+    path("password/reset/", accounts.RequestPasswordReset.as_view(), name="password_reset"),
+    path("password/reset/sent/", accounts.PasswordResetSent.as_view(), name="password_reset_done"),
+    path("password/reset/<uidb64>/<token>/", accounts.ConfirmPasswordReset.as_view(), name="password_reset_confirm"),
+    path("password/reset/complete/", accounts.PasswordChanged.as_view(), name="password_reset_complete"),
+    path("billing/", billing.billing, name="billing"),
+    path("billing/checkout/", billing.begin_checkout, name="begin_checkout"),
+    path("billing/checkout/<uuid:checkout_id>/", billing.checkout_page, name="checkout"),
+    path("sandbox/", sandbox.sandbox, name="sandbox"),
     path("keys/<uuid:key_id>/refresh/", views.update_key, {"mutation": "refresh"}, name="refresh"),
     path("keys/<uuid:key_id>/replace/", views.update_key, {"mutation": "replace"}, name="replace"),
     path("keys/<uuid:key_id>/chat/<uuid:connection_id>/consent/", views.consent, name="consent"),

@@ -3,6 +3,7 @@
 import json
 from uuid import UUID
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.http import Http404, JsonResponse
@@ -14,6 +15,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from django.views.decorators.debug import sensitive_post_parameters
 
 from . import permissions
+from .accounts import ACCOUNT_WORDS, CabinetAuthenticationForm, allow_login, language_for
 from .market_access import VerificationError, name_for
 from .models import ChatConnection, Consent, Provider, StoreKey
 
@@ -29,7 +31,7 @@ _WORDS = {
         "allow": "Разрешить редактирование через этот ключ скриптами ChatGPT",
         "connect": "Подключить", "refresh": "Проверить права", "replace": "Заменить ключ",
         "new_secret": "Новый ключ или токен", "logout": "Выйти", "no_chat": "Подключение ChatGPT отсутствует",
-        "login": "Войти", "username": "Имя пользователя", "password": "Пароль",
+        "password": "Пароль", "billing": "Подписка и тарифы", "sandbox": "Песочница",
         "unavailable": "API площадки не ответил. Текущий ключ и согласие сохранены.",
         "rate_limit": "Площадка ограничила частоту запросов. Повторите проверку позже.",
         "wb": "Для Wildberries используйте базовый токен.",
@@ -48,7 +50,7 @@ _WORDS = {
         "allow": "Осы кілт арқылы ChatGPT скрипттеріне өңдеуге рұқсат беру",
         "connect": "Қосу", "refresh": "Құқықтарды тексеру", "replace": "Кілтті ауыстыру",
         "new_secret": "Жаңа кілт немесе токен", "logout": "Шығу", "no_chat": "ChatGPT қосылымы жоқ",
-        "login": "Кіру", "username": "Пайдаланушы аты", "password": "Құпиясөз",
+        "password": "Құпиясөз", "billing": "Жазылым және тарифтер", "sandbox": "Оқшауланған орта",
         "unavailable": "Платформа API жауап бермеді. Ағымдағы кілт пен келісім сақталды.",
         "rate_limit": "Платформа сұрау жиілігін шектеді. Тексеруді кейін қайталаңыз.",
         "wb": "Wildberries үшін базалық токенді пайдаланыңыз.",
@@ -61,14 +63,12 @@ _WORDS = {
 
 
 def _language(request):
-    selected = request.GET.get("lang")
-    if selected in _WORDS:
-        request.session["lang"] = selected
-    return request.session.get("lang", "ru")
+    return language_for(request)
 
 
 class CabinetLogin(LoginView):
     template_name = "seller_plugin/login.html"
+    authentication_form = CabinetAuthenticationForm
 
     def dispatch(self, request, *args, **kwargs):
         self.language = _language(request)
@@ -77,12 +77,19 @@ class CabinetLogin(LoginView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        words = _WORDS[self.language]
-        context.update(t=words, lang=self.language)
+        words = ACCOUNT_WORDS[self.language]
+        context.update(t=words, title=words["login"], lang=self.language,
+                       signup_enabled=settings.CUSTOMER_SIGNUP_ENABLED)
         form = context["form"]
-        form.fields["username"].label = words["username"]
-        form.fields["password"].label = words["password"]
+        form.fields["username"].label = words["identifier"]
+        form.fields["password"].label = _WORDS[self.language]["password"]
         return context
+
+    def post(self, request, *args, **kwargs):
+        if not allow_login(request):
+            context = self.get_context_data(form=self.get_form_class()(), rate_limited=True)
+            return self.render_to_response(context, status=429)
+        return super().post(request, *args, **kwargs)
 
 
 def _verification_failure(request, error):
