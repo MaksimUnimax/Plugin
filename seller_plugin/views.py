@@ -217,6 +217,17 @@ def consent(request, key_id, connection_id):
 
 @never_cache
 @require_GET
+def chat_access_overview(request):
+    try:
+        connection = permissions.authenticate_chat(request.headers.get("Authorization", ""))
+        data = permissions.list_chat_permissions(connection.owner_id, connection.id)
+    except permissions.AccessDenied as error:
+        return JsonResponse({"error": error.code}, status=error.http_status)
+    return JsonResponse({"connections": data})
+
+
+@never_cache
+@require_GET
 def chat_access(request, key_id):
     try:
         connection = permissions.authenticate_chat(request.headers.get("Authorization", ""))

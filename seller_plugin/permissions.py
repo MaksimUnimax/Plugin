@@ -169,6 +169,31 @@ def effective_permissions(owner_id, key_id, connection_id):
     consent = Consent.objects.filter(
         key=key, connection=connection, key_revision=key.revision
     ).first()
+    return _effective(key, consent)
+
+
+def list_chat_permissions(owner_id, connection_id):
+    connection = _connection(owner_id, connection_id)
+    keys = list(StoreKey.objects.filter(owner_id=owner_id).defer("sealed").order_by("provider", "label", "id")[:51])
+    if len(keys) > 50:
+        raise AccessDenied("too_many_keys", 409)
+    consents = {
+        consent.key_id: consent
+        for consent in Consent.objects.filter(connection=connection, key_id__in=[key.id for key in keys])
+    }
+    results = []
+    for key in keys:
+        consent = consents.get(key.id)
+        active = consent if consent and consent.key_revision == key.revision else None
+        state = _effective(key, active)
+        results.append({
+            "provider": key.provider, "label": key.label,
+            "read": state["read"], "edit": state["edit"], "write_state": state["write_state"],
+        })
+    return results
+
+
+def _effective(key, consent):
     verified = key.capabilities.get("writes", [])
     permitted = [action for action in verified if consent and action in consent.actions]
     return {
