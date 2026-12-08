@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from . import permissions, work_scripts
 from .accounts import language_for
 from .models import ScriptVersion
-from .sandbox import WORDS as SANDBOX_WORDS, authenticate_stage, read_calculation_fields
+from .sandbox import WORDS as SANDBOX_WORDS, authenticate_stage, read_calculation_fields, record_stage_success
 
 
 WORDS = {
@@ -165,6 +165,7 @@ def _summary(script, versions):
 @csrf_exempt  # The loopback Stage gateway is authenticated with a service credential.
 @never_cache
 @require_http_methods(["GET", "POST"])
+@record_stage_success
 def stage_scripts(request):
     try:
         owner_id = authenticate_stage(request)
@@ -191,6 +192,7 @@ def stage_scripts(request):
 
 @never_cache
 @require_GET
+@record_stage_success
 def stage_script_detail(request, script_id):
     try:
         owner_id = authenticate_stage(request)
@@ -214,6 +216,7 @@ def stage_script_detail(request, script_id):
 @csrf_exempt  # The loopback Stage gateway is authenticated with a service credential.
 @never_cache
 @require_POST
+@record_stage_success
 def stage_draft(request, script_id, action):
     try:
         owner_id = authenticate_stage(request)
@@ -243,6 +246,7 @@ def stage_draft(request, script_id, action):
 @csrf_exempt  # Only an authenticated local Stage gateway may run a saved version.
 @never_cache
 @require_POST
+@record_stage_success
 def stage_run_script(request, script_id):
     try:
         owner_id = authenticate_stage(request)

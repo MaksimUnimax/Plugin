@@ -14,7 +14,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from . import permissions, workspace as store
 from .accounts import language_for
-from .sandbox import authenticate_stage
+from .sandbox import authenticate_stage, record_stage_success
 
 WORDS = {
     "ru": {
@@ -249,6 +249,7 @@ def _dispatch(owner, action, body):
 @csrf_exempt  # Accept only the dedicated credential from the authenticated local Stage gateway.
 @never_cache
 @require_POST
+@record_stage_success
 def stage_files(request):
     try:
         owner = authenticate_stage(request)

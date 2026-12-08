@@ -74,6 +74,7 @@ class StageIdentity(models.Model):
     issuer = models.URLField(max_length=255)
     subject = models.CharField(max_length=255)
     linked_at = models.DateTimeField(auto_now_add=True)
+    last_mcp_call_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [

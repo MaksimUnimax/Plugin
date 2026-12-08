@@ -77,6 +77,12 @@ if STAGE_LINK_ENABLED:
     STAGE_OIDC_ISSUER = os.environ["PLUGIN_STAGE_OIDC_ISSUER"].rstrip("/")
     STAGE_OIDC_CLIENT_ID = os.environ["PLUGIN_STAGE_OIDC_CLIENT_ID"]
     STAGE_CALC_SERVICE_TOKEN = os.environ["PLUGIN_STAGE_CALC_SERVICE_TOKEN"]
+    STAGE_MCP_URL = os.environ.get("PLUGIN_STAGE_MCP_URL", "").strip()
+    if STAGE_MCP_URL:
+        stage_mcp = urlsplit(STAGE_MCP_URL)
+        if (stage_mcp.scheme != "https" or not stage_mcp.hostname or stage_mcp.username is not None
+                or stage_mcp.password is not None or stage_mcp.query or stage_mcp.fragment):
+            raise ValueError("Configure an HTTPS Stage MCP URL without credentials, query or fragment")
     stage_issuer = urlsplit(STAGE_OIDC_ISSUER)
     if (stage_issuer.scheme != "https" or not stage_issuer.hostname or stage_issuer.username
             or stage_issuer.query or stage_issuer.fragment or len(STAGE_OIDC_ISSUER) > 255):

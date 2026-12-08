@@ -1,15 +1,19 @@
 """Run a calculation through the local socket without passing account data."""
 
+from functools import wraps
 from hmac import compare_digest
 import json
+import logging
 import socket
 
 from django import forms
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.db import DatabaseError
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.utils import translation
+from django.utils import timezone, translation
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
@@ -17,6 +21,9 @@ from django.views.decorators.http import require_http_methods, require_POST
 from . import permissions
 from .accounts import consume_request_budget, language_for
 from .models import StageIdentity
+
+
+LOG = logging.getLogger(__name__)
 
 
 WORDS = {
@@ -141,9 +148,28 @@ def chat_calculation(request):
     return _calculation_response(request, connection.owner_id)
 
 
+def record_stage_success(view):
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        response = view(request, *args, **kwargs)
+        identity_id = getattr(request, "_stage_identity_id", None)
+        if identity_id is not None and 200 <= response.status_code < 300:
+            observed = timezone.now()
+            try:
+                StageIdentity.objects.filter(pk=identity_id).filter(
+                    Q(last_mcp_call_at__isnull=True) | Q(last_mcp_call_at__lt=observed),
+                ).update(last_mcp_call_at=observed)
+            except DatabaseError:
+                # A telemetry failure must not turn an already applied mutation into a retriable error.
+                LOG.warning("Could not update Stage connection activity")
+        return response
+    return wrapped
+
+
 @csrf_exempt  # Authenticated only by the local Stage service.
 @never_cache
 @require_POST
+@record_stage_success
 def stage_calculation(request):
     try:
         owner_id = authenticate_stage(request)
@@ -163,12 +189,13 @@ def authenticate_stage(request):
     subject = request.headers.get("X-Plugin-Stage-Subject", "")
     if not 1 <= len(subject) <= 255 or not subject.isascii() or not subject.isprintable():
         raise permissions.AccessDenied("invalid_request", 400)
-    owner_id = StageIdentity.objects.filter(
+    identity = StageIdentity.objects.filter(
         issuer=settings.STAGE_OIDC_ISSUER, subject=subject,
         owner__is_active=True, owner__customer_account__isnull=False,
-    ).values_list("owner_id", flat=True).first()
-    if owner_id is None:
+    ).values_list("pk", "owner_id").first()
+    if identity is None:
         raise permissions.AccessDenied("stage_link_required", 403)
+    request._stage_identity_id, owner_id = identity
     return owner_id
 
 

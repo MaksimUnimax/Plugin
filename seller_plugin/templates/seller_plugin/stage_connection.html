@@ -1,14 +1,41 @@
 {% extends "seller_plugin/auth_shell.html" %}
 {% block content %}
 <h1>{{ title }}</h1>
+{% if mcp_url %}
+<p>{{ t.setup }}</p>
+<label for="mcp-address">{{ t.mcp_address }}</label>
+<input id="mcp-address" type="url" value="{{ mcp_url }}" readonly>
+<button id="copy-mcp-address" type="button" data-copied="{{ t.copied }}" data-hint="{{ t.copy_hint }}">{{ t.copy }}</button>
+<span id="mcp-copy-status" role="status"></span>
+<p><a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">{{ t.open_plugins }}</a></p>
+<script>
+const copyButton = document.getElementById("copy-mcp-address");
+copyButton.addEventListener("click", async () => {
+  const input = document.getElementById("mcp-address");
+  const status = document.getElementById("mcp-copy-status");
+  try {
+    await navigator.clipboard.writeText(input.value);
+    status.textContent = copyButton.dataset.copied;
+  } catch {
+    input.focus();
+    input.select();
+    status.textContent = copyButton.dataset.hint;
+  }
+});
+</script>
+{% endif %}
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-{% if linked %}
-<p>{{ t.linked }}</p>
+<p id="connection-status" role="status" data-state="{{ connection_state }}">{{ connection_status }}</p>
+{% if identity %}
+{% if identity.last_mcp_call_at %}
+<p>{{ t.last_success }} <time id="last-mcp-call" datetime="{{ identity.last_mcp_call_at|date:'c' }}">{{ identity.last_mcp_call_at|date:'d.m.Y H:i:s T' }}</time></p>
+{% else %}
+<p>{{ t.check_hint }}</p>
+{% endif %}
 <form method="post">{% csrf_token %}
 <button type="submit" name="action" value="revoke">{{ t.revoke }}</button>
 </form>
 {% else %}
-<p>{{ t.unlinked }}</p>
 <form method="post">{% csrf_token %}
 <button type="submit" name="action" value="connect">{{ t.connect }}</button>
 </form>

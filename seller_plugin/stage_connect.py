@@ -27,8 +27,15 @@ LINK_AGE = 300
 WORDS = {
     "ru": {
         "title": "Подключение ChatGPT", "back": "Личный кабинет",
-        "linked": "ChatGPT подключён. Расчёты доступны в MCP Hub Stage.",
-        "unlinked": "Подтвердите свою учётную запись MCP Hub Stage, чтобы запускать расчёты из ChatGPT.",
+        "linked": "Подключение проверено успешным вызовом MCP.",
+        "pending": "Аккаунт привязан. Ожидается первый успешный вызов MCP.",
+        "unlinked": "Подтвердите учётную запись MCP Hub Stage.",
+        "last_success": "Последний успешный вызов",
+        "mcp_address": "Адрес MCP-сервера", "copy": "Скопировать", "copied": "Адрес скопирован",
+        "copy_hint": "Адрес выделен. Скопируйте его через меню браузера.",
+        "open_plugins": "Открыть плагины ChatGPT",
+        "setup": "Добавьте пользовательский MCP-сервер с именем MCP Hub Stage, укажите этот адрес и выберите OAuth.",
+        "check_hint": "В чате с MCP Hub Stage попросите показать список ваших скриптов. Затем обновите эту страницу.",
         "connect": "Подключить ChatGPT", "revoke": "Отозвать подключение",
         "verify_email": "Для подключения подтвердите почту в Plugin.",
         "invalid": "Срок подтверждения истёк или запрос недействителен. Начните подключение заново.",
@@ -37,8 +44,15 @@ WORDS = {
     },
     "kk": {
         "title": "ChatGPT қосылымы", "back": "Жеке кабинет",
-        "linked": "ChatGPT қосылды. Есептеулер MCP Hub Stage ішінде қолжетімді.",
-        "unlinked": "ChatGPT ішінен есептеу үшін MCP Hub Stage аккаунтыңызды растаңыз.",
+        "linked": "Қосылым сәтті MCP сұрауымен тексерілді.",
+        "pending": "Аккаунт байланыстырылды. Алғашқы сәтті MCP сұрауы күтілуде.",
+        "unlinked": "MCP Hub Stage аккаунтыңызды растаңыз.",
+        "last_success": "Соңғы сәтті сұрау",
+        "mcp_address": "MCP серверінің мекенжайы", "copy": "Көшіру", "copied": "Мекенжай көшірілді",
+        "copy_hint": "Мекенжай белгіленді. Оны браузер мәзірінен көшіріңіз.",
+        "open_plugins": "ChatGPT плагиндерін ашу",
+        "setup": "MCP Hub Stage атты MCP серверін қосыңыз, осы мекенжайды енгізіп, OAuth таңдаңыз.",
+        "check_hint": "MCP Hub Stage қосылған чатта скрипттеріңіздің тізімін сұраңыз. Содан кейін осы бетті жаңартыңыз.",
         "connect": "ChatGPT қосу", "revoke": "Қосылымды қайтарып алу",
         "verify_email": "Қосу үшін Plugin поштасын растаңыз.",
         "invalid": "Растау мерзімі өтті немесе сұрау жарамсыз. Қосуды қайта бастаңыз.",
@@ -64,9 +78,16 @@ stage = oauth.register(
 def _page(request, error=None, status=200):
     lang = language_for(request)
     t = WORDS[lang]
+    identity = StageIdentity.objects.filter(
+        owner_id=request.user.pk, issuer=settings.STAGE_OIDC_ISSUER,
+    ).only("last_mcp_call_at").first()
+    state = "unlinked"
+    if identity is not None:
+        state = "linked" if identity.last_mcp_call_at else "pending"
     return render(request, "seller_plugin/stage_connection.html", {
         "lang": lang, "title": t["title"], "t": t, "error": t.get(error),
-        "linked": StageIdentity.objects.filter(owner_id=request.user.pk, issuer=settings.STAGE_OIDC_ISSUER).exists(),
+        "identity": identity, "connection_state": state, "connection_status": t[state],
+        "mcp_url": settings.STAGE_MCP_URL,
     }, status=status)
 
 
