@@ -2,6 +2,7 @@
 {% load l10n tz %}
 {% block content %}
 <h1>{{ title }}</h1>
+{% if test_plan %}
 <h2>{{ t.current }}</h2>
 {% if subscription %}
 <p><strong>{% if lang == "kk" %}{{ subscription.plan.name_kk }}{% else %}{{ subscription.plan.name_ru }}{% endif %}</strong></p>
@@ -16,6 +17,8 @@
 <button type="submit">{{ t.checkout }}</button></form>
 {% endif %}
 {% empty %}<p>{{ t.no_plans }}</p>{% endfor %}
-{% if not test_plan %}<p>{{ t.payment }}</p>{% endif %}
+{% else %}
+<p>{{ t.free_access }}</p>
+{% endif %}
 <nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>
 {% endblock %}

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
@@ -16,8 +17,6 @@ urlpatterns = [
     path("password/reset/<uidb64>/<token>/", accounts.ConfirmPasswordReset.as_view(), name="password_reset_confirm"),
     path("password/reset/complete/", accounts.PasswordChanged.as_view(), name="password_reset_complete"),
     path("billing/", billing.billing, name="billing"),
-    path("billing/checkout/", billing.begin_checkout, name="begin_checkout"),
-    path("billing/checkout/<uuid:checkout_id>/", billing.checkout_page, name="checkout"),
     path("sandbox/", sandbox.sandbox, name="sandbox"),
     path("keys/<uuid:key_id>/refresh/", views.update_key, {"mutation": "refresh"}, name="refresh"),
     path("keys/<uuid:key_id>/replace/", views.update_key, {"mutation": "replace"}, name="replace"),
@@ -26,3 +25,9 @@ urlpatterns = [
     path("chat/keys/<uuid:key_id>/access/", views.chat_access),
     path("chat/keys/<uuid:key_id>/write-check/", views.chat_write_check),
 ]
+
+if settings.EPAY_STAGE_ENABLED:
+    urlpatterns += [
+        path("billing/checkout/", billing.begin_checkout, name="begin_checkout"),
+        path("billing/checkout/<uuid:checkout_id>/", billing.checkout_page, name="checkout"),
+    ]

@@ -21,9 +21,10 @@ from .models import Checkout, Plan, Subscription
 WORDS = {
     "ru": {
         "title": "Подписка и тарифы", "back": "Личный кабинет", "current": "Действующая подписка",
+        "access_title": "Доступ к Plugin", "free_access": "Первый выпуск бесплатный для всех пользователей.",
         "until": "Действует до", "none": "Действующей подписки нет.",
         "plans": "Тарифы", "no_plans": "Тарифы пока не опубликованы.",
-        "per_period": "дней", "payment": "Онлайн-оплата пока недоступна.",
+        "per_period": "дней",
         "checkout": "Тестовая оплата", "open": "Открыть форму Halyk ePay TEST",
         "check": "Проверить оплату", "paid": "Тестовый платёж подтверждён.",
         "waiting": "Подтверждение платежа пока не получено.",
@@ -34,9 +35,10 @@ WORDS = {
     },
     "kk": {
         "title": "Жазылым және тарифтер", "back": "Жеке кабинет", "current": "Белсенді жазылым",
+        "access_title": "Plugin қызметіне қолжетімділік", "free_access": "Алғашқы нұсқа барлық пайдаланушыға тегін.",
         "until": "Жарамдылық мерзімі", "none": "Белсенді жазылым жоқ.",
         "plans": "Тарифтер", "no_plans": "Тарифтер әлі жарияланған жоқ.",
-        "per_period": "күн", "payment": "Онлайн төлем әзірше қолжетімсіз.",
+        "per_period": "күн",
         "checkout": "Сынақ төлемі", "open": "Halyk ePay TEST нысанын ашу",
         "check": "Төлемді тексеру", "paid": "Сынақ төлемі расталды.",
         "waiting": "Төлем растауы әлі алынған жоқ.",
@@ -61,12 +63,15 @@ def active_subscription_for(owner_id, now=None):
 def billing(request):
     lang = language_for(request)
     words = WORDS[lang]
-    subscription = active_subscription_for(request.user.pk)
-    plans = Plan.objects.filter(listed=True).order_by("price_kzt", "code")
-    return render(request, "seller_plugin/billing.html", {
-        "lang": lang, "title": words["title"], "t": words, "subscription": subscription, "plans": plans,
-        "test_plan": settings.EPAY_STAGE_PLAN if settings.EPAY_STAGE_ENABLED else None,
-    })
+    context = {"lang": lang, "title": words["access_title"], "t": words}
+    if settings.EPAY_STAGE_ENABLED:
+        context.update(
+            title=words["title"],
+            subscription=active_subscription_for(request.user.pk),
+            plans=Plan.objects.filter(listed=True).order_by("price_kzt", "code"),
+            test_plan=settings.EPAY_STAGE_PLAN,
+        )
+    return render(request, "seller_plugin/billing.html", context)
 
 
 @transaction.atomic
