@@ -3,9 +3,24 @@
 import argparse
 import json
 from pathlib import Path
+from typing import Literal
 
 import httpx
 from mcp.server.fastmcp.exceptions import ToolError
+from pydantic import BaseModel, ValidationError
+
+
+class KeyPermissions(BaseModel):
+    provider: Literal["ozon_seller", "ozon_performance", "wb"]
+    label: str
+    read: list[str]
+    edit: list[str]
+    write_state: Literal["verified", "read_only", "unknown"]
+
+
+class PermissionsReport(BaseModel):
+    connections: list[KeyPermissions]
+    request_id: str
 
 
 def register_permissions_tool(link_file, cabinet_port):
@@ -18,7 +33,7 @@ def register_permissions_tool(link_file, cabinet_port):
 
     def register(mcp, operations):
         @mcp.tool(annotations=READ_ONLY, structured_output=True)
-        async def get_plugin_permissions() -> dict:
+        async def get_plugin_permissions() -> PermissionsReport:
             """Check the signed-in user's Ozon and Wildberries connections.
 
             Lists verified read and edit capabilities and the current effect of
@@ -45,9 +60,13 @@ def register_permissions_tool(link_file, cabinet_port):
             entries = data.get("connections") if isinstance(data, dict) else None
             if not isinstance(entries, list) or len(entries) > 50:
                 raise ToolError("Plugin connection unavailable")
+            try:
+                result = PermissionsReport(connections=entries, request_id=REQUEST_ID.get())
+            except ValidationError:
+                raise ToolError("Plugin connection unavailable") from None
             LOG.info("request_id=%s tool=get_plugin_permissions connections=%s",
-                     REQUEST_ID.get(), len(entries))
-            return {"connections": entries, "request_id": REQUEST_ID.get()}
+                     REQUEST_ID.get(), len(result.connections))
+            return result
 
     return register
 
