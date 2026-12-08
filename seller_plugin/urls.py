@@ -39,11 +39,13 @@ if settings.EPAY_STAGE_ENABLED:
     ]
 
 if settings.STAGE_LINK_ENABLED:
-    from . import stage_connect
+    from . import stage_connect, stage_permissions
 
     urlpatterns += [
         path("chat/connect/", stage_connect.connection, name="stage_connection"),
         path("chat/connect/return/", stage_connect.oauth_return, name="stage_connect_return"),
+        path("internal/stage/access/", stage_permissions.access),
+        path("internal/stage/access/<uuid:key_id>/", stage_permissions.access),
         path("internal/stage/calculations/", sandbox.stage_calculation),
         path("internal/stage/workspace/", workspace_views.stage_files),
         path("internal/stage/scripts/", script_views.stage_scripts),

@@ -13,7 +13,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .market_access import WRITE_PROVIDER, discover
-from .models import ChatConnection, Consent, PermissionEvent, StoreKey
+from .models import ChatConnection, Consent, PermissionEvent, StageIdentity, StageStoreGrant, StoreKey
 
 
 class AccessDenied(Exception):
@@ -244,3 +244,92 @@ def authorized_write(owner_id, connection_id, key_id, key_revision, consent_revi
         if consent.revision != consent_revision:
             raise AccessDenied("changed_consent", 409)
         yield key
+
+
+def _locked_stage_identity(owner_id, identity_id):
+    identity = StageIdentity.objects.select_for_update().filter(
+        pk=identity_id, owner_id=owner_id, owner__is_active=True,
+    ).first()
+    if identity is None:
+        raise AccessDenied("stage_link_required", 403)
+    return identity
+
+
+def _record_stage_scope(key, identity, action, actions=()):
+    PermissionEvent.objects.create(
+        owner_id=identity.owner_id, key_id=key.id, key_revision=key.revision,
+        stage_identity_id=identity.pk, action=action, operations=list(actions),
+    )
+
+
+@transaction.atomic
+def set_stage_store_scope(owner_id, identity_id, expected_revision, choices):
+    identity = _locked_stage_identity(owner_id, identity_id)
+    if identity.scope_revision != expected_revision:
+        raise AccessDenied("changed_stage_scope", 409)
+    keys = list(StoreKey.objects.select_for_update().filter(
+        owner_id=owner_id, pk__in=choices,
+    ).defer("sealed").order_by("pk"))
+    if len(keys) != len(choices):
+        raise AccessDenied("key_not_found", 404)
+
+    revision = identity.scope_revision + 1
+    desired = {}
+    for key in keys:
+        pick = choices[str(key.pk)]
+        if key.revision != pick["revision"]:
+            raise AccessDenied("changed_key", 409)
+        actions = key.capabilities.get("writes", []) if pick["write"] else []
+        if pick["write"] and not actions:
+            raise AccessDenied("unverified_write")
+        desired[key.pk] = StageStoreGrant(
+            identity=identity, key=key, key_revision=key.revision, revision=revision, actions=actions,
+        )
+
+    prior = {grant.key_id: grant for grant in identity.store_grants.select_related("key").defer("key__sealed")}
+    for key_id, grant in prior.items():
+        if key_id not in desired:
+            _record_stage_scope(grant.key, identity, "stage_scope_revoked")
+    for key_id, grant in desired.items():
+        old = prior.get(key_id)
+        if not old or old.key_revision != grant.key_revision or old.actions != grant.actions:
+            _record_stage_scope(grant.key, identity, "stage_scope_granted", grant.actions)
+    identity.store_grants.all().delete()
+    StageStoreGrant.objects.bulk_create(desired.values())
+    identity.scope_revision = revision
+    identity.save(update_fields=("scope_revision",))
+
+
+@transaction.atomic
+def revoke_stage_connection(owner_id, identity_id):
+    identity = _locked_stage_identity(owner_id, identity_id)
+    for grant in identity.store_grants.select_related("key").filter(key__owner_id=owner_id).defer("key__sealed"):
+        _record_stage_scope(grant.key, identity, "stage_scope_revoked")
+    identity.delete()
+
+
+def _stage_store_grants(owner_id, identity_id):
+    return StageStoreGrant.objects.filter(
+        identity_id=identity_id, identity__owner_id=owner_id, identity__owner__is_active=True,
+        key__owner_id=owner_id,
+    ).select_related("key").defer("key__sealed")
+
+
+def _stage_permission(grant):
+    consent = grant if grant.actions and grant.key_revision == grant.key.revision else None
+    return {"key_id": str(grant.key_id), "provider": grant.key.provider, "label": grant.key.label,
+            **_effective(grant.key, consent)}
+
+
+def list_stage_permissions(owner_id, identity_id):
+    grants = list(_stage_store_grants(owner_id, identity_id).order_by("key__provider", "key__label", "key_id")[:51])
+    if len(grants) > 50:
+        raise AccessDenied("too_many_keys", 409)
+    return [_stage_permission(grant) for grant in grants]
+
+
+def stage_effective_permissions(owner_id, identity_id, key_id):
+    grant = _stage_store_grants(owner_id, identity_id).filter(key_id=key_id).first()
+    if grant is None:
+        raise AccessDenied("key_not_found", 404)
+    return _stage_permission(grant)

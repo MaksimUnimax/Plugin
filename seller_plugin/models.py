@@ -53,6 +53,7 @@ class PermissionEvent(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     key_id = models.UUIDField()
     connection_id = models.UUIDField(null=True)
+    stage_identity_id = models.PositiveBigIntegerField(null=True, blank=True)
     key_revision = models.PositiveIntegerField()
     action = models.CharField(max_length=32)
     operations = models.JSONField(default=list)
@@ -75,10 +76,24 @@ class StageIdentity(models.Model):
     subject = models.CharField(max_length=255)
     linked_at = models.DateTimeField(auto_now_add=True)
     last_mcp_call_at = models.DateTimeField(null=True, blank=True)
+    scope_revision = models.PositiveIntegerField(default=0)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=("issuer", "subject"), name="unique_stage_oidc_identity"),
+        ]
+
+
+class StageStoreGrant(models.Model):
+    identity = models.ForeignKey(StageIdentity, on_delete=models.CASCADE, related_name="store_grants")
+    key = models.ForeignKey(StoreKey, on_delete=models.CASCADE)
+    key_revision = models.PositiveIntegerField()
+    revision = models.PositiveIntegerField()
+    actions = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("identity", "key"), name="unique_stage_store_grant"),
         ]
 
 

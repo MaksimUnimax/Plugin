@@ -1,5 +1,6 @@
 {% extends "seller_plugin/auth_shell.html" %}
 {% block content %}
+<style>#stage-store-scope fieldset{margin-bottom:12px} .key-choice label{display:block} .key-choice input[type=checkbox]{display:inline;width:auto;margin-right:6px} #stage-store-scope{margin-bottom:12px}</style>
 <h1>{{ title }}</h1>
 {% if mcp_url %}
 <p>{{ t.setup }}</p>
@@ -26,18 +27,40 @@ copyButton.addEventListener("click", async () => {
 {% endif %}
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 <p id="connection-status" role="status" data-state="{{ connection_state }}">{{ connection_status }}</p>
-{% if identity %}
 {% if identity.last_mcp_call_at %}
 <p>{{ t.last_success }} <time id="last-mcp-call" datetime="{{ identity.last_mcp_call_at|date:'c' }}">{{ identity.last_mcp_call_at|date:'d.m.Y H:i:s T' }}</time></p>
-{% else %}
+{% elif identity %}
 <p>{{ t.check_hint }}</p>
 {% endif %}
+<form method="post" id="stage-store-scope">
+  {% csrf_token %}
+  {% if identity %}<input type="hidden" name="scope_revision" value="{{ identity.scope_revision }}">{% endif %}
+  <fieldset>
+    <legend>{{ t.stores }}</legend>
+    <p>{{ t.choose_stores }}</p>
+    {% for item in stores %}
+    <div class="key-choice">
+      <p><strong>{{ item.key.label }}</strong> · {{ item.key.get_provider_display }}</p>
+      <input type="hidden" name="key_revision_{{ item.key.pk }}" value="{{ item.key.revision }}">
+      <label><input type="checkbox" name="store" value="{{ item.key.pk }}"{% if item.selected %} checked{% endif %}> {{ t.allow_read }}</label>
+      {% if item.writes %}
+      <label><input type="checkbox" name="edit_store" value="{{ item.key.pk }}"{% if item.editable %} checked{% endif %}> {{ t.allow_write }}</label>
+      <small>{{ item.writes|join:", " }}</small>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p>{{ t.no_stores }}</p>
+    {% endfor %}
+  </fieldset>
+  {% if identity %}
+  <button type="submit" name="action" value="scope">{{ t.save_scope }}</button>
+  {% else %}
+  <button type="submit" name="action" value="connect">{{ t.connect }}</button>
+  {% endif %}
+</form>
+{% if identity %}
 <form method="post">{% csrf_token %}
 <button type="submit" name="action" value="revoke">{{ t.revoke }}</button>
-</form>
-{% else %}
-<form method="post">{% csrf_token %}
-<button type="submit" name="action" value="connect">{{ t.connect }}</button>
 </form>
 {% endif %}
 <nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>
