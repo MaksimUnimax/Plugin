@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from django.db import transaction
 from django.utils import timezone
 
-from .market_access import WRITE_PROVIDER, discover
+from .market_access import READ_PROVIDER, WRITE_PROVIDER, discover
 from .models import ChatConnection, Consent, PermissionEvent, StageIdentity, StageStoreGrant, StoreKey
 
 
@@ -311,8 +311,8 @@ def revoke_stage_connection(owner_id, identity_id):
 def _stage_store_grants(owner_id, identity_id):
     return StageStoreGrant.objects.filter(
         identity_id=identity_id, identity__owner_id=owner_id, identity__owner__is_active=True,
-        key__owner_id=owner_id,
-    ).select_related("key").defer("key__sealed")
+        identity__owner__customer_account__isnull=False, key__owner_id=owner_id,
+    ).select_related("key")
 
 
 def _stage_permission(grant):
@@ -322,14 +322,31 @@ def _stage_permission(grant):
 
 
 def list_stage_permissions(owner_id, identity_id):
-    grants = list(_stage_store_grants(owner_id, identity_id).order_by("key__provider", "key__label", "key_id")[:51])
+    grants = list(_stage_store_grants(owner_id, identity_id).defer("key__sealed").order_by("key__provider", "key__label", "key_id")[:51])
     if len(grants) > 50:
         raise AccessDenied("too_many_keys", 409)
     return [_stage_permission(grant) for grant in grants]
 
 
 def stage_effective_permissions(owner_id, identity_id, key_id):
-    grant = _stage_store_grants(owner_id, identity_id).filter(key_id=key_id).first()
+    grant = _stage_store_grants(owner_id, identity_id).defer("key__sealed").filter(key_id=key_id).first()
     if grant is None:
         raise AccessDenied("key_not_found", 404)
     return _stage_permission(grant)
+
+
+def stage_read_key(owner_id, identity_id, key_id, operation, *, revision=None):
+    # Capture grant, owner, capability, revision and encrypted credentials in one
+    # query. Rechecks exclude the blob and reject rotation during a provider call.
+    grants = _stage_store_grants(owner_id, identity_id).filter(key_id=key_id)
+    if revision is not None:
+        grants = grants.defer("key__sealed")
+    grant = grants.first()
+    if grant is None:
+        raise AccessDenied("key_not_found", 404)
+    key = grant.key
+    if READ_PROVIDER.get(operation) != key.provider or operation not in key.capabilities.get("reads", []):
+        raise AccessDenied("unverified_read")
+    if revision is not None and key.revision != revision:
+        raise AccessDenied("changed_key", 409)
+    return key

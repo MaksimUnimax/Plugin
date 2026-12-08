@@ -13,6 +13,11 @@ WB_CAMPAIGN_LIST = "wb.campaigns"
 OZON_FBS = "ozon.fbs"
 OZON_CAMPAIGNS = "ozon.performance_campaigns"
 OZON_PERFORMANCE_BID = "ozon.performance_bid"
+READ_PROVIDER = {
+    WB_CAMPAIGN_LIST: Provider.WB,
+    OZON_FBS: Provider.OZON_SELLER,
+    OZON_CAMPAIGNS: Provider.OZON_PERFORMANCE,
+}
 WRITE_PROVIDER = {
     WB_CAMPAIGN_BID: Provider.WB,
     OZON_PERFORMANCE_BID: Provider.OZON_PERFORMANCE,
@@ -132,19 +137,30 @@ def verify_ozon_seller(client_id, secret):
     return VerifiedAccess(client_id, reads)
 
 
-def verify_ozon_performance(client_id, secret):
+PERFORMANCE_HOST = "api-performance.ozon.ru"
+
+
+def ozon_performance_token(client_id, secret):
     response = _request(
-        "api-performance.ozon.ru", "POST", "/api/client/token",
+        PERFORMANCE_HOST, "POST", "/api/client/token",
         {"Accept": "application/json"},
         {"client_id": client_id, "client_secret": secret, "grant_type": "client_credentials"},
     )
     token = response.get("access_token")
     if not isinstance(token, str) or not token:
         raise VerificationError("provider_response")
-    _request(
-        "api-performance.ozon.ru", "GET", "/api/client/campaign",
+    return token
+
+
+def ozon_performance_campaigns(token):
+    return _request(
+        PERFORMANCE_HOST, "GET", "/api/client/campaign",
         {"Authorization": f"Bearer {token}", "Accept": "application/json"},
     )
+
+
+def verify_ozon_performance(client_id, secret):
+    ozon_performance_campaigns(ozon_performance_token(client_id, secret))
     # Listing campaigns does not establish a permission to edit a campaign.
     return VerifiedAccess(client_id, (OZON_CAMPAIGNS,))
 

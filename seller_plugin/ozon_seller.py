@@ -71,36 +71,45 @@ class OzonSellerClient:
         day_end = datetime.combine(day + timedelta(days=1), time.min, tzinfo=zone)
         since = day_start.astimezone(timezone.utc)
         to = day_end.astimezone(timezone.utc) - timedelta(seconds=1)
-        payload = {
-            "dir": "ASC",
-            "filter": {
-                "since": since.isoformat(timespec="seconds").replace("+00:00", "Z"),
-                "to": to.isoformat(timespec="seconds").replace("+00:00", "Z"),
-            },
-            "limit": _PAGE_SIZE,
-            "cursor": "",
-        }
         postings: dict[str, FbsPosting] = {}
-        consumed_cursors = {""}
+        cursor = ""
+        consumed_cursors = {cursor}
         while True:
-            body = self._post(_LIST_PATH, payload)
-            rows = body.get("postings")
-            has_next = body.get("has_next")
-            if not isinstance(rows, list) or not isinstance(has_next, bool):
-                raise SellerAPIError("Ozon Seller returned an invalid FBS page")
-            for row in rows:
-                posting = _decode_posting(row)
+            rows, next_cursor = self.list_fbs_page(since, to, _PAGE_SIZE, cursor)
+            for posting in rows:
                 if posting.posting_number in postings:
                     raise SellerAPIError("Ozon Seller repeated an FBS posting")
                 postings[posting.posting_number] = posting
-            if not has_next:
+            if next_cursor is None:
                 return list(postings.values())
+            if next_cursor in consumed_cursors:
+                raise SellerAPIError("Ozon Seller returned a repeated FBS cursor")
+            consumed_cursors.add(next_cursor)
+            cursor = next_cursor
 
-            cursor = body.get("cursor")
-            if not isinstance(cursor, str) or cursor in consumed_cursors:
-                raise SellerAPIError("Ozon Seller returned a missing or repeated FBS cursor")
-            consumed_cursors.add(cursor)
-            payload["cursor"] = cursor
+    def list_fbs_page(
+        self, since: datetime, to: datetime, limit: int, cursor: str = "",
+    ) -> tuple[list[FbsPosting], str | None]:
+        """Read one page from the official list and validate its continuation."""
+        body = self._post(_LIST_PATH, {
+            "dir": "ASC",
+            "filter": {
+                "since": since.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+                "to": to.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            },
+            "limit": limit,
+            "cursor": cursor,
+        })
+        rows, has_next = body.get("postings"), body.get("has_next")
+        if not isinstance(rows, list) or not isinstance(has_next, bool):
+            raise SellerAPIError("Ozon Seller returned an invalid FBS page")
+        postings = [_decode_posting(row) for row in rows]
+        if not has_next:
+            return postings, None
+        next_cursor = body.get("cursor")
+        if not isinstance(next_cursor, str) or not next_cursor or next_cursor == cursor:
+            raise SellerAPIError("Ozon Seller returned a missing or repeated FBS cursor")
+        return postings, next_cursor
 
     def get_fbs_posting(self, posting_number: str) -> FbsPosting:
         """Read one FBS posting independently of the list response."""
