@@ -126,37 +126,53 @@ def chat_calculation(request):
 @never_cache
 @require_POST
 def stage_calculation(request):
+    try:
+        owner_id = authenticate_stage(request)
+    except permissions.AccessDenied as error:
+        return JsonResponse({"error": error.code}, status=error.http_status)
+    return _calculation_response(request, owner_id)
+
+
+def authenticate_stage(request):
     kind, _, bearer = request.headers.get("Authorization", "").partition(" ")
     if (not settings.STAGE_LINK_ENABLED or request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}
             or kind.lower() != "bearer" or not bearer.isascii()
             or not compare_digest(bearer, settings.STAGE_CALC_SERVICE_TOKEN)):
-        return JsonResponse({"error": "login_required"}, status=401)
+        raise permissions.AccessDenied("login_required", 401)
     if request.headers.get("X-Plugin-Stage-Issuer") != settings.STAGE_OIDC_ISSUER:
-        return JsonResponse({"error": "login_required"}, status=401)
+        raise permissions.AccessDenied("login_required", 401)
     subject = request.headers.get("X-Plugin-Stage-Subject", "")
     if not 1 <= len(subject) <= 255 or not subject.isascii() or not subject.isprintable():
-        return JsonResponse({"error": "invalid_request"}, status=400)
+        raise permissions.AccessDenied("invalid_request", 400)
     owner_id = StageIdentity.objects.filter(
         issuer=settings.STAGE_OIDC_ISSUER, subject=subject,
         owner__is_active=True, owner__customer_account__isnull=False,
     ).values_list("owner_id", flat=True).first()
     if owner_id is None:
-        return JsonResponse({"error": "stage_link_required"}, status=403)
-    return _calculation_response(request, owner_id)
+        raise permissions.AccessDenied("stage_link_required", 403)
+    return owner_id
 
 
-def _calculation_response(request, owner_id):
+def read_calculation_fields(request, keys):
     try:
         if request.content_type != "application/json":
             raise ValueError
         payload = request.body
         if len(payload) > MAX_REQUEST_BYTES:
-            return JsonResponse({"error": "too_large"}, status=422)
+            raise permissions.AccessDenied("too_large", 422)
         values = json.loads(payload)
-        if not isinstance(values, dict) or values.keys() != {"source", "data"}:
+        if not isinstance(values, dict) or values.keys() != keys:
             raise ValueError
     except (ValueError, RecursionError):
-        return JsonResponse({"error": "invalid_request"}, status=400)
+        raise permissions.AccessDenied("invalid_request", 400) from None
+    return values
+
+
+def _calculation_response(request, owner_id):
+    try:
+        values = read_calculation_fields(request, {"source", "data"})
+    except permissions.AccessDenied as error:
+        return JsonResponse({"error": error.code}, status=error.http_status)
     problem, result, status = run_calculation(owner_id, values["source"], values["data"])
     return JsonResponse({"error": problem} if problem else {"result": result}, status=status)
 

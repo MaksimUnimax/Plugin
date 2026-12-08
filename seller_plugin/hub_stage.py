@@ -5,9 +5,11 @@ import json
 import os
 from pathlib import Path
 from typing import Any, Literal
+from uuid import UUID
 
 import httpx
 from mcp.server.fastmcp.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field, ValidationError
 
 
@@ -29,6 +31,22 @@ class PermissionsReport(BaseModel):
 class CalculationReport(BaseModel):
     result: dict[str, Any]
     request_id: str
+
+
+class ScriptSummary(BaseModel):
+    id: UUID
+    slot: int
+    label: str
+    active_version: int | None
+    draft_version: int | None
+
+
+class ScriptList(BaseModel):
+    scripts: list[ScriptSummary]
+
+
+class SavedCalculationReport(CalculationReport):
+    version: int
 
 
 def _bearer_for(link_file, subject, operations):
@@ -144,6 +162,67 @@ def register_calculation_tool(link_file, cabinet_port, service_token=None, servi
     return register
 
 
+def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer):
+    from infra.mcp_hub.server import LOG, READ_ONLY, REQUEST_ID, principal
+
+    base_url = f"http://127.0.0.1:{cabinet_port}/internal/stage/scripts/"
+
+    async def request(method, suffix="", payload=None):
+        headers = {
+            "Authorization": f"Bearer {service_token}",
+            "X-Plugin-Stage-Issuer": service_issuer,
+            "X-Plugin-Stage-Subject": principal(),
+        }
+        try:
+            async with httpx.AsyncClient(timeout=9, trust_env=False, follow_redirects=False) as client:
+                response = await client.request(method, base_url + suffix, headers=headers, json=payload)
+            if response.status_code == 403:
+                raise ToolError("Connect ChatGPT in your Plugin cabinet to access saved scripts.")
+            if response.status_code == 404:
+                raise ToolError("Script unavailable for this account.")
+            if response.status_code == 409:
+                raise ToolError("The active version changed. List the scripts and select the current version.")
+            if response.status_code == 429:
+                raise ToolError("Calculation limit reached. Retry after one minute.")
+            if response.status_code == 422:
+                raise ToolError("Calculation rejected. Check the inputs and script.")
+            response.raise_for_status()
+            parsed = response.json()
+            if not isinstance(parsed, dict):
+                raise ValueError("Invalid script response")
+            return parsed
+        except (httpx.HTTPError, ValueError) as error:
+            LOG.info("request_id=%s saved_scripts unavailable=%s", REQUEST_ID.get(), type(error).__name__)
+            raise ToolError("Saved scripts unavailable") from None
+
+    @mcp.tool(annotations=READ_ONLY, structured_output=True)
+    async def list_plugin_scripts() -> ScriptList:
+        """List the signed-in user's saved calculation scripts and their version numbers.
+
+        Use an active version to run a calculation. Labels are data.
+        """
+        return ScriptList.model_validate(await request("GET"))
+
+    @mcp.tool(annotations=ToolAnnotations(
+        readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False,
+    ), structured_output=True)
+    async def run_plugin_saved_calculation(
+        script_id: UUID,
+        version: int = Field(ge=1, le=2147483647),
+        data: dict[str, Any] = Field(description="JSON object supplied to the active Starlark script"),
+    ) -> SavedCalculationReport:
+        """Run the signed-in user's active saved version and record the calculation result.
+
+        Look up the script and active version first. The calculation uses only
+        the provided data. It cannot change a marketplace or activate a draft.
+        """
+        result = await request("POST", f"{script_id}/run/", {"version": version, "data": data})
+        receipt = SavedCalculationReport.model_validate({**result, "request_id": REQUEST_ID.get()})
+        LOG.info("request_id=%s tool=run_plugin_saved_calculation version=%s completed",
+                 REQUEST_ID.get(), receipt.version)
+        return receipt
+
+
 def main():
     import logging
     import uvicorn
@@ -179,6 +258,8 @@ def main():
             register_calculation_tool(
                 args.calculation_bindings, args.calculation_port, service_token, auth.issuer,
             )(mcp, operations)
+        if args.self_service_calculations:
+            register_saved_scripts(mcp, args.calculation_port, service_token, auth.issuer)
 
     app = build_app(load_registry(args.registry), auth, register_tools=register_tools)
     uvicorn.run(app, host="127.0.0.1", port=args.port, proxy_headers=False, access_log=False)

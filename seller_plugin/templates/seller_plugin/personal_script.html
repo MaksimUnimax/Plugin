@@ -1,0 +1,67 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<style>
+textarea{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #a8b3c4;border-radius:7px;font:14px/1.45 ui-monospace,monospace;resize:vertical}
+pre{padding:12px;background:#f4f5f7;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+section+section{margin-top:24px}
+section form+form{margin-top:12px}
+</style>
+<h1>{{ script.label }}</h1>
+{% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
+<section id="script-draft">
+<h2>{{ t.draft }}{% if draft %} · {{ t.version }} {{ draft.number }}{% endif %}</h2>
+<form method="post" id="save-draft">{% csrf_token %}
+<input type="hidden" name="version" value="{{ draft_number }}">
+<p><label for="source">{{ t.source }}</label>
+<textarea id="source" name="source" rows="8" maxlength="16384" required>{{ editor_source }}</textarea></p>
+<button type="submit" name="action" value="save">{{ t.save }}</button>
+</form>
+{% if draft %}
+<form method="post" id="preview-draft">{% csrf_token %}
+<input type="hidden" name="version" value="{{ draft.number }}">
+<p><label for="preview-data">{{ t.data }}</label>
+<textarea id="preview-data" name="data" rows="4" maxlength="131072" required>{}</textarea></p>
+<button type="submit" name="action" value="preview">{{ t.preview }}</button>
+</form>
+{% if draft.checked_at %}
+<p>{{ t.verified }}</p><pre id="preview-result">{{ preview }}</pre>
+<form method="post" id="activate-draft">{% csrf_token %}
+<input type="hidden" name="version" value="{{ draft.number }}">
+<button type="submit" name="action" value="activate">{{ t.activate }}</button>
+</form>
+{% endif %}
+{% endif %}
+</section>
+<section id="script-active">
+<h2>{{ t.active }}{% if active %} · {{ active.number }}{% endif %}</h2>
+{% if active %}
+<form method="post" id="run-active">{% csrf_token %}
+<input type="hidden" name="version" value="{{ active.number }}">
+<p><label for="run-data">{{ t.data }}</label>
+<textarea id="run-data" name="data" rows="4" maxlength="131072" required>{}</textarea></p>
+<button type="submit" name="action" value="run">{{ t.run }}</button>
+</form>
+<form method="post" id="stop-active">{% csrf_token %}
+<input type="hidden" name="version" value="{{ active.number }}">
+<button type="submit" name="action" value="stop">{{ t.stop }}</button>
+</form>
+{% else %}<p>{{ t.no_active }}</p>{% endif %}
+</section>
+{% if backup %}
+<section id="script-backup">
+<h2>{{ t.backup }} · {{ backup.number }}</h2>
+<form method="post" id="restore-draft">{% csrf_token %}
+<input type="hidden" name="version" value="{{ backup.number }}">
+<input type="hidden" name="draft_version" value="{{ draft_number }}">
+<button type="submit" name="action" value="restore">{{ t.restore }}</button>
+</form>
+</section>
+{% endif %}
+{% if script.last_run_at %}
+<section id="script-last-run">
+<h2>{{ t.last_run }} · {{ t.version }} {{ script.last_run_version }}</h2>
+<pre id="last-run-result">{{ last_run }}</pre>
+</section>
+{% endif %}
+<nav class="links"><a href="{% url 'scripts' %}">{{ t.all_scripts }}</a></nav>
+{% endblock %}

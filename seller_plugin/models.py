@@ -81,6 +81,43 @@ class StageIdentity(models.Model):
         ]
 
 
+class PersonalScript(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    slot = models.PositiveSmallIntegerField()
+    label = models.CharField(max_length=80)
+    version_counter = models.PositiveIntegerField(default=0)
+    last_run_version = models.PositiveIntegerField(null=True)
+    last_run_result = models.JSONField(null=True)
+    last_run_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("owner", "slot"), name="unique_personal_script_slot"),
+            models.CheckConstraint(condition=Q(slot__in=(1, 2)), name="personal_script_slot_range"),
+        ]
+
+
+class ScriptVersion(models.Model):
+    class State(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        ACTIVE = "active", "Active"
+        BACKUP = "backup", "Backup"
+
+    script = models.ForeignKey(PersonalScript, on_delete=models.CASCADE, related_name="versions")
+    number = models.PositiveIntegerField()
+    state = models.CharField(max_length=6, choices=State.choices)
+    source = models.TextField()
+    preview_result = models.JSONField(null=True)
+    checked_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("script", "number"), name="unique_script_version_number"),
+            models.UniqueConstraint(fields=("script", "state"), name="unique_script_version_state"),
+        ]
+
+
 class AccountRequestLimit(models.Model):
     bucket = models.CharField(primary_key=True, max_length=64)
     expires_at = models.DateTimeField(db_index=True)

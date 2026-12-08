@@ -1,0 +1,21 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
+{% for number, script in slots %}
+<section>
+<h2>{{ t.slot }} {{ number }}</h2>
+{% if script %}
+<p><a href="{% url 'personal_script' script.id %}">{{ script.label }}</a></p>
+{% else %}
+<form method="post">{% csrf_token %}
+<input type="hidden" name="slot" value="{{ number }}">
+<p><label for="label-{{ number }}">{{ t.label }}</label>
+<input id="label-{{ number }}" name="label" maxlength="80" required></p>
+<button type="submit">{{ t.create }}</button>
+</form>
+{% endif %}
+</section>
+{% endfor %}
+<nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>
+{% endblock %}

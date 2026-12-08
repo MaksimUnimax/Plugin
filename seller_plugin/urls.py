@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from . import accounts, billing, sandbox, views
+from . import accounts, billing, sandbox, script_views, views
 
 urlpatterns = [
     path("", views.cabinet, name="cabinet"),
@@ -18,6 +18,8 @@ urlpatterns = [
     path("password/reset/complete/", accounts.PasswordChanged.as_view(), name="password_reset_complete"),
     path("billing/", billing.billing, name="billing"),
     path("sandbox/", sandbox.sandbox, name="sandbox"),
+    path("scripts/", script_views.script_index, name="scripts"),
+    path("scripts/<uuid:script_id>/", script_views.script_detail, name="personal_script"),
     path("keys/<uuid:key_id>/refresh/", views.update_key, {"mutation": "refresh"}, name="refresh"),
     path("keys/<uuid:key_id>/replace/", views.update_key, {"mutation": "replace"}, name="replace"),
     path("keys/<uuid:key_id>/chat/<uuid:connection_id>/consent/", views.consent, name="consent"),
@@ -40,4 +42,6 @@ if settings.STAGE_LINK_ENABLED:
         path("chat/connect/", stage_connect.connection, name="stage_connection"),
         path("chat/connect/return/", stage_connect.oauth_return, name="stage_connect_return"),
         path("internal/stage/calculations/", sandbox.stage_calculation),
+        path("internal/stage/scripts/", script_views.stage_scripts),
+        path("internal/stage/scripts/<uuid:script_id>/run/", script_views.stage_run_script),
     ]
