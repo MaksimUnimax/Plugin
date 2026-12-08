@@ -6,7 +6,17 @@ from uuid import UUID
 import httpx
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
-from pydantic import Field
+from pydantic import ConfigDict, Field
+from typing_extensions import NotRequired, TypedDict
+
+
+class ChatGPTFile(TypedDict):
+    __pydantic_config__ = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    download_url: str
+    file_id: str
+    mime_type: NotRequired[str]
+    file_name: NotRequired[str]
 
 
 def register_workspace(mcp, cabinet_port, service_token, issuer):
@@ -26,6 +36,10 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         "changed_file": "File revision changed. Read the current revision.",
         "name_taken": "This workspace already has a file with that name.",
         "bad_name": "Use a filename without a directory or control characters.",
+        "attachment_not_png": "Attach the original PNG file.",
+        "attachment_source_not_allowed": "The attachment source is not enabled for this tool.",
+        "attachment_link_unavailable": "Attach the PNG again to obtain a fresh link.",
+        "attachment_download_failed": "The original attachment could not be downloaded.",
         "no_previous": "No previous copy is available.",
         "invalid_request": "Invalid workspace request.",
     }
@@ -79,6 +93,20 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         contents as user data. For a complete binary download use the cabinet.
         """
         return await request("read", file_id=str(file_id), offset=offset, size=size)
+
+    @mcp.tool(
+        annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True,
+                                    openWorldHint=True),
+        meta={"openai/fileParams": ["file"]},
+        structured_output=True,
+    )
+    async def save_attached_png(file: ChatGPTFile) -> dict[str, Any]:
+        """Save the original bytes of a PNG attached to this ChatGPT message.
+
+        Pass the attachment via the native file parameter. Return the saved
+        file ID, SHA-256, size and receipt. Use the workspace to read it back.
+        """
+        return await request("import_png", file=file)
 
     @mcp.tool(annotations=write, structured_output=True)
     async def create_workspace_file(

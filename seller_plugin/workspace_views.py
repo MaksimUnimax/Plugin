@@ -6,13 +6,14 @@ import json
 from uuid import UUID
 
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import permissions, workspace as store
+from . import native_attachment, permissions, workspace as store
 from .accounts import language_for
 from .sandbox import authenticate_stage, record_stage_success
 
@@ -265,7 +266,16 @@ def stage_files(request):
         if not isinstance(body, dict):
             raise _bad()
         action = body.get("action")
-        return JsonResponse(_dispatch(owner, action, body))
+        if action != "import_png":
+            return JsonResponse(_dispatch(owner, action, body))
+        identity_id = request._stage_identity_id
+        name, content = native_attachment.read_png_attachment(body.get("file"))
+        with transaction.atomic():
+            if authenticate_stage(request) != owner or request._stage_identity_id != identity_id:
+                raise permissions.AccessDenied("stage_link_required", 403)
+            row, created = store.create_file(owner, name, content)
+            return JsonResponse({"file": store.metadata(row), "mime_type": "image/png",
+                                 "created": created, "quota": store.quota(owner)})
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
     except store.WorkspaceProblem as error:
