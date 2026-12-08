@@ -1,5 +1,6 @@
 """Run a calculation through the local socket without passing account data."""
 
+from hmac import compare_digest
 import json
 import socket
 
@@ -15,6 +16,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import permissions
 from .accounts import consume_request_budget, language_for
+from .models import StageIdentity
 
 
 WORDS = {
@@ -117,6 +119,33 @@ def chat_calculation(request):
         connection = permissions.authenticate_chat(request.headers.get("Authorization", ""))
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
+    return _calculation_response(request, connection.owner_id)
+
+
+@csrf_exempt  # Authenticated only by the local Stage service.
+@never_cache
+@require_POST
+def stage_calculation(request):
+    kind, _, bearer = request.headers.get("Authorization", "").partition(" ")
+    if (not settings.STAGE_LINK_ENABLED or request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}
+            or kind.lower() != "bearer" or not bearer.isascii()
+            or not compare_digest(bearer, settings.STAGE_CALC_SERVICE_TOKEN)):
+        return JsonResponse({"error": "login_required"}, status=401)
+    if request.headers.get("X-Plugin-Stage-Issuer") != settings.STAGE_OIDC_ISSUER:
+        return JsonResponse({"error": "login_required"}, status=401)
+    subject = request.headers.get("X-Plugin-Stage-Subject", "")
+    if not 1 <= len(subject) <= 255 or not subject.isascii() or not subject.isprintable():
+        return JsonResponse({"error": "invalid_request"}, status=400)
+    owner_id = StageIdentity.objects.filter(
+        issuer=settings.STAGE_OIDC_ISSUER, subject=subject,
+        owner__is_active=True, owner__customer_account__isnull=False,
+    ).values_list("owner_id", flat=True).first()
+    if owner_id is None:
+        return JsonResponse({"error": "stage_link_required"}, status=403)
+    return _calculation_response(request, owner_id)
+
+
+def _calculation_response(request, owner_id):
     try:
         if request.content_type != "application/json":
             raise ValueError
@@ -128,7 +157,7 @@ def chat_calculation(request):
             raise ValueError
     except (ValueError, RecursionError):
         return JsonResponse({"error": "invalid_request"}, status=400)
-    problem, result, status = run_calculation(connection.owner_id, values["source"], values["data"])
+    problem, result, status = run_calculation(owner_id, values["source"], values["data"])
     return JsonResponse({"error": problem} if problem else {"result": result}, status=status)
 
 

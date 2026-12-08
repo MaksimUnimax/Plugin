@@ -32,3 +32,12 @@ if settings.EPAY_STAGE_ENABLED:
         path("billing/checkout/", billing.begin_checkout, name="begin_checkout"),
         path("billing/checkout/<uuid:checkout_id>/", billing.checkout_page, name="checkout"),
     ]
+
+if settings.STAGE_LINK_ENABLED:
+    from . import stage_connect
+
+    urlpatterns += [
+        path("chat/connect/", stage_connect.connection, name="stage_connection"),
+        path("chat/connect/return/", stage_connect.oauth_return, name="stage_connect_return"),
+        path("internal/stage/calculations/", sandbox.stage_calculation),
+    ]

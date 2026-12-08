@@ -31,7 +31,7 @@ _WORDS = {
         "allow": "Разрешить редактирование через этот ключ скриптами ChatGPT",
         "connect": "Подключить", "refresh": "Проверить права", "replace": "Заменить ключ",
         "new_secret": "Новый ключ или токен", "logout": "Выйти", "no_chat": "Подключение ChatGPT отсутствует",
-        "password": "Пароль", "billing": "Доступ", "sandbox": "Песочница",
+        "password": "Пароль", "billing": "Доступ", "sandbox": "Песочница", "stage_connection": "Подключить ChatGPT",
         "unavailable": "API площадки не ответил. Текущий ключ и согласие сохранены.",
         "rate_limit": "Площадка ограничила частоту запросов. Повторите проверку позже.",
         "wb": "Для Wildberries используйте базовый токен.",
@@ -50,7 +50,7 @@ _WORDS = {
         "allow": "Осы кілт арқылы ChatGPT скрипттеріне өңдеуге рұқсат беру",
         "connect": "Қосу", "refresh": "Құқықтарды тексеру", "replace": "Кілтті ауыстыру",
         "new_secret": "Жаңа кілт немесе токен", "logout": "Шығу", "no_chat": "ChatGPT қосылымы жоқ",
-        "password": "Құпиясөз", "billing": "Қолжетімділік", "sandbox": "Оқшауланған орта",
+        "password": "Құпиясөз", "billing": "Қолжетімділік", "sandbox": "Оқшауланған орта", "stage_connection": "ChatGPT қосу",
         "unavailable": "Платформа API жауап бермеді. Ағымдағы кілт пен келісім сақталды.",
         "rate_limit": "Платформа сұрау жиілігін шектеді. Тексеруді кейін қайталаңыз.",
         "wb": "Wildberries үшін базалық токенді пайдаланыңыз.",
@@ -128,6 +128,7 @@ def _display(request, error=None, status=200):
         "t": _WORDS[language], "lang": language, "cards": cards,
         "providers": Provider.choices, "connections": connections, "chat": current,
         "error": _WORDS[language].get(error) if error else None,
+        "stage_link_enabled": settings.STAGE_LINK_ENABLED,
     }, status=status)
 
 

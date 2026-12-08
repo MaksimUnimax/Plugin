@@ -1,0 +1,17 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if linked %}
+<p>{{ t.linked }}</p>
+<form method="post">{% csrf_token %}
+<button type="submit" name="action" value="revoke">{{ t.revoke }}</button>
+</form>
+{% else %}
+<p>{{ t.unlinked }}</p>
+<form method="post">{% csrf_token %}
+<button type="submit" name="action" value="connect">{{ t.connect }}</button>
+</form>
+{% endif %}
+<nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>
+{% endblock %}

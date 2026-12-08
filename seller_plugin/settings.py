@@ -66,6 +66,21 @@ CUSTOMER_SIGNUP_ENABLED = os.environ.get("PLUGIN_CUSTOMER_SIGNUP_ENABLED") == "1
 PUBLIC_ORIGIN = os.environ.get("PLUGIN_PUBLIC_ORIGIN", "").rstrip("/")
 DEFAULT_FROM_EMAIL = os.environ.get("PLUGIN_FROM_EMAIL", "no-reply@plugin.invalid")
 SANDBOX_SOCKET = os.environ.get("PLUGIN_SANDBOX_SOCKET", "")
+STAGE_LINK_ENABLED = LOCAL_STAGE and os.environ.get("PLUGIN_STAGE_LINK_ENABLED") == "1"
+if STAGE_LINK_ENABLED:
+    STAGE_OIDC_ISSUER = os.environ["PLUGIN_STAGE_OIDC_ISSUER"].rstrip("/")
+    STAGE_OIDC_CLIENT_ID = os.environ["PLUGIN_STAGE_OIDC_CLIENT_ID"]
+    STAGE_CALC_SERVICE_TOKEN = os.environ["PLUGIN_STAGE_CALC_SERVICE_TOKEN"]
+    stage_issuer = urlsplit(STAGE_OIDC_ISSUER)
+    if (stage_issuer.scheme != "https" or not stage_issuer.hostname or stage_issuer.username
+            or stage_issuer.query or stage_issuer.fragment or len(STAGE_OIDC_ISSUER) > 255):
+        raise ValueError("Configure the HTTPS Stage OIDC issuer")
+    stage_origin = urlsplit(PUBLIC_ORIGIN)
+    if (stage_origin.scheme != "http" or stage_origin.hostname not in ALLOWED_HOSTS
+            or stage_origin.username or stage_origin.path or stage_origin.query or stage_origin.fragment):
+        raise ValueError("Configure the loopback cabinet origin")
+    if not STAGE_CALC_SERVICE_TOKEN.isascii() or len(STAGE_CALC_SERVICE_TOKEN) < 43:
+        raise ValueError("Configure a dedicated Stage calculation service token")
 EPAY_STAGE_ENABLED = LOCAL_STAGE and os.environ.get("PLUGIN_EPAY_STAGE_ENABLED") == "1"
 if EPAY_STAGE_ENABLED:
     EPAY_STAGE_PLAN = os.environ["PLUGIN_EPAY_STAGE_PLAN"]

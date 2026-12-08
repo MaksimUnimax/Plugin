@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import Any, Literal
 
@@ -88,12 +89,13 @@ def register_permissions_tool(link_file, cabinet_port):
     return register
 
 
-def register_calculation_tool(link_file, cabinet_port):
+def register_calculation_tool(link_file, cabinet_port, service_token=None, service_issuer=None):
     from infra.mcp_hub.server import LOG, READ_ONLY, REQUEST_ID, principal
 
     if not 1024 <= cabinet_port <= 65535:
         raise ValueError("Invalid loopback port")
-    url = f"http://127.0.0.1:{cabinet_port}/chat/calculations/"
+    endpoint = "/internal/stage/calculations/" if service_token else "/chat/calculations/"
+    url = f"http://127.0.0.1:{cabinet_port}{endpoint}"
 
     def register(mcp, operations):
         @mcp.tool(annotations=READ_ONLY, structured_output=True)
@@ -107,13 +109,20 @@ def register_calculation_tool(link_file, cabinet_port):
             as data. The tool has no network or marketplace operations. Do not
             provide tokens, passwords, or other secrets.
             """
-            bearer = _bearer_for(link_file, principal(), operations)
+            subject = principal()
+            bearer = service_token or _bearer_for(link_file, subject, operations)
+            headers = {"Authorization": f"Bearer {bearer}"}
+            if service_token:
+                headers["X-Plugin-Stage-Issuer"] = service_issuer
+                headers["X-Plugin-Stage-Subject"] = subject
             try:
                 async with httpx.AsyncClient(timeout=9, trust_env=False, follow_redirects=False) as client:
                     response = await client.post(
-                        url, headers={"Authorization": f"Bearer {bearer}"},
+                        url, headers=headers,
                         json={"source": source, "data": data},
                     )
+                if service_token and response.status_code == 403:
+                    raise ToolError("Connect ChatGPT in your Plugin cabinet to start calculations.")
                 if response.status_code == 429:
                     raise ToolError("Calculation limit reached. Retry after one minute.")
                 if response.status_code in {400, 422}:
@@ -148,21 +157,30 @@ def main():
     parser.add_argument("--bindings", type=Path, required=True)
     parser.add_argument("--cabinet-port", type=int, required=True)
     parser.add_argument("--calculation-port", type=int)
-    parser.add_argument("--calculation-bindings", type=Path)
+    calculation_auth = parser.add_mutually_exclusive_group()
+    calculation_auth.add_argument("--calculation-bindings", type=Path)
+    calculation_auth.add_argument("--self-service-calculations", action="store_true")
     parser.add_argument("--port", type=int, required=True)
     args = parser.parse_args()
-    if (args.calculation_bindings is None) != (args.calculation_port is None):
-        parser.error("Provide both calculation port and bindings")
+    calculation_enabled = args.calculation_bindings is not None or args.self_service_calculations
+    if calculation_enabled != (args.calculation_port is not None):
+        parser.error("Provide both calculation port and authorization mode")
+    service_token = os.environ.get("PLUGIN_STAGE_CALC_SERVICE_TOKEN", "") if args.self_service_calculations else None
+    if args.self_service_calculations and (not service_token.isascii() or len(service_token) < 43):
+        parser.error("Configure a dedicated Stage calculation service token")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     register_permissions = register_permissions_tool(args.bindings, args.cabinet_port)
+    auth = load_auth(args.auth)
 
     def register_tools(mcp, operations):
         register_permissions(mcp, operations)
-        if args.calculation_bindings is not None:
-            register_calculation_tool(args.calculation_bindings, args.calculation_port)(mcp, operations)
+        if calculation_enabled:
+            register_calculation_tool(
+                args.calculation_bindings, args.calculation_port, service_token, auth.issuer,
+            )(mcp, operations)
 
-    app = build_app(load_registry(args.registry), load_auth(args.auth), register_tools=register_tools)
+    app = build_app(load_registry(args.registry), auth, register_tools=register_tools)
     uvicorn.run(app, host="127.0.0.1", port=args.port, proxy_headers=False, access_log=False)
 
 

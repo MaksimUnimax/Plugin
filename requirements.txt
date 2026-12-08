@@ -1,2 +1,4 @@
 Django>=5.2,<5.3
 cryptography>=44,<49
+Authlib>=1.9.11,<2
+requests>=2.32.4,<3

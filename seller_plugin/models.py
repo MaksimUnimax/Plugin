@@ -69,6 +69,18 @@ class CustomerAccount(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+class StageIdentity(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    issuer = models.URLField(max_length=255)
+    subject = models.CharField(max_length=255)
+    linked_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("issuer", "subject"), name="unique_stage_oidc_identity"),
+        ]
+
+
 class AccountRequestLimit(models.Model):
     bucket = models.CharField(primary_key=True, max_length=64)
     expires_at = models.DateTimeField(db_index=True)
