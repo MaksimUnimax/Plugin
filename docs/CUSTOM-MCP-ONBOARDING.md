@@ -46,12 +46,12 @@
 | Free | Полный Custom MCP не указан в официальной инструкции | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Go | Полный Custom MCP не указан в официальной инструкции | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Plus | Полный Custom MCP не указан в официальной инструкции | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
-| Pro | Наблюдение владельца по Dot ниже | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| Pro | Dot проверен владельцем. Подписанный вызов существующего MCP Hub Stage подтверждён на Pro 100. Этот прогон относится к испытательному контуру. | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Business | OpenAI описывает полный Custom MCP на web для допустимого workspace | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Enterprise | OpenAI описывает полный Custom MCP на web с учётом роли и RBAC | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Edu | OpenAI описывает полный Custom MCP на web с учётом роли и RBAC | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 
-[Тарифы и роли Custom MCP по OpenAI](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt). Даже на поддерживаемом плане проверить штатные подтверждения и то, что политика workspace разрешает выбранную операцию. Запись на WB, Ozon Seller и Ozon Performance проверяется отдельно по допустимым действиям.
+[Тарифы и роли Custom MCP по OpenAI](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt). Управление пользовательскими MCP в командном workspace и испытание уже подключённого MCP Hub Stage учитываются раздельно. Для текущих индивидуальных испытаний продолжаем использовать подтверждённое подключение на Pro 100. Даже на поддерживаемом плане проверить штатные подтверждения и то, что политика workspace разрешает выбранную операцию. Запись на WB, Ozon Seller и Ozon Performance проверяется отдельно по допустимым действиям.
 
 | Тариф | Work | Dot |
 |---|---|---|
