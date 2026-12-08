@@ -40,6 +40,8 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         "bad_name": "Use a filename without a directory or control characters.",
         "attachment_not_png": "Attach the original PNG file.",
         "attachment_not_pdf": "Attach the original PDF file.",
+        "attachment_not_xlsx": "Attach the original Excel workbook in XLSX format.",
+        "attachment_type_unsupported": "This attachment format is not supported.",
         "attachment_source_not_allowed": "The attachment source is not enabled for this tool.",
         "attachment_link_unavailable": "Attach the original file again to obtain a fresh link.",
         "attachment_download_failed": "The original attachment could not be downloaded.",
@@ -62,7 +64,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
                 code = body.get("error")
                 if isinstance(code, str) and code in errors:
                     LOG.info("request_id=%s workspace=%s outcome=%s", REQUEST_ID.get(), action, code)
-                    suffix = f" Request ID {receipt}." if action in ("import_png", "import_pdf") else ""
+                    suffix = f" Request ID {receipt}." if action.startswith("import_") else ""
                     raise ToolError(errors[code] + suffix)
             response.raise_for_status()
             if not isinstance(body, dict):
@@ -122,6 +124,17 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         file ID, SHA-256, size and receipt. Use the workspace to read it back.
         """
         return await request("import_pdf", file=file)
+
+    @mcp.tool(
+        annotations=native_write, meta={"openai/fileParams": ["file"]}, structured_output=True,
+    )
+    async def save_attached_file(file: ChatGPTFile) -> dict[str, Any]:
+        """Save original bytes of a supported file attached to this ChatGPT message.
+
+        Pass the attachment via the native file parameter. Return the stored
+        file ID, MIME type, size, SHA-256 and request receipt.
+        """
+        return await request("import_attachment", file=file)
 
     @mcp.tool(annotations=write, structured_output=True)
     async def create_workspace_file(

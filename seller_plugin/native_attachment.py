@@ -1,6 +1,7 @@
 """Import original attachments through the authenticated ChatGPT file input."""
 
 from hashlib import sha256
+from io import BytesIO
 from http.client import HTTPSConnection, HTTPException
 from ipaddress import ip_address
 import logging
@@ -8,15 +9,18 @@ import re
 import socket
 from time import monotonic
 from urllib.parse import parse_qs, urljoin, urlsplit
+from zipfile import BadZipFile, ZipFile
 
 from . import workspace
 
 _PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
 _PNG_END = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
 _BINARY_MIME = "application/octet-stream"
+_XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 _ATTACHMENT_TYPES = {
     "image/png": (".png", "attachment_not_png"),
     "application/pdf": (".pdf", "attachment_not_pdf"),
+    _XLSX_MIME: (".xlsx", "attachment_not_xlsx"),
 }
 _LOG = logging.getLogger(__name__)
 _OPENAI_BLOB_HOSTS = frozenset(
@@ -102,6 +106,18 @@ def _download_target(url, receipt, hop):
 
 
 def _matches_format(content, mime_type):
+    if mime_type == _XLSX_MIME:
+        if not content.startswith(b"PK\x03\x04"):
+            return False
+        try:
+            with ZipFile(BytesIO(content)) as package:
+                names = set(package.namelist())
+        except (BadZipFile, ValueError):
+            return False
+        return (
+            {"[Content_Types].xml", "_rels/.rels", "xl/workbook.xml"} <= names
+            and not any(name.lower().endswith("/vbaproject.bin") for name in names)
+        )
     if mime_type == "application/pdf":
         return (
             re.match(rb"%PDF-[12]\.[0-9](?:\r\n|[\r\n])", content) is not None
@@ -110,9 +126,15 @@ def _matches_format(content, mime_type):
     return len(content) >= 45 and content.startswith(_PNG_START) and content.endswith(_PNG_END)
 
 
+def _compatible_mime(offered_type, mime_type):
+    return offered_type in (mime_type, _BINARY_MIME) or (
+        mime_type == _XLSX_MIME and offered_type == "application/zip"
+    )
+
+
 def _read_original(response, deadline, mime_type, bad_format):
     offered_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
-    if offered_type not in (mime_type, _BINARY_MIME):
+    if not _compatible_mime(offered_type, mime_type):
         raise workspace.WorkspaceProblem(bad_format, 422)
     if response.getheader("Content-Encoding", "identity").lower() != "identity":
         raise workspace.WorkspaceProblem("attachment_download_failed", 502)
@@ -171,8 +193,17 @@ def _download_attachment(url, receipt, mime_type, bad_format):
             connection.close()
 
 
+def _attachment_type(name, offered_type):
+    if isinstance(name, str):
+        for mime_type, (extension, _) in _ATTACHMENT_TYPES.items():
+            if name.lower().endswith(extension):
+                return mime_type
+    if name is None and isinstance(offered_type, str) and offered_type.lower() in _ATTACHMENT_TYPES:
+        return offered_type.lower()
+    raise workspace.WorkspaceProblem("attachment_type_unsupported", 422)
+
+
 def read_attachment(attachment, mime_type, receipt=""):
-    extension, bad_format = _ATTACHMENT_TYPES[mime_type]
     if not re.fullmatch(r"[0-9a-f]{32}", receipt):
         receipt = "-"
     if not isinstance(attachment, dict) or not {"download_url", "file_id"} <= attachment.keys():
@@ -182,13 +213,17 @@ def read_attachment(attachment, mime_type, receipt=""):
             or not file_id.isascii() or not file_id.isprintable()):
         raise workspace.WorkspaceProblem("invalid_request", 422)
     offered_type = attachment.get("mime_type")
+    name = attachment.get("file_name")
+    mime_type = mime_type or _attachment_type(name, offered_type)
+    extension, bad_format = _ATTACHMENT_TYPES[mime_type]
     if offered_type is not None and (
-        not isinstance(offered_type, str) or offered_type.lower() not in (mime_type, _BINARY_MIME)
+        not isinstance(offered_type, str) or not _compatible_mime(offered_type.lower(), mime_type)
     ):
         raise workspace.WorkspaceProblem(bad_format, 422)
-    name = attachment.get("file_name")
     if name is None:
         name = "attachment-" + sha256(file_id.encode()).hexdigest()[:12] + extension
     if not isinstance(name, str) or not name.lower().endswith(extension):
         raise workspace.WorkspaceProblem(bad_format, 422)
-    return workspace._name(name), _download_attachment(attachment["download_url"], receipt, mime_type, bad_format)
+    name = workspace._name(name)
+    content = _download_attachment(attachment["download_url"], receipt, mime_type, bad_format)
+    return name, content, mime_type

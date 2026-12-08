@@ -266,12 +266,12 @@ def stage_files(request):
         if not isinstance(body, dict):
             raise _bad()
         action = body.get("action")
-        if action not in ("import_png", "import_pdf"):
+        attachment_actions = {"import_png": "image/png", "import_pdf": "application/pdf", "import_attachment": None}
+        if not isinstance(action, str) or action not in attachment_actions:
             return JsonResponse(_dispatch(owner, action, body))
         identity_id = request._stage_identity_id
-        mime_type = "application/pdf" if action == "import_pdf" else "image/png"
-        name, content = native_attachment.read_attachment(
-            body.get("file"), mime_type, request.headers.get("X-Plugin-Request-ID", ""),
+        name, content, mime_type = native_attachment.read_attachment(
+            body.get("file"), attachment_actions[action], request.headers.get("X-Plugin-Request-ID", ""),
         )
         with transaction.atomic():
             if authenticate_stage(request) != owner or request._stage_identity_id != identity_id:
