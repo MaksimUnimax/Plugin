@@ -3,6 +3,7 @@
 import json
 
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
@@ -145,20 +146,98 @@ def _change(request, script_id):
         raise work_scripts.ScriptProblem("invalid_script", 422)
 
 
+def _stage_number(value, minimum=1):
+    if type(value) is not int or not minimum <= value <= 2147483647:
+        raise work_scripts.ScriptProblem("invalid_script", 422)
+    return value
+
+
+def _summary(script, versions):
+    def number(state):
+        version = versions.get(state)
+        return version.number if version else None
+
+    return {"id": str(script.pk), "slot": script.slot, "label": script.label,
+            "active_version": number(ScriptVersion.State.ACTIVE),
+            "draft_version": number(ScriptVersion.State.DRAFT)}
+
+
+@csrf_exempt  # The loopback Stage gateway is authenticated with a service credential.
 @never_cache
-@require_GET
+@require_http_methods(["GET", "POST"])
 def stage_scripts(request):
     try:
         owner_id = authenticate_stage(request)
+        if request.method == "POST":
+            values = read_calculation_fields(request, {"slot", "label"})
+            label = values["label"]
+            if not isinstance(label, str):
+                raise work_scripts.ScriptProblem("invalid_script", 422)
+            try:
+                label.encode("utf-8")
+            except UnicodeEncodeError:
+                raise work_scripts.ScriptProblem("invalid_script", 422) from None
+            script = work_scripts.create_script(owner_id, _stage_number(values["slot"]), label)
+            return JsonResponse(_summary(script, {}), status=201)
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
-    scripts = []
-    for s in work_scripts.list_scripts(owner_id):
-        versions = {version.state: version.number for version in s.version_rows}
-        scripts.append({"id": str(s.id), "slot": s.slot, "label": s.label,
-                        "active_version": versions.get(ScriptVersion.State.ACTIVE),
-                        "draft_version": versions.get(ScriptVersion.State.DRAFT)})
-    return JsonResponse({"scripts": scripts})
+    except work_scripts.ScriptProblem as error:
+        return JsonResponse({"error": error.code}, status=error.status)
+    return JsonResponse({"scripts": [
+        _summary(script, {row.state: row for row in script.version_rows})
+        for script in work_scripts.list_scripts(owner_id)
+    ]})
+
+
+@never_cache
+@require_GET
+def stage_script_detail(request, script_id):
+    try:
+        owner_id = authenticate_stage(request)
+        with transaction.atomic():
+            script = work_scripts.get_script(owner_id, script_id)
+            versions = {row.state: row for row in script.versions.all()}
+    except permissions.AccessDenied as error:
+        return JsonResponse({"error": error.code}, status=error.http_status)
+    except work_scripts.ScriptProblem as error:
+        return JsonResponse({"error": error.code}, status=error.status)
+    return JsonResponse({
+        **_summary(script, versions),
+        "versions": {state: {"number": row.number, "source": row.source, "checked": row.checked_at is not None}
+                     for state, row in versions.items()},
+        "last_run_version": script.last_run_version,
+        "last_run_at": script.last_run_at,
+        "last_run_result": script.last_run_result,
+    })
+
+
+@csrf_exempt  # The loopback Stage gateway is authenticated with a service credential.
+@never_cache
+@require_POST
+def stage_draft(request, script_id, action):
+    try:
+        owner_id = authenticate_stage(request)
+        if action == "save":
+            values = read_calculation_fields(request, {"source", "expected_draft"})
+            source = values["source"]
+            if not isinstance(source, str):
+                raise work_scripts.ScriptProblem("invalid_script", 422)
+            draft = work_scripts.save_draft(owner_id, script_id, source,
+                                            _stage_number(values["expected_draft"], minimum=0))
+            return JsonResponse({"version": draft.number})
+        if action == "preview":
+            values = read_calculation_fields(request, {"version", "data"})
+            number = _stage_number(values["version"])
+            result = work_scripts.preview_draft(owner_id, script_id, number, values["data"])
+            return JsonResponse({"version": number, "result": result})
+        values = read_calculation_fields(request, {"backup_version", "expected_draft"})
+        draft = work_scripts.restore_draft(owner_id, script_id, _stage_number(values["backup_version"]),
+                                           _stage_number(values["expected_draft"], minimum=0))
+        return JsonResponse({"version": draft.number})
+    except permissions.AccessDenied as error:
+        return JsonResponse({"error": error.code}, status=error.http_status)
+    except work_scripts.ScriptProblem as error:
+        return JsonResponse({"error": error.code}, status=error.status)
 
 
 @csrf_exempt  # Only an authenticated local Stage gateway may run a saved version.
@@ -168,9 +247,7 @@ def stage_run_script(request, script_id):
     try:
         owner_id = authenticate_stage(request)
         values = read_calculation_fields(request, {"version", "data"})
-        number = values["version"]
-        if type(number) is not int or not 1 <= number <= 2147483647:
-            raise work_scripts.ScriptProblem("invalid_script", 422)
+        number = _stage_number(values["version"])
         output = work_scripts.run_active(owner_id, script_id, number, values["data"])
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)

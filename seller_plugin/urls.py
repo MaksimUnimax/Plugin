@@ -47,5 +47,9 @@ if settings.STAGE_LINK_ENABLED:
         path("internal/stage/calculations/", sandbox.stage_calculation),
         path("internal/stage/workspace/", workspace_views.stage_files),
         path("internal/stage/scripts/", script_views.stage_scripts),
+        path("internal/stage/scripts/<uuid:script_id>/", script_views.stage_script_detail),
+        path("internal/stage/scripts/<uuid:script_id>/draft/", script_views.stage_draft, {"action": "save"}),
+        path("internal/stage/scripts/<uuid:script_id>/preview/", script_views.stage_draft, {"action": "preview"}),
+        path("internal/stage/scripts/<uuid:script_id>/restore/", script_views.stage_draft, {"action": "restore"}),
         path("internal/stage/scripts/<uuid:script_id>/run/", script_views.stage_run_script),
     ]

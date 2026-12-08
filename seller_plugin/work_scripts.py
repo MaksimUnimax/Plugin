@@ -83,7 +83,11 @@ def _new_draft(script, source, expected):
 
 
 def save_draft(owner_id, script_id, source, expected):
-    if not source.strip() or len(source.encode()) > MAX_SOURCE_BYTES:
+    try:
+        size = len(source.encode("utf-8"))
+    except UnicodeEncodeError:
+        raise ScriptProblem("invalid_script", 422) from None
+    if not source.strip() or size > MAX_SOURCE_BYTES:
         raise ScriptProblem("invalid_script", 422)
     with _account_storage(owner_id):
         return _new_draft(get_script(owner_id, script_id, lock=True), source, expected)
