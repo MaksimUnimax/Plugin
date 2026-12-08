@@ -46,7 +46,7 @@
 | Free | Полный Custom MCP не указан в официальной инструкции | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Go | Полный Custom MCP не указан в официальной инструкции | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Plus | Полный Custom MCP не указан в официальной инструкции | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
-| Pro | Dot проверен владельцем. Подписанный вызов существующего MCP Hub Stage подтверждён на Pro 100. Этот прогон относится к испытательному контуру. | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| Pro | На частном MCP Hub Stage подтверждены обычный расчёт, создание скрипта, сохранение и предпросмотр черновика из ChatGPT на Pro 100. Dot указан по наблюдению владельца. [Квитанции CHAT-PRO-01](MCP-CONSENT-STAGE.md#chat-pro-01--создание-черновика-из-обычного-chatgpt). | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Business | OpenAI описывает полный Custom MCP на web для допустимого workspace | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Enterprise | OpenAI описывает полный Custom MCP на web с учётом роли и RBAC | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | Edu | OpenAI описывает полный Custom MCP на web с учётом роли и RBAC | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
