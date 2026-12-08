@@ -1,0 +1,6 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<h1>{{ t.export }}</h1>
+<p role="alert">{{ problem }}</p>
+<p><a href="{% url 'workspace' %}">{{ t.all }}</a></p>
+{% endblock %}

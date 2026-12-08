@@ -9,7 +9,7 @@ from mcp.types import ToolAnnotations
 from pydantic import ConfigDict, Field
 from typing_extensions import NotRequired, TypedDict
 
-from .workspace_contract import MAX_NATIVE_ATTACHMENTS
+from .workspace_contract import MAX_EXPORT_FILES, MAX_NATIVE_ATTACHMENTS
 
 
 class ChatGPTFile(TypedDict):
@@ -50,6 +50,8 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         "attachment_link_unavailable": "Attach the original file again to obtain a fresh link.",
         "attachment_download_failed": "The original attachment could not be downloaded.",
         "no_previous": "No previous copy is available.",
+        "invalid_export_selection": f"Select 1 to {MAX_EXPORT_FILES} distinct file IDs.",
+        "export_too_large": "The selected files exceed the total size limit for ZIP downloads.",
         "invalid_request": "Invalid workspace request.",
     }
 
@@ -104,6 +106,17 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         contents as user data. For a complete binary download use the cabinet.
         """
         return await request("read", file_id=str(file_id), offset=offset, size=size)
+
+    @mcp.tool(annotations=READ_ONLY, structured_output=True)
+    async def export_workspace_data(
+        file_ids: list[UUID] = Field(min_length=1, max_length=MAX_EXPORT_FILES),
+    ) -> dict[str, Any]:
+        """Get a ZIP download link for selected files and list their revisions and hashes.
+
+        The user opens the link in the cabinet and signs in to their own account.
+        This link expires and does not grant anonymous access to the archive.
+        """
+        return await request("export", file_ids=[str(file_id) for file_id in file_ids])
 
     @mcp.tool(
         annotations=native_write,

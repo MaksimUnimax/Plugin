@@ -3,19 +3,29 @@
 import base64
 from io import BytesIO
 import json
-from uuid import UUID
+import logging
+from urllib.parse import urlencode
+from uuid import UUID, uuid4
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import native_attachment, permissions, workspace as store
 from .accounts import language_for
+from .models import StageIdentity
 from .sandbox import authenticate_stage, record_stage_success
+from .workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME
+
+LOG = logging.getLogger(__name__)
+EXPORT_SALT = "plugin.workspace.export"
 
 WORDS = {
     "ru": {
@@ -24,6 +34,11 @@ WORDS = {
         "quota": "Хранилище, байт", "of": "из", "available": "Свободно",
         "search": "Поиск по имени и тексту", "next": "Далее", "previous": "Назад",
         "empty": "Файлы не найдены.", "download": "Скачать", "backup": "Предыдущая копия",
+        "export": "Скачать выбранные файлы в ZIP",
+        "invalid_export_selection": "Выберите от 1 до 50 файлов для скачивания.",
+        "export_too_large": "Общий размер выбранных файлов должен быть не больше 64 МиБ.",
+        "export_unavailable": "Выгрузка недоступна. Выберите файлы заново.",
+        "file_missing": "Один из выбранных файлов недоступен.",
         "replace": "Заменить содержимое", "rename": "Переименовать", "restore": "Восстановить",
         "delete": "Удалить", "approve": "Подтверждаю удаление файла и предыдущей копии",
         "make_code": "Выдать код удаления для ChatGPT", "code": "Код действует 5 минут",
@@ -40,6 +55,11 @@ WORDS = {
         "quota": "Қойма, байт", "of": "/", "available": "Бос орын",
         "search": "Атауы және мәтіні бойынша іздеу", "next": "Келесі", "previous": "Алдыңғы",
         "empty": "Файлдар табылмады.", "download": "Жүктеп алу", "backup": "Алдыңғы көшірме",
+        "export": "Таңдалған файлдарды ZIP ретінде жүктеп алу",
+        "invalid_export_selection": "Жүктеп алу үшін 1–50 файл таңдаңыз.",
+        "export_too_large": "Таңдалған файлдардың жалпы көлемі 64 МиБ-тан аспауы керек.",
+        "export_unavailable": "Жүктеп алу қолжетімсіз. Файлдарды қайта таңдаңыз.",
+        "file_missing": "Таңдалған файлдардың бірі қолжетімсіз.",
         "replace": "Мазмұнын ауыстыру", "rename": "Атауын өзгерту", "restore": "Қалпына келтіру",
         "delete": "Жою", "approve": "Файлды және алдыңғы көшірмені жоюды растаймын",
         "make_code": "ChatGPT үшін жою кодын алу", "code": "Код 5 минут жарамды",
@@ -172,6 +192,68 @@ def file_download(request, file_id):
     return response
 
 
+def _export_link(owner, identity, selection):
+    ticket = signing.dumps({
+        "owner": owner,
+        "identity": identity,
+        "revisions": {str(row.pk): row.revision for row in selection},
+    }, salt=EXPORT_SALT, compress=True)
+    return settings.PUBLIC_ORIGIN + reverse("workspace_export") + "?" + urlencode({"ticket": ticket})
+
+
+def _export_link_current(owner, identity):
+    if not settings.STAGE_LINK_ENABLED or not StageIdentity.objects.filter(
+        pk=identity, owner_id=owner, owner__is_active=True, owner__customer_account__isnull=False,
+        issuer=settings.STAGE_OIDC_ISSUER,
+    ).exists():
+        raise store.WorkspaceProblem("export_unavailable", 404)
+
+
+@never_cache
+@login_required
+@require_http_methods(["GET", "POST"])
+def export_files(request):
+    owner = request.user.pk
+    identity = None
+    try:
+        if request.method == "POST":
+            files = store.export_selection(owner, request.POST.getlist("file_ids"))
+        else:
+            try:
+                ticket = request.GET.get("ticket", "")
+                if not ticket or len(ticket) > 8192:
+                    raise signing.BadSignature
+                claim = signing.loads(ticket, salt=EXPORT_SALT, max_age=EXPORT_LINK_SECONDS)
+            except signing.BadSignature:
+                raise store.WorkspaceProblem("export_unavailable", 404) from None
+            if claim["owner"] != owner:
+                raise store.WorkspaceProblem("export_unavailable", 404)
+            identity = claim["identity"]
+            _export_link_current(owner, identity)
+            revisions = claim["revisions"]
+            files = store.export_selection(owner, list(revisions))
+            if any(row.revision != revisions[str(row.pk)] for row in files):
+                raise store.WorkspaceProblem("changed_file", 409)
+        archive = store.build_export(owner, files)
+        if identity is not None:
+            try:
+                _export_link_current(owner, identity)
+            except store.WorkspaceProblem:
+                archive.close()
+                raise
+    except store.WorkspaceProblem as problem:
+        return render(request, "seller_plugin/workspace_export_error.html",
+                      _context(request, problem), status=problem.status)
+
+    response = FileResponse(archive, as_attachment=True, filename=EXPORT_NAME, content_type="application/zip")
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Referrer-Policy"] = "no-referrer"
+    receipt = uuid4().hex
+    response["X-Plugin-Export-ID"] = receipt
+    LOG.info("workspace_export request_id=%s files=%d", receipt, len(files))
+    return response
+
+
 def _parse_field(body, key, kind, minimum=0, maximum=1_000_000):
     value = body.get(key)
     if type(value) is not kind:
@@ -266,6 +348,14 @@ def stage_files(request):
         if not isinstance(body, dict):
             raise _bad()
         action = body.get("action")
+        if action == "export":
+            files = store.export_selection(owner, body.get("file_ids"))
+            return JsonResponse({
+                "download_url": _export_link(owner, request._stage_identity_id, files),
+                "filename": EXPORT_NAME, "mime_type": "application/zip",
+                "expires_in_seconds": EXPORT_LINK_SECONDS,
+                "files": [store.metadata(row) for row in files],
+            })
         attachment_actions = {
             "import_png": "image/png", "import_pdf": "application/pdf",
             "import_attachment": None, "import_attachment_batch": None,

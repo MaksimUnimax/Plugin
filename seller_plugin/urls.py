@@ -19,6 +19,7 @@ urlpatterns = [
     path("billing/", billing.billing, name="billing"),
     path("sandbox/", sandbox.sandbox, name="sandbox"),
     path("workspace/", workspace_views.files_index, name="workspace"),
+    path("workspace/export/", workspace_views.export_files, name="workspace_export"),
     path("workspace/<uuid:file_id>/", workspace_views.file_detail, name="workspace_detail"),
     path("workspace/<uuid:file_id>/download/", workspace_views.file_download, name="workspace_download"),
     path("scripts/", script_views.script_index, name="scripts"),

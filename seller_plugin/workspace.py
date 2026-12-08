@@ -2,7 +2,10 @@
 
 from hashlib import sha256
 import json
+from tempfile import TemporaryFile
 import unicodedata
+from uuid import UUID
+from zipfile import ZipFile, ZipInfo
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -12,6 +15,7 @@ from django.db.models import Q, Sum
 from django.db.models.functions import Cast
 
 from .models import PersonalScript, ScriptVersion, WorkspaceFile, WorkspaceQuota
+from .workspace_contract import MAX_EXPORT_BYTES, MAX_EXPORT_FILES
 
 MAX_FILE_BYTES = 8 * 1024 * 1024
 MCP_WRITE_BYTES = 128 * 1024
@@ -95,6 +99,40 @@ def metadata(file):
     return {"id": str(file.pk), "name": file.name, "size": file.size, "sha256": file.digest,
             "revision": file.revision, "previous_size": file.previous_size,
             "has_previous": bool(file.previous_digest), "updated_at": file.updated_at.isoformat()}
+
+
+def export_selection(owner_id, values):
+    if (not isinstance(values, list) or not 1 <= len(values) <= MAX_EXPORT_FILES
+            or any(not isinstance(value, str) or len(value) != 36 for value in values)):
+        raise WorkspaceProblem("invalid_export_selection", 422)
+    try:
+        file_ids = {UUID(value) for value in values}
+    except ValueError:
+        raise WorkspaceProblem("invalid_export_selection", 422) from None
+    if len(file_ids) != len(values):
+        raise WorkspaceProblem("invalid_export_selection", 422)
+    files = list(_files(owner_id).filter(pk__in=file_ids).order_by("name", "id"))
+    if len(files) != len(file_ids):
+        raise WorkspaceProblem("file_missing", 404)
+    if sum(row.size for row in files) > MAX_EXPORT_BYTES:
+        raise WorkspaceProblem("export_too_large", 413)
+    return files
+
+
+def build_export(owner_id, selection):
+    """Create a ZIP of the selected revisions, one blob at a time."""
+    archive = TemporaryFile()
+    try:
+        with ZipFile(archive, "w") as bundle:
+            for listed in selection:
+                current = get_file(owner_id, listed.pk, content=True)
+                _expected(current, listed.revision)
+                bundle.writestr(ZipInfo(_name(current.name)), current.content)
+        archive.seek(0)
+    except BaseException:
+        archive.close()
+        raise
+    return archive
 
 
 def _name(value):

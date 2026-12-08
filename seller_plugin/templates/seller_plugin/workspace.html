@@ -20,13 +20,20 @@
   <input id="workspace-query" name="q" maxlength="120" value="{{ query }}">
   <button type="submit">{{ t.search }}</button>
 </form>
-<ul>
-  {% for file in files %}
-  <li><a href="{% url 'workspace_detail' file.pk %}">{{ file.name }}</a> · {{ t.size }} {{ file.size }}</li>
-  {% empty %}
-  <li>{{ t.empty }}</li>
-  {% endfor %}
-</ul>
+{% if files %}
+<form method="post" action="{% url 'workspace_export' %}">
+  {% csrf_token %}
+  <ul>
+    {% for file in files %}
+    <li><input type="checkbox" name="file_ids" value="{{ file.pk }}" aria-label="{{ file.name }}">
+      <a href="{% url 'workspace_detail' file.pk %}">{{ file.name }}</a> · {{ t.size }} {{ file.size }}</li>
+    {% endfor %}
+  </ul>
+  <button type="submit">{{ t.export }}</button>
+</form>
+{% else %}
+<p>{{ t.empty }}</p>
+{% endif %}
 {% if previous_page or next_page %}
 <form method="post">
   {% csrf_token %}
