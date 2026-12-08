@@ -188,7 +188,11 @@ def list_chat_permissions(owner_id, connection_id):
         state = _effective(key, active)
         results.append({
             "provider": key.provider, "label": key.label,
-            "read": state["read"], "edit": state["edit"], "write_state": state["write_state"],
+            "read": state["read"],
+            "write_capabilities": state["write_capabilities"],
+            "write_state": state["write_state"],
+            "consent_state": state["consent_state"],
+            "edit": state["edit"],
         })
     return results
 
@@ -196,10 +200,20 @@ def list_chat_permissions(owner_id, connection_id):
 def _effective(key, consent):
     verified = key.capabilities.get("writes", [])
     permitted = [action for action in verified if consent and action in consent.actions]
+    if not verified:
+        consent_state = "not_applicable"
+    elif not consent:
+        consent_state = "not_granted"
+    elif consent.actions:
+        consent_state = "granted"
+    else:
+        consent_state = "revoked"
     return {
         "key_revision": key.revision,
         "consent_revision": consent.revision if consent else 0,
         "read": key.capabilities.get("reads", []),
+        "write_capabilities": verified,
+        "consent_state": consent_state,
         "edit": permitted,
         "write_state": key.capabilities.get("write_state", "unknown"),
     }
