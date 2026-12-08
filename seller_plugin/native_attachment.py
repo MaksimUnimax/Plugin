@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 from zipfile import BadZipFile, ZipFile
 
 from . import workspace
+from .workspace_contract import MAX_NATIVE_ATTACHMENTS
 
 _PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
 _PNG_END = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
@@ -26,6 +27,7 @@ _ATTACHMENT_TYPES = {
     _DOCX_MIME: (".docx", "attachment_not_docx"),
 }
 _LOG = logging.getLogger(__name__)
+_DOWNLOAD_SECONDS = 10
 _OPENAI_BLOB_HOSTS = frozenset(
     f"oaisdmntpr{region}.blob.core.windows.net"
     for region in (
@@ -164,11 +166,13 @@ def _read_original(response, deadline, mime_type, bad_format):
     return bytes(content)
 
 
-def _download_attachment(url, receipt, mime_type, bad_format):
-    deadline = monotonic() + 10
+def _download_attachment(url, receipt, mime_type, bad_format, deadline):
     for hop in range(2):
         host, path, origin = _download_target(url, receipt, hop)
-        connection = _AttachmentConnection(host, timeout=max(0.1, deadline - monotonic()))
+        time_left = deadline - monotonic()
+        if time_left <= 0:
+            raise workspace.WorkspaceProblem("attachment_download_failed", 502)
+        connection = _AttachmentConnection(host, timeout=time_left)
         try:
             connection.request("GET", path, headers={
                 "Accept": f"{mime_type}, {_BINARY_MIME}", "Accept-Encoding": "identity",
@@ -207,7 +211,7 @@ def _attachment_type(name, offered_type):
     raise workspace.WorkspaceProblem("attachment_type_unsupported", 422)
 
 
-def read_attachment(attachment, mime_type, receipt=""):
+def read_attachment(attachment, mime_type, receipt="", *, deadline=None):
     if not re.fullmatch(r"[0-9a-f]{32}", receipt):
         receipt = "-"
     if not isinstance(attachment, dict) or not {"download_url", "file_id"} <= attachment.keys():
@@ -229,5 +233,14 @@ def read_attachment(attachment, mime_type, receipt=""):
     if not isinstance(name, str) or not name.lower().endswith(extension):
         raise workspace.WorkspaceProblem(bad_format, 422)
     name = workspace._name(name)
-    content = _download_attachment(attachment["download_url"], receipt, mime_type, bad_format)
+    if deadline is None:
+        deadline = monotonic() + _DOWNLOAD_SECONDS
+    content = _download_attachment(attachment["download_url"], receipt, mime_type, bad_format, deadline)
     return name, content, mime_type
+
+
+def read_attachment_batch(attachments, receipt):
+    if not isinstance(attachments, list) or not 2 <= len(attachments) <= MAX_NATIVE_ATTACHMENTS:
+        raise workspace.WorkspaceProblem("attachment_batch_size", 422)
+    deadline = monotonic() + _DOWNLOAD_SECONDS
+    return [read_attachment(item, None, receipt, deadline=deadline) for item in attachments]

@@ -266,19 +266,26 @@ def stage_files(request):
         if not isinstance(body, dict):
             raise _bad()
         action = body.get("action")
-        attachment_actions = {"import_png": "image/png", "import_pdf": "application/pdf", "import_attachment": None}
+        attachment_actions = {
+            "import_png": "image/png", "import_pdf": "application/pdf",
+            "import_attachment": None, "import_attachment_batch": None,
+        }
         if not isinstance(action, str) or action not in attachment_actions:
             return JsonResponse(_dispatch(owner, action, body))
         identity_id = request._stage_identity_id
-        name, content, mime_type = native_attachment.read_attachment(
-            body.get("file"), attachment_actions[action], request.headers.get("X-Plugin-Request-ID", ""),
-        )
+        receipt = request.headers.get("X-Plugin-Request-ID", "")
+        batch = action == "import_attachment_batch"
+        if batch:
+            attachments = native_attachment.read_attachment_batch(body.get("files"), receipt)
+        else:
+            attachments = [native_attachment.read_attachment(body.get("file"), attachment_actions[action], receipt)]
         with transaction.atomic():
             if authenticate_stage(request) != owner or request._stage_identity_id != identity_id:
                 raise permissions.AccessDenied("stage_link_required", 403)
-            row, created = store.create_file(owner, name, content)
-            return JsonResponse({"file": store.metadata(row), "mime_type": mime_type,
-                                 "created": created, "quota": store.quota(owner)})
+            saved, quota = store.create_attachments(owner, attachments)
+        if batch:
+            return JsonResponse({"files": saved, "quota": quota})
+        return JsonResponse({**saved[0], "quota": quota})
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
     except store.WorkspaceProblem as error:

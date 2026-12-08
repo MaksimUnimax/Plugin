@@ -137,6 +137,16 @@ def create_file(owner_id, name, data):
 
 
 @transaction.atomic
+def create_attachments(owner_id, attachments):
+    """Persist the validated originals together, including their quota charges."""
+    saved = []
+    for name, content, mime_type in attachments:
+        row, created = create_file(owner_id, name, content)
+        saved.append({"file": metadata(row), "mime_type": mime_type, "created": created})
+    return saved, quota(owner_id)
+
+
+@transaction.atomic
 def update_file(owner_id, file_id, revision, data):
     attributes = _updated_content(data)
     lock_owner(owner_id)

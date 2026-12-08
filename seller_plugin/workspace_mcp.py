@@ -9,6 +9,8 @@ from mcp.types import ToolAnnotations
 from pydantic import ConfigDict, Field
 from typing_extensions import NotRequired, TypedDict
 
+from .workspace_contract import MAX_NATIVE_ATTACHMENTS
+
 
 class ChatGPTFile(TypedDict):
     __pydantic_config__ = ConfigDict(extra="forbid", hide_input_in_errors=True)
@@ -38,6 +40,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         "changed_file": "File revision changed. Read the current revision.",
         "name_taken": "This workspace already has a file with that name.",
         "bad_name": "Use a filename without a directory or control characters.",
+        "attachment_batch_size": f"Attach between 2 and {MAX_NATIVE_ATTACHMENTS} files.",
         "attachment_not_png": "Attach the original PNG file.",
         "attachment_not_pdf": "Attach the original PDF file.",
         "attachment_not_xlsx": "Attach the original Excel workbook in XLSX format.",
@@ -136,6 +139,20 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         file ID, MIME type, size, SHA-256 and request receipt.
         """
         return await request("import_attachment", file=file)
+
+    @mcp.tool(
+        annotations=native_write, meta={"openai/fileParams": ["files"]}, structured_output=True,
+    )
+    async def save_attached_files(
+        files: list[ChatGPTFile] = Field(min_length=2, max_length=MAX_NATIVE_ATTACHMENTS),
+    ) -> dict[str, Any]:
+        """Save several attachments from this ChatGPT message as one operation.
+
+        Pass all attachments in the native files parameter. Return file IDs,
+        MIME types, sizes, SHA-256 hashes and one receipt for the group.
+        If any attachment fails validation, the group is not saved.
+        """
+        return await request("import_attachment_batch", files=files)
 
     @mcp.tool(annotations=write, structured_output=True)
     async def create_workspace_file(
