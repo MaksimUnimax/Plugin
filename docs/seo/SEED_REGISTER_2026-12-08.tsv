@@ -1,0 +1,124 @@
+seed_id	family	phrase	numPhrases	status
+SR-001	AI	ии для маркетплейсов	2000	NOT_RUN
+SR-002	AI	нейросеть для маркетплейсов	2000	NOT_RUN
+SR-003	AI	ии агенты для маркетплейсов	2000	NOT_RUN
+SR-004	AI	ии помощник селлера	2000	NOT_RUN
+SR-005	AI	ии сотрудник маркетплейсов	2000	NOT_RUN
+SR-006	AI	ии менеджер маркетплейсов	2000	NOT_RUN
+SR-007	AI	нейросети для продавцов	2000	NOT_RUN
+SR-008	AI	ии для озон	2000	NOT_RUN
+SR-009	AI	ии для wildberries	2000	NOT_RUN
+SR-010	AI	ии для вайлдберриз	2000	NOT_RUN
+SR-011	MCP	chatgpt для маркетплейсов	2000	NOT_RUN
+SR-012	MCP	chatgpt для ozon	2000	NOT_RUN
+SR-013	MCP	chatgpt для wildberries	2000	NOT_RUN
+SR-014	MCP	подключить chatgpt к маркетплейсу	2000	NOT_RUN
+SR-015	MCP	mcp для маркетплейсов	2000	NOT_RUN
+SR-016	MCP	mcp ozon	2000	NOT_RUN
+SR-017	MCP	mcp wildberries	2000	NOT_RUN
+SR-018	MCP	плагин chatgpt для маркетплейсов	2000	NOT_RUN
+SR-019	MCP	chatgpt api ozon	2000	NOT_RUN
+SR-020	MCP	chatgpt api wildberries	2000	NOT_RUN
+SR-021	CONTENT	создание карточек товаров маркетплейсов	2000	NOT_RUN
+SR-022	CONTENT	карточки маркетплейсов нейросеть	2000	NOT_RUN
+SR-023	CONTENT	фото для маркетплейсов	2000	NOT_RUN
+SR-024	CONTENT	генератор фото товаров	2000	NOT_RUN
+SR-025	CONTENT	нейросеть для фото товаров	2000	NOT_RUN
+SR-026	CONTENT	инфографика для маркетплейсов	2000	NOT_RUN
+SR-027	CONTENT	инфографика wildberries	2000	NOT_RUN
+SR-028	CONTENT	инфографика ozon	2000	NOT_RUN
+SR-029	CONTENT	нейросеть для инфографики маркетплейсов	2000	NOT_RUN
+SR-030	CONTENT	описание товара нейросеть	2000	NOT_RUN
+SR-031	CONTENT	seo карточек маркетплейсов	2000	NOT_RUN
+SR-032	CONTENT	создание карточек wildberries	2000	NOT_RUN
+SR-033	CONTENT	создание карточек ozon	2000	NOT_RUN
+SR-034	FINANCE	бухгалтерия для маркетплейсов	2000	NOT_RUN
+SR-035	FINANCE	бухгалтерский учет маркетплейсов	2000	NOT_RUN
+SR-036	FINANCE	налоги маркетплейсов	2000	NOT_RUN
+SR-037	FINANCE	налоги селлеров	2000	NOT_RUN
+SR-038	FINANCE	учет маркетплейсов	2000	NOT_RUN
+SR-039	FINANCE	финансовая аналитика маркетплейсов	2000	NOT_RUN
+SR-040	FINANCE	управленческий учет маркетплейсов	2000	NOT_RUN
+SR-041	FINANCE	расчет прибыли маркетплейсов	2000	NOT_RUN
+SR-042	FINANCE	юнит экономика маркетплейсов	2000	NOT_RUN
+SR-043	FINANCE	себестоимость товара маркетплейс	2000	NOT_RUN
+SR-044	FINANCE	калькулятор прибыли wildberries	2000	NOT_RUN
+SR-045	FINANCE	калькулятор прибыли ozon	2000	NOT_RUN
+SR-046	FINANCE	финансовый отчет wildberries	2000	NOT_RUN
+SR-047	FINANCE	финансовый отчет ozon	2000	NOT_RUN
+SR-048	FINANCE	сверка отчетов маркетплейсов	2000	NOT_RUN
+SR-049	FINANCE	учет расходов маркетплейсов	2000	NOT_RUN
+SR-050	ANALYTICS	аналитика маркетплейсов	2000	NOT_RUN
+SR-051	ANALYTICS	сервис аналитики маркетплейсов	2000	NOT_RUN
+SR-052	ANALYTICS	внутренняя аналитика маркетплейсов	2000	NOT_RUN
+SR-053	ANALYTICS	аналитика продаж маркетплейсов	2000	NOT_RUN
+SR-054	ANALYTICS	аналитика wildberries	2000	NOT_RUN
+SR-055	ANALYTICS	аналитика ozon	2000	NOT_RUN
+SR-056	ANALYTICS	отчеты для селлеров	2000	NOT_RUN
+SR-057	ANALYTICS	аналитика маркетплейсов бесплатно	2000	NOT_RUN
+SR-058	ANALYTICS	анализ продаж wildberries	2000	NOT_RUN
+SR-059	ANALYTICS	анализ продаж ozon	2000	NOT_RUN
+SR-060	ADS	реклама на маркетплейсах	2000	NOT_RUN
+SR-061	ADS	управление рекламой wildberries	2000	NOT_RUN
+SR-062	ADS	управление рекламой ozon	2000	NOT_RUN
+SR-063	ADS	биддер wildberries	2000	NOT_RUN
+SR-064	ADS	биддер ozon	2000	NOT_RUN
+SR-065	ADS	автобиддер маркетплейсов	2000	NOT_RUN
+SR-066	ADS	оптимизация рекламы маркетплейсов	2000	NOT_RUN
+SR-067	ADS	анализ рекламы wildberries	2000	NOT_RUN
+SR-068	ADS	анализ рекламы ozon	2000	NOT_RUN
+SR-069	ADS	дрр wildberries	2000	NOT_RUN
+SR-070	ADS	дрр ozon	2000	NOT_RUN
+SR-071	PRICE	репрайсер маркетплейсов	2000	NOT_RUN
+SR-072	PRICE	репрайсер wildberries	2000	NOT_RUN
+SR-073	PRICE	репрайсер ozon	2000	NOT_RUN
+SR-074	PRICE	управление ценами маркетплейсов	2000	NOT_RUN
+SR-075	PRICE	автоматизация цен маркетплейсов	2000	NOT_RUN
+SR-076	STOCK	управление остатками маркетплейсов	2000	NOT_RUN
+SR-077	STOCK	анализ остатков wildberries	2000	NOT_RUN
+SR-078	STOCK	анализ остатков ozon	2000	NOT_RUN
+SR-079	STOCK	планирование поставок wildberries	2000	NOT_RUN
+SR-080	STOCK	планирование поставок ozon	2000	NOT_RUN
+SR-081	STOCK	расчет поставки маркетплейсов	2000	NOT_RUN
+SR-082	STOCK	прогнозирование продаж маркетплейсов	2000	NOT_RUN
+SR-083	REVIEWS	ответы на отзывы маркетплейсов	2000	NOT_RUN
+SR-084	REVIEWS	нейросеть для ответов на отзывы	2000	NOT_RUN
+SR-085	REVIEWS	автоответы wildberries	2000	NOT_RUN
+SR-086	REVIEWS	автоответы ozon	2000	NOT_RUN
+SR-087	AUTO	автоматизация маркетплейсов	2000	NOT_RUN
+SR-088	AUTO	автоматизация работы селлера	2000	NOT_RUN
+SR-089	AUTO	автоматизация ozon	2000	NOT_RUN
+SR-090	AUTO	автоматизация wildberries	2000	NOT_RUN
+SR-091	AUTO	скрипты для маркетплейсов	2000	NOT_RUN
+SR-092	AUTO	api wildberries	2000	NOT_RUN
+SR-093	AUTO	api ozon	2000	NOT_RUN
+SR-094	AUTO	автоматизация отчетов маркетплейсов	2000	NOT_RUN
+SR-095	MARKET	анализ конкурентов маркетплейсов	2000	NOT_RUN
+SR-096	MARKET	анализ конкурентов wildberries	2000	NOT_RUN
+SR-097	MARKET	анализ конкурентов ozon	2000	NOT_RUN
+SR-098	MARKET	анализ ниш маркетплейсов	2000	NOT_RUN
+SR-099	MARKET	подбор товаров для маркетплейсов	2000	NOT_RUN
+SR-100	MARKET	поиск ниш wildberries	2000	NOT_RUN
+SR-101	MARKET	поиск ниш ozon	2000	NOT_RUN
+SR-102	MANAGER	услуги менеджера маркетплейсов	2000	NOT_RUN
+SR-103	MANAGER	нанять менеджера маркетплейсов	2000	NOT_RUN
+SR-104	MANAGER	менеджер wildberries услуги	2000	NOT_RUN
+SR-105	MANAGER	менеджер ozon услуги	2000	NOT_RUN
+SR-106	MANAGER	ведение кабинета маркетплейсов	2000	NOT_RUN
+SR-107	MANAGER	бухгалтер для селлера	2000	NOT_RUN
+SR-108	MANAGER	дизайнер карточек маркетплейсов	2000	NOT_RUN
+SR-109	MANAGER	специалист по рекламе маркетплейсов	2000	NOT_RUN
+SR-110	GUIDE	как работать с маркетплейсами	2000	NOT_RUN
+SR-111	GUIDE	как анализировать продажи маркетплейсов	2000	NOT_RUN
+SR-112	GUIDE	как создать карточку wildberries	2000	NOT_RUN
+SR-113	GUIDE	как создать карточку ozon	2000	NOT_RUN
+SR-114	GUIDE	как вести учет маркетплейсов	2000	NOT_RUN
+SR-115	GUIDE	как рассчитать прибыль на маркетплейсе	2000	NOT_RUN
+SR-116	GUIDE	как настроить рекламу wildberries	2000	NOT_RUN
+SR-117	GUIDE	как настроить рекламу ozon	2000	NOT_RUN
+SR-118	COMPARE	лучшие сервисы аналитики маркетплейсов	2000	NOT_RUN
+SR-119	COMPARE	сервисы автоматизации маркетплейсов	2000	NOT_RUN
+SR-120	COMPARE	сервисы для селлеров	2000	NOT_RUN
+SR-121	COMPARE	какой ии для маркетплейсов	2000	NOT_RUN
+SR-122	COMPARE	сравнение сервисов аналитики маркетплейсов	2000	NOT_RUN
+SR-123	COMPARE	нейросеть помощь для маркетплейсов	2000	NOT_RUN
