@@ -22,6 +22,7 @@ urlpatterns = [
     path("keys/<uuid:key_id>/replace/", views.update_key, {"mutation": "replace"}, name="replace"),
     path("keys/<uuid:key_id>/chat/<uuid:connection_id>/consent/", views.consent, name="consent"),
     path("chat/access/", views.chat_access_overview),
+    path("chat/calculations/", sandbox.chat_calculation),
     path("chat/keys/<uuid:key_id>/access/", views.chat_access),
     path("chat/keys/<uuid:key_id>/write-check/", views.chat_write_check),
 ]

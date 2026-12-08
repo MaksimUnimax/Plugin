@@ -6,11 +6,14 @@ import socket
 from django import forms
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import translation
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods, require_POST
 
+from . import permissions
 from .accounts import consume_request_budget, language_for
 
 
@@ -85,7 +88,15 @@ def sandbox(request):
         if request.method == "POST":
             with translation.override(lang):
                 if form.is_valid():
-                    problem, result, status = _submit(request, address, form.cleaned_data)
+                    values = form.cleaned_data
+                    try:
+                        data = json.loads(values["data"])
+                    except (ValueError, RecursionError):
+                        problem, status = "bad_input", 422
+                    else:
+                        problem, output, status = run_calculation(request.user.pk, values["source"], data)
+                        if output is not None:
+                            result = json.dumps(output, ensure_ascii=False, indent=2)
                 else:
                     status = 422
     else:
@@ -98,19 +109,43 @@ def sandbox(request):
     }, status=status)
 
 
-def _submit(request, address, values):
-    if not consume_request_budget("sandbox", request.user.pk, 30, 60):
-        return "limit", None, 429
+@csrf_exempt  # The calculation API accepts only a dedicated ChatConnection bearer.
+@never_cache
+@require_POST
+def chat_calculation(request):
     try:
-        data = json.loads(values["data"])
-        if not isinstance(data, dict):
-            return "bad_input", None, 422
-        source = values["source"]
+        connection = permissions.authenticate_chat(request.headers.get("Authorization", ""))
+    except permissions.AccessDenied as error:
+        return JsonResponse({"error": error.code}, status=error.http_status)
+    try:
+        if request.content_type != "application/json":
+            raise ValueError
+        payload = request.body
+        if len(payload) > MAX_REQUEST_BYTES:
+            return JsonResponse({"error": "too_large"}, status=422)
+        values = json.loads(payload)
+        if not isinstance(values, dict) or values.keys() != {"source", "data"}:
+            raise ValueError
+    except (ValueError, RecursionError):
+        return JsonResponse({"error": "invalid_request"}, status=400)
+    problem, result, status = run_calculation(connection.owner_id, values["source"], values["data"])
+    return JsonResponse({"error": problem} if problem else {"result": result}, status=status)
+
+
+def run_calculation(owner_id, source, data):
+    address = settings.SANDBOX_SOCKET
+    if not address:
+        return "unavailable", None, 503
+    if not consume_request_budget("sandbox", owner_id, 30, 60):
+        return "limit", None, 429
+    if not isinstance(source, str) or not source or not isinstance(data, dict):
+        return "bad_input", None, 422
+    try:
         envelope = json.dumps({"source": source, "input": data}, ensure_ascii=False, allow_nan=False).encode()
+        if len(source.encode()) > MAX_SOURCE_BYTES or len(envelope) > MAX_REQUEST_BYTES:
+            return "too_large", None, 422
     except (ValueError, RecursionError):
         return "bad_input", None, 422
-    if len(source.encode()) > MAX_SOURCE_BYTES or len(envelope) > MAX_REQUEST_BYTES:
-        return "too_large", None, 422
     try:
         reply = calculate(address, envelope)
     except (OSError, ValueError):
@@ -120,4 +155,4 @@ def _submit(request, address, values):
         if error not in {"step_limit", "output_limit", "result_object_required"}:
             error = "rejected"
         return error, None, 422
-    return None, json.dumps(reply["result"], ensure_ascii=False, indent=2), 200
+    return None, reply["result"], 200
