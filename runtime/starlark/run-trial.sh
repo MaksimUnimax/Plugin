@@ -19,6 +19,7 @@ exec systemd-run --quiet --wait --pipe --collect \
     --property=PrivateDevices=yes \
     --property="RootDirectory=$jail" \
     --property=ProtectSystem=strict \
+    --property=InaccessiblePaths=+/proc \
     --property=WorkingDirectory=/ \
     --property=ProtectHome=yes \
     --property=RestrictNamespaces=yes \

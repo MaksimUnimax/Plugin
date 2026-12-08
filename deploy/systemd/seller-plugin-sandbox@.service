@@ -12,6 +12,7 @@ PrivateNetwork=yes
 PrivateDevices=yes
 RootDirectory=/opt/seller-plugin/sandbox-root
 ProtectSystem=strict
+InaccessiblePaths=+/proc
 WorkingDirectory=/
 ProtectHome=yes
 RestrictNamespaces=yes
