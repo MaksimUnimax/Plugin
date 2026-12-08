@@ -25,6 +25,8 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
     endpoint = f"http://127.0.0.1:{cabinet_port}/internal/stage/workspace/"
     write = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False,
                             openWorldHint=False)
+    native_write = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True,
+                                   openWorldHint=True)
     delete = ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False,
                              openWorldHint=False)
     errors = {
@@ -37,8 +39,9 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         "name_taken": "This workspace already has a file with that name.",
         "bad_name": "Use a filename without a directory or control characters.",
         "attachment_not_png": "Attach the original PNG file.",
+        "attachment_not_pdf": "Attach the original PDF file.",
         "attachment_source_not_allowed": "The attachment source is not enabled for this tool.",
-        "attachment_link_unavailable": "Attach the PNG again to obtain a fresh link.",
+        "attachment_link_unavailable": "Attach the original file again to obtain a fresh link.",
         "attachment_download_failed": "The original attachment could not be downloaded.",
         "no_previous": "No previous copy is available.",
         "invalid_request": "Invalid workspace request.",
@@ -59,7 +62,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
                 code = body.get("error")
                 if isinstance(code, str) and code in errors:
                     LOG.info("request_id=%s workspace=%s outcome=%s", REQUEST_ID.get(), action, code)
-                    suffix = f" Request ID {receipt}." if action == "import_png" else ""
+                    suffix = f" Request ID {receipt}." if action in ("import_png", "import_pdf") else ""
                     raise ToolError(errors[code] + suffix)
             response.raise_for_status()
             if not isinstance(body, dict):
@@ -97,8 +100,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         return await request("read", file_id=str(file_id), offset=offset, size=size)
 
     @mcp.tool(
-        annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True,
-                                    openWorldHint=True),
+        annotations=native_write,
         meta={"openai/fileParams": ["file"]},
         structured_output=True,
     )
@@ -109,6 +111,17 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         file ID, SHA-256, size and receipt. Use the workspace to read it back.
         """
         return await request("import_png", file=file)
+
+    @mcp.tool(
+        annotations=native_write, meta={"openai/fileParams": ["file"]}, structured_output=True,
+    )
+    async def save_attached_pdf(file: ChatGPTFile) -> dict[str, Any]:
+        """Save the original bytes of a PDF attached to this ChatGPT message.
+
+        Pass the attachment via the native file parameter. Return the saved
+        file ID, SHA-256, size and receipt. Use the workspace to read it back.
+        """
+        return await request("import_pdf", file=file)
 
     @mcp.tool(annotations=write, structured_output=True)
     async def create_workspace_file(

@@ -1,4 +1,4 @@
-"""Import one original PNG through the authenticated ChatGPT file input."""
+"""Import original attachments through the authenticated ChatGPT file input."""
 
 from hashlib import sha256
 from http.client import HTTPSConnection, HTTPException
@@ -13,7 +13,11 @@ from . import workspace
 
 _PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
 _PNG_END = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
-_PNG_TYPES = {"image/png", "application/octet-stream"}
+_BINARY_MIME = "application/octet-stream"
+_ATTACHMENT_TYPES = {
+    "image/png": (".png", "attachment_not_png"),
+    "application/pdf": (".pdf", "attachment_not_pdf"),
+}
 _LOG = logging.getLogger(__name__)
 _OPENAI_BLOB_HOSTS = frozenset(
     f"oaisdmntpr{region}.blob.core.windows.net"
@@ -97,10 +101,19 @@ def _download_target(url, receipt, hop):
     return host, path + ("?" + parsed.query if parsed.query else ""), origin
 
 
-def _read_png(response, deadline):
-    mime_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
-    if mime_type not in _PNG_TYPES:
-        raise workspace.WorkspaceProblem("attachment_not_png", 422)
+def _matches_format(content, mime_type):
+    if mime_type == "application/pdf":
+        return (
+            re.match(rb"%PDF-[12]\.[0-9](?:\r\n|[\r\n])", content) is not None
+            and content.rstrip(b" \t\r\n\f").endswith(b"%%EOF")
+        )
+    return len(content) >= 45 and content.startswith(_PNG_START) and content.endswith(_PNG_END)
+
+
+def _read_original(response, deadline, mime_type, bad_format):
+    offered_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
+    if offered_type not in (mime_type, _BINARY_MIME):
+        raise workspace.WorkspaceProblem(bad_format, 422)
     if response.getheader("Content-Encoding", "identity").lower() != "identity":
         raise workspace.WorkspaceProblem("attachment_download_failed", 502)
     declared = response.getheader("Content-Length")
@@ -120,23 +133,23 @@ def _read_png(response, deadline):
         raise workspace.WorkspaceProblem("attachment_download_failed", 502)
     if declared is not None and len(content) != int(declared):
         raise workspace.WorkspaceProblem("attachment_download_failed", 502)
-    if len(content) < 45 or not content.startswith(_PNG_START) or not content.endswith(_PNG_END):
-        raise workspace.WorkspaceProblem("attachment_not_png", 422)
+    if not _matches_format(content, mime_type):
+        raise workspace.WorkspaceProblem(bad_format, 422)
     return bytes(content)
 
 
-def _download_png(url, receipt):
+def _download_attachment(url, receipt, mime_type, bad_format):
     deadline = monotonic() + 10
     for hop in range(2):
         host, path, origin = _download_target(url, receipt, hop)
         connection = _AttachmentConnection(host, timeout=max(0.1, deadline - monotonic()))
         try:
             connection.request("GET", path, headers={
-                "Accept": "image/png, application/octet-stream", "Accept-Encoding": "identity",
+                "Accept": f"{mime_type}, {_BINARY_MIME}", "Accept-Encoding": "identity",
             })
             with connection.getresponse() as response:
                 if response.status == 200:
-                    data = _read_png(response, deadline)
+                    data = _read_original(response, deadline, mime_type, bad_format)
                     _LOG.info("request_id=%s attachment_hop=%d source=%s bytes=%d",
                               receipt, hop, origin, len(data))
                     return data
@@ -158,7 +171,8 @@ def _download_png(url, receipt):
             connection.close()
 
 
-def read_png_attachment(attachment, receipt=""):
+def read_attachment(attachment, mime_type, receipt=""):
+    extension, bad_format = _ATTACHMENT_TYPES[mime_type]
     if not re.fullmatch(r"[0-9a-f]{32}", receipt):
         receipt = "-"
     if not isinstance(attachment, dict) or not {"download_url", "file_id"} <= attachment.keys():
@@ -167,12 +181,14 @@ def read_png_attachment(attachment, receipt=""):
     if (not isinstance(file_id, str) or not 1 <= len(file_id) <= 255
             or not file_id.isascii() or not file_id.isprintable()):
         raise workspace.WorkspaceProblem("invalid_request", 422)
-    mime_type = attachment.get("mime_type")
-    if mime_type is not None and (not isinstance(mime_type, str) or mime_type.lower() not in _PNG_TYPES):
-        raise workspace.WorkspaceProblem("attachment_not_png", 422)
+    offered_type = attachment.get("mime_type")
+    if offered_type is not None and (
+        not isinstance(offered_type, str) or offered_type.lower() not in (mime_type, _BINARY_MIME)
+    ):
+        raise workspace.WorkspaceProblem(bad_format, 422)
     name = attachment.get("file_name")
     if name is None:
-        name = "attachment-" + sha256(file_id.encode()).hexdigest()[:12] + ".png"
-    if not isinstance(name, str) or not name.lower().endswith(".png"):
-        raise workspace.WorkspaceProblem("attachment_not_png", 422)
-    return workspace._name(name), _download_png(attachment["download_url"], receipt)
+        name = "attachment-" + sha256(file_id.encode()).hexdigest()[:12] + extension
+    if not isinstance(name, str) or not name.lower().endswith(extension):
+        raise workspace.WorkspaceProblem(bad_format, 422)
+    return workspace._name(name), _download_attachment(attachment["download_url"], receipt, mime_type, bad_format)

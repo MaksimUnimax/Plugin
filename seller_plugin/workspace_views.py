@@ -266,17 +266,18 @@ def stage_files(request):
         if not isinstance(body, dict):
             raise _bad()
         action = body.get("action")
-        if action != "import_png":
+        if action not in ("import_png", "import_pdf"):
             return JsonResponse(_dispatch(owner, action, body))
         identity_id = request._stage_identity_id
-        name, content = native_attachment.read_png_attachment(
-            body.get("file"), request.headers.get("X-Plugin-Request-ID", ""),
+        mime_type = "application/pdf" if action == "import_pdf" else "image/png"
+        name, content = native_attachment.read_attachment(
+            body.get("file"), mime_type, request.headers.get("X-Plugin-Request-ID", ""),
         )
         with transaction.atomic():
             if authenticate_stage(request) != owner or request._stage_identity_id != identity_id:
                 raise permissions.AccessDenied("stage_link_required", 403)
             row, created = store.create_file(owner, name, content)
-            return JsonResponse({"file": store.metadata(row), "mime_type": "image/png",
+            return JsonResponse({"file": store.metadata(row), "mime_type": mime_type,
                                  "created": created, "quota": store.quota(owner)})
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
