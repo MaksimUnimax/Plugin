@@ -19,6 +19,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "seller_plugin.workspace_views.limit_multipart",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -66,6 +67,11 @@ CUSTOMER_SIGNUP_ENABLED = os.environ.get("PLUGIN_CUSTOMER_SIGNUP_ENABLED") == "1
 PUBLIC_ORIGIN = os.environ.get("PLUGIN_PUBLIC_ORIGIN", "").rstrip("/")
 DEFAULT_FROM_EMAIL = os.environ.get("PLUGIN_FROM_EMAIL", "no-reply@plugin.invalid")
 SANDBOX_SOCKET = os.environ.get("PLUGIN_SANDBOX_SOCKET", "")
+WORKSPACE_DEFAULT_BYTES = int(os.environ.get("PLUGIN_WORKSPACE_DEFAULT_BYTES", "200000000"))
+if not 0 <= WORKSPACE_DEFAULT_BYTES <= 2**63 - 1:
+    raise ValueError("Workspace quota is outside the supported byte range")
+FILE_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FILES = 2
 STAGE_LINK_ENABLED = LOCAL_STAGE and os.environ.get("PLUGIN_STAGE_LINK_ENABLED") == "1"
 if STAGE_LINK_ENABLED:
     STAGE_OIDC_ISSUER = os.environ["PLUGIN_STAGE_OIDC_ISSUER"].rstrip("/")

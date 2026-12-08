@@ -22,6 +22,8 @@ from .models import StageIdentity
 WORDS = {
     "ru": {
         "title": "Песочница", "back": "Личный кабинет", "source": "Код Starlark", "data": "Данные JSON",
+        "source_file": "Файл Starlark", "data_file": "Файл JSON",
+        "file_priority": "Если выбран файл, расчёт использует его вместо соответствующего текстового поля.",
         "run": "Выполнить расчёт", "result": "Результат",
         "instructions": "Входные данные доступны как data. Сохраните результат в result как объект JSON.",
         "bad_input": "Введите объект JSON.", "too_large": "Код или данные превышают допустимый размер.",
@@ -32,6 +34,8 @@ WORDS = {
     },
     "kk": {
         "title": "Оқшауланған орта", "back": "Жеке кабинет", "source": "Starlark коды", "data": "JSON деректері",
+        "source_file": "Starlark файлы", "data_file": "JSON файлы",
+        "file_priority": "Файл таңдалса, есеп тиісті мәтін өрісінің орнына сол файлды пайдаланады.",
         "run": "Есептеуді орындау", "result": "Нәтиже",
         "instructions": "Кіріс деректері data ішінде. Нәтижені JSON нысаны түрінде result ішіне сақтаңыз.",
         "bad_input": "JSON нысанын енгізіңіз.", "too_large": "Код немесе деректер рұқсат етілген өлшемнен асты.",
@@ -47,8 +51,20 @@ MAX_REPLY_BYTES = 17 * 1024
 
 
 class CalculationForm(forms.Form):
-    source = forms.CharField(max_length=MAX_SOURCE_BYTES, strip=False, widget=forms.Textarea(attrs={"rows": 9}))
-    data = forms.CharField(max_length=MAX_REQUEST_BYTES, widget=forms.Textarea(attrs={"rows": 5}))
+    source = forms.CharField(required=False, max_length=MAX_SOURCE_BYTES, strip=False,
+                             widget=forms.Textarea(attrs={"rows": 9}))
+    source_file = forms.FileField(required=False)
+    data = forms.CharField(required=False, max_length=MAX_REQUEST_BYTES,
+                           widget=forms.Textarea(attrs={"rows": 5}))
+    data_file = forms.FileField(required=False)
+
+    def read_input(self, field, byte_limit):
+        upload = self.cleaned_data[field + "_file"]
+        if upload is None:
+            return self.cleaned_data[field]
+        if upload.size > byte_limit:
+            raise OverflowError
+        return upload.read().decode("utf-8-sig")
 
 
 def calculate(address, envelope):
@@ -83,6 +99,7 @@ def sandbox(request):
     if address:
         form = CalculationForm(
             request.POST if request.method == "POST" else None,
+            request.FILES if request.method == "POST" else None,
             initial={"source": 'result = {"total": data["a"] + data["b"]}', "data": '{"a": 8, "b": 5}'},
         )
         for field in form.fields:
@@ -90,13 +107,15 @@ def sandbox(request):
         if request.method == "POST":
             with translation.override(lang):
                 if form.is_valid():
-                    values = form.cleaned_data
                     try:
-                        data = json.loads(values["data"])
+                        source = form.read_input("source", MAX_SOURCE_BYTES)
+                        data = json.loads(form.read_input("data", MAX_REQUEST_BYTES))
+                    except OverflowError:
+                        problem, status = "too_large", 422
                     except (ValueError, RecursionError):
                         problem, status = "bad_input", 422
                     else:
-                        problem, output, status = run_calculation(request.user.pk, values["source"], data)
+                        problem, output, status = run_calculation(request.user.pk, source, data)
                         if output is not None:
                             result = json.dumps(output, ensure_ascii=False, indent=2)
                 else:

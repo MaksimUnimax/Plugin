@@ -81,6 +81,31 @@ class StageIdentity(models.Model):
         ]
 
 
+class WorkspaceQuota(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    limit_bytes = models.PositiveBigIntegerField()
+
+
+class WorkspaceFile(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    name = models.CharField(max_length=255)
+    content = models.BinaryField()
+    size = models.PositiveBigIntegerField()
+    digest = models.CharField(max_length=64)
+    text_indexed = models.BooleanField(default=False)
+    previous_content = models.BinaryField(null=True)
+    previous_size = models.PositiveBigIntegerField(default=0)
+    previous_digest = models.CharField(max_length=64, blank=True)
+    revision = models.PositiveIntegerField(default=1)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("owner", "name"), name="unique_workspace_filename"),
+        ]
+
+
 class PersonalScript(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

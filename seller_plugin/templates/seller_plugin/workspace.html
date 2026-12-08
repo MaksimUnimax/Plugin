@@ -1,0 +1,39 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<p><a href="{% url 'cabinet' %}">{{ t.back }}</a></p>
+<h1>{{ t.title }}</h1>
+<p>{{ t.quota }} <strong>{{ quota.used_bytes }} {{ t.of }} {{ quota.limit_bytes }}</strong> · {{ t.available }} {{ quota.remaining_bytes }}</p>
+{% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <label for="workspace-upload">{{ t.choose }}</label>
+  <input type="file" id="workspace-upload" name="file" required>
+  <label for="workspace-name">{{ t.name }}</label>
+  <input type="text" id="workspace-name" name="name" maxlength="255" placeholder="{{ t.name }}">
+  <button type="submit">{{ t.upload }}</button>
+  <small>{{ t.max_size }}</small>
+</form>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="search">
+  <label for="workspace-query">{{ t.search }}</label>
+  <input id="workspace-query" name="q" maxlength="120" value="{{ query }}">
+  <button type="submit">{{ t.search }}</button>
+</form>
+<ul>
+  {% for file in files %}
+  <li><a href="{% url 'workspace_detail' file.pk %}">{{ file.name }}</a> · {{ t.size }} {{ file.size }}</li>
+  {% empty %}
+  <li>{{ t.empty }}</li>
+  {% endfor %}
+</ul>
+{% if previous_page or next_page %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="search">
+  <input type="hidden" name="q" value="{{ query }}">
+  {% if previous_page %}<button name="page" value="{{ previous_page }}">{{ t.previous }}</button>{% endif %}
+  {% if next_page %}<button name="page" value="{{ next_page }}">{{ t.next }}</button>{% endif %}
+</form>
+{% endif %}
+{% endblock %}

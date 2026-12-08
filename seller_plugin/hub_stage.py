@@ -12,6 +12,8 @@ from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field, ValidationError
 
+from .workspace_mcp import register_workspace
+
 
 class KeyPermissions(BaseModel):
     provider: Literal["ozon_seller", "ozon_performance", "wb"]
@@ -180,6 +182,8 @@ def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer):
                 raise ToolError("Connect ChatGPT in your Plugin cabinet to access saved scripts.")
             if response.status_code == 404:
                 raise ToolError("Script unavailable for this account.")
+            if response.status_code == 413:
+                raise ToolError("Workspace quota exceeded.")
             if response.status_code == 409:
                 raise ToolError("The active version changed. List the scripts and select the current version.")
             if response.status_code == 429:
@@ -260,6 +264,7 @@ def main():
             )(mcp, operations)
         if args.self_service_calculations:
             register_saved_scripts(mcp, args.calculation_port, service_token, auth.issuer)
+            register_workspace(mcp, args.calculation_port, service_token, auth.issuer)
 
     app = build_app(load_registry(args.registry), auth, register_tools=register_tools)
     uvicorn.run(app, host="127.0.0.1", port=args.port, proxy_headers=False, access_log=False)

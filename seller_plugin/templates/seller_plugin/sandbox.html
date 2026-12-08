@@ -8,7 +8,8 @@ pre{padding:12px;background:#f4f5f7;border-radius:7px;white-space:pre-wrap;overf
 {% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
 {% if form %}
 <p>{{ t.instructions }}</p>
-<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">{{ t.run }}</button></form>
+<p>{{ t.file_priority }}</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button type="submit">{{ t.run }}</button></form>
 {% endif %}
 {% if result %}<h2>{{ t.result }}</h2><pre>{{ result }}</pre>{% endif %}
 <nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>

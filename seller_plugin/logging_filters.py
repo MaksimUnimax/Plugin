@@ -1,4 +1,4 @@
-"""Remove one-time account links from Django request and development logs."""
+"""Redact account links and workspace queries in Django request logs."""
 
 import logging
 import re
@@ -6,6 +6,7 @@ import re
 
 _ACCOUNT_LINK = re.compile(r"(/register/confirm/|/password/reset/)[^\s?]+")
 _STAGE_QUERY = re.compile(r"(/chat/connect/return/)\?[^\s\"]+")
+_WORKSPACE_QUERY = re.compile(r"(/workspace/)\?[^\s\"]+")
 
 
 class RedactAccountLinks(logging.Filter):
@@ -13,6 +14,7 @@ class RedactAccountLinks(logging.Filter):
         message = record.getMessage()
         cleaned = _ACCOUNT_LINK.sub(r"\1[redacted]", message)
         cleaned = _STAGE_QUERY.sub(r"\1?[redacted]", cleaned)
+        cleaned = _WORKSPACE_QUERY.sub(r"\1?[redacted]", cleaned)
         if cleaned != message:
             record.msg = cleaned
             record.args = ()

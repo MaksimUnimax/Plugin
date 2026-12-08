@@ -1,10 +1,13 @@
 """Owner-scoped version transitions for calculation scripts."""
 
+from contextlib import contextmanager
+
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.utils import timezone
 
 from .models import PersonalScript, ScriptVersion
+from .workspace import WorkspaceProblem, check_growth, lock_owner, used_by
 from .sandbox import MAX_SOURCE_BYTES, run_calculation
 
 
@@ -12,6 +15,18 @@ class ScriptProblem(Exception):
     def __init__(self, code, status):
         self.code = code
         self.status = status
+
+
+@contextmanager
+def _account_storage(owner_id):
+    try:
+        with transaction.atomic():
+            lock_owner(owner_id)
+            before = used_by(owner_id)
+            yield
+            check_growth(owner_id, before, used_by(owner_id))
+    except WorkspaceProblem as error:
+        raise ScriptProblem(error.code, error.status) from None
 
 
 def list_scripts(owner_id):
@@ -67,11 +82,11 @@ def _new_draft(script, source, expected):
     return script.versions.create(number=script.version_counter, state=ScriptVersion.State.DRAFT, source=source)
 
 
-@transaction.atomic
 def save_draft(owner_id, script_id, source, expected):
     if not source.strip() or len(source.encode()) > MAX_SOURCE_BYTES:
         raise ScriptProblem("invalid_script", 422)
-    return _new_draft(get_script(owner_id, script_id, lock=True), source, expected)
+    with _account_storage(owner_id):
+        return _new_draft(get_script(owner_id, script_id, lock=True), source, expected)
 
 
 def preview_draft(owner_id, script_id, number, data):
@@ -80,7 +95,7 @@ def preview_draft(owner_id, script_id, number, data):
     problem, output, status = run_calculation(owner_id, draft.source, data)
     if problem and status != 422:
         raise ScriptProblem(problem, status)
-    with transaction.atomic():
+    with _account_storage(owner_id):
         script = get_script(owner_id, script_id, lock=True)
         draft = _require_version(script, ScriptVersion.State.DRAFT, number)
         draft.checked_at = None if problem else timezone.now()
@@ -110,11 +125,11 @@ def activate_draft(owner_id, script_id, number):
     draft.save(update_fields=["state"])
 
 
-@transaction.atomic
 def restore_draft(owner_id, script_id, backup_number, expected_draft):
-    script = get_script(owner_id, script_id, lock=True)
-    backup = _require_version(script, ScriptVersion.State.BACKUP, backup_number)
-    return _new_draft(script, backup.source, expected_draft)
+    with _account_storage(owner_id):
+        script = get_script(owner_id, script_id, lock=True)
+        backup = _require_version(script, ScriptVersion.State.BACKUP, backup_number)
+        return _new_draft(script, backup.source, expected_draft)
 
 
 @transaction.atomic
@@ -130,7 +145,7 @@ def run_active(owner_id, script_id, number, data):
     problem, output, status = run_calculation(owner_id, active.source, data)
     if problem:
         raise ScriptProblem(problem, status)
-    with transaction.atomic():
+    with _account_storage(owner_id):
         script = get_script(owner_id, script_id, lock=True)
         _require_version(script, ScriptVersion.State.ACTIVE, number)
         script.last_run_version = number

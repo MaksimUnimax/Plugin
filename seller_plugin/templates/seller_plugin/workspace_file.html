@@ -1,0 +1,39 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<p><a href="{% url 'workspace' %}">{{ t.all }}</a></p>
+<h1>{{ file.name }}</h1>
+<p>{{ t.revision }} {{ file.revision }} · {{ t.size }} {{ file.size }}</p>
+<p><a href="{% url 'workspace_download' file.pk %}">{{ t.download }}</a>
+{% if file.previous_digest %} · <a href="{% url 'workspace_download' file.pk %}?copy=previous">{{ t.backup }}</a>{% endif %}</p>
+<p>{{ t.quota }} <strong>{{ quota.used_bytes }} {{ t.of }} {{ quota.limit_bytes }}</strong> · {{ t.available }} {{ quota.remaining_bytes }}</p>
+{% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <input type="hidden" name="revision" value="{{ file.revision }}">
+  <label for="workspace-replacement">{{ t.choose }}</label>
+  <input type="file" id="workspace-replacement" name="file" required>
+  <button name="action" value="replace">{{ t.replace }}</button>
+</form>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="revision" value="{{ file.revision }}">
+  <label for="workspace-rename">{{ t.name }}</label>
+  <input id="workspace-rename" name="name" value="{{ file.name }}" maxlength="255" required>
+  <button name="action" value="rename">{{ t.rename }}</button>
+</form>
+{% if file.previous_digest %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="revision" value="{{ file.revision }}">
+  <button name="action" value="restore">{{ t.restore }}</button>
+</form>
+{% endif %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="revision" value="{{ file.revision }}">
+  <label><input type="checkbox" name="approve" value="yes" required> {{ t.approve }}</label>
+  <button name="action" value="delete">{{ t.delete }}</button>
+  <button name="action" value="delete_code">{{ t.make_code }}</button>
+</form>
+{% if confirmation %}<p>{{ t.code }} <code>{{ confirmation }}</code></p>{% endif %}
+{% endblock %}
