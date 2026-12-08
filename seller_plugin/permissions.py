@@ -1,0 +1,207 @@
+"""Owner consent and the mandatory server-side gate for chat writes."""
+
+from contextlib import contextmanager
+from datetime import timedelta
+import base64
+import hashlib
+import json
+import os
+import secrets
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from django.db import transaction
+from django.utils import timezone
+
+from .market_access import WRITE_PROVIDER, discover
+from .models import ChatConnection, Consent, PermissionEvent, StoreKey
+
+
+class AccessDenied(Exception):
+    def __init__(self, code, http_status=403):
+        self.code = code
+        self.http_status = http_status
+
+
+def _cipher():
+    encoded_key = os.environ["PLUGIN_CREDENTIAL_KEY"]
+    return AESGCM(base64.b64decode(encoded_key, validate=True))
+
+
+def _associated_data(key):
+    return f"{key.owner_id}:{key.id}:{key.provider}".encode()
+
+
+def _seal(key, credentials):
+    nonce = secrets.token_bytes(12)
+    return nonce + _cipher().encrypt(
+        nonce, json.dumps(credentials).encode(), _associated_data(key)
+    )
+
+
+def _open(key):
+    sealed = bytes(key.sealed)
+    return json.loads(_cipher().decrypt(sealed[:12], sealed[12:], _associated_data(key)))
+
+
+def _record(key, action, connection=None, operations=()):
+    PermissionEvent.objects.create(
+        owner_id=key.owner_id, key_id=key.id, key_revision=key.revision,
+        connection_id=connection.id if connection else None,
+        action=action, operations=list(operations),
+    )
+
+
+def _key(owner_id, key_id, *, lock=False):
+    source = StoreKey.objects.select_for_update() if lock else StoreKey.objects
+    key = source.filter(owner_id=owner_id, pk=key_id).first()
+    if not key:
+        raise AccessDenied("key_not_found", 404)
+    return key
+
+
+def _connection(owner_id, connection_id, *, lock=False):
+    source = ChatConnection.objects.select_for_update() if lock else ChatConnection.objects
+    connection = source.filter(
+        owner_id=owner_id, pk=connection_id, active=True, expires_at__gt=timezone.now()
+    ).first()
+    if not connection:
+        raise AccessDenied("connection_not_found", 404)
+    return connection
+
+
+def _inspect(provider, credentials):
+    from django.conf import settings
+    return discover(provider, credentials, owner_stage=settings.LOCAL_STAGE)
+
+
+def create_key(owner_id, provider, label, credentials):
+    access = _inspect(provider, credentials)
+    key = StoreKey(
+        owner_id=owner_id, provider=provider, label=label, identity=access.identity,
+        capabilities=access.as_dict(), verified_at=timezone.now(),
+    )
+    key.sealed = _seal(key, credentials)
+    with transaction.atomic():
+        key.save()
+        _record(key, "key_connected")
+    return key
+
+
+def refresh_key(owner_id, key_id, expected_revision, credentials=None):
+    old = _key(owner_id, key_id)
+    if old.revision != expected_revision:
+        raise AccessDenied("changed_key", 409)
+    access = _inspect(old.provider, _open(old) if credentials is None else credentials)
+    with transaction.atomic():
+        key = _key(owner_id, key_id, lock=True)
+        if key.revision != expected_revision:
+            raise AccessDenied("changed_key", 409)
+        if access.identity != key.identity:
+            raise AccessDenied("different_store", 409)
+        changed = credentials is not None or key.capabilities != access.as_dict()
+        if credentials is not None:
+            key.sealed = _seal(key, credentials)
+        if changed:
+            key.revision += 1
+            Consent.objects.filter(key=key).delete()
+        key.capabilities = access.as_dict()
+        key.verified_at = timezone.now()
+        key.save()
+        _record(key, "key_changed" if changed else "rights_checked")
+    return key
+
+
+def create_chat_connection(owner_id, label, expires_in=timedelta(hours=8)):
+    token = secrets.token_urlsafe(32)
+    connection = ChatConnection.objects.create(
+        owner_id=owner_id, label=label, bearer_digest=_digest(token),
+        expires_at=timezone.now() + expires_in,
+    )
+    return connection, token
+
+
+def _digest(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def authenticate_chat(header):
+    kind, _, token = header.partition(" ")
+    if kind.lower() != "bearer" or not token.isascii() or not 30 <= len(token) <= 100:
+        raise AccessDenied("login_required", 401)
+    connection = ChatConnection.objects.filter(
+        bearer_digest=_digest(token), active=True, expires_at__gt=timezone.now()
+    ).first()
+    if not connection or not connection.owner.is_active:
+        raise AccessDenied("login_required", 401)
+    return connection
+
+
+@transaction.atomic
+def set_consent(owner_id, key_id, connection_id, key_revision, consent_revision, enabled):
+    # Lock the connection before the key, in the same order as dispatch.
+    connection = _connection(owner_id, connection_id, lock=True)
+    key = _key(owner_id, key_id, lock=True)
+    if key.revision != key_revision:
+        raise AccessDenied("changed_key", 409)
+    consent = Consent.objects.filter(key=key, connection=connection).first()
+    current_revision = consent.revision if consent else 0
+    if current_revision != consent_revision:
+        raise AccessDenied("changed_consent", 409)
+    actions = key.capabilities.get("writes", []) if enabled else []
+    if enabled and not actions:
+        raise AccessDenied("unverified_write")
+    if (consent.actions if consent else []) == actions:
+        return enabled
+
+    Consent.objects.update_or_create(
+        key=key, connection=connection, defaults={
+            "actions": actions, "key_revision": key.revision, "granted_at": timezone.now(),
+            "revision": current_revision + 1,
+        },
+    )
+    _record(key, "consent_granted" if enabled else "consent_revoked", connection, actions)
+    return enabled
+
+
+def effective_permissions(owner_id, key_id, connection_id):
+    connection = _connection(owner_id, connection_id)
+    key = _key(owner_id, key_id)
+    consent = Consent.objects.filter(
+        key=key, connection=connection, key_revision=key.revision
+    ).first()
+    verified = key.capabilities.get("writes", [])
+    permitted = [action for action in verified if consent and action in consent.actions]
+    return {
+        "key_revision": key.revision,
+        "consent_revision": consent.revision if consent else 0,
+        "read": key.capabilities.get("reads", []),
+        "edit": permitted,
+        "write_state": key.capabilities.get("write_state", "unknown"),
+    }
+
+
+@contextmanager
+def authorized_write(owner_id, connection_id, key_id, key_revision, consent_revision, operation):
+    """Keep the key and grant locked across the adapter's dispatch boundary.
+
+    The caller must enforce confirmation, campaign scope and money limits.
+    """
+    with transaction.atomic():
+        connection = _connection(owner_id, connection_id, lock=True)
+        if not connection.owner.is_active:
+            raise AccessDenied("login_required", 401)
+        key = _key(owner_id, key_id, lock=True)
+        if key.revision != key_revision:
+            raise AccessDenied("changed_key", 409)
+        if WRITE_PROVIDER.get(operation) != key.provider:
+            raise AccessDenied("unsupported_operation")
+        if operation not in key.capabilities.get("writes", []):
+            raise AccessDenied("unverified_write")
+        consent = Consent.objects.filter(
+            key=key, connection=connection, key_revision=key.revision
+        ).first()
+        if not consent or operation not in consent.actions:
+            raise AccessDenied("consent_required")
+        if consent.revision != consent_revision:
+            raise AccessDenied("changed_consent", 409)
+        yield key

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t.title }} · Plugin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#18223b;font:16px/1.5 "Inter",system-ui,sans-serif}
+main,nav{max-width:1040px;margin:auto;padding:0 24px}
+header{background:#fff;border-bottom:1px solid #dce0e9}
+nav{display:flex;min-height:64px;gap:18px;align-items:center}
+nav strong{margin-right:auto;color:#17315e;letter-spacing:-.02em}
+a{color:#234588} nav a[aria-current]{color:#111d37;font-weight:bold}
+form{margin:0}h1,h2,h3{letter-spacing:-.035em;line-height:1.15}
+h1{font-size:clamp(2rem,6vw,3rem);margin:40px 0 24px}
+h2{font-size:1.25rem;margin:0 0 12px} h3{font-size:1.04rem;margin:0}
+.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;align-items:start;padding-bottom:32px}
+.card,.panel,.scope{background:#fff;border:1px solid #dce0e9;border-radius:12px;padding:20px}
+.scope{margin-bottom:20px;display:flex;gap:12px;align-items:end}
+.scope label{flex:1}
+article{margin-bottom:14px}
+.cardhead{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pill{display:inline-block;border-radius:20px;padding:4px 10px;background:#ebeff7;color:#233c69;font-size:.8rem}
+.pill.enabled{background:#e5f4e9;color:#163f2a}
+.caption{color:#43506a;margin:6px 0 12px;font-size:.9rem}
+label{display:block;font-size:.9rem;font-weight:600}
+input:not([type=checkbox]),select{display:block;width:100%;margin:5px 0 12px;padding:9px;border:1px solid #a8b3c4;border-radius:6px;font:inherit;background:white;color:#18223b}
+.scope select{margin-bottom:0}
+button{padding:9px 13px;border:1px solid #183d79;border-radius:6px;background:#183d79;color:white;font:inherit;cursor:pointer}
+.secondary{background:#fff;color:#183d79}
+.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0 13px}
+.check input{margin-top:5px}
+.controls{margin-top:14px;display:flex;gap:12px;align-items:baseline}
+details{margin-top:14px} summary{cursor:pointer;color:#183d79}
+details form{margin-top:10px}
+.error{color:#860d24;background:#fbe8ec;padding:12px;border-radius:6px}
+@media(max-width:750px){main,nav{padding-left:14px;padding-right:14px}.layout{grid-template-columns:1fr}.cardhead{align-items:flex-start}.pill{white-space:normal}}
+</style>
+</head>
+<body>
+<header><nav>
+<strong>Plugin</strong>
+<a href="?lang=ru{% if chat %}&amp;chat={{ chat.id }}{% endif %}" {% if lang == "ru" %}aria-current="page"{% endif %} lang="ru">Русский</a>
+<a href="?lang=kk{% if chat %}&amp;chat={{ chat.id }}{% endif %}" {% if lang == "kk" %}aria-current="page"{% endif %} lang="kk">Қазақша</a>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary" type="submit">{{ t.logout }}</button></form>
+</nav></header>
+<main>
+<h1>{{ t.title }}</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if connections %}
+<form class="scope" method="get">
+<label>{{ t.chat }}<select name="chat">
+{% for item in connections %}<option value="{{ item.id }}" {% if item.id == chat.id %}selected{% endif %}>{{ item.label }}</option>{% endfor %}
+</select></label>
+<button class="secondary" type="submit">{{ t.chat }}</button>
+</form>
+{% endif %}
+<div class="layout">
+<section>
+{% for card in cards %}
+<article class="card" data-key="{{ card.key.id }}">
+<div class="cardhead">
+<h2>{{ card.key.label }}</h2>
+<span class="pill {% if card.has_consent %}enabled{% endif %}">{% if card.has_consent %}{{ t.edit }}{% else %}{{ t.readonly }}{% endif %}</span>
+</div>
+<p class="caption">{{ card.key.get_provider_display }} · {{ t.key }} {{ card.key.revision }}</p>
+<p>{{ t.available }} · {% if card.reads %}{{ card.reads|join:", " }}{% else %}{{ t.empty }}{% endif %}</p>
+{% if card.writes %}
+<p>{{ t.verified }} · {{ card.writes|join:", " }}</p>
+{% elif card.key.capabilities.write_state != "read_only" %}
+<p>{{ t.unknown }}</p>
+{% endif %}
+{% if card.can_edit and chat %}
+<form method="post" action="{% url 'consent' card.key.id chat.id %}">
+{% csrf_token %}
+<input type="hidden" name="revision" value="{{ card.key.revision }}">
+<input type="hidden" name="consent_revision" value="{{ card.consent_revision }}">
+<label class="check"><input type="checkbox" name="enabled" value="yes" {% if card.has_consent %}checked{% endif %}>{{ t.allow }}</label>
+<button type="submit">{{ t.save }}</button>
+</form>
+{% elif card.can_edit %}
+<p>{{ t.no_chat }}</p>
+{% endif %}
+<div class="controls">
+<form method="post" action="{% url 'refresh' card.key.id %}">
+{% csrf_token %}<input type="hidden" name="revision" value="{{ card.key.revision }}">
+{% if chat %}<input type="hidden" name="chat" value="{{ chat.id }}">{% endif %}
+<button class="secondary" type="submit">{{ t.refresh }}</button>
+</form>
+</div>
+<details><summary>{{ t.replace }}</summary>
+<form method="post" action="{% url 'replace' card.key.id %}">
+{% csrf_token %}<input type="hidden" name="revision" value="{{ card.key.revision }}">
+{% if chat %}<input type="hidden" name="chat" value="{{ chat.id }}">{% endif %}
+{% if card.key.provider != "wb" %}<label>{{ t.id }}<input type="text" name="client_id" maxlength="128" required></label>{% endif %}
+<label>{{ t.new_secret }}<input type="password" name="secret" autocomplete="off" maxlength="8192" required></label>
+<button class="secondary" type="submit">{{ t.replace }}</button>
+</form>
+</details>
+</article>
+{% empty %}
+<div class="panel"><h2>{{ t.add }}</h2><p>{{ t.empty }}</p></div>
+{% endfor %}
+</section>
+<aside class="panel">
+<h2>{{ t.add }}</h2>
+<p class="caption">{{ t.wb }}</p>
+<form method="post">
+{% csrf_token %}
+{% if chat %}<input type="hidden" name="chat" value="{{ chat.id }}">{% endif %}
+<label>{{ t.name }}<input type="text" name="label" maxlength="90" required></label>
+<label>{{ t.provider }}<select name="provider">
+{% for value,label in providers %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+</select></label>
+<label>{{ t.id }}<input type="text" name="client_id" maxlength="128"></label>
+<label>{{ t.secret }}<input type="password" autocomplete="off" name="secret" maxlength="8192" required></label>
+<button type="submit">{{ t.connect }}</button>
+</form>
+</aside>
+</div>
+</main>
+</body>
+</html>
