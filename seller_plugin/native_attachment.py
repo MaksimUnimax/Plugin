@@ -3,15 +3,26 @@
 from hashlib import sha256
 from http.client import HTTPSConnection, HTTPException
 from ipaddress import ip_address
+import logging
+import re
 import socket
 from time import monotonic
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from . import workspace
 
 _PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
 _PNG_END = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
 _PNG_TYPES = {"image/png", "application/octet-stream"}
+_LOG = logging.getLogger(__name__)
+_OPENAI_BLOB_HOSTS = frozenset(
+    f"oaisdmntpr{region}.blob.core.windows.net"
+    for region in (
+        "australiaeast", "centralus", "eastus", "eastus2", "japaneast",
+        "koreacentral", "northcentralus", "northeurope", "southcentralus",
+        "ukwest", "westus", "westus2", "westus3",
+    )
+)
 
 
 class _AttachmentConnection(HTTPSConnection):
@@ -38,26 +49,52 @@ class _AttachmentConnection(HTTPSConnection):
         raise OSError("Could not connect to attachment service")
 
 
-def _download_target(url):
+def _reject_source(receipt, hop, reason):
+    _LOG.warning("request_id=%s attachment_hop=%d source_rejected=%s", receipt, hop, reason)
+    raise workspace.WorkspaceProblem("attachment_source_not_allowed", 422)
+
+
+def _has_blob_read_signature(path, query):
+    parts = path.split("/", 2)
+    if len(parts) != 3 or not all(parts[1:]):
+        return False
+    try:
+        fields = parse_qs(query, max_num_fields=64)
+    except ValueError:
+        return False
+    return (
+        fields.get("sp") == ["r"] and fields.get("sr") == ["b"]
+        and len(fields.get("se", [])) == 1 and len(fields.get("sig", [])) == 1
+    )
+
+
+def _download_target(url, receipt, hop):
     if not isinstance(url, str) or not 1 <= len(url) <= 8192 or not url.isascii() or any(
         not char.isprintable() or char.isspace() for char in url
     ):
-        raise workspace.WorkspaceProblem("attachment_source_not_allowed", 422)
+        _reject_source(receipt, hop, "url_syntax")
     try:
         parsed = urlsplit(url)
         host = parsed.hostname
-        if (parsed.scheme != "https" or parsed.port not in (None, 443)
-                or "@" in parsed.netloc or parsed.fragment or not host):
-            raise ValueError
+        port = parsed.port
     except ValueError:
-        raise workspace.WorkspaceProblem("attachment_source_not_allowed", 422) from None
-    if not (
-        host.endswith(".oaiusercontent.com")
-        or (host == "chatgpt.com" and parsed.path == "/backend-api/estuary/content")
-    ):
-        raise workspace.WorkspaceProblem("attachment_source_not_allowed", 422)
+        _reject_source(receipt, hop, "url_syntax")
+    if (parsed.scheme != "https" or port not in (None, 443)
+            or "@" in parsed.netloc or parsed.fragment or not host):
+        _reject_source(receipt, hop, "url_authority")
+    if host in _OPENAI_BLOB_HOSTS:
+        if not _has_blob_read_signature(parsed.path, parsed.query):
+            _reject_source(receipt, hop, "azure_blob_signature")
+        origin = "openai_azure_blob"
+    elif host.endswith(".oaiusercontent.com"):
+        origin = "openai_file_cdn"
+    elif host == "chatgpt.com" and parsed.path == "/backend-api/estuary/content":
+        origin = "chatgpt_estuary"
+    else:
+        reason = "unlisted_azure_blob" if host.endswith(".blob.core.windows.net") else "unlisted_origin"
+        _reject_source(receipt, hop, reason)
     path = parsed.path or "/"
-    return host, path + ("?" + parsed.query if parsed.query else "")
+    return host, path + ("?" + parsed.query if parsed.query else ""), origin
 
 
 def _read_png(response, deadline):
@@ -88,10 +125,10 @@ def _read_png(response, deadline):
     return bytes(content)
 
 
-def _download_png(url):
+def _download_png(url, receipt):
     deadline = monotonic() + 10
     for hop in range(2):
-        host, path = _download_target(url)
+        host, path, origin = _download_target(url, receipt, hop)
         connection = _AttachmentConnection(host, timeout=max(0.1, deadline - monotonic()))
         try:
             connection.request("GET", path, headers={
@@ -99,7 +136,10 @@ def _download_png(url):
             })
             with connection.getresponse() as response:
                 if response.status == 200:
-                    return _read_png(response, deadline)
+                    data = _read_png(response, deadline)
+                    _LOG.info("request_id=%s attachment_hop=%d source=%s bytes=%d",
+                              receipt, hop, origin, len(data))
+                    return data
                 location = response.getheader("Location")
                 if hop == 0 and response.status in (301, 302, 303, 307, 308) and location:
                     url = urljoin(url, location)
@@ -107,6 +147,10 @@ def _download_png(url):
                 if response.status in (401, 403, 404, 410):
                     raise workspace.WorkspaceProblem("attachment_link_unavailable", 422)
                 raise workspace.WorkspaceProblem("attachment_download_failed", 502)
+        except workspace.WorkspaceProblem as error:
+            if error.code == "attachment_source_not_allowed":
+                _LOG.warning("request_id=%s attachment_hop=%d source_rejected=nonpublic_dns", receipt, hop)
+            raise
         except (HTTPException, OSError):
             # The temporary signed URL and provider errors must not reach logs or callers.
             raise workspace.WorkspaceProblem("attachment_download_failed", 502) from None
@@ -114,7 +158,9 @@ def _download_png(url):
             connection.close()
 
 
-def read_png_attachment(attachment):
+def read_png_attachment(attachment, receipt=""):
+    if not re.fullmatch(r"[0-9a-f]{32}", receipt):
+        receipt = "-"
     if not isinstance(attachment, dict) or not {"download_url", "file_id"} <= attachment.keys():
         raise workspace.WorkspaceProblem("invalid_request", 422)
     file_id = attachment["file_id"]
@@ -129,4 +175,4 @@ def read_png_attachment(attachment):
         name = "attachment-" + sha256(file_id.encode()).hexdigest()[:12] + ".png"
     if not isinstance(name, str) or not name.lower().endswith(".png"):
         raise workspace.WorkspaceProblem("attachment_not_png", 422)
-    return workspace._name(name), _download_png(attachment["download_url"])
+    return workspace._name(name), _download_png(attachment["download_url"], receipt)

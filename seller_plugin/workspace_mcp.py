@@ -45,23 +45,25 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
     }
 
     async def request(action, **fields):
+        receipt = REQUEST_ID.get()
         try:
             async with httpx.AsyncClient(timeout=12, trust_env=False, follow_redirects=False) as client:
                 response = await client.post(endpoint, headers={
                     "Authorization": f"Bearer {service_token}",
                     "X-Plugin-Stage-Issuer": issuer,
                     "X-Plugin-Stage-Subject": principal(),
+                    "X-Plugin-Request-ID": receipt,
                 }, json={"action": action, **fields})
             body = response.json()
             if response.is_error and isinstance(body, dict):
                 code = body.get("error")
                 if isinstance(code, str) and code in errors:
                     LOG.info("request_id=%s workspace=%s outcome=%s", REQUEST_ID.get(), action, code)
-                    raise ToolError(errors[code])
+                    suffix = f" Request ID {receipt}." if action == "import_png" else ""
+                    raise ToolError(errors[code] + suffix)
             response.raise_for_status()
             if not isinstance(body, dict):
                 raise ValueError("Invalid workspace reply")
-            receipt = REQUEST_ID.get()
             LOG.info("request_id=%s workspace=%s completed", receipt, action)
             return {**body, "request_id": receipt}
         except (ValueError, httpx.HTTPError) as error:

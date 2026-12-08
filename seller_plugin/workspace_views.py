@@ -269,7 +269,9 @@ def stage_files(request):
         if action != "import_png":
             return JsonResponse(_dispatch(owner, action, body))
         identity_id = request._stage_identity_id
-        name, content = native_attachment.read_png_attachment(body.get("file"))
+        name, content = native_attachment.read_png_attachment(
+            body.get("file"), request.headers.get("X-Plugin-Request-ID", ""),
+        )
         with transaction.atomic():
             if authenticate_stage(request) != owner or request._stage_identity_id != identity_id:
                 raise permissions.AccessDenied("stage_link_required", 403)
