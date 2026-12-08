@@ -1,0 +1,127 @@
+{
+  "capture_date": "2026-12-08",
+  "region": "225",
+  "files": [
+    {
+      "name": "wide-001.ndjson",
+      "bytes": 26294,
+      "records": 5,
+      "first": "SR-001",
+      "last": "SR-005",
+      "sha256": "50cd6104b4091208947f9d427cc2e61f36016a5d175ccb19ddad5c29967f8b49"
+    },
+    {
+      "name": "wide-002.ndjson",
+      "bytes": 24935,
+      "records": 15,
+      "first": "SR-006",
+      "last": "SR-020",
+      "sha256": "e5ed96016e727c172e8b60cf07a5c4f5c25531e9a7cd6fda4b4f1600537f1731"
+    },
+    {
+      "name": "wide-003.ndjson",
+      "bytes": 25932,
+      "records": 5,
+      "first": "SR-021",
+      "last": "SR-025",
+      "sha256": "bee9d02c4ba18af0bf1e27d58f863b66567235dc03feb32044eb4ec852c4d0be"
+    },
+    {
+      "name": "wide-004.ndjson",
+      "bytes": 33127,
+      "records": 1,
+      "first": "SR-026",
+      "last": "SR-026",
+      "sha256": "a9072f546afd141139012489423d35b533e1855a13775e0690aaf4a56dc45990"
+    },
+    {
+      "name": "wide-005.ndjson",
+      "bytes": 27335,
+      "records": 8,
+      "first": "SR-027",
+      "last": "SR-034",
+      "sha256": "bd38a6ce56173cd5c724b26779369c458cd8a770432841acdaeb4485b9a21d4e"
+    },
+    {
+      "name": "wide-006.ndjson",
+      "bytes": 18427,
+      "records": 3,
+      "first": "SR-035",
+      "last": "SR-037",
+      "sha256": "496d7441488e40e64ea26b2f1ddbab87d39a108abbbafb0c142186f0c1669c61"
+    },
+    {
+      "name": "wide-007.ndjson",
+      "bytes": 26492,
+      "records": 4,
+      "first": "SR-038",
+      "last": "SR-041",
+      "sha256": "e4a537a79eafa81833857e11a8f0befe20b82a7808774c356718c53be59fe676"
+    },
+    {
+      "name": "wide-008.ndjson",
+      "bytes": 16425,
+      "records": 8,
+      "first": "SR-042",
+      "last": "SR-049",
+      "sha256": "eb03440cb3ff1c7ee2cc3eb5e03b37d5f0e06b8b4e00ed6ca135231861a7f391"
+    },
+    {
+      "name": "wide-009.ndjson",
+      "bytes": 26545,
+      "records": 2,
+      "first": "SR-050",
+      "last": "SR-051",
+      "sha256": "3b607ff41169e0d00ed58f7339783dc26ab6d4172da6b1a471ff7a959bf5fb11"
+    },
+    {
+      "name": "wide-010.ndjson",
+      "bytes": 27695,
+      "records": 6,
+      "first": "SR-052",
+      "last": "SR-057",
+      "sha256": "25ee26affabaacdf607a6bdff1d05f9ada25b48bdad2478535801e933e879262"
+    },
+    {
+      "name": "wide-011.ndjson",
+      "bytes": 26877,
+      "records": 15,
+      "first": "SR-058",
+      "last": "SR-072",
+      "sha256": "90140b5b6c521b9061ad2c406a9d082ce72ba8540005ec137fa938bde0e7a605"
+    },
+    {
+      "name": "wide-012.ndjson",
+      "bytes": 26399,
+      "records": 17,
+      "first": "SR-073",
+      "last": "SR-089",
+      "sha256": "e0d9647d29a5c1979fe7662497fce590404e18beceb1afa30fce8c3f1f8ae7dd"
+    },
+    {
+      "name": "wide-013.ndjson",
+      "bytes": 26344,
+      "records": 12,
+      "first": "SR-090",
+      "last": "SR-101",
+      "sha256": "cd7dfebf41df23ad41d931a6e9f027efd95190a09d3c3e322d68cd5d20205dc9"
+    },
+    {
+      "name": "wide-014.ndjson",
+      "bytes": 26624,
+      "records": 12,
+      "first": "SR-102",
+      "last": "SR-113",
+      "sha256": "67f34d49ea8c17fc4ee65955a176c8ca7cb4f972720a5ba0163d8894b1eb8ebd"
+    },
+    {
+      "name": "wide-015.ndjson",
+      "bytes": 17068,
+      "records": 10,
+      "first": "SR-114",
+      "last": "SR-123",
+      "sha256": "dc50d816946e4e841a515c636492fdd0c2c891dffbfee7f84c79af84c4ac7436"
+    }
+  ],
+  "records": 123
+}
