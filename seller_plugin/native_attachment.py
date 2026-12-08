@@ -17,10 +17,13 @@ _PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
 _PNG_END = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
 _BINARY_MIME = "application/octet-stream"
 _XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+_DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+_WORKSPACE_OFFICE_PARTS = {_XLSX_MIME: "xl/workbook.xml", _DOCX_MIME: "word/document.xml"}
 _ATTACHMENT_TYPES = {
     "image/png": (".png", "attachment_not_png"),
     "application/pdf": (".pdf", "attachment_not_pdf"),
     _XLSX_MIME: (".xlsx", "attachment_not_xlsx"),
+    _DOCX_MIME: (".docx", "attachment_not_docx"),
 }
 _LOG = logging.getLogger(__name__)
 _OPENAI_BLOB_HOSTS = frozenset(
@@ -106,7 +109,8 @@ def _download_target(url, receipt, hop):
 
 
 def _matches_format(content, mime_type):
-    if mime_type == _XLSX_MIME:
+    office_part = _WORKSPACE_OFFICE_PARTS.get(mime_type)
+    if office_part:
         if not content.startswith(b"PK\x03\x04"):
             return False
         try:
@@ -115,7 +119,7 @@ def _matches_format(content, mime_type):
         except (BadZipFile, ValueError):
             return False
         return (
-            {"[Content_Types].xml", "_rels/.rels", "xl/workbook.xml"} <= names
+            {"[Content_Types].xml", "_rels/.rels", office_part} <= names
             and not any(name.lower().endswith("/vbaproject.bin") for name in names)
         )
     if mime_type == "application/pdf":
@@ -128,7 +132,7 @@ def _matches_format(content, mime_type):
 
 def _compatible_mime(offered_type, mime_type):
     return offered_type in (mime_type, _BINARY_MIME) or (
-        mime_type == _XLSX_MIME and offered_type == "application/zip"
+        mime_type in _WORKSPACE_OFFICE_PARTS and offered_type == "application/zip"
     )
 
 
