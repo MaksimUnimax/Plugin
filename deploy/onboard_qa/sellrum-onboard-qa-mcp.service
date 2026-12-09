@@ -1,0 +1,23 @@
+[Unit]
+Description=Sellrum isolated onboarding QA MCP
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/sellrum-onboard-qa
+Environment=PYTHONPATH=/opt/seller-plugin-hub-stage/consent-report-51378c1
+Environment=PYTHONDONTWRITEBYTECODE=1
+LoadCredential=oauth-secret:/opt/sellrum-onboard-qa/private/introspection-secret
+LoadCredential=subjects:/opt/sellrum-onboard-qa/private/subjects.json
+ExecStart=/opt/mcp-hub/venv/bin/python /opt/sellrum-onboard-qa/bridge.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
