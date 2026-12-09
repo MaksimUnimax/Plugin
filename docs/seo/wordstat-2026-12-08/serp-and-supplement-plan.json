@@ -1,0 +1,488 @@
+{
+  "status": "PLANNED",
+  "serp": [
+    {
+      "id": "SERP-001",
+      "family": "AI",
+      "phrase": "ии для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-002",
+      "family": "AI",
+      "phrase": "нейросеть для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-003",
+      "family": "AI",
+      "phrase": "ии агент для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-004",
+      "family": "AI",
+      "phrase": "ии менеджер маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-005",
+      "family": "MCP",
+      "phrase": "mcp ozon",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-006",
+      "family": "MCP",
+      "phrase": "mcp wildberries",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-007",
+      "family": "MCP",
+      "phrase": "chatgpt для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-008",
+      "family": "MCP",
+      "phrase": "mcp сервер для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-009",
+      "family": "CONTENT",
+      "phrase": "создание карточек товаров для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-010",
+      "family": "CONTENT",
+      "phrase": "нейросеть для карточек маркетплейса",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-011",
+      "family": "CONTENT",
+      "phrase": "инфографика для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-012",
+      "family": "CONTENT",
+      "phrase": "генератор инфографики для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-013",
+      "family": "CONTENT",
+      "phrase": "фото для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-014",
+      "family": "CONTENT",
+      "phrase": "как создать карточку товара на ozon",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-015",
+      "family": "CONTENT",
+      "phrase": "как создать карточку товара на wildberries",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-016",
+      "family": "CONTENT",
+      "phrase": "seo оптимизация карточек товаров для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-017",
+      "family": "FINANCE",
+      "phrase": "бухгалтерия для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-018",
+      "family": "FINANCE",
+      "phrase": "программа для учета товаров на маркетплейсах",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-019",
+      "family": "FINANCE",
+      "phrase": "бухгалтерский учет маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-020",
+      "family": "FINANCE",
+      "phrase": "юнит экономика для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-021",
+      "family": "FINANCE",
+      "phrase": "калькулятор прибыли озон",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-022",
+      "family": "FINANCE",
+      "phrase": "налоги маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-023",
+      "family": "ANALYTICS",
+      "phrase": "сервис аналитики маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-024",
+      "family": "ANALYTICS",
+      "phrase": "сервисы аналитики для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-025",
+      "family": "ANALYTICS",
+      "phrase": "аналитика продаж на маркетплейсах",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-026",
+      "family": "ANALYTICS",
+      "phrase": "программы для анализа продаж на ozon",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-027",
+      "family": "ANALYTICS",
+      "phrase": "внутренняя аналитика маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-028",
+      "family": "ADS",
+      "phrase": "настройка рекламы на маркетплейсах",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-029",
+      "family": "ADS",
+      "phrase": "биддер ozon",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-030",
+      "family": "ADS",
+      "phrase": "биддер wildberries",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-031",
+      "family": "PRICE",
+      "phrase": "репрайсер для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-032",
+      "family": "PRICE",
+      "phrase": "репрайсер ozon",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-033",
+      "family": "STOCK",
+      "phrase": "аналитика остатков ozon",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-034",
+      "family": "STOCK",
+      "phrase": "планирование поставок wildberries",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-035",
+      "family": "REVIEWS",
+      "phrase": "автоответы на отзывы wildberries",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-036",
+      "family": "REVIEWS",
+      "phrase": "шаблоны ответов на отзывы на маркетплейсах",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-037",
+      "family": "MARKET",
+      "phrase": "сервисы для анализа конкурентов на маркетплейсах",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-038",
+      "family": "MARKET",
+      "phrase": "анализ ниши для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-039",
+      "family": "AUTO",
+      "phrase": "автоматизация маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-040",
+      "family": "AUTO",
+      "phrase": "сервис для работы с маркетплейсами",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-041",
+      "family": "MANAGER",
+      "phrase": "нанять менеджера маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-042",
+      "family": "MANAGER",
+      "phrase": "услуги менеджера маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-043",
+      "family": "MANAGER",
+      "phrase": "дизайнер карточек для маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-044",
+      "family": "MANAGER",
+      "phrase": "что делает менеджер маркетплейсов",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-045",
+      "family": "GUIDE",
+      "phrase": "как начать работать с маркетплейсами",
+      "region": "225",
+      "top": 10
+    },
+    {
+      "id": "SERP-046",
+      "family": "COMPARE",
+      "phrase": "сервисы для селлеров",
+      "region": "225",
+      "top": 10
+    }
+  ],
+  "supplement": [
+    {
+      "id": "ADD-001",
+      "phrase": "сервис для работы с маркетплейсами",
+      "region": "225"
+    },
+    {
+      "id": "ADD-002",
+      "phrase": "сервисы для работы с маркетплейсами",
+      "region": "225"
+    },
+    {
+      "id": "ADD-003",
+      "phrase": "программа для работы с маркетплейсами",
+      "region": "225"
+    },
+    {
+      "id": "ADD-004",
+      "phrase": "помощник продавца ozon и wildberries",
+      "region": "225"
+    },
+    {
+      "id": "ADD-005",
+      "phrase": "менеджер маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-006",
+      "phrase": "менеджер по работе с маркетплейсами",
+      "region": "225"
+    },
+    {
+      "id": "ADD-007",
+      "phrase": "что делает менеджер маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-008",
+      "phrase": "ведение магазина на маркетплейсах",
+      "region": "225"
+    },
+    {
+      "id": "ADD-009",
+      "phrase": "услуги ведения магазина на ozon",
+      "region": "225"
+    },
+    {
+      "id": "ADD-010",
+      "phrase": "услуги ведения магазина на wildberries",
+      "region": "225"
+    },
+    {
+      "id": "ADD-011",
+      "phrase": "ии сотрудник для маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-012",
+      "phrase": "ии помощник для маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-013",
+      "phrase": "генератор карточек для маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-014",
+      "phrase": "генератор фото для маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-015",
+      "phrase": "генератор описаний товаров для маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-016",
+      "phrase": "калькулятор прибыли озон",
+      "region": "225"
+    },
+    {
+      "id": "ADD-017",
+      "phrase": "калькулятор прибыли вб",
+      "region": "225"
+    },
+    {
+      "id": "ADD-018",
+      "phrase": "калькулятор юнит экономики ozon",
+      "region": "225"
+    },
+    {
+      "id": "ADD-019",
+      "phrase": "калькулятор юнит экономики wildberries",
+      "region": "225"
+    },
+    {
+      "id": "ADD-020",
+      "phrase": "юнит экономика озон",
+      "region": "225"
+    },
+    {
+      "id": "ADD-021",
+      "phrase": "юнит экономика вб",
+      "region": "225"
+    },
+    {
+      "id": "ADD-022",
+      "phrase": "учет финансов на маркетплейсах",
+      "region": "225"
+    },
+    {
+      "id": "ADD-023",
+      "phrase": "бухгалтер для маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-024",
+      "phrase": "бухгалтерия для селлеров",
+      "region": "225"
+    },
+    {
+      "id": "ADD-025",
+      "phrase": "налоговый учет маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-026",
+      "phrase": "автоматизация расчета прибыли маркетплейсов",
+      "region": "225"
+    },
+    {
+      "id": "ADD-027",
+      "phrase": "финансовый отчет вб",
+      "region": "225"
+    },
+    {
+      "id": "ADD-028",
+      "phrase": "отчет о реализации озон",
+      "region": "225"
+    },
+    {
+      "id": "ADD-029",
+      "phrase": "почему упали продажи на вб",
+      "region": "225"
+    },
+    {
+      "id": "ADD-030",
+      "phrase": "почему упали продажи на озон",
+      "region": "225"
+    }
+  ],
+  "contract": "Fresh Russian Yandex search, flat top 10, ordinary organic API results, no AI-generated search. Supplement: one wide and one quoted request, numPhrases=1, skip already measured exact form/mode. Record no numeric values as missing. Preserve full response bytes and request id. All quote counts refer to provider snapshot, not guaranteed calendar month. No use of historical October/November frequencies.",
+  "cost_upper_rub": {
+    "serp": 22.448,
+    "supplement": 1.2
+  },
+  "sources": [
+    "https://aistudio.yandex.ru/ru/docs/search-api/operations/web-search-sync",
+    "https://aistudio.yandex.ru/ru/docs/search-api/pricing"
+  ]
+}
