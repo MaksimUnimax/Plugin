@@ -1,0 +1,334 @@
+{
+  "status": "R6_CLUSTER_REVIEWED_SITE_CANDIDATE_NOT_ACCEPTED",
+  "working_core": 939,
+  "review_outside_core": 4,
+  "serp_sample": 93,
+  "sample_core": 89,
+  "new_receipts": 61,
+  "reused_receipts": 32,
+  "positions": 930,
+  "pairs": 4278,
+  "cross_conflicts": 26,
+  "conflict_resolution": {
+    "SAME_OWNER": 5,
+    "DISTINCT_INTENT_OR_OUTPUT_GATE": 15,
+    "HOLD_MIXED": 6
+  },
+  "assigned": 914,
+  "hold": 25,
+  "changed_owner": 120,
+  "by_evidence": {
+    "R6_EXACT_SERP": 89,
+    "LEXICAL_CLUSTER_EXTENSION": 786,
+    "LEXICAL_HOLD": 20,
+    "ONPAGE_ONLY": 15,
+    "R3_EXACT_SERP": 10,
+    "HISTORICAL_EXACT_SERP": 19
+  },
+  "by_phase": {
+    "HOLD": 25,
+    "P2_GATE": 318,
+    "P1": 596
+  },
+  "candidate_pages": 37,
+  "first_priority_content_pages": 8,
+  "pages": [
+    {
+      "id": "HOME",
+      "url": "/about/",
+      "phase": "P1",
+      "n": 48,
+      "exact": 8,
+      "head": "ии агент для маркетплейсов"
+    },
+    {
+      "id": "CONNECT",
+      "url": "/about/install",
+      "phase": "P1",
+      "n": 15,
+      "exact": 5,
+      "head": "mcp сервер для маркетплейсов"
+    },
+    {
+      "id": "ANALYTICS",
+      "url": "/about/seller-analytics",
+      "phase": "P1",
+      "n": 139,
+      "exact": 13,
+      "head": "сервисы аналитики для маркетплейсов"
+    },
+    {
+      "id": "FINANCE",
+      "url": "/about/accounting",
+      "phase": "P1",
+      "n": 85,
+      "exact": 3,
+      "head": "бухгалтерия для маркетплейсов"
+    },
+    {
+      "id": "CARDS",
+      "url": "/about/cards",
+      "phase": "P1",
+      "n": 126,
+      "exact": 7,
+      "head": "создание карточек товаров для маркетплейсов"
+    },
+    {
+      "id": "INFOGRAPHIC",
+      "url": "/about/infographics",
+      "phase": "P1",
+      "n": 132,
+      "exact": 5,
+      "head": "инфографика для маркетплейсов"
+    },
+    {
+      "id": "PROFIT",
+      "url": "/about/profit",
+      "phase": "P1",
+      "n": 34,
+      "exact": 5,
+      "head": "юнит экономика для маркетплейсов"
+    },
+    {
+      "id": "AUTOMATION",
+      "url": "/about/automation",
+      "phase": "P2_GATE",
+      "n": 2,
+      "exact": 0,
+      "head": "скрипты для маркетплейсов"
+    },
+    {
+      "id": "PHOTO",
+      "url": "/about/product-photo",
+      "phase": "P2_GATE",
+      "n": 72,
+      "exact": 3,
+      "head": "генератор фото для маркетплейсов"
+    },
+    {
+      "id": "ADS",
+      "url": "/about/advertising",
+      "phase": "P2_GATE",
+      "n": 12,
+      "exact": 1,
+      "head": "аналитика рекламы ozon"
+    },
+    {
+      "id": "PRICE",
+      "url": "/about/prices",
+      "phase": "P2_GATE",
+      "n": 18,
+      "exact": 4,
+      "head": "репрайсер для маркетплейсов"
+    },
+    {
+      "id": "STOCK",
+      "url": "/about/stocks",
+      "phase": "P2_GATE",
+      "n": 18,
+      "exact": 7,
+      "head": "аналитика остатков ozon"
+    },
+    {
+      "id": "REVIEWS",
+      "url": "/about/reviews",
+      "phase": "P2_GATE",
+      "n": 3,
+      "exact": 2,
+      "head": "автоответы на отзывы вб"
+    },
+    {
+      "id": "MARKET",
+      "url": "/about/market-research",
+      "phase": "P2_GATE",
+      "n": 36,
+      "exact": 4,
+      "head": "сервисы для анализа конкурентов на маркетплейсах"
+    },
+    {
+      "id": "MANAGER",
+      "url": "/guides/delegate-to-ai",
+      "phase": "P2_GATE",
+      "n": 13,
+      "exact": 8,
+      "head": "нанять менеджера маркетплейсов"
+    },
+    {
+      "id": "CALC_OZON",
+      "url": "/tools/profit-ozon",
+      "phase": "P2_GATE",
+      "n": 6,
+      "exact": 3,
+      "head": "калькулятор прибыли озон"
+    },
+    {
+      "id": "CALC_WB",
+      "url": "/tools/profit-wb",
+      "phase": "P2_GATE",
+      "n": 3,
+      "exact": 3,
+      "head": "калькулятор прибыли вб"
+    },
+    {
+      "id": "TAX",
+      "url": "/guides/taxes",
+      "phase": "P2_GATE",
+      "n": 48,
+      "exact": 3,
+      "head": "налоги маркетплейсов"
+    },
+    {
+      "id": "FINANCE_GUIDE",
+      "url": "/guides/financial-reports",
+      "phase": "P2_GATE",
+      "n": 1,
+      "exact": 1,
+      "head": "как читать финансовый отчет вб"
+    },
+    {
+      "id": "GUIDE_ADS",
+      "url": "/guides/advertising",
+      "phase": "P2_GATE",
+      "n": 3,
+      "exact": 1,
+      "head": "как настроить рекламу на wildberries"
+    },
+    {
+      "id": "GUIDE_CARD_OZON",
+      "url": "/guides/ozon-card",
+      "phase": "P2_GATE",
+      "n": 6,
+      "exact": 2,
+      "head": "как создать карточку товара на озон"
+    },
+    {
+      "id": "GUIDE_CARD_WB",
+      "url": "/guides/wb-card",
+      "phase": "P2_GATE",
+      "n": 4,
+      "exact": 2,
+      "head": "как создать карточку товара на вайлдберриз"
+    },
+    {
+      "id": "GUIDE_CARD_SEO",
+      "url": "/guides/card-seo",
+      "phase": "P2_GATE",
+      "n": 4,
+      "exact": 2,
+      "head": "seo оптимизация карточек товаров для маркетплейсов"
+    },
+    {
+      "id": "GUIDE_START",
+      "url": "/guides/get-started",
+      "phase": "P2_GATE",
+      "n": 6,
+      "exact": 1,
+      "head": "как начать работать с маркетплейсами"
+    },
+    {
+      "id": "GUIDE_REVIEWS",
+      "url": "/guides/review-replies",
+      "phase": "P2_GATE",
+      "n": 5,
+      "exact": 3,
+      "head": "шаблоны ответов на отзывы на маркетплейсах"
+    },
+    {
+      "id": "CAPABILITIES",
+      "url": "/about/capabilities",
+      "phase": "P1",
+      "n": 17,
+      "exact": 3,
+      "head": "ии для маркетплейсов"
+    },
+    {
+      "id": "OPERATIONS",
+      "url": "/about/operational-accounting",
+      "phase": "P2_GATE",
+      "n": 25,
+      "exact": 3,
+      "head": "программа для учета товаров на маркетплейсах"
+    },
+    {
+      "id": "CALC_GENERIC",
+      "url": "/tools/unit-economics",
+      "phase": "P2_GATE",
+      "n": 2,
+      "exact": 1,
+      "head": "калькулятор юнит экономики для маркетплейсов"
+    },
+    {
+      "id": "BID_WB",
+      "url": "/about/bidder-wb",
+      "phase": "P2_GATE",
+      "n": 3,
+      "exact": 1,
+      "head": "биддер для вб"
+    },
+    {
+      "id": "BID_OZON",
+      "url": "/about/bidder-ozon",
+      "phase": "P2_GATE",
+      "n": 2,
+      "exact": 1,
+      "head": "биддер озон"
+    },
+    {
+      "id": "REVIEW_GENERATOR",
+      "url": "/about/review-generator",
+      "phase": "P2_GATE",
+      "n": 2,
+      "exact": 1,
+      "head": "нейросеть для ответа на отзывы"
+    },
+    {
+      "id": "ACCOUNTING_GUIDE",
+      "url": "/guides/accounting",
+      "phase": "P2_GATE",
+      "n": 13,
+      "exact": 1,
+      "head": "бухгалтерский учет маркетплейсов"
+    },
+    {
+      "id": "GUIDE_DRR",
+      "url": "/guides/drr",
+      "phase": "P2_GATE",
+      "n": 5,
+      "exact": 2,
+      "head": "что такое дрр на озон"
+    },
+    {
+      "id": "TRANSFER_TO_OZON",
+      "url": "/guides/wb-to-ozon",
+      "phase": "P2_GATE",
+      "n": 1,
+      "exact": 1,
+      "head": "перенос карточек с вб на озон"
+    },
+    {
+      "id": "TRANSFER_TO_WB",
+      "url": "/guides/ozon-to-wb",
+      "phase": "P2_GATE",
+      "n": 1,
+      "exact": 1,
+      "head": "перенос карточек с озон на вб"
+    },
+    {
+      "id": "GUIDE_START_OZON",
+      "url": "/guides/start-ozon",
+      "phase": "P2_GATE",
+      "n": 2,
+      "exact": 1,
+      "head": "как начать продавать на озон"
+    },
+    {
+      "id": "GUIDE_START_WB",
+      "url": "/guides/start-wb",
+      "phase": "P2_GATE",
+      "n": 2,
+      "exact": 1,
+      "head": "как продавать на вайлдберриз"
+    }
+  ],
+  "note": "R5 phrase states and measurements unchanged. Each working phrase has one proposed owner or HOLD. Exact reviewed queries and lexical propagation are distinguished. No page accepted or deployed."
+}
