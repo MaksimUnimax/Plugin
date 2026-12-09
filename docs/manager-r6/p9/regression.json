@@ -1,0 +1,13 @@
+{
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "environment": "Easyscript isolated Stage, Chromium and Opera",
+  "core": {
+    "run_id": "core",
+    "observations": 58
+  },
+  "timeUtc": "2026-12-09T11:31:31.892170+00:00",
+  "shell": {
+    "run_id": "shell",
+    "observations": 36
+  }
+}

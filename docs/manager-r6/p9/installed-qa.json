@@ -1,0 +1,22 @@
+{
+  "id": "MGR-P9-04",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "processId": "994882",
+  "timeUtc": "2026-12-09T11:32:52.780716+00:00",
+  "environment": "Easyscript existing closed Manager QA",
+  "modelAvailable": false,
+  "guestOwnStateHttp": 403,
+  "robotsBlocked": true,
+  "pages": [
+    {
+      "route": "/about/",
+      "http": 200,
+      "language": "ru"
+    },
+    {
+      "route": "/kk/about/",
+      "http": 200,
+      "language": "kk"
+    }
+  ]
+}

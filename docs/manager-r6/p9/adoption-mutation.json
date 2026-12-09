@@ -1,0 +1,21 @@
+{
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T11:32:24.536996+00:00",
+  "results": [
+    {
+      "variant": "transfer",
+      "observed": {
+        "id": "MGR-P8-01",
+        "case": "Registration and login preserve the guest choice",
+        "expected": "member starts with no attached transcript and can opt in",
+        "observed": {
+          "mode": "member",
+          "offered": false,
+          "history": 0
+        },
+        "status": "FAIL"
+      },
+      "status": "PASS"
+    }
+  ]
+}

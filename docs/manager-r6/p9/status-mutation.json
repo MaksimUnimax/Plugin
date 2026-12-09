@@ -1,0 +1,17 @@
+{
+  "id": "MGR-P9-03",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T11:29:53.107108+00:00",
+  "action": "report an existing identity as verified before a successful Stage call",
+  "observed": {
+    "case": "Bound identity before any MCP call",
+    "expected": "cabinet and manager both say pending",
+    "observed": {
+      "ui": 200,
+      "chatgptConnection": true,
+      "stageChatgptConnectionStatus": "linked"
+    },
+    "status": "FAIL"
+  },
+  "status": "PASS"
+}

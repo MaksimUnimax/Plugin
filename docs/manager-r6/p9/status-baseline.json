@@ -1,0 +1,23 @@
+{
+  "id": "MGR-P9-01",
+  "candidate": "009aedf6a49bfc8291a2bdeda9904a91944869da",
+  "timeUtc": "2026-12-09T11:27:34.224895+00:00",
+  "environment": "Easyscript, isolated Stage",
+  "dataOrigin": "Real cabinet and internal Stage gateway, locally provisioned QA identity, two registered accounts",
+  "results": [
+    {
+      "case": "Bound identity before any MCP call",
+      "expected": {
+        "chatgptConnection": false,
+        "stageChatgptConnectionStatus": "pending"
+      },
+      "observed": {
+        "chatgptConnection": true,
+        "stageChatgptConnectionStatus": null,
+        "ui": "pending",
+        "attempts": 0
+      },
+      "status": "FAIL"
+    }
+  ]
+}

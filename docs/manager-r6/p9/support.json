@@ -1,0 +1,57 @@
+{
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T11:31:01.092898+00:00",
+  "environment": "Easyscript loopback Stage",
+  "results": [
+    {
+      "id": "MGR-P6-08",
+      "case": "Unconfirmed, sensitive or out of schema",
+      "expected": "support rejects these requests before saving",
+      "observed": {
+        "statusCodes": [
+          403,
+          400,
+          400,
+          403
+        ],
+        "savedTickets": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-08",
+      "case": "Guest case with confirmed submission and retry",
+      "expected": "one ticket, same receipt on retry, no public status",
+      "observed": {
+        "ticketId": "c57fb43c-31cd-49c7-9031-b53488a4c4b0",
+        "state": "open",
+        "replayCode": 200,
+        "conflictingRetry": 409,
+        "guestLookup": 403,
+        "savedTickets": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-08",
+      "case": "Member ticket, status audit and isolation",
+      "expected": "browser issuance, independent DB and GET agree, foreign access refused, no provider calls",
+      "observed": {
+        "ticketId": "9c8cc195-0d48-4b12-9744-cafcf2df25cc",
+        "previous": "open",
+        "current": "resolved",
+        "forbidden": [
+          404,
+          404
+        ],
+        "auditId": 2,
+        "eventModes": [
+          "guest",
+          "member"
+        ],
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "MGR-P9-02",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T11:29:48.236713+00:00",
+  "environment": "Easyscript, isolated Stage",
+  "dataOrigin": "Real cabinet and internal Stage gateway, locally provisioned QA identity, two registered accounts",
+  "results": [
+    {
+      "case": "No linked account",
+      "expected": "guest receives 403 and authenticated account starts unlinked",
+      "observed": {
+        "guest": 403,
+        "chatgptConnection": false,
+        "stageChatgptConnectionStatus": "unlinked"
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "Bound identity before any MCP call",
+      "expected": "cabinet and manager both say pending",
+      "observed": {
+        "ui": 200,
+        "chatgptConnection": false,
+        "stageChatgptConnectionStatus": "pending"
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "Denied gateway call",
+      "expected": "HTTP 401 without state transition",
+      "observed": {
+        "http": 401,
+        "pending": {
+          "chatgptConnection": false,
+          "stageChatgptConnectionStatus": "pending"
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "First successful gateway call",
+      "expected": "HTTP 200, link verified, recorded timestamp and one event",
+      "observed": {
+        "http": 200,
+        "eventId": "mcp_connection_verified:103a2b1d9cf942f4fc6ffe0a89a82a1ccbdc0d76932accc9212be07675c82428",
+        "storedAt": "2026-12-09 11:29:47.085218",
+        "chatgptConnection": true,
+        "stageChatgptConnectionStatus": "linked"
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "Independent account",
+      "expected": "only its own connection is visible",
+      "observed": {
+        "stage": "unlinked",
+        "connected": false
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "Revoked Stage connection",
+      "expected": "cabinet redirect, gateway 403, context unlinked, one historical event",
+      "observed": {
+        "revoke": 302,
+        "gateway": 403,
+        "attempts": 0,
+        "chatgptConnection": false,
+        "stageChatgptConnectionStatus": "unlinked"
+      },
+      "status": "PASS"
+    }
+  ]
+}
