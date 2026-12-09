@@ -5,7 +5,7 @@ from uuid import UUID
 
 import httpx
 from mcp.server.fastmcp.exceptions import ToolError
-from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, ImageContent, ToolAnnotations
+from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, ToolAnnotations
 from pydantic import ConfigDict, Field
 from typing_extensions import NotRequired, TypedDict
 
@@ -127,13 +127,10 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         details = await request("download", file_id=str(file_id), copy=copy)
         data = details.pop("data")
         mime = details["mime_type"]
-        if mime == "image/png":
-            content = ImageContent(type="image", data=data, mimeType=mime)
-        else:
-            uri = f"sellrum://workspace/files/{file_id}?copy={copy}"
-            content = EmbeddedResource(type="resource", resource=BlobResourceContents(
-                uri=uri, blob=data, mimeType=mime,
-            ))
+        uri = f"sellrum://workspace/files/{file_id}?copy={copy}"
+        content = EmbeddedResource(type="resource", resource=BlobResourceContents(
+            uri=uri, blob=data, mimeType=mime,
+        ))
         return CallToolResult(content=[content], structuredContent=details)
 
     @mcp.tool(
