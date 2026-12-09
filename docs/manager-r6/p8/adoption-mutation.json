@@ -1,0 +1,18 @@
+{
+  "id": "MGR-P8-02",
+  "timeUtc": "2026-12-09T11:24:22.112340+00:00",
+  "candidate": "182ea54d5dcb15dcedbd9c9981e7c3e8c6415cd5",
+  "mutation": "hide the transfer option after sign-in",
+  "result": {
+    "id": "MGR-P8-01",
+    "case": "Registration and login preserve the guest choice",
+    "expected": "member starts with no attached transcript and can opt in",
+    "observed": {
+      "mode": "member",
+      "offered": false,
+      "history": 0
+    },
+    "status": "FAIL"
+  },
+  "status": "PASS"
+}

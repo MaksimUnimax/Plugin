@@ -1,0 +1,129 @@
+{
+  "candidate": "182ea54d5dcb15dcedbd9c9981e7c3e8c6415cd5",
+  "timeUtc": "2026-12-09T11:24:12.476391+00:00",
+  "environment": "Easyscript isolated Stage",
+  "dataOrigin": "Completed guest turns from approved P4 model run, copied to independent isolated QA guest conversations",
+  "results": [
+    {
+      "id": "MGR-P8-01",
+      "case": "Independent guest cookies",
+      "expected": "each visitor sees only its recorded history and cannot adopt before login",
+      "observed": {
+        "shownIds": [
+          [
+            "8309eebf-0456-4aad-ae75-9d1c5163b365",
+            "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+          ],
+          [
+            "3a9eb600-3fb5-4df6-87e1-fc01f57a85e7",
+            "4e95a075-2a61-4947-a1b5-8a3249600372"
+          ]
+        ],
+        "anonymousTurns": 0,
+        "adoptionStatus": 403
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P8-01",
+      "case": "Chromium 1440 recorded conversation navigation",
+      "expected": "original turn IDs survive navigation, Back and reload",
+      "observed": {
+        "historyIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P8-01",
+      "case": "Chromium 390 recorded conversation navigation",
+      "expected": "original turn IDs survive navigation, Back and reload",
+      "observed": {
+        "historyIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P8-01",
+      "case": "Opera 1440 recorded conversation navigation",
+      "expected": "original turn IDs survive navigation, Back and reload",
+      "observed": {
+        "historyIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P8-01",
+      "case": "Opera 390 recorded conversation navigation",
+      "expected": "original turn IDs survive navigation, Back and reload",
+      "observed": {
+        "historyIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P8-01",
+      "case": "Registration and login preserve the guest choice",
+      "expected": "member starts with no attached transcript and can opt in",
+      "observed": {
+        "mode": "member",
+        "offered": true,
+        "history": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P8-01",
+      "case": "Decline or prevent merging independent histories",
+      "expected": "403 if unconfirmed, 409 if account already has a conversation",
+      "observed": {
+        "decline": 403,
+        "collision": 409,
+        "cabinet": 200
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P8-01",
+      "case": "Confirmed transfer and repeat",
+      "expected": "same historic turn IDs move exactly once, other account has no access",
+      "observed": {
+        "conversationId": "446e4540-89a6-4a80-890c-7ffaf7ea041d",
+        "exactTurnIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ],
+        "storedEventCount": 1,
+        "repeatStatus": 404,
+        "unrelatedTurns": 0,
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P8-01",
+      "case": "Logout and independent repeat login",
+      "expected": "guest can still open public menu, only the same account restores the dialogue",
+      "observed": {
+        "logout": "guest",
+        "login": "member",
+        "restoredTurnIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ]
+      },
+      "status": "PASS"
+    }
+  ]
+}
