@@ -1,0 +1,20 @@
+service	offer	currency	amount	billing_unit	scope_and_conditions	evidence_status	as_of	source
+Sellrum	First release	RUB	0	initial_release	Free access to Sellrum; ChatGPT and other resources separate; no payment card required by Sellrum	APPROVED_TZ	2026-12-09	../TZ-PLUGIN-MVP-001.md
+Sellrum	Proposed basic price	RUB	299	30_days	Commercial hypothesis; no approved paid price; acquisition economics unknown	HYPOTHESIS	2026-12-08/09	MONETIZATION.md
+Sellrum	Earlier options	RUB	1490/3990	period_not_fixed_in_recovery	Superseded exploratory prices; not accepted	HISTORICAL_HYPOTHESIS	2026-12-08	MONETIZATION.md
+JAFO	Free	RUB	0	month	Connection responds; business tool calls denied	PUBLIC_PAGE_VERIFIED	2026-12-09	https://jafo.ru/product/mcp
+JAFO	Start	RUB	3990	month	One business; two cabinets WB and Ozon; 53 tools and 5 scenarios; MCP included	PUBLIC_PAGE_VERIFIED	2026-12-09	https://jafo.ru/product/mcp
+JAFO	Pro	RUB	6990	month	Additional cabinets; analytics/repricer; MCP included	PUBLIC_PAGE_VERIFIED	2026-12-09	https://jafo.ru/product/mcp
+JAFO	Previously mentioned third price	RUB	14990	unknown	Exact offer not recovered and not confirmed on current MCP page	UNVERIFIED_HISTORICAL_NOTE	prior_chat	COMPETITORS.md
+X-MP	Data and tools	RUB	3000	month_per_store	Collected data up to 90 days within agreed scope; own AI separate	PUBLIC_PAGE_VERIFIED	2026-12-09	https://x-mp.ru/
+X-MP	Regular services	RUB	12900	month_per_store	Includes base; configured tasks and limited accompaniment; new development separate	PUBLIC_PAGE_VERIFIED	2026-12-09	https://x-mp.ru/
+SellerAlert	MCP connection	RUB	0	connection	Financial/RNP/cluster data by subscription; paid actions extra	PUBLIC_PAGE_VERIFIED	2026-12-07 terms; checked 2026-12-09	https://seller-alert.com/mcp/
+SellerAlert	Historical module price examples	RUB	1990–3990	unknown	Earlier recovered module range; not complete tariffs	UNVERIFIED_HISTORICAL_NOTE	prior_chat	https://seller-alert.com/
+MP Manager	MCP	RUB	0	connection	Page states free for all; separate module terms and rights	PUBLIC_PAGE_VERIFIED	2026-12-09	https://mpmgr.ru/features/mcp
+MPSTATS	Historical entry price	RUB	12990	unknown	From; actual plan and included data need verification	UNVERIFIED_HISTORICAL_NOTE	prior_chat	https://mpstats.io/
+MPfact	Historical range	RUB	2850–16500	unknown	Not reverified	UNVERIFIED_HISTORICAL_NOTE	prior_chat	https://mpfact.ru/
+Veridix	Historical entry price	RUB	2990	unknown	From; source page and limits not recovered	UNVERIFIED_HISTORICAL_NOTE	prior_chat	COMPETITORS.md
+MPFinAssist	Historical price	RUB	3490	unknown	Prior estimate only; composition and period to verify	UNVERIFIED_HISTORICAL_NOTE	prior_chat	COMPETITORS.md
+InfoSell	Historical price	RUB	4900	30_days	Prior note; composition to verify	UNVERIFIED_HISTORICAL_NOTE	prior_chat	COMPETITORS.md
+SelSup	Historical price	RUB	4990	unknown	Prior note; tariff and period to verify	UNVERIFIED_HISTORICAL_NOTE	prior_chat	COMPETITORS.md
+MarketIQ	Historical entry price	KZT	29900	unknown	From; previously noted without VAT up to 150 products; verify source and period	UNVERIFIED_HISTORICAL_NOTE	prior_chat	COMPETITORS.md
