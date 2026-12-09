@@ -126,6 +126,9 @@ def register_market_reads(mcp, cabinet_port, service_token, service_issuer):
     ) -> OzonFinancePage:
         """Read one page of accruals for the selected Ozon Seller store.
 
+        Resolve the UUID and the ozon.finance_accruals permission from the
+        signed-in account's selected store keys. On MCP Hub Stage, use
+        get_plugin_selected_keys for the UUID. A display label is not a key ID.
         Follow next_cursor sequentially using the same key and date. Accruals
         include different financial categories and are not profit or payouts.
         Amounts are decimal strings in the currency returned by Ozon.
