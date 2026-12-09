@@ -1,0 +1,22 @@
+{
+  "records": 122,
+  "http200": 122,
+  "queries": 61,
+  "positive_quote": 34,
+  "missing_quote": 27,
+  "archive": {
+    "name": "gap-wordstat.ndjson.gz.b64",
+    "gzip_bytes": 9893,
+    "gzip_sha256": "d8dc70ae3fa88cbbd61ed5186d2bb361ca3273a831f814ed0b2aaf26a4cebd59",
+    "raw_bytes": 64773,
+    "raw_sha256": "c93a479d9c03c4bed3453a78275082cb1742066044a8dfe8365fe9a896bb16b0",
+    "lines": 4
+  },
+  "results": {
+    "name": "gap-results.tsv",
+    "sha256": "7f832d61f72f27d7279cc1e4e0798fbaedbda8cbac02547f36b315aa96d1f9d6",
+    "bytes": 31381
+  },
+  "capture_first": "2026-12-09T02:57:33.341971+00:00",
+  "capture_last": "2026-12-09T02:58:13.321075+00:00"
+}
