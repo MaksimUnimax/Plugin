@@ -1,0 +1,47 @@
+id	phrase	family	state	quote_count	positions	observed_intent	page_candidate	assessment	evidence_file	page_owner
+SERP-001	ии для маркетплейсов	AI	WORKING	326	10	MIXED_AI_CONTENT	AI_OVERVIEW	Генераторы карточек, подборки нейросетей и несколько универсальных ИИ-сервисов; не считать весь спрос спросом на агента.	serp-positions.tsv	HOLD
+SERP-002	нейросеть для маркетплейсов	AI	WORKING	143	10	CONTENT_DOMINANT	AI_OVERVIEW	Преобладают генераторы карточек и подборки инструментов; объяснить отличие универсального сотрудника.	serp-positions.tsv	HOLD
+SERP-003	ии агент для маркетплейсов	AI	WORKING	220	10	SELLER_AI_AGENT	AI_AGENT	Прямые продукты и инструкции об ИИ-агентах продавца; сильное соответствие Sellrum.	serp-positions.tsv	HOLD
+SERP-004	ии менеджер маркетплейсов	AI	REVIEW	21	10	MIXED_TRAINING_AGENT	AI_AGENT	Курсы, объявления и ИИ-менеджеры; неоднозначный интент, не считать чистым коммерческим.	serp-positions.tsv	HOLD
+SERP-005	mcp ozon	MCP	REVIEW	144	10	MIXED_MCP_BUYER	MCP_OZON	Seller/Performance MCP соседствует с товарами бренда MCP и покупательскими MCP; продвигать квалифицированные фразы.	serp-positions.tsv	HOLD
+SERP-006	mcp wildberries	MCP	WORKING	33	10	SELLER_MCP_MIXED	MCP_WB	Серверы продавцов, GitHub и PyPI; присутствуют каталог товаров и покупательский MCP.	serp-positions.tsv	HOLD
+SERP-007	chatgpt для маркетплейсов	MCP	WORKING	3	10	CHATGPT_GUIDES_INTEGRATION	CHATGPT_CONNECT	Инструкции, промпты, карточки, подключение Ozon/WB; объяснить работу с собственным ChatGPT.	serp-positions.tsv	HOLD
+SERP-008	mcp сервер для маркетплейсов	MCP	WORKING	10	10	MCP_TECH_COMMERCIAL	MCP_CONNECT	Серверы MCP, GitHub, интеграторы и каталоги; коммерческая и техническая аудитория.	serp-positions.tsv	HOLD
+SERP-009	создание карточек товаров для маркетплейсов	CONTENT	WORKING	1107	10	CONTENT_SERVICE_MIXED	CARD_CREATE	Объявления услуг, редакторы, генераторы и инструкции; сравнить ручное создание с ИИ.	serp-positions.tsv	HOLD
+SERP-010	нейросеть для карточек маркетплейса	CONTENT	WORKING	721	10	AI_CARD_GENERATOR	CARD_CREATE	Генераторы карточек и их подборки; релевантен полноценный сценарий создания карточки.	serp-positions.tsv	HOLD
+SERP-011	инфографика для маркетплейсов	CONTENT	WORKING	952	10	INFOGRAPHIC_MIXED	INFOGRAPHIC	Объявления дизайнеров, редакторы и инструкции; не обещать работу человеческого дизайнера.	serp-positions.tsv	HOLD
+SERP-012	генератор инфографики для маркетплейсов	CONTENT	WORKING	129	10	INFOGRAPHIC_GENERATOR	INFOGRAPHIC	Онлайн-редакторы и генераторы инфографики; прямой спрос на создание.	serp-positions.tsv	HOLD
+SERP-013	фото для маркетплейсов	CONTENT	WORKING	119	10	PHYSICAL_PHOTO_SERVICE	PHOTO_ALTERNATIVE	Фотостудии и объявления фотосъёмки, одна инструкция; ИИ-фото как альтернатива, не физическая съёмка.	serp-positions.tsv	HOLD
+SERP-014	как создать карточку товара на ozon	CONTENT	WORKING	360	10	OZON_CARD_INSTRUCTION	CARD_OZON_GUIDE	Инструкции, официальная справка Ozon; нужен практический материал.	serp-positions.tsv	HOLD
+SERP-015	как создать карточку товара на wildberries	CONTENT	WORKING	239	10	WB_CARD_INSTRUCTION	CARD_WB_GUIDE	Инструкции, официальная справка WB; нужен практический материал.	serp-positions.tsv	HOLD
+SERP-016	seo оптимизация карточек товаров для маркетплейсов	CONTENT	WORKING	109	10	CARD_SEO_GUIDE	CARD_SEO_GUIDE	Гайды оптимизации карточек, подбор ключей, инструменты; информационный сценарий.	serp-positions.tsv	HOLD
+SERP-017	бухгалтерия для маркетплейсов	FINANCE	WORKING	551	10	ACCOUNTING_SERVICE	ACCOUNTING	Бухгалтерские услуги, банки, Контур и объявления; самостоятельный коммерческий спрос.	serp-positions.tsv	HOLD
+SERP-018	программа для учета товаров на маркетплейсах	FINANCE	WORKING	582	10	INVENTORY_ACCOUNTING_SOFTWARE	INVENTORY_ACCOUNTING	Saby, SelSup, МойСклад, CRM и учетные системы; отдельный инструментальный интент.	serp-positions.tsv	HOLD
+SERP-019	бухгалтерский учет маркетплейсов	FINANCE	WORKING	35	10	ACCOUNTING_GUIDES	ACCOUNTING_GUIDE	Проводки, налоговый учет, инструкции; нужны проверенные данные и актуальная юрисдикция.	serp-positions.tsv	HOLD
+SERP-020	юнит экономика для маркетплейсов	FINANCE	WORKING	229	10	UNIT_ECONOMICS_GUIDE	UNIT_ECONOMICS	Объяснения формул и расчетов; образовательный интент и расчетные сценарии.	serp-positions.tsv	HOLD
+SERP-021	калькулятор прибыли озон	FINANCE	WORKING	626	10	PROFIT_CALCULATOR	PROFIT_CALCULATOR	Официальные и сторонние калькуляторы прибыли; интент требует реального работающего расчета.	serp-positions.tsv	HOLD
+SERP-022	налоги маркетплейсов	FINANCE	WORKING	11	10	SELLER_TAX_GUIDES	TAX_GUIDE	Инструкции по режимам налогообложения и налоговым правилам РФ; отдельная юрисдикция.	serp-positions.tsv	HOLD
+SERP-023	сервис аналитики маркетплейсов	ANALYTICS	WORKING	318	10	ANALYTICS_SERVICE	SELLER_ANALYTICS	Платформы аналитики, инструменты анализа продаж; внутренний и внешний интент разделить.	serp-positions.tsv	HOLD
+SERP-024	сервисы аналитики для маркетплейсов	ANALYTICS	WORKING	960	10	ANALYTICS_COMPARISON	ANALYTICS_COMPARISON	Сервисы и рейтинги сервисов; сравнительный материал с проверяемыми отличиями.	serp-positions.tsv	HOLD
+SERP-025	аналитика продаж на маркетплейсах	ANALYTICS	WORKING	234	10	SELLER_SALES_ANALYTICS	SELLER_ANALYTICS	Сервисы продаж, прибыли и обзоры; сильное соответствие аналитике своего магазина.	serp-positions.tsv	HOLD
+SERP-026	программы для анализа продаж на ozon	ANALYTICS	WORKING	109	10	OZON_SALES_ANALYTICS	SELLER_ANALYTICS	Оцифровка Ozon, анализ прибыли и подборки; отдельный сценарий по площадке.	serp-positions.tsv	HOLD
+SERP-027	внутренняя аналитика маркетплейсов	ANALYTICS	WORKING	2	10	INTERNAL_ANALYTICS	SELLER_ANALYTICS	Внутренняя аналитика, отчеты и прибыль; прямое соответствие работе с собственными данными.	serp-positions.tsv	HOLD
+SERP-028	настройка рекламы на маркетплейсах	ADS	WORKING	178	10	ADS_EXTERNAL_MIXED	ADS_GUIDE	Внешняя контекстная/таргетированная реклама, услуги и инструкции; не обещать внешний рекламный API.	serp-positions.tsv	HOLD
+SERP-029	биддер ozon	ADS	WORKING	1	10	OZON_BIDDER	BIDDER	Продукты управления ставками Ozon и сравнения; писать после проверки разрешенных операций.	serp-positions.tsv	HOLD
+SERP-030	биддер wildberries	ADS	WORKING	7	10	WB_BIDDER	BIDDER	Продукты автоставок WB и обзоры; писать после проверки разрешенных операций.	serp-positions.tsv	HOLD
+SERP-031	репрайсер для маркетплейсов	PRICE	WORKING	186	10	REPRICER	REPRICER	Системы ценообразования, автоматизация цен и сравнения; самостоятельный коммерческий интент.	serp-positions.tsv	HOLD
+SERP-032	репрайсер ozon	PRICE	WORKING	10	10	OZON_REPRICER	REPRICER	Репрайсеры Ozon и документация, управление ценами; подтвердить API записи.	serp-positions.tsv	HOLD
+SERP-033	аналитика остатков ozon	STOCK	WORKING	19	10	OZON_STOCK_ANALYTICS	STOCK	Официальные отчеты, аналитика остатков и сервисы; прямое соответствие расчетному сценарию.	serp-positions.tsv	HOLD
+SERP-034	планирование поставок wildberries	STOCK	WORKING	5	10	WB_SUPPLY_PLANNING	STOCK	Калькуляторы, боты и инструкции по поставкам WB; планирование и прогнозирование.	serp-positions.tsv	HOLD
+SERP-035	автоответы на отзывы wildberries	REVIEWS	WORKING	5	10	AUTO_REVIEW_REPLY	REVIEW_AUTOMATION	Сервисы автоматических ответов; публикацию подтверждать разрешениями и API.	serp-positions.tsv	HOLD
+SERP-036	шаблоны ответов на отзывы на маркетплейсах	REVIEWS	WORKING	70	10	REVIEW_REPLY_TEMPLATES	REVIEW_GUIDE	Шаблоны и инструкции для ответов; информационный контент и генерация текста.	serp-positions.tsv	HOLD
+SERP-037	сервисы для анализа конкурентов на маркетплейсах	MARKET	WORKING	39	10	EXTERNAL_COMPETITOR_ANALYTICS	MARKET_RESEARCH	Сервисы внешней аналитики и сравнения; не обещать собственную базу продаж конкурентов.	serp-positions.tsv	HOLD
+SERP-038	анализ ниши для маркетплейсов	MARKET	WORKING	32	10	NICHE_RESEARCH_GUIDE	MARKET_RESEARCH	Инструкции и инструменты анализа ниш; объяснить доступные источники и ограничения.	serp-positions.tsv	HOLD
+SERP-039	автоматизация маркетплейсов	AUTO	WORKING	36	10	SELLER_AUTOMATION_SOFTWARE	HOME	Платформы управления, автоматизация заказов и учета, обзор Ozon; коммерческий интент.	serp-positions.tsv	HOLD
+SERP-040	сервис для работы с маркетплейсами	AUTO	WORKING	61	10	SELLER_WORKSPACE_SOFTWARE	HOME	Сервисы управления, аналитики и подборки; прямое соответствие рабочему пространству.	serp-positions.tsv	HOLD
+SERP-041	нанять менеджера маркетплейсов	MANAGER	WORKING	29	10	EMPLOYER_SEARCH	MANAGER_ALTERNATIVE	Объявления услуг и руководство по найму; альтернативное предложение ИИ-сотрудника, не кадровое агентство.	serp-positions.tsv	HOLD
+SERP-042	услуги менеджера маркетплейсов	MANAGER	WORKING	27	10	MANAGER_SERVICE	MANAGER_ALTERNATIVE	Объявления и услуги ведения магазина; альтернативное предложение автоматизации.	serp-positions.tsv	HOLD
+SERP-043	дизайнер карточек для маркетплейсов	MANAGER	REVIEW	960	10	DESIGNER_MIXED_JOB_TRAINING	CARD_CREATE	Объявления, профессия, вакансии и курсы; общий запрос неоднозначен, оставить REVIEW.	serp-positions.tsv	HOLD
+SERP-044	что делает менеджер маркетплейсов	MANAGER	WORKING	352	10	MANAGER_ROLE_GUIDE	MANAGER_ALTERNATIVE	Материалы о профессии, обязанностях и заработке; информационный контент о делегировании.	serp-positions.tsv	HOLD
+SERP-045	как начать работать с маркетплейсами	GUIDE	WORKING	425	10	SELLER_START_GUIDE	SELLER_START_GUIDE	Пошаговые материалы о старте продаж, регистрации и выборе площадки; обучающий контент для продавца.	serp-positions.tsv	HOLD
+SERP-046	сервисы для селлеров	COMPARE	WORKING	27	10	SELLER_TOOLS_COMPARISON	HOME	Сервисы аналитики, учета, автоматизации и подборки инструментов; коммерческий обзор.	serp-positions.tsv	HOLD
