@@ -1,0 +1,29 @@
+[
+  {
+    "scope": "core",
+    "candidate": "152f575207aed96187c6a9e528b46590767a1e24",
+    "run": "candidate-core",
+    "utc": "2026-12-09T09:28:05.234208+00:00",
+    "count": 58,
+    "cases": {
+      "MGR-P2-02": 10,
+      "MGR-P2-03": 16,
+      "MGR-P2-04": 11,
+      "MGR-P2-06": 10,
+      "MGR-P2-07": 4,
+      "MGR-P2-05": 7
+    }
+  },
+  {
+    "scope": "shell",
+    "candidate": "152f575207aed96187c6a9e528b46590767a1e24",
+    "run": "candidate-shell",
+    "utc": "2026-12-09T09:28:17.285334+00:00",
+    "count": 36,
+    "cases": {
+      "UI-P1-01": 13,
+      "UI-P1-02": 20,
+      "UI-P1-03": 3
+    }
+  }
+]

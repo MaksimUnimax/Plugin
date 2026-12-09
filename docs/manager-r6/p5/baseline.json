@@ -1,0 +1,186 @@
+{
+  "id": "MGR-P5-01",
+  "utc": "2026-12-09T09:17:19.270907+00:00",
+  "checkout": "df4d3fc26289fb2d03272ad2d06dd55eb801f13e",
+  "status": "FAIL",
+  "reason": "Казахские страницы не реализованы, заголовок noindex для входа и регистрации отсутствует.",
+  "pages": [
+    {
+      "url": "/about/",
+      "http": 200,
+      "locale": "ru",
+      "h1": 1,
+      "canonical": "http://127.0.0.1:18767/about/",
+      "alternates": {},
+      "noindex": true
+    },
+    {
+      "url": "/kk/about/",
+      "http": 404,
+      "locale": "en",
+      "h1": 1,
+      "canonical": null,
+      "alternates": {},
+      "noindex": false
+    },
+    {
+      "url": "/about/install",
+      "http": 200,
+      "locale": "ru",
+      "h1": 1,
+      "canonical": "http://127.0.0.1:18767/about/install",
+      "alternates": {},
+      "noindex": true
+    },
+    {
+      "url": "/kk/about/install",
+      "http": 404,
+      "locale": "en",
+      "h1": 1,
+      "canonical": null,
+      "alternates": {},
+      "noindex": false
+    },
+    {
+      "url": "/about/seller-analytics",
+      "http": 200,
+      "locale": "ru",
+      "h1": 1,
+      "canonical": "http://127.0.0.1:18767/about/seller-analytics",
+      "alternates": {},
+      "noindex": true
+    },
+    {
+      "url": "/kk/about/seller-analytics",
+      "http": 404,
+      "locale": "en",
+      "h1": 1,
+      "canonical": null,
+      "alternates": {},
+      "noindex": false
+    },
+    {
+      "url": "/about/accounting",
+      "http": 200,
+      "locale": "ru",
+      "h1": 1,
+      "canonical": "http://127.0.0.1:18767/about/accounting",
+      "alternates": {},
+      "noindex": true
+    },
+    {
+      "url": "/kk/about/accounting",
+      "http": 404,
+      "locale": "en",
+      "h1": 1,
+      "canonical": null,
+      "alternates": {},
+      "noindex": false
+    },
+    {
+      "url": "/about/cards",
+      "http": 200,
+      "locale": "ru",
+      "h1": 1,
+      "canonical": "http://127.0.0.1:18767/about/cards",
+      "alternates": {},
+      "noindex": true
+    },
+    {
+      "url": "/kk/about/cards",
+      "http": 404,
+      "locale": "en",
+      "h1": 1,
+      "canonical": null,
+      "alternates": {},
+      "noindex": false
+    },
+    {
+      "url": "/about/infographics",
+      "http": 200,
+      "locale": "ru",
+      "h1": 1,
+      "canonical": "http://127.0.0.1:18767/about/infographics",
+      "alternates": {},
+      "noindex": true
+    },
+    {
+      "url": "/kk/about/infographics",
+      "http": 404,
+      "locale": "en",
+      "h1": 1,
+      "canonical": null,
+      "alternates": {},
+      "noindex": false
+    },
+    {
+      "url": "/about/profit",
+      "http": 200,
+      "locale": "ru",
+      "h1": 1,
+      "canonical": "http://127.0.0.1:18767/about/profit",
+      "alternates": {},
+      "noindex": true
+    },
+    {
+      "url": "/kk/about/profit",
+      "http": 404,
+      "locale": "en",
+      "h1": 1,
+      "canonical": null,
+      "alternates": {},
+      "noindex": false
+    },
+    {
+      "url": "/about/capabilities",
+      "http": 200,
+      "locale": "ru",
+      "h1": 1,
+      "canonical": "http://127.0.0.1:18767/about/capabilities",
+      "alternates": {},
+      "noindex": true
+    },
+    {
+      "url": "/kk/about/capabilities",
+      "http": 404,
+      "locale": "en",
+      "h1": 1,
+      "canonical": null,
+      "alternates": {},
+      "noindex": false
+    }
+  ],
+  "utility": [
+    {
+      "url": "/login/",
+      "http": 200,
+      "noindex": false
+    },
+    {
+      "url": "/register/",
+      "http": 200,
+      "noindex": false
+    },
+    {
+      "url": "/manager/state/",
+      "http": 200,
+      "noindex": true
+    },
+    {
+      "url": "/manager/support/",
+      "http": 200,
+      "noindex": false
+    },
+    {
+      "url": "/sitemap.xml",
+      "http": 200,
+      "noindex": false
+    },
+    {
+      "url": "/robots.txt",
+      "http": 200,
+      "noindex": false,
+      "siteLockedInRobots": true
+    }
+  ]
+}
