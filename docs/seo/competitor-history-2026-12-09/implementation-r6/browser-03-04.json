@@ -1,0 +1,26 @@
+[
+  {
+    "id": "SITE-R6-03",
+    "browser": "Chromium",
+    "passed": true,
+    "mode": "desktop no JS"
+  },
+  {
+    "id": "SITE-R6-04",
+    "browser": "Chromium",
+    "passed": true,
+    "mode": "desktop history + mobile menu"
+  },
+  {
+    "id": "SITE-R6-03",
+    "browser": "Opera",
+    "passed": true,
+    "mode": "desktop no JS"
+  },
+  {
+    "id": "SITE-R6-04",
+    "browser": "Opera",
+    "passed": true,
+    "mode": "desktop history + mobile menu"
+  }
+]

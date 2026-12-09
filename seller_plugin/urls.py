@@ -3,9 +3,10 @@ from django.contrib.auth.views import LogoutView
 from django.urls import path
 
 from . import accounts, billing, sandbox, script_views, views, workspace_views
+from . import public_site
 
 urlpatterns = [
-    path("", views.cabinet, name="cabinet"),
+    path("", public_site.root if settings.PUBLIC_SITE_ENABLED else views.cabinet, name="cabinet"),
     path("login/", views.CabinetLogin.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("register/", accounts.register, name="register"),
@@ -61,4 +62,16 @@ if settings.STAGE_LINK_ENABLED:
         path("internal/stage/scripts/<uuid:script_id>/preview/", script_views.stage_draft, {"action": "preview"}),
         path("internal/stage/scripts/<uuid:script_id>/restore/", script_views.stage_draft, {"action": "restore"}),
         path("internal/stage/scripts/<uuid:script_id>/run/", script_views.stage_run_script),
+    ]
+
+
+if settings.PUBLIC_SITE_ENABLED:
+    urlpatterns += [
+        path("about/ask", public_site.ask, name="public_ask"),
+        path("about/ask/", public_site.ask),
+        path("robots.txt", public_site.robots),
+        path("sitemap.xml", public_site.sitemap),
+        path("public-site/assets/<str:name>", public_site.asset),
+        *[path(p["url"].lstrip("/"), public_site.page, {"key": p["key"]},
+               name="public_" + p["key"]) for p in public_site.PAGES],
     ]

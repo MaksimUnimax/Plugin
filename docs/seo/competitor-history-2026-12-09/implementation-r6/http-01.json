@@ -1,0 +1,65 @@
+[
+  {
+    "url": "/",
+    "status": 200,
+    "h1": "Ваш ИИ-сотрудник для маркетплейсов",
+    "canonical": "http://127.0.0.1:18749/about/",
+    "noindex": true
+  },
+  {
+    "url": "/about/",
+    "status": 200,
+    "h1": "Ваш ИИ-сотрудник для маркетплейсов",
+    "canonical": "http://127.0.0.1:18749/about/",
+    "noindex": true
+  },
+  {
+    "url": "/about/install",
+    "status": 200,
+    "h1": "Подключение ChatGPT к магазинам",
+    "canonical": "http://127.0.0.1:18749/about/install",
+    "noindex": true
+  },
+  {
+    "url": "/about/seller-analytics",
+    "status": 200,
+    "h1": "Аналитика своего магазина на маркетплейсах",
+    "canonical": "http://127.0.0.1:18749/about/seller-analytics",
+    "noindex": true
+  },
+  {
+    "url": "/about/accounting",
+    "status": 200,
+    "h1": "Финансовый и бухгалтерский учёт Ozon и Wildberries",
+    "canonical": "http://127.0.0.1:18749/about/accounting",
+    "noindex": true
+  },
+  {
+    "url": "/about/cards",
+    "status": 200,
+    "h1": "Создавайте карточки товаров с помощью своего ChatGPT",
+    "canonical": "http://127.0.0.1:18749/about/cards",
+    "noindex": true
+  },
+  {
+    "url": "/about/infographics",
+    "status": 200,
+    "h1": "Создавайте инфографику для карточек Ozon и Wildberries",
+    "canonical": "http://127.0.0.1:18749/about/infographics",
+    "noindex": true
+  },
+  {
+    "url": "/about/profit",
+    "status": 200,
+    "h1": "Считайте прибыль и юнит-экономику по своим правилам",
+    "canonical": "http://127.0.0.1:18749/about/profit",
+    "noindex": true
+  },
+  {
+    "url": "/about/capabilities",
+    "status": 200,
+    "h1": "Какие задачи маркетплейсов можно поручить искусственному интеллекту",
+    "canonical": "http://127.0.0.1:18749/about/capabilities",
+    "noindex": true
+  }
+]

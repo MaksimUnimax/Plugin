@@ -133,3 +133,14 @@ if CUSTOMER_SIGNUP_ENABLED:
         DEFAULT_FROM_EMAIL = os.environ["PLUGIN_FROM_EMAIL"]
         EMAIL_USE_TLS = True
         EMAIL_TIMEOUT = 10
+
+
+# R6 landing candidate, disabled by default and never indexed on loopback.
+PUBLIC_SITE_ENABLED = os.environ.get("PLUGIN_PUBLIC_SITE_ENABLED") == "1"
+PUBLIC_SITE_INDEXABLE = PUBLIC_SITE_ENABLED and not LOCAL_STAGE and os.environ.get("PLUGIN_PUBLIC_SITE_INDEXABLE") == "1"
+if PUBLIC_SITE_ENABLED:
+    site_url = urlsplit(PUBLIC_ORIGIN)
+    if (site_url.scheme != ("http" if LOCAL_STAGE else "https")
+            or site_url.hostname not in ALLOWED_HOSTS or site_url.username or site_url.password
+            or site_url.path or site_url.query or site_url.fragment):
+        raise ValueError("Configure a dedicated canonical PUBLIC_ORIGIN for Sellrum site")

@@ -1,0 +1,58 @@
+[
+  {
+    "url": "http://127.0.0.1:18750/",
+    "method": "GET",
+    "status": 302,
+    "location": "/login/?next=/",
+    "passed": true
+  },
+  {
+    "url": "http://127.0.0.1:18750/about/",
+    "method": "GET",
+    "status": 404,
+    "location": "",
+    "passed": true
+  },
+  {
+    "url": "http://127.0.0.1:18750/public-site/assets/layout.css",
+    "method": "GET",
+    "status": 404,
+    "location": "",
+    "passed": true
+  },
+  {
+    "url": "http://127.0.0.1:18749/?chat=test",
+    "method": "GET",
+    "status": 302,
+    "location": "/login/?next=/%3Fchat%3Dtest",
+    "passed": true
+  },
+  {
+    "url": "http://127.0.0.1:18749/",
+    "method": "POST",
+    "status": 403,
+    "location": "",
+    "passed": true
+  },
+  {
+    "url": "http://127.0.0.1:18749/about/",
+    "method": "POST",
+    "status": 403,
+    "location": "",
+    "passed": true
+  },
+  {
+    "url": "http://127.0.0.1:18749/workspace/",
+    "method": "GET",
+    "status": 302,
+    "location": "/login/?next=/workspace/",
+    "passed": true
+  },
+  {
+    "url": "http://127.0.0.1:18749/about/ask",
+    "method": "GET",
+    "status": 302,
+    "location": "/?panel=chat",
+    "passed": true
+  }
+]

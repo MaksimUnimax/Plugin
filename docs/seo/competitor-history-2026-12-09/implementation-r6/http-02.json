@@ -1,0 +1,50 @@
+[
+  {
+    "path": "/robots.txt",
+    "status": 200,
+    "final": "http://127.0.0.1:18749/robots.txt",
+    "passed": true
+  },
+  {
+    "path": "/sitemap.xml",
+    "status": 200,
+    "final": "http://127.0.0.1:18749/sitemap.xml",
+    "passed": true
+  },
+  {
+    "path": "/public-site/assets/layout.css",
+    "status": 200,
+    "final": "http://127.0.0.1:18749/public-site/assets/layout.css",
+    "passed": true
+  },
+  {
+    "path": "/public-site/assets/layout.js",
+    "status": 200,
+    "final": "http://127.0.0.1:18749/public-site/assets/layout.js",
+    "passed": true
+  },
+  {
+    "path": "/public-site/assets/settings.py",
+    "status": 404,
+    "final": "http://127.0.0.1:18749/public-site/assets/settings.py",
+    "passed": true
+  },
+  {
+    "path": "/about/unknown",
+    "status": 404,
+    "final": "http://127.0.0.1:18749/about/unknown",
+    "passed": true
+  },
+  {
+    "path": "/about/ask",
+    "status": 200,
+    "final": "http://127.0.0.1:18749/?panel=chat",
+    "passed": true
+  },
+  {
+    "path": "/login/",
+    "status": 200,
+    "final": "http://127.0.0.1:18749/login/",
+    "passed": true
+  }
+]
