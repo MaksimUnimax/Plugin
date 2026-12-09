@@ -89,17 +89,19 @@ def cancel(owner_id, run_id):
 
 
 @transaction.atomic
-def _claim():
+def _claim(script_id, version):
     now = timezone.now()
-    running = ScheduledScriptRun.objects.filter(status=Status.RUNNING)
+    all_runs = ScheduledScriptRun.objects
+    runs = all_runs.filter(script_id=script_id, version=version) if script_id is not None else all_runs
+    running = runs.filter(status=Status.RUNNING)
     running.filter(started_at__lte=now - RUN_TIMEOUT).update(
         status=Status.FAILED, error_code="interrupted", finished_at=now,
     )
-    pending = ScheduledScriptRun.objects.filter(status=Status.PENDING)
+    pending = runs.filter(status=Status.PENDING)
     pending.filter(latest_start__lte=now).update(
         status=Status.FAILED, error_code="missed_window", finished_at=now,
     )
-    if running.exists():
+    if all_runs.filter(status=Status.RUNNING).exists():
         return None
     run = pending.select_related("script").filter(scheduled_at__lte=now).order_by("scheduled_at", "id").first()
     if run is not None:
@@ -147,8 +149,8 @@ def _publish(run, owner_id, result):
     current.save(update_fields=["result_file_id", "status", "finished_at"])
 
 
-def run_once():
-    run = _claim()
+def run_once(*, script_id=None, version=None):
+    run = _claim(script_id, version)
     if run is None:
         return None
     owner_id = run.script.owner_id

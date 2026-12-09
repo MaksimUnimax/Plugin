@@ -63,6 +63,7 @@ if settings.STAGE_LINK_ENABLED:
         path("internal/stage/scripts/<uuid:script_id>/preview/", script_views.stage_draft, {"action": "preview"}),
         path("internal/stage/scripts/<uuid:script_id>/restore/", script_views.stage_draft, {"action": "restore"}),
         path("internal/stage/scripts/<uuid:script_id>/run/", script_views.stage_run_script),
+        path("internal/stage/scripts/<uuid:script_id>/activate/", schedule_views.stage_activate),
         path("internal/stage/scripts/<uuid:script_id>/schedule/", schedule_views.stage_runs),
         path("internal/stage/scripts/<uuid:script_id>/schedule/<uuid:run_id>/", schedule_views.stage_run),
         path("internal/stage/scripts/<uuid:script_id>/schedule/<uuid:run_id>/cancel/", schedule_views.stage_cancel),

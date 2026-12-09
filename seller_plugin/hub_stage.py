@@ -272,7 +272,7 @@ def register_calculation_tool(link_file, cabinet_port, service_token=None, servi
     return register
 
 
-def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer):
+def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer, *, allow_stage_activation=False):
     from infra.mcp_hub.server import LOG, READ_ONLY, REQUEST_ID, principal
 
     base_url = f"http://127.0.0.1:{cabinet_port}/internal/stage/scripts/"
@@ -286,9 +286,11 @@ def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer):
         try:
             async with httpx.AsyncClient(timeout=9, trust_env=False, follow_redirects=False) as client:
                 response = await client.request(method, base_url + suffix, headers=headers, json=payload)
-            if "/schedule/" in suffix and not response.is_success:
+            if ("/schedule/" in suffix or suffix.endswith("/activate/")) and not response.is_success:
                 problem = response.json().get("error")
                 messages = {
+                    "activation_not_approved": "This Stage script and version were not approved for activation.",
+                    "preview_required": "Preview this script version before activating it.",
                     "schedule_missing": "Scheduled run unavailable for this account.",
                     "schedule_not_pending": "The scheduled run is no longer pending.",
                     "invalid_schedule": "Check the selected script version and input file.",
@@ -454,6 +456,23 @@ def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer):
         """Cancel your pending calculation before the worker starts it, at the owner's request."""
         result = await with_receipt("cancel_scheduled_calculation", "POST", f"{script_id}/schedule/{run_id}/cancel/", {})
         return ScheduleReceipt.model_validate(result)
+
+
+    if allow_stage_activation:
+        @mcp.tool(annotations=ToolAnnotations(
+            readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False,
+        ), structured_output=True)
+        async def activate_scheduled_calculation(
+            script_id: UUID,
+            version: int = Field(ge=1, le=2147483647, strict=True),
+            confirmed: Literal[True] = Field(description="The owner explicitly approved this script and version"),
+        ) -> DraftReport:
+            """Activate the approved and previewed Stage test script version."""
+            result = await with_receipt(
+                "activate_scheduled_calculation", "POST", f"{script_id}/activate/",
+                {"version": version, "confirmed": confirmed},
+            )
+            return DraftReport.model_validate(result)
 
 
 def main():
