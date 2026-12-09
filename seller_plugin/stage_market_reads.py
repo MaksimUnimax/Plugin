@@ -9,9 +9,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import permissions
+from . import permissions, wb_finance
 from .market_access import (
-    OZON_CAMPAIGNS, OZON_FBS, OZON_FINANCE_ACCRUALS, WB_CAMPAIGN_LIST, VerificationError,
+    OZON_CAMPAIGNS, OZON_FBS, OZON_FINANCE_ACCRUALS, WB_CAMPAIGN_LIST, WB_FINANCE_REPORT, VerificationError,
     _request, ozon_performance_campaigns, ozon_performance_token,
 )
 from .ozon_seller import OzonSellerClient, SellerAPIError
@@ -114,6 +114,18 @@ def read(request, key_id, operation):
             client = OzonSellerClient(credential["client_id"], credential["secret"])
             accruals, next_cursor = client.list_finance_accruals_page(day, cursor)
             result = {"accruals": [asdict(accrual) for accrual in accruals], "next_cursor": next_cursor}
+        elif operation == WB_FINANCE_REPORT:
+            values = read_calculation_fields(request, {"date", "limit", "cursor"})
+            raw_date = values["date"]
+            if not isinstance(raw_date, str):
+                raise ValueError
+            day = date.fromisoformat(raw_date)
+            if day.isoformat() != values["date"] or day < date(2024, 1, 29) or day > wb_finance.latest_reporting_day():
+                raise ValueError
+            limit, cursor = _page(values, wb_finance.MAX_PAGE)
+            cursor = wb_finance.parse_cursor(cursor)
+            key = permissions.stage_read_key(*access)
+            result = wb_finance.read_page(permissions.open_stage_credentials(key)["secret"], day, limit, cursor)
         elif operation == WB_CAMPAIGN_LIST:
             limit, cursor = _page(read_calculation_fields(request, {"limit", "cursor"}), 50)
             key = permissions.stage_read_key(*access)
@@ -134,6 +146,8 @@ def read(request, key_id, operation):
         # Surface failure instead of returning an empty list or provider error text.
         if error.status == 429:
             return JsonResponse({"error": "provider_rate_limited"}, status=429)
+        if error.status == 402 and operation == WB_FINANCE_REPORT:
+            return JsonResponse({"error": "provider_payment_required"}, status=402)
         if error.status in (401, 403):
             return JsonResponse({"error": "provider_denied"}, status=403)
         return JsonResponse({"error": "provider_read_failed"}, status=502)

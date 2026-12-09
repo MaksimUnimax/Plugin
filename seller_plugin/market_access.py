@@ -11,12 +11,14 @@ from .ozon_seller import FINANCE_ACCRUAL_DAY_PATH
 
 WB_CAMPAIGN_BID = "wb.campaign_bid"
 WB_CAMPAIGN_LIST = "wb.campaigns"
+WB_FINANCE_REPORT = "wb.finance_report"
 OZON_FBS = "ozon.fbs"
 OZON_FINANCE_ACCRUALS = "ozon.finance_accruals"
 OZON_CAMPAIGNS = "ozon.performance_campaigns"
 OZON_PERFORMANCE_BID = "ozon.performance_bid"
 READ_PROVIDER = {
     WB_CAMPAIGN_LIST: Provider.WB,
+    WB_FINANCE_REPORT: Provider.WB,
     OZON_FBS: Provider.OZON_SELLER,
     OZON_FINANCE_ACCRUALS: Provider.OZON_SELLER,
     OZON_CAMPAIGNS: Provider.OZON_PERFORMANCE,
@@ -29,6 +31,7 @@ WRITE_PROVIDER = {
 _ACTION_NAMES = {
     WB_CAMPAIGN_BID: ("Ставка кампании WB", "WB науқанының мөлшерлемесі"),
     WB_CAMPAIGN_LIST: ("Кампании WB", "WB науқандары"),
+    WB_FINANCE_REPORT: ("Отчёт реализации WB", "WB сату есебі"),
     OZON_FBS: ("Отправления FBS", "FBS жөнелтілімдері"),
     OZON_FINANCE_ACCRUALS: ("Начисления Ozon", "Ozon есептеулері"),
     OZON_CAMPAIGNS: ("Кампании Ozon", "Ozon науқандары"),
@@ -97,7 +100,7 @@ def _wb_claims(token):
     return claims
 
 
-def verify_wb(token, *, owner_stage):
+def verify_wb(token, *, owner_stage, verify_finance=False):
     claims = _wb_claims(token)
     if claims.get("acc") != 1 and not (owner_stage and claims.get("acc") == 3):
         raise VerificationError("wb_base_required")
@@ -107,18 +110,29 @@ def verify_wb(token, *, owner_stage):
     bits = claims.get("s")
     if not isinstance(seller, (str, int)) or type(bits) is not int or not 0 <= bits < 2 ** 63:
         raise VerificationError("provider_response")
+    reads = ()
+    if verify_finance and bits & (1 << 13):
+        from .wb_finance import latest_reporting_day, read_page
+        try:
+            read_page(token, latest_reporting_day(), 1, 0)
+        except VerificationError as error:
+            if error.status not in (401, 402, 403):
+                raise
+        else:
+            reads = (WB_FINANCE_REPORT,)
     if not bits & (1 << 6):
-        return VerifiedAccess(str(seller), write_state="unknown")
+        return VerifiedAccess(str(seller), reads, write_state="unknown")
     # Check the protected promotion surface before recording the permission.
     try:
         _request("advert-api.wildberries.ru", "GET", "/api/advert/v3/adverts?limit=1", headers)
     except VerificationError as error:
         if error.status in (401, 402, 403, 429):
-            return VerifiedAccess(str(seller), write_state="unknown")
+            return VerifiedAccess(str(seller), reads, write_state="unknown")
         raise
+    reads += (WB_CAMPAIGN_LIST,)
     if bits & (1 << 30):
-        return VerifiedAccess(str(seller), (WB_CAMPAIGN_LIST,), write_state="read_only")
-    return VerifiedAccess(str(seller), (WB_CAMPAIGN_LIST,), (WB_CAMPAIGN_BID,), "verified")
+        return VerifiedAccess(str(seller), reads, write_state="read_only")
+    return VerifiedAccess(str(seller), reads, (WB_CAMPAIGN_BID,), "verified")
 
 
 def verify_ozon_seller(client_id, secret):
@@ -172,9 +186,9 @@ def verify_ozon_performance(client_id, secret):
     return VerifiedAccess(client_id, (OZON_CAMPAIGNS,))
 
 
-def discover(provider, credentials, *, owner_stage=False):
+def discover(provider, credentials, *, owner_stage=False, verify_wb_finance=False):
     if provider == Provider.WB:
-        return verify_wb(credentials["secret"], owner_stage=owner_stage)
+        return verify_wb(credentials["secret"], owner_stage=owner_stage, verify_finance=verify_wb_finance)
     if provider == Provider.OZON_SELLER:
         return verify_ozon_seller(credentials["client_id"], credentials["secret"])
     if provider == Provider.OZON_PERFORMANCE:

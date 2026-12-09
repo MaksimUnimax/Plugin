@@ -85,7 +85,8 @@ def _connection(owner_id, connection_id, *, lock=False):
 
 def _inspect(provider, credentials):
     from django.conf import settings
-    return discover(provider, credentials, owner_stage=settings.LOCAL_STAGE)
+    return discover(provider, credentials, owner_stage=settings.LOCAL_STAGE,
+                    verify_wb_finance=settings.STAGE_WB_FINANCE_ENABLED)
 
 
 def create_key(owner_id, provider, label, credentials):

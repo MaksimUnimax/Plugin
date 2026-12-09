@@ -42,6 +42,10 @@ if settings.EPAY_STAGE_ENABLED:
 if settings.STAGE_LINK_ENABLED:
     from . import stage_connect, stage_market_reads, stage_permissions
 
+    if settings.STAGE_WB_FINANCE_ENABLED:
+        urlpatterns.append(path("internal/stage/market/<uuid:key_id>/wb-finance/", stage_market_reads.read,
+                                {"operation": stage_market_reads.WB_FINANCE_REPORT}))
+
     urlpatterns += [
         path("chat/connect/", stage_connect.connection, name="stage_connection"),
         path("chat/connect/return/", stage_connect.oauth_return, name="stage_connect_return"),

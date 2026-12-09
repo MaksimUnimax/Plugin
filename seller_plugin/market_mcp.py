@@ -34,6 +34,23 @@ class OzonFinancePage(BaseModel):
     request_id: str
 
 
+class WbFinanceRow(BaseModel):
+    row_id: str
+    report_id: str
+    report_date: str
+    currency: str
+    document_type: str
+    operation: str
+    quantity: int
+    for_pay: str
+
+
+class WbFinancePage(BaseModel):
+    rows: list[WbFinanceRow]
+    next_cursor: str | None
+    request_id: str
+
+
 class WbCampaign(BaseModel):
     id: int
     status: int
@@ -65,13 +82,14 @@ ERRORS = {
     "unverified_read": "This store key has no verified permission for this operation.",
     "changed_key": "The store key changed during the request. Read again with the current permissions.",
     "credential_unavailable": "This store key is unavailable. Check it in your Plugin cabinet.",
+    "provider_payment_required": "WB reports that its API payment is required for this connection.",
     "provider_rate_limited": "The marketplace rate limit was reached. Retry later.",
     "provider_denied": "The marketplace rejected this key. Check it in your Plugin cabinet.",
     "provider_read_failed": "The marketplace request failed. Retry later.",
 }
 
 
-def register_market_reads(mcp, cabinet_port, service_token, service_issuer):
+def register_market_reads(mcp, cabinet_port, service_token, service_issuer, *, allow_wb_finance=False):
     from infra.mcp_hub.server import LOG, REQUEST_ID, principal
 
     base_url = f"http://127.0.0.1:{cabinet_port}/internal/stage/market/"
@@ -134,6 +152,23 @@ def register_market_reads(mcp, cabinet_port, service_token, service_issuer):
         Amounts are decimal strings in the currency returned by Ozon.
         """
         return await read("ozon-accruals", key_id, {"date": day.isoformat(), "cursor": cursor}, OzonFinancePage)
+
+    if allow_wb_finance:
+        @mcp.tool(annotations=annotations, structured_output=True)
+        async def wb_get_daily_sales_report(
+            key_id: UUID,
+            day: date = Field(description="WB report date in Moscow time (UTC+3), YYYY-MM-DD"),
+            limit: int = Field(default=200, ge=1, le=1000, strict=True),
+            cursor: str = Field(default="", max_length=19),
+        ) -> WbFinancePage:
+            """Read one page of the selected store's WB daily sales report.
+
+            Select a connection with wb.finance_report. Keep the same store and date
+            when following next_cursor. Only a null cursor ends the report. Respect
+            WB's intervals between page requests. for_pay is a decimal string.
+            """
+            payload = {"date": day.isoformat(), "limit": limit, "cursor": cursor}
+            return await read("wb-finance", key_id, payload, WbFinancePage)
 
     @mcp.tool(annotations=annotations, structured_output=True)
     async def list_wb_campaigns(
