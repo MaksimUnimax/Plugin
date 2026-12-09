@@ -4,7 +4,6 @@ from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
-from cryptography.exceptions import InvalidTag
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
@@ -15,7 +14,6 @@ from .market_access import (
     OZON_CAMPAIGNS, OZON_FBS, OZON_FINANCE_ACCRUALS, WB_CAMPAIGN_LIST, VerificationError,
     _request, ozon_performance_campaigns, ozon_performance_token,
 )
-from .models import Provider
 from .ozon_seller import OzonSellerClient, SellerAPIError
 from .sandbox import authenticate_stage, read_calculation_fields, record_stage_success
 
@@ -83,19 +81,6 @@ def _performance_list(token):
     return {"campaigns": campaigns}
 
 
-def _credentials(key):
-    try:
-        values = permissions._open(key)
-    except (InvalidTag, KeyError, TypeError, ValueError):
-        raise permissions.AccessDenied("credential_unavailable", 503) from None
-    fields = ("secret",) if key.provider == Provider.WB else ("client_id", "secret")
-    if not isinstance(values, dict) or any(
-        not isinstance(values.get(field), str) or not values[field] for field in fields
-    ):
-        raise permissions.AccessDenied("credential_unavailable", 503)
-    return values
-
-
 @csrf_exempt  # Authenticated only by the local Stage service.
 @never_cache
 @require_POST
@@ -111,7 +96,7 @@ def read(request, key_id, operation):
                 raise ValueError
             limit, cursor = _page(values, 100)
             key = permissions.stage_read_key(*access)
-            credential = _credentials(key)
+            credential = permissions.open_stage_credentials(key)
             client = OzonSellerClient(credential["client_id"], credential["secret"])
             postings, next_cursor = client.list_fbs_page(since, to, limit, cursor)
             result = {"postings": [asdict(posting) for posting in postings], "next_cursor": next_cursor}
@@ -125,18 +110,18 @@ def read(request, key_id, operation):
                 raise ValueError
             cursor = _cursor(values["cursor"])
             key = permissions.stage_read_key(*access)
-            credential = _credentials(key)
+            credential = permissions.open_stage_credentials(key)
             client = OzonSellerClient(credential["client_id"], credential["secret"])
             accruals, next_cursor = client.list_finance_accruals_page(day, cursor)
             result = {"accruals": [asdict(accrual) for accrual in accruals], "next_cursor": next_cursor}
         elif operation == WB_CAMPAIGN_LIST:
             limit, cursor = _page(read_calculation_fields(request, {"limit", "cursor"}), 50)
             key = permissions.stage_read_key(*access)
-            result = _wb_page(_credentials(key)["secret"], limit, cursor)
+            result = _wb_page(permissions.open_stage_credentials(key)["secret"], limit, cursor)
         else:  # The URL configuration maps this route to OZON_CAMPAIGNS.
             read_calculation_fields(request, set())
             key = permissions.stage_read_key(*access)
-            credential = _credentials(key)
+            credential = permissions.open_stage_credentials(key)
             token = ozon_performance_token(credential["client_id"], credential["secret"])
             permissions.stage_read_key(*access, revision=key.revision)
             result = _performance_list(token)

@@ -8,12 +8,13 @@ import json
 import os
 import secrets
 
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from django.db import transaction
 from django.utils import timezone
 
 from .market_access import READ_PROVIDER, WRITE_PROVIDER, discover
-from .models import ChatConnection, Consent, PermissionEvent, StageIdentity, StageStoreGrant, StoreKey
+from .models import ChatConnection, Consent, PermissionEvent, Provider, StageIdentity, StageStoreGrant, StoreKey
 
 
 class AccessDenied(Exception):
@@ -41,6 +42,19 @@ def _seal(key, credentials):
 def _open(key):
     sealed = bytes(key.sealed)
     return json.loads(_cipher().decrypt(sealed[:12], sealed[12:], _associated_data(key)))
+
+
+def open_stage_credentials(key):
+    try:
+        values = _open(key)
+    except (InvalidTag, KeyError, TypeError, ValueError):
+        raise AccessDenied("credential_unavailable", 503) from None
+    fields = ("secret",) if key.provider == Provider.WB else ("client_id", "secret")
+    if not isinstance(values, dict) or any(
+        not isinstance(values.get(field), str) or not values[field] for field in fields
+    ):
+        raise AccessDenied("credential_unavailable", 503)
+    return values
 
 
 def _record(key, action, connection=None, operations=()):

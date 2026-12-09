@@ -5,11 +5,11 @@ from uuid import UUID
 from django.core.management.base import BaseCommand, CommandError
 from django.db import close_old_connections
 
-from seller_plugin import scheduled_scripts, work_scripts, workspace
+from seller_plugin import ozon_schedule_source, permissions, scheduled_scripts, work_scripts, workspace
 
 
 class Command(BaseCommand):
-    help = "Enqueue, cancel, or process scheduled calculations on saved workspace data."
+    help = "Enqueue, cancel, or process scheduled calculations."
 
     def add_arguments(self, parser):
         actions = parser.add_subparsers(dest="action", required=True)
@@ -21,6 +21,15 @@ class Command(BaseCommand):
         enqueue.add_argument("input_revision", type=int)
         enqueue.add_argument("scheduled_at")
         enqueue.add_argument("latest_start")
+        ozon = actions.add_parser("enqueue-ozon")
+        ozon.add_argument("owner_id", type=int)
+        ozon.add_argument("script_id", type=UUID)
+        ozon.add_argument("version", type=int)
+        ozon.add_argument("identity_id", type=int)
+        ozon.add_argument("key_id", type=UUID)
+        ozon.add_argument("day")
+        ozon.add_argument("scheduled_at")
+        ozon.add_argument("latest_start")
         cancel = actions.add_parser("cancel")
         cancel.add_argument("owner_id", type=int)
         cancel.add_argument("run_id", type=UUID)
@@ -40,13 +49,20 @@ class Command(BaseCommand):
                     options["input_revision"], scheduled_scripts.parse_time(options["scheduled_at"]),
                     scheduled_scripts.parse_time(options["latest_start"]),
                 )
+            elif action == "enqueue-ozon":
+                run = scheduled_scripts.enqueue_ozon(
+                    options["owner_id"], options["script_id"], options["version"], options["identity_id"],
+                    options["key_id"], ozon_schedule_source.parse_day(options["day"]),
+                    scheduled_scripts.parse_time(options["scheduled_at"]),
+                    scheduled_scripts.parse_time(options["latest_start"]),
+                )
             elif action == "cancel":
                 scheduled_scripts.cancel(options["owner_id"], options["run_id"])
                 self.stdout.write(json.dumps({"status": "cancelled", "id": str(options["run_id"])}))
                 return
             else:
                 run = scheduled_scripts.run_once()
-        except (ValueError, work_scripts.ScriptProblem, workspace.WorkspaceProblem) as error:
+        except (ValueError, permissions.AccessDenied, work_scripts.ScriptProblem, workspace.WorkspaceProblem) as error:
             raise CommandError(getattr(error, "code", str(error))) from None
         self._write_run(run)
 

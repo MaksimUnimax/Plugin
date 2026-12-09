@@ -9,7 +9,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
-from . import work_scripts, workspace
+from . import ozon_schedule_source, permissions, work_scripts, workspace
 from .models import ScheduledScriptRun, ScriptVersion
 from .sandbox import MAX_REQUEST_BYTES
 
@@ -58,25 +58,37 @@ def _require_input(file, revision):
         raise workspace.WorkspaceProblem("too_large", 422)
 
 
-@transaction.atomic
 def enqueue(owner_id, script_id, version, file_id, revision, scheduled_at, latest_start):
+    return _enqueue(
+        owner_id, script_id, version, scheduled_at, latest_start,
+        file_id=file_id, revision=revision,
+    )
+
+
+def enqueue_ozon(owner_id, script_id, version, identity_id, key_id, day, scheduled_at, latest_start):
+    source = ozon_schedule_source.describe(owner_id, identity_id, key_id, day)
+    return _enqueue(owner_id, script_id, version, scheduled_at, latest_start, ozon_source=source)
+
+
+@transaction.atomic
+def _enqueue(owner_id, script_id, version, scheduled_at, latest_start, *, file_id=None, revision=None, ozon_source=None):
     _require_owner(owner_id)
     script = work_scripts.get_script(owner_id, script_id, lock=True)
     existing = script.scheduled_runs.filter(scheduled_at=scheduled_at).first()
     if existing is not None:
-        if (existing.version, existing.input_file_id, existing.input_revision, existing.latest_start) != (
-            version, file_id, revision, latest_start,
-        ):
+        if (existing.version, existing.input_file_id, existing.input_revision, existing.latest_start,
+                existing.ozon_source) != (version, file_id, revision, latest_start, ozon_source):
             raise work_scripts.ScriptProblem("schedule_conflict", 409)
         return existing
 
     if not timezone.now() < scheduled_at < latest_start:
         raise work_scripts.ScriptProblem("invalid_run_window", 422)
     _require_active_version(script, version)
-    _require_input(workspace.get_file(owner_id, file_id), revision)
+    if ozon_source is None:
+        _require_input(workspace.get_file(owner_id, file_id), revision)
     return script.scheduled_runs.create(
         version=version, input_file_id=file_id, input_revision=revision,
-        scheduled_at=scheduled_at, latest_start=latest_start,
+        scheduled_at=scheduled_at, latest_start=latest_start, ozon_source=ozon_source,
     )
 
 
@@ -125,25 +137,33 @@ def _load_input(run, owner_id):
 
 
 @transaction.atomic
-def _publish(run, owner_id, result):
+def _publish(run, owner_id, result, source_meta):
     current = ScheduledScriptRun.objects.select_for_update().get(pk=run.pk)
     if current.status != Status.RUNNING:
         return
     _require_owner(owner_id)
     script = work_scripts.get_script(owner_id, run.script_id, lock=True)
     _require_active_version(script, run.version)
+    if run.ozon_source is not None:
+        ozon_schedule_source.check_access(owner_id, run.ozon_source)
+        ozon_schedule_source.ensure_fresh(run.started_at + RUN_TIMEOUT)
     work_scripts.save_active_result(owner_id, run.script_id, run.version, result)
     name = f"scheduled-report-{run.id}.json"
     document = {
         "run_id": str(run.id),
         "script_id": str(run.script_id),
         "version": run.version,
-        "source_file_id": str(run.input_file_id),
-        "source_file_revision": run.input_revision,
-        "scheduled_at": run.scheduled_at.isoformat(),
-        "started_at": run.started_at.isoformat(),
-        "result": result,
     }
+    if source_meta is None:
+        document["source_file_id"] = str(run.input_file_id)
+        document["source_file_revision"] = run.input_revision
+    else:
+        document["source"] = source_meta
+    document.update(
+        scheduled_at=run.scheduled_at.isoformat(),
+        started_at=run.started_at.isoformat(),
+        result=result,
+    )
     file, _ = workspace.create_file(owner_id, name, json.dumps(document, ensure_ascii=False).encode("utf-8"))
     current.result_file_id = file.id
     current.status = Status.SUCCEEDED
@@ -166,10 +186,15 @@ def run_once(*, script_id=None, version=None):
     owner_id = run.script.owner_id
     try:
         _require_owner(owner_id)
-        data = _load_input(run, owner_id)
+        source_meta = None
+        if run.ozon_source is None:
+            data = _load_input(run, owner_id)
+        else:
+            _require_active_version(run.script, run.version)
+            data, source_meta = ozon_schedule_source.read(owner_id, run.ozon_source, run.started_at + RUN_TIMEOUT)
         output = work_scripts.calculate_active(owner_id, run.script_id, run.version, data)
-        _publish(run, owner_id, output)
-    except (work_scripts.ScriptProblem, workspace.WorkspaceProblem) as error:
+        _publish(run, owner_id, output, source_meta)
+    except (permissions.AccessDenied, work_scripts.ScriptProblem, workspace.WorkspaceProblem) as error:
         ScheduledScriptRun.objects.filter(pk=run.pk, status=Status.RUNNING).update(
             status=Status.FAILED, error_code=error.code, finished_at=timezone.now(),
         )

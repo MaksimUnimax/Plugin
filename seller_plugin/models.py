@@ -171,8 +171,9 @@ class ScheduledScriptRun(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     script = models.ForeignKey(PersonalScript, on_delete=models.CASCADE, related_name="scheduled_runs")
     version = models.PositiveIntegerField()
-    input_file_id = models.UUIDField()
-    input_revision = models.PositiveIntegerField()
+    input_file_id = models.UUIDField(null=True)
+    input_revision = models.PositiveIntegerField(null=True)
+    ozon_source = models.JSONField(null=True)
     scheduled_at = models.DateTimeField()
     latest_start = models.DateTimeField()
     status = models.CharField(max_length=9, choices=Status.choices, default=Status.PENDING)
@@ -184,6 +185,13 @@ class ScheduledScriptRun(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=("script", "scheduled_at"), name="unique_script_schedule_time"),
+            models.CheckConstraint(
+                condition=(
+                    Q(ozon_source__isnull=True, input_file_id__isnull=False, input_revision__isnull=False)
+                    | Q(ozon_source__isnull=False, input_file_id__isnull=True, input_revision__isnull=True)
+                ),
+                name="one_script_schedule_input",
+            ),
             models.CheckConstraint(
                 condition=Q(latest_start__gt=models.F("scheduled_at")), name="valid_script_schedule_window",
             ),
