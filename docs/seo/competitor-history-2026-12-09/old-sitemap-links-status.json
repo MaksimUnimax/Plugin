@@ -1,0 +1,235 @@
+[
+  {
+    "url": "https://mpmgr.ru/analytics",
+    "archive_timestamp": "20250919001202",
+    "status": 200,
+    "final": "https://mpmgr.ru/features/analytics",
+    "bytes": 418791,
+    "sha256": "5e4f0c7e6cf095d166bebb9566299e332e15bcfc05aa7b7222edab12ad80cb53",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:47.600587+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Внутренняя аналитика Wildberries, Ozon, Яндекс Маркета и Авито - MP Manager"
+    ],
+    "h1": [
+      "Внутренняя аналитика продаж на маркетплейсах - без Excel и ручных выгрузок"
+    ],
+    "canonical": "https://mpmgr.ru/features/analytics"
+  },
+  {
+    "url": "https://mpmgr.ru/analyticswb",
+    "archive_timestamp": "20250919001202",
+    "status": 200,
+    "final": "https://mpmgr.ru/features/external-analytics",
+    "bytes": 366469,
+    "sha256": "0cc767ba9ddf48e44eac0abfa51ef987e70f0647a2448c739faab96741c53a69",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:47.575521+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Аналитика маркетплейсов WB, Ozon и Яндекс.Маркет - MP Manager"
+    ],
+    "h1": [
+      "Внешняя аналитика MP Manager - данные для запуска и развития бизнеса на Wildberries"
+    ],
+    "canonical": "https://mpmgr.ru/features/external-analytics"
+  },
+  {
+    "url": "https://mpmgr.ru/auto-campaigns",
+    "archive_timestamp": "20250919001202",
+    "status": 200,
+    "final": "https://mpmgr.ru/features/auto-campaigns/wildberries",
+    "bytes": 538678,
+    "sha256": "3e72cd511dda3674abce6b38cfc3c10f7cafe85077bc48d1e2f0ee4ff81c0dfb",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:47.622213+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Биддер Wildberries - управление ставками по CPC и ДРР - MP Manager"
+    ],
+    "h1": [
+      "Биддер Wildberries - управление ставками по CPC и ДРР, а не гонка за позициями"
+    ],
+    "canonical": "https://mpmgr.ru/features/auto-campaigns/wildberries"
+  },
+  {
+    "url": "https://mpmgr.ru/auto-feedbacks",
+    "archive_timestamp": "20250919001202",
+    "status": 200,
+    "final": "https://mpmgr.ru/features/auto-feedbacks",
+    "bytes": 643452,
+    "sha256": "280ce422f7547dfb6b65c6e7b7070e58de2c985b81b6bc674b39f2e9203ff507",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:48.182695+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Автоответы на отзывы с AI - WB, Ozon, Яндекс.Маркет, Avito | MP Manager - MP Manager"
+    ],
+    "h1": [
+      "AI-автоответы на отзывы - рейтинг растёт, пока вы занимаетесь бизнесом"
+    ],
+    "canonical": "https://mpmgr.ru/features/auto-feedbacks"
+  },
+  {
+    "url": "https://mpmgr.ru/auto-prices",
+    "archive_timestamp": "20250919001202",
+    "status": 200,
+    "final": "https://mpmgr.ru/features/auto-prices",
+    "bytes": 539688,
+    "sha256": "0d0348357dd1f9d7ec2339e14bf4ed2390a196a62056f9d4bc3289d354d90aef",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:48.227995+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Репрайсер для Wildberries, Ozon, Яндекс Маркета и Авито - MP Manager"
+    ],
+    "h1": [
+      "Автоматическое управление ценами - ваша маржа всегда под защитой"
+    ],
+    "canonical": "https://mpmgr.ru/features/auto-prices"
+  },
+  {
+    "url": "https://mpmgr.ru/seo",
+    "archive_timestamp": "20250919001202",
+    "status": 200,
+    "final": "https://mpmgr.ru/features/product-trackers",
+    "bytes": 381592,
+    "sha256": "c3eceeb7a1f8d07d972652a7d7e71b28178f02022c5acd8e19b1ec0af6c60f92",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:48.156348+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "SEO для карточек на Wildberries, Ozon и Яндекс.Маркет - MP Manager"
+    ],
+    "h1": [
+      "SEO-оптимизация карточек для Wildberries - продвижение в органической выдаче"
+    ],
+    "canonical": "https://mpmgr.ru/features/product-trackers"
+  },
+  {
+    "url": "https://mpmgr.ru/auto-recommendations",
+    "archive_timestamp": "20250919001202",
+    "status": 200,
+    "final": "https://mpmgr.ru/features/auto-recommendations",
+    "bytes": 394625,
+    "sha256": "130d35cdf0cc08ff62dfeb953e8bc76ea6c9461336ef491da3618626ce371753",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:48.721565+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Управление блоком «Продавец рекомендует» на Wildberries - MP Manager"
+    ],
+    "h1": [
+      "Авторекомендации - управляйте блоком «Продавец рекомендует»"
+    ],
+    "canonical": "https://mpmgr.ru/features/auto-recommendations"
+  },
+  {
+    "url": "https://mpmgr.ru/ozon-auto-campaigns",
+    "archive_timestamp": "20250919001202",
+    "status": 200,
+    "final": "https://mpmgr.ru/features/auto-campaigns/ozon",
+    "bytes": 492049,
+    "sha256": "8c820198fe7d67730bde49f45ce7ac1c5080bc69b76a56bb292d072bc4921b4b",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:48.772685+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Биддер Ozon - управление продвижением по CPC и ДРР - MP Manager"
+    ],
+    "h1": [
+      "Биддер Ozon - управление ставками по CPC и ДРР, а не гонка за позициями"
+    ],
+    "canonical": "https://mpmgr.ru/features/auto-campaigns/ozon"
+  },
+  {
+    "url": "https://mpfact.ru/audit-sellera-wildberries-i-ozon",
+    "archive_timestamp": "20251102194405",
+    "status": 200,
+    "final": "https://mpfact.ru/razbor",
+    "bytes": 141245,
+    "sha256": "0f0f20ace395a3e79b044077c225bd062a3bcbfdc743fbb8c5e5af7a6a45d214",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:48.642485+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Разбор и аудит магазина Wildberries и Ozon — бесплатно, 30 минут | MPfact"
+    ],
+    "h1": [
+      "Разбор и аудит магазина на Wildberries и Ozon: найдём, где теряется прибыль"
+    ],
+    "canonical": "https://mpfact.ru/razbor"
+  },
+  {
+    "url": "https://mpfact.ru/bazovye-shablony-dlya-uvelicheniya-chistoi-pribyli-sellera",
+    "archive_timestamp": "20251102194405",
+    "status": 200,
+    "final": "https://mpfact.ru/shablony/bazovye-shablony-sellera",
+    "bytes": 129539,
+    "sha256": "adbf104c84389b54c1ccce2c51520f6e5c7ebcfd90a40c8383e8f48599f457d1",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:49.041861+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Базовые шаблоны для увеличения чистой прибыли селлера WB и Ozon | MPfact"
+    ],
+    "h1": [
+      "Базовые шаблоны для увеличения чистой прибыли селлера WB и Ozon"
+    ],
+    "canonical": "https://mpfact.ru/shablony/bazovye-shablony-sellera"
+  },
+  {
+    "url": "https://mpfact.ru/avoska-shablonov-tablic-dlya-navedenia-poryadka-v-biznese-sellera",
+    "archive_timestamp": "20251102194405",
+    "status": 200,
+    "final": "https://mpfact.ru/shablony",
+    "bytes": 130116,
+    "sha256": "60adc41c9ca8fac640ba6c244a37c436bf9953e7d1ce3a305000a97bb722a1df",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:36:49.128408+00:00",
+    "state": "REDIRECTED_FINAL",
+    "title": [
+      "Шаблоны таблиц для селлеров WB и Ozon — бесплатно | MPfact"
+    ],
+    "h1": [
+      "Шаблоны таблиц для селлеров Wildberries и Ozon"
+    ],
+    "canonical": "https://mpfact.ru/shablony"
+  },
+  {
+    "url": "https://jvo.ru/help/pochemu-nelzya-dopuskat-nizkoy-oborachivaemosti-tovarov",
+    "archive_timestamp": "20250902101815",
+    "status": 404,
+    "final": "https://jvo.ru/help/pochemu-nelzya-dopuskat-nizkoy-oborachivaemosti-tovarov",
+    "error": "HTTP_ERROR",
+    "retrieved_utc": "2026-12-09T02:36:49.019277+00:00",
+    "state": "HTTP_NOT_FOUND",
+    "title": [],
+    "h1": [],
+    "canonical": null
+  },
+  {
+    "url": "https://jvo.ru/help/pochemu-vazhno-naladit-regionalnie-otgruzki",
+    "archive_timestamp": "20250902101815",
+    "status": 404,
+    "final": "https://jvo.ru/help/pochemu-vazhno-naladit-regionalnie-otgruzki",
+    "error": "HTTP_ERROR",
+    "retrieved_utc": "2026-12-09T02:36:49.212055+00:00",
+    "state": "HTTP_NOT_FOUND",
+    "title": [],
+    "h1": [],
+    "canonical": null
+  }
+]
