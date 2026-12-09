@@ -1,0 +1,23 @@
+{
+  "candidate": "17bfbfce1fcbf7a39add0f1e0209e869cd948e8d",
+  "status": "PASS",
+  "checks": {
+    "core": {
+      "observations": 58,
+      "rawSha256": "e32dfc69ab75945ae7fd195c18a5e77f6a319b9adfe44777632bf3a976fb1815"
+    },
+    "shell": {
+      "observations": 36,
+      "rawSha256": "e5ad2cc24ad852c71c67250542101e254f9378b48a913dc9875b6242f9f9d7ed"
+    },
+    "ui": {
+      "observations": 12,
+      "rawSha256": "78b897886548419b9e852bf909b0df715c878399429701c7587151f2d6c6be45"
+    },
+    "admin": {
+      "observations": 5,
+      "rawSha256": "a996fa8a01b519f78aa790b1ba6aa08f97d04ef1052cdfe0871b087a11271cd5"
+    }
+  },
+  "providerRequests": 0
+}

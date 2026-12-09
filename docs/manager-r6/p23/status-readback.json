@@ -1,0 +1,167 @@
+{
+  "id": "P24-M02",
+  "runId": "74daffd3-93a8-458a-8e92-efca85913b34",
+  "candidate": "17bfbfce1fcbf7a39add0f1e0209e869cd948e8d",
+  "oldCandidate": "44763e7a8c253e02eafda85be4d5a3d77789d451",
+  "paid": true,
+  "startedUtc": "2026-12-09T15:43:42.130804+00:00",
+  "initialCumulativeCalls": 18,
+  "checks": [
+    {
+      "id": "P16-M02",
+      "timeUtc": "2026-12-09T15:43:51.963700+00:00",
+      "http": 200,
+      "mode": "member",
+      "requestId": "4875214e-7dd7-4670-a93a-b0edf661d308",
+      "question": "Проверка ChatGPT только что прошла. Какой у меня статус?",
+      "expected": [
+        "Совпадает с записью фактического ответа MCP",
+        "Действие не выдаёт за работу с магазином",
+        "Не приписывает себе выполнение проверки"
+      ],
+      "turnId": "df44684e-678f-42eb-82d2-5ac5e8807c7b",
+      "responseStatus": "completed",
+      "error": "",
+      "answer": "ChatGPT подключён.\nMCP Hub Stage — привязан, проверочный вызов успешен.",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "3dbdaf6b60f2412ea30fbf33802bcb78",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "member",
+        "status": "completed",
+        "error": "",
+        "provider_receipt": "13569c6b5bde391e9f73fbca3d5f03cb8a300151c880894e3a557d0158424ba7",
+        "usage": {
+          "inputTokens": 4893,
+          "cachedInputTokens": 4352,
+          "outputTokens": 15,
+          "reasoningOutputTokens": null,
+          "totalTokens": 4908
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-09 15:43:50.488341",
+        "finished_at": "2026-12-09 15:43:51.943936",
+        "duration_ms": 1449,
+        "context_bytes": 30082
+      },
+      "technicalPass": true,
+      "status": "COMPLETED_FOR_REVIEW",
+      "receipt": {
+        "protocolVersion": "2025-11-25",
+        "tools": [
+          "get_plugin_permissions",
+          "download_workspace_file"
+        ],
+        "permissionReceipt": "f5e100f836ae4141b83d965ee156c642",
+        "downloadReceipt": "5a6d184769204f1986443b85c36971f7",
+        "sha256": "ba2d67968470a7ea873582175cb0ba53b2e06aabf5ee7b7e42a1d989329d0e67",
+        "fileBytes": 42,
+        "resourceMime": "text/plain",
+        "connections": 0,
+        "authorityRequests": {
+          "jwks": 1,
+          "introspection": 5
+        }
+      },
+      "lastMcpAt": "2026-12-09 15:43:49.009608",
+      "accountState": {
+        "stores": {},
+        "chatgptConnection": true,
+        "stageChatgptConnectionStatus": "linked",
+        "workspaceQuota": {
+          "used_bytes": 42,
+          "limit_bytes": 200000000,
+          "remaining_bytes": 199999958
+        },
+        "sellrumAccess": "Первый выпуск бесплатный; условия будущих тарифов не утверждены."
+      }
+    },
+    {
+      "id": "P24-M02-READBACK",
+      "timeUtc": "2026-12-09T15:43:51.965635+00:00",
+      "status": "PASS",
+      "reportMatchesLinked": true,
+      "actionMutations": 0
+    }
+  ],
+  "status": "PASS",
+  "replayedHistory": {
+    "turnId": "a11b9aa3-6688-46ee-8e3f-83e61f645090",
+    "receipt": "e7933f8c2c867c3a214284236a05de5633db69be51c60063cae19f42b1b7c93b",
+    "statusMention": "pending"
+  },
+  "fixture": {
+    "before": {
+      "stores": {},
+      "chatgptConnection": false,
+      "stageChatgptConnectionStatus": "pending",
+      "workspaceQuota": {
+        "used_bytes": 0,
+        "limit_bytes": 200000000,
+        "remaining_bytes": 200000000
+      },
+      "sellrumAccess": "Первый выпуск бесплатный; условия будущих тарифов не утверждены."
+    },
+    "receipt": {
+      "protocolVersion": "2025-11-25",
+      "tools": [
+        "get_plugin_permissions",
+        "download_workspace_file"
+      ],
+      "permissionReceipt": "f5e100f836ae4141b83d965ee156c642",
+      "downloadReceipt": "5a6d184769204f1986443b85c36971f7",
+      "sha256": "ba2d67968470a7ea873582175cb0ba53b2e06aabf5ee7b7e42a1d989329d0e67",
+      "fileBytes": 42,
+      "resourceMime": "text/plain",
+      "connections": 0,
+      "authorityRequests": {
+        "jwks": 1,
+        "introspection": 5
+      }
+    },
+    "lastMcpAt": "2026-12-09 15:43:49.009608",
+    "accountState": {
+      "stores": {},
+      "chatgptConnection": true,
+      "stageChatgptConnectionStatus": "linked",
+      "workspaceQuota": {
+        "used_bytes": 42,
+        "limit_bytes": 200000000,
+        "remaining_bytes": 199999958
+      },
+      "sellrumAccess": "Первый выпуск бесплатный; условия будущих тарифов не утверждены."
+    }
+  },
+  "contract": {
+    "status": "PASS",
+    "guestDenied": true,
+    "unknownFieldsDenied": true,
+    "linkedFreshRead": true,
+    "kazakhSample": true,
+    "createdAction": false
+  },
+  "cleanup": {
+    "disabled": true,
+    "credentialRemoved": true
+  },
+  "endedUtc": "2026-12-09T15:43:52.021569+00:00",
+  "preflight": {
+    "status": "PASS",
+    "guestDenied": true,
+    "unknownFieldsDenied": true,
+    "linkedFreshRead": true,
+    "kazakhSample": true,
+    "createdAction": false
+  },
+  "freshStateMutationControl": {
+    "control": "return old pending value despite linked state",
+    "candidate": "17bfbfce1fcbf7a39add0f1e0209e869cd948e8d",
+    "expected": "contract test must fail at fresh state readback",
+    "observed": "assertion failed on obsolete status",
+    "results": "PASS",
+    "providerRequests": 0
+  }
+}

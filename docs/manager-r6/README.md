@@ -15,6 +15,8 @@
 - [Ограниченная роль оператора поддержки и повтор приёмки](P21-SUPPORT-OPERATOR-QA.md)
 - [Сравнение с Harness и исправление мобильной админки](P22-REFERENCE-COMPARISON-QA.md)
 
+- [Живой прогон DeepSeek и исправление ответа о статусе](P23-DEEPSEEK-LIVE-QA.md)
+
 ## Исходный этап интеграции
 
 Base: d1b3913af19f25aa99df86ad7c3751cf066ab40c. Isolated checkout: /opt/sellrum-manager-core-r6-20261209 (Easyscript). The original 40-criterion register remains unchanged; this is a partial engineering checkpoint, not final acceptance, deployment, or provider authorization.
