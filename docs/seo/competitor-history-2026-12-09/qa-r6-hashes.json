@@ -1,0 +1,98 @@
+{
+  "ref": "8f6b8e6df6f78723e7de9b7edb0188c02512bc63",
+  "pass": 15,
+  "total": 15,
+  "hashes": [
+    {
+      "name": "cluster-serp-positions-r6.tsv",
+      "bytes": 499657,
+      "sha256": "5ef8589f9e9f41de56e7c034b5e3c57e7cd75a400028b3ca1040f287d917471d",
+      "match": true
+    },
+    {
+      "name": "cluster-serp-overlap-r6.tsv",
+      "bytes": 219033,
+      "sha256": "afe5d95aa3f3ba5fc5a8d7187bedca3dc2eb779ef8afae3167a3fab88771345a",
+      "match": true
+    },
+    {
+      "name": "cluster-queries-r6.tsv",
+      "bytes": 15486,
+      "sha256": "82b3126d5ddd8a7cb0924f1d928a1d3dcda50e1ca8d2cbb224e9acd450722273",
+      "match": true
+    },
+    {
+      "name": "cluster-serp-summary-r6.json",
+      "bytes": 178,
+      "sha256": "b2bd1ad6035fbafe2e89c856c10a8afc7e82c655e91902c8167f68cd18b8b9ec",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-001.ndjson.gz.b64",
+      "bytes": 29761,
+      "sha256": "34ab71d28b2eeb9d25566fb3dbf6779ebb3235475ecaf0e7f3f8e08dc5c7b6f7",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-002.ndjson.gz.b64",
+      "bytes": 24596,
+      "sha256": "3ce3c8ad3bd854460956d421a0f7c24ea55243c62c273a25c02d5b1e6f8123c4",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-003.ndjson.gz.b64",
+      "bytes": 27022,
+      "sha256": "602b75ff755b26a102ebd3cf0a0acdfc12818cd43a657e0d80d3aae554403176",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-004.ndjson.gz.b64",
+      "bytes": 28088,
+      "sha256": "030c16fd6964705d8ae3e9ae511be01854cae4cf07ecd9228c1a2ca342b99697",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-005.ndjson.gz.b64",
+      "bytes": 28210,
+      "sha256": "87482bd628c2f3b2c3deb63e62140350c9decd4fc89fd5b06433cd82fb2549ed",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-006.ndjson.gz.b64",
+      "bytes": 27437,
+      "sha256": "a5f45667df6844a253d5ce1d1963df84751e81605f098a2318f2f3cfcb812945",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-007.ndjson.gz.b64",
+      "bytes": 31439,
+      "sha256": "463ffde1d6e90f5165e276d2d1364a1582d447327778910c64aee2ba9013ce41",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-008.ndjson.gz.b64",
+      "bytes": 26101,
+      "sha256": "03ab83b998ba5b03ac862e37263e9fdda0a6ab92b88ee76d8cc4aec3fdc2ab94",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-009.ndjson.gz.b64",
+      "bytes": 31179,
+      "sha256": "39f7fc254d6ac05a6e7bface53cf477e003c921bd65a0b6262f0d6732f231e17",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-010.ndjson.gz.b64",
+      "bytes": 32683,
+      "sha256": "c0ef762a0ef4957bbe0349744c4464eff3158053c4f1d03d5f5a4385066186b0",
+      "match": true
+    },
+    {
+      "name": "cluster-receipts-011.ndjson.gz.b64",
+      "bytes": 22856,
+      "sha256": "046f5b787720a1751dc1081b49f09ffd05030ed7a19804c40c3b55933b9eb4f7",
+      "match": true
+    }
+  ],
+  "scope": "SHA-256 independently recomputed over published UTF-8 tables and decoded gzip archives; gzip contents were checked against provider receipts on Alisa during assembly."
+}
