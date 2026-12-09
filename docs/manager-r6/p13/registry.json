@@ -1,0 +1,41 @@
+{
+  "id": "MGR-P13-02",
+  "timeUtc": "2026-12-09T13:48:42.431875+00:00",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "status": "PASS",
+  "method": "candidate action registry and proposal parser evaluated for accounts created by the isolated HTTP test",
+  "profiles": {
+    "member": {
+      "navigation": [
+        "about",
+        "access",
+        "cabinet",
+        "files",
+        "install",
+        "scripts",
+        "support"
+      ],
+      "allowedKinds": [
+        "navigate",
+        "set_language",
+        "support_draft"
+      ]
+    },
+    "admin": {
+      "navigation": [
+        "about",
+        "access",
+        "cabinet",
+        "files",
+        "install",
+        "scripts",
+        "support"
+      ],
+      "allowedKinds": [
+        "navigate",
+        "set_language",
+        "support_draft"
+      ]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "id": "MGR-P13-01",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T13:46:50.410080+00:00",
+  "environment": "Easyscript isolated Stage",
+  "fixture": "Operator configured via normal routes, then an enabled source with an absent local broker is seeded in a disposable database",
+  "results": [
+    {
+      "id": "MGR-P13-01",
+      "case": "Role boundaries",
+      "expected": "guest and account cannot read report or edit config",
+      "observed": {
+        "ordinary": 404,
+        "guest": 404,
+        "report": 404,
+        "unchanged": true
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P13-01",
+      "case": "Configuration and failed activation",
+      "expected": "two source saves, revision protection, missing socket prevents activation",
+      "observed": {
+        "saves": [
+          200,
+          200
+        ],
+        "stale": 409,
+        "activation": 409,
+        "persisted": [
+          "codex-subscription",
+          0,
+          2,
+          1,
+          3
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P13-01",
+      "case": "Unconfirmed completion, replay and actor quota",
+      "expected": "one local attempt and 429 on a new request by the same actor",
+      "observed": {
+        "response": 200,
+        "status": "unconfirmed",
+        "error": "broker_unavailable",
+        "replay": 200,
+        "actorQuota": 429,
+        "attempts": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P13-01",
+      "case": "Daily quota and cabinet during outage",
+      "expected": "two local attempts, third actor refused, cabinet and own state available",
+      "observed": {
+        "member": 200,
+        "dailyQuota": 429,
+        "cabinet": 200,
+        "ownState": 200,
+        "ledger": [
+          [
+            "guest",
+            "codex-subscription",
+            "unconfirmed",
+            "broker_unavailable",
+            null,
+            null
+          ],
+          [
+            "member",
+            "codex-subscription",
+            "unconfirmed",
+            "broker_unavailable",
+            null,
+            null
+          ]
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P13-01",
+      "case": "Disable, independent readback and audited report",
+      "expected": "new completion refused, exact replay still works, report agrees with ledger",
+      "observed": {
+        "pause": 200,
+        "newRequest": 503,
+        "storedReplay": 200,
+        "report": 200,
+        "export": 200,
+        "ledgerCount": 2,
+        "audit": {
+          "admin_open": 1,
+          "config_saved": 3,
+          "report_export": 1,
+          "report_read": 1
+        }
+      },
+      "status": "PASS"
+    }
+  ]
+}

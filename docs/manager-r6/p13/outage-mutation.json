@@ -1,0 +1,28 @@
+{
+  "id": "MGR-P13-03",
+  "timeUtc": "2026-12-09T13:49:56.889979+00:00",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "status": "PASS",
+  "mutation": "persist an incorrect daily limit in an isolated case",
+  "detected": {
+    "id": "MGR-P13-01",
+    "case": "Configuration and failed activation",
+    "expected": "two source saves, revision protection, missing socket prevents activation",
+    "observed": {
+      "saves": [
+        200,
+        200
+      ],
+      "stale": 409,
+      "activation": 409,
+      "persisted": [
+        "codex-subscription",
+        0,
+        4,
+        1,
+        3
+      ]
+    },
+    "status": "FAIL"
+  }
+}
