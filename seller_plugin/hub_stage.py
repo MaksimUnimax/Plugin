@@ -416,8 +416,8 @@ def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer):
     ), structured_output=True)
     async def schedule_saved_calculation(
         script_id: UUID,
-        version: int = Field(ge=1, le=2147483647, strict=True),
         input_file_id: UUID,
+        version: int = Field(ge=1, le=2147483647, strict=True),
         input_revision: int = Field(ge=1, le=2147483647, strict=True),
         scheduled_at: str = Field(min_length=17, max_length=40, description="ISO 8601 with explicit UTC offset"),
         latest_start: str = Field(min_length=17, max_length=40, description="Latest permitted start with UTC offset"),
