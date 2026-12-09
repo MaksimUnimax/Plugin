@@ -1,0 +1,97 @@
+{
+  "id": "MGR-P10-03",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T11:39:35.595911+00:00",
+  "environment": "Easyscript isolated Stage",
+  "dataOrigin": "Completed P4 reference turns, real browser registration and membership",
+  "results": [
+    {
+      "id": "MGR-P10-03",
+      "case": "Chromium 1440 same assistant before and after ordinary sign-in",
+      "expected": "one frontend, account context and explicit transfer choice",
+      "observed": {
+        "guestMode": "guest",
+        "memberMode": "member",
+        "asset": "/public-site/assets/manager.js",
+        "requiresTransfer": true
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-03",
+      "case": "Chromium 1440 approved transfer through cabinet and public section",
+      "expected": "same authenticated turns, cabinet form and inner menu",
+      "observed": {
+        "conversationId": "c7d33437-1ae2-4512-a803-8113f1eb553d",
+        "turnIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ],
+        "memberRoute": "/"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-03",
+      "case": "Chromium 1440 logout",
+      "expected": "ordinary login redirect and public shell without member conversation",
+      "observed": {
+        "mode": "guest",
+        "historyLength": 0,
+        "logoutRedirect": "/login/"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-03",
+      "case": "Opera 390 same assistant before and after ordinary sign-in",
+      "expected": "one frontend, account context and explicit transfer choice",
+      "observed": {
+        "guestMode": "guest",
+        "memberMode": "member",
+        "asset": "/public-site/assets/manager.js",
+        "requiresTransfer": true
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-03",
+      "case": "Opera 390 approved transfer through cabinet and public section",
+      "expected": "same authenticated turns, cabinet form and inner menu",
+      "observed": {
+        "conversationId": "3a5efd45-02ed-4de4-8e17-560d68f38855",
+        "turnIds": [
+          "3a9eb600-3fb5-4df6-87e1-fc01f57a85e7",
+          "4e95a075-2a61-4947-a1b5-8a3249600372"
+        ],
+        "memberRoute": "/"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-03",
+      "case": "Opera 390 logout",
+      "expected": "ordinary login redirect and public shell without member conversation",
+      "observed": {
+        "mode": "guest",
+        "historyLength": 0,
+        "logoutRedirect": "/login/"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-03",
+      "case": "Two accounts share the existing manager service",
+      "expected": "two account conversations, no separate service or model attempt",
+      "observed": {
+        "activeUnitInventory": [
+          "sellrum-manager-broker-p3-qa.service",
+          "sellrum-manager-web-p3-qa.service"
+        ],
+        "ownedConversations": 2,
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "MGR-P10-02",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T11:35:59.300205+00:00",
+  "mutation": "discard visible transcript during in-panel navigation",
+  "result": {
+    "id": "MGR-P10-01",
+    "case": "Chromium 1440 preserves transcript on /about/seller-analytics",
+    "expected": "same message nodes remain during navigation",
+    "observed": {
+      "sameNodes": false,
+      "expectedTurns": 2,
+      "visibleDOMTurns": 0
+    },
+    "status": "FAIL"
+  },
+  "status": "PASS"
+}

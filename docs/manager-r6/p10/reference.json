@@ -1,0 +1,316 @@
+{
+  "id": "MGR-P10-01",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T11:35:35.103813+00:00",
+  "environment": "Easyscript isolated Stage, Chromium and Opera",
+  "dataOrigin": "Pinned Octoport static files and completed authorized P4 turns in isolated guest sessions",
+  "results": [
+    {
+      "id": "MGR-P10-01",
+      "case": "Pinned reference source",
+      "expected": "three panels, matching SHA, responsive grid reference",
+      "observed": {
+        "assetSHA256": {
+          "guest-layout.html": "4c743e044d036a7cabfccaf547a16d7ae0f9d91565c12539648725dd98c6a8fd",
+          "guest-layout.css": "e2baa04d83c8a4500327ef4db04255b135bdab85e1ba6cb553d056e98317a0ef",
+          "guest-layout.js": "5113e9e1377a772760253405befacb73430f23b17c269f50cdffed0c85205fb2"
+        },
+        "panelOrder": [
+          "public-menu",
+          "public-chat-pane",
+          "public-info-pane"
+        ],
+        "breakpoint": 960
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 1440 three-panel shell",
+      "expected": "reference order, supported profiles and eight standard URLs",
+      "observed": {
+        "ids": [
+          "public-menu",
+          "public-chat-pane",
+          "public-info-pane"
+        ],
+        "grid": "\"navigation chat info\"",
+        "sections": 8,
+        "viewport": 1440,
+        "noHorizontalOverflow": true
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 1440 preserves transcript on /about/seller-analytics",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 1440 preserves transcript on /about/accounting",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 1440 preserves transcript on /about/profit",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 1440 Back",
+      "expected": "same historical turn IDs",
+      "observed": {
+        "turnIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 1440 account links",
+      "expected": "regular reachable login and register forms",
+      "observed": {
+        "login": "/login/",
+        "registration": "/register/"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 390 three-panel shell",
+      "expected": "reference order, supported profiles and eight standard URLs",
+      "observed": {
+        "ids": [
+          "public-menu",
+          "public-chat-pane",
+          "public-info-pane"
+        ],
+        "grid": "\"navigation info\"",
+        "sections": 8,
+        "viewport": 390,
+        "noHorizontalOverflow": true
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 390 preserves transcript on /about/seller-analytics",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 390 preserves transcript on /about/accounting",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 390 preserves transcript on /about/profit",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 390 Back",
+      "expected": "same historical turn IDs",
+      "observed": {
+        "turnIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Chromium 390 account links",
+      "expected": "regular reachable login and register forms",
+      "observed": {
+        "login": "/login/",
+        "registration": "/register/"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 1440 three-panel shell",
+      "expected": "reference order, supported profiles and eight standard URLs",
+      "observed": {
+        "ids": [
+          "public-menu",
+          "public-chat-pane",
+          "public-info-pane"
+        ],
+        "grid": "\"navigation chat info\"",
+        "sections": 8,
+        "viewport": 1440,
+        "noHorizontalOverflow": true
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 1440 preserves transcript on /about/seller-analytics",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 1440 preserves transcript on /about/accounting",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 1440 preserves transcript on /about/profit",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 1440 Back",
+      "expected": "same historical turn IDs",
+      "observed": {
+        "turnIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 1440 account links",
+      "expected": "regular reachable login and register forms",
+      "observed": {
+        "login": "/login/",
+        "registration": "/register/"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 390 three-panel shell",
+      "expected": "reference order, supported profiles and eight standard URLs",
+      "observed": {
+        "ids": [
+          "public-menu",
+          "public-chat-pane",
+          "public-info-pane"
+        ],
+        "grid": "\"navigation info\"",
+        "sections": 8,
+        "viewport": 390,
+        "noHorizontalOverflow": true
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 390 preserves transcript on /about/seller-analytics",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 390 preserves transcript on /about/accounting",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 390 preserves transcript on /about/profit",
+      "expected": "same message nodes remain during navigation",
+      "observed": {
+        "sameNodes": true,
+        "expectedTurns": 2,
+        "visibleDOMTurns": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 390 Back",
+      "expected": "same historical turn IDs",
+      "observed": {
+        "turnIds": [
+          "8309eebf-0456-4aad-ae75-9d1c5163b365",
+          "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P10-01",
+      "case": "Opera 390 account links",
+      "expected": "regular reachable login and register forms",
+      "observed": {
+        "login": "/login/",
+        "registration": "/register/"
+      },
+      "status": "PASS"
+    }
+  ]
+}
