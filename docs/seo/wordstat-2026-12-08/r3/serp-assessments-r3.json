@@ -1,0 +1,278 @@
+[
+  {
+    "id": "SERP-001",
+    "observed_intent": "MIXED_AI_CONTENT",
+    "page_candidate": "AI_OVERVIEW",
+    "assessment": "Генераторы карточек, подборки нейросетей и несколько универсальных ИИ-сервисов; не считать весь спрос спросом на агента."
+  },
+  {
+    "id": "SERP-002",
+    "observed_intent": "CONTENT_DOMINANT",
+    "page_candidate": "AI_OVERVIEW",
+    "assessment": "Преобладают генераторы карточек и подборки инструментов; объяснить отличие универсального сотрудника."
+  },
+  {
+    "id": "SERP-003",
+    "observed_intent": "SELLER_AI_AGENT",
+    "page_candidate": "AI_AGENT",
+    "assessment": "Прямые продукты и инструкции об ИИ-агентах продавца; сильное соответствие Sellrum."
+  },
+  {
+    "id": "SERP-004",
+    "observed_intent": "MIXED_TRAINING_AGENT",
+    "page_candidate": "AI_AGENT",
+    "assessment": "Курсы, объявления и ИИ-менеджеры; неоднозначный интент, не считать чистым коммерческим."
+  },
+  {
+    "id": "SERP-005",
+    "observed_intent": "MIXED_MCP_BUYER",
+    "page_candidate": "MCP_OZON",
+    "assessment": "Seller/Performance MCP соседствует с товарами бренда MCP и покупательскими MCP; продвигать квалифицированные фразы."
+  },
+  {
+    "id": "SERP-006",
+    "observed_intent": "SELLER_MCP_MIXED",
+    "page_candidate": "MCP_WB",
+    "assessment": "Серверы продавцов, GitHub и PyPI; присутствуют каталог товаров и покупательский MCP."
+  },
+  {
+    "id": "SERP-007",
+    "observed_intent": "CHATGPT_GUIDES_INTEGRATION",
+    "page_candidate": "CHATGPT_CONNECT",
+    "assessment": "Инструкции, промпты, карточки, подключение Ozon/WB; объяснить работу с собственным ChatGPT."
+  },
+  {
+    "id": "SERP-008",
+    "observed_intent": "MCP_TECH_COMMERCIAL",
+    "page_candidate": "MCP_CONNECT",
+    "assessment": "Серверы MCP, GitHub, интеграторы и каталоги; коммерческая и техническая аудитория."
+  },
+  {
+    "id": "SERP-009",
+    "observed_intent": "CONTENT_SERVICE_MIXED",
+    "page_candidate": "CARD_CREATE",
+    "assessment": "Объявления услуг, редакторы, генераторы и инструкции; сравнить ручное создание с ИИ."
+  },
+  {
+    "id": "SERP-010",
+    "observed_intent": "AI_CARD_GENERATOR",
+    "page_candidate": "CARD_CREATE",
+    "assessment": "Генераторы карточек и их подборки; релевантен полноценный сценарий создания карточки."
+  },
+  {
+    "id": "SERP-011",
+    "observed_intent": "INFOGRAPHIC_MIXED",
+    "page_candidate": "INFOGRAPHIC",
+    "assessment": "Объявления дизайнеров, редакторы и инструкции; не обещать работу человеческого дизайнера."
+  },
+  {
+    "id": "SERP-012",
+    "observed_intent": "INFOGRAPHIC_GENERATOR",
+    "page_candidate": "INFOGRAPHIC",
+    "assessment": "Онлайн-редакторы и генераторы инфографики; прямой спрос на создание."
+  },
+  {
+    "id": "SERP-013",
+    "observed_intent": "PHYSICAL_PHOTO_SERVICE",
+    "page_candidate": "PHOTO_ALTERNATIVE",
+    "assessment": "Фотостудии и объявления фотосъёмки, одна инструкция; ИИ-фото как альтернатива, не физическая съёмка."
+  },
+  {
+    "id": "SERP-014",
+    "observed_intent": "OZON_CARD_INSTRUCTION",
+    "page_candidate": "CARD_OZON_GUIDE",
+    "assessment": "Инструкции, официальная справка Ozon; нужен практический материал."
+  },
+  {
+    "id": "SERP-015",
+    "observed_intent": "WB_CARD_INSTRUCTION",
+    "page_candidate": "CARD_WB_GUIDE",
+    "assessment": "Инструкции, официальная справка WB; нужен практический материал."
+  },
+  {
+    "id": "SERP-016",
+    "observed_intent": "CARD_SEO_GUIDE",
+    "page_candidate": "CARD_SEO_GUIDE",
+    "assessment": "Гайды оптимизации карточек, подбор ключей, инструменты; информационный сценарий."
+  },
+  {
+    "id": "SERP-017",
+    "observed_intent": "ACCOUNTING_SERVICE",
+    "page_candidate": "ACCOUNTING",
+    "assessment": "Бухгалтерские услуги, банки, Контур и объявления; самостоятельный коммерческий спрос."
+  },
+  {
+    "id": "SERP-018",
+    "observed_intent": "INVENTORY_ACCOUNTING_SOFTWARE",
+    "page_candidate": "INVENTORY_ACCOUNTING",
+    "assessment": "Saby, SelSup, МойСклад, CRM и учетные системы; отдельный инструментальный интент."
+  },
+  {
+    "id": "SERP-019",
+    "observed_intent": "ACCOUNTING_GUIDES",
+    "page_candidate": "ACCOUNTING_GUIDE",
+    "assessment": "Проводки, налоговый учет, инструкции; нужны проверенные данные и актуальная юрисдикция."
+  },
+  {
+    "id": "SERP-020",
+    "observed_intent": "UNIT_ECONOMICS_GUIDE",
+    "page_candidate": "UNIT_ECONOMICS",
+    "assessment": "Объяснения формул и расчетов; образовательный интент и расчетные сценарии."
+  },
+  {
+    "id": "SERP-021",
+    "observed_intent": "PROFIT_CALCULATOR",
+    "page_candidate": "PROFIT_CALCULATOR",
+    "assessment": "Официальные и сторонние калькуляторы прибыли; интент требует реального работающего расчета."
+  },
+  {
+    "id": "SERP-022",
+    "observed_intent": "SELLER_TAX_GUIDES",
+    "page_candidate": "TAX_GUIDE",
+    "assessment": "Инструкции по режимам налогообложения и налоговым правилам РФ; отдельная юрисдикция."
+  },
+  {
+    "id": "SERP-023",
+    "observed_intent": "ANALYTICS_SERVICE",
+    "page_candidate": "SELLER_ANALYTICS",
+    "assessment": "Платформы аналитики, инструменты анализа продаж; внутренний и внешний интент разделить."
+  },
+  {
+    "id": "SERP-024",
+    "observed_intent": "ANALYTICS_COMPARISON",
+    "page_candidate": "ANALYTICS_COMPARISON",
+    "assessment": "Сервисы и рейтинги сервисов; сравнительный материал с проверяемыми отличиями."
+  },
+  {
+    "id": "SERP-025",
+    "observed_intent": "SELLER_SALES_ANALYTICS",
+    "page_candidate": "SELLER_ANALYTICS",
+    "assessment": "Сервисы продаж, прибыли и обзоры; сильное соответствие аналитике своего магазина."
+  },
+  {
+    "id": "SERP-026",
+    "observed_intent": "OZON_SALES_ANALYTICS",
+    "page_candidate": "SELLER_ANALYTICS",
+    "assessment": "Оцифровка Ozon, анализ прибыли и подборки; отдельный сценарий по площадке."
+  },
+  {
+    "id": "SERP-027",
+    "observed_intent": "INTERNAL_ANALYTICS",
+    "page_candidate": "SELLER_ANALYTICS",
+    "assessment": "Внутренняя аналитика, отчеты и прибыль; прямое соответствие работе с собственными данными."
+  },
+  {
+    "id": "SERP-028",
+    "observed_intent": "ADS_EXTERNAL_MIXED",
+    "page_candidate": "ADS_GUIDE",
+    "assessment": "Внешняя контекстная/таргетированная реклама, услуги и инструкции; не обещать внешний рекламный API."
+  },
+  {
+    "id": "SERP-029",
+    "observed_intent": "OZON_BIDDER",
+    "page_candidate": "BIDDER",
+    "assessment": "Продукты управления ставками Ozon и сравнения; писать после проверки разрешенных операций."
+  },
+  {
+    "id": "SERP-030",
+    "observed_intent": "WB_BIDDER",
+    "page_candidate": "BIDDER",
+    "assessment": "Продукты автоставок WB и обзоры; писать после проверки разрешенных операций."
+  },
+  {
+    "id": "SERP-031",
+    "observed_intent": "REPRICER",
+    "page_candidate": "REPRICER",
+    "assessment": "Системы ценообразования, автоматизация цен и сравнения; самостоятельный коммерческий интент."
+  },
+  {
+    "id": "SERP-032",
+    "observed_intent": "OZON_REPRICER",
+    "page_candidate": "REPRICER",
+    "assessment": "Репрайсеры Ozon и документация, управление ценами; подтвердить API записи."
+  },
+  {
+    "id": "SERP-033",
+    "observed_intent": "OZON_STOCK_ANALYTICS",
+    "page_candidate": "STOCK",
+    "assessment": "Официальные отчеты, аналитика остатков и сервисы; прямое соответствие расчетному сценарию."
+  },
+  {
+    "id": "SERP-034",
+    "observed_intent": "WB_SUPPLY_PLANNING",
+    "page_candidate": "STOCK",
+    "assessment": "Калькуляторы, боты и инструкции по поставкам WB; планирование и прогнозирование."
+  },
+  {
+    "id": "SERP-035",
+    "observed_intent": "AUTO_REVIEW_REPLY",
+    "page_candidate": "REVIEW_AUTOMATION",
+    "assessment": "Сервисы автоматических ответов; публикацию подтверждать разрешениями и API."
+  },
+  {
+    "id": "SERP-036",
+    "observed_intent": "REVIEW_REPLY_TEMPLATES",
+    "page_candidate": "REVIEW_GUIDE",
+    "assessment": "Шаблоны и инструкции для ответов; информационный контент и генерация текста."
+  },
+  {
+    "id": "SERP-037",
+    "observed_intent": "EXTERNAL_COMPETITOR_ANALYTICS",
+    "page_candidate": "MARKET_RESEARCH",
+    "assessment": "Сервисы внешней аналитики и сравнения; не обещать собственную базу продаж конкурентов."
+  },
+  {
+    "id": "SERP-038",
+    "observed_intent": "NICHE_RESEARCH_GUIDE",
+    "page_candidate": "MARKET_RESEARCH",
+    "assessment": "Инструкции и инструменты анализа ниш; объяснить доступные источники и ограничения."
+  },
+  {
+    "id": "SERP-039",
+    "observed_intent": "SELLER_AUTOMATION_SOFTWARE",
+    "page_candidate": "HOME",
+    "assessment": "Платформы управления, автоматизация заказов и учета, обзор Ozon; коммерческий интент."
+  },
+  {
+    "id": "SERP-040",
+    "observed_intent": "SELLER_WORKSPACE_SOFTWARE",
+    "page_candidate": "HOME",
+    "assessment": "Сервисы управления, аналитики и подборки; прямое соответствие рабочему пространству."
+  },
+  {
+    "id": "SERP-041",
+    "observed_intent": "EMPLOYER_SEARCH",
+    "page_candidate": "MANAGER_ALTERNATIVE",
+    "assessment": "Объявления услуг и руководство по найму; альтернативное предложение ИИ-сотрудника, не кадровое агентство."
+  },
+  {
+    "id": "SERP-042",
+    "observed_intent": "MANAGER_SERVICE",
+    "page_candidate": "MANAGER_ALTERNATIVE",
+    "assessment": "Объявления и услуги ведения магазина; альтернативное предложение автоматизации."
+  },
+  {
+    "id": "SERP-043",
+    "observed_intent": "DESIGNER_MIXED_JOB_TRAINING",
+    "page_candidate": "CARD_CREATE",
+    "assessment": "Объявления, профессия, вакансии и курсы; общий запрос неоднозначен, оставить REVIEW."
+  },
+  {
+    "id": "SERP-044",
+    "observed_intent": "MANAGER_ROLE_GUIDE",
+    "page_candidate": "MANAGER_ALTERNATIVE",
+    "assessment": "Материалы о профессии, обязанностях и заработке; информационный контент о делегировании."
+  },
+  {
+    "id": "SERP-045",
+    "observed_intent": "SELLER_START_GUIDE",
+    "page_candidate": "SELLER_START_GUIDE",
+    "assessment": "Пошаговые материалы о старте продаж, регистрации и выборе площадки; обучающий контент для продавца."
+  },
+  {
+    "id": "SERP-046",
+    "observed_intent": "SELLER_TOOLS_COMPARISON",
+    "page_candidate": "HOME",
+    "assessment": "Сервисы аналитики, учета, автоматизации и подборки инструментов; коммерческий обзор."
+  }
+]
