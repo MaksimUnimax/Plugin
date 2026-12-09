@@ -5,7 +5,7 @@ from uuid import UUID
 
 import httpx
 from mcp.server.fastmcp.exceptions import ToolError
-from mcp.types import ToolAnnotations
+from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, ToolAnnotations
 from pydantic import ConfigDict, Field
 from typing_extensions import NotRequired, TypedDict
 
@@ -117,6 +117,21 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         This link expires and does not grant anonymous access to the archive.
         """
         return await request("export", file_ids=[str(file_id) for file_id in file_ids])
+
+    @mcp.tool(annotations=READ_ONLY, structured_output=False)
+    async def download_workspace_file(
+        file_id: UUID,
+        copy: Literal["current", "previous"] = "current",
+    ) -> CallToolResult:
+        """Return a small original file as MCP binary content, up to 128 KiB."""
+        details = await request("download", file_id=str(file_id), copy=copy)
+        data = details.pop("data")
+        mime = details["mime_type"]
+        uri = f"sellrum://workspace/files/{file_id}?copy={copy}"
+        content = EmbeddedResource(type="resource", resource=BlobResourceContents(
+            uri=uri, blob=data, mimeType=mime,
+        ))
+        return CallToolResult(content=[content], structuredContent=details)
 
     @mcp.tool(
         annotations=native_write,

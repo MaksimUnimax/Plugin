@@ -22,7 +22,7 @@ from . import native_attachment, permissions, workspace as store
 from .accounts import language_for
 from .models import StageIdentity
 from .sandbox import authenticate_stage, record_stage_success
-from .workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME
+from .workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME, MAX_INLINE_DOWNLOAD_BYTES
 
 LOG = logging.getLogger(__name__)
 EXPORT_SALT = "plugin.workspace.export"
@@ -301,6 +301,30 @@ def _read_chunk(row, body):
             "offset": offset, "next_offset": end if end < row.size else None}
 
 
+def _inline_download(owner, file_id, copy):
+    if copy not in ("current", "previous"):
+        raise _bad()
+    previous = copy == "previous"
+    version = store.get_file(owner, file_id)
+    size = version.previous_size if previous else version.size
+    digest = version.previous_digest if previous else version.digest
+    if not digest:
+        raise store.WorkspaceProblem("no_previous", 409)
+    if size > MAX_INLINE_DOWNLOAD_BYTES:
+        raise store.WorkspaceProblem("file_too_large", 413)
+    row = store.get_file(owner, file_id, content=not previous, previous=previous)
+    store._expected(row, version.revision)
+    content = bytes(row.previous_content if previous else row.content)
+    mime_type = "application/octet-stream"
+    for candidate, (extension, _) in native_attachment._ATTACHMENT_TYPES.items():
+        if row.name.lower().endswith(extension) and native_attachment._matches_format(content, candidate):
+            mime_type = candidate
+            break
+    return {"id": str(row.pk), "name": row.name, "copy": copy, "revision": row.revision,
+            "size": size, "sha256": digest, "mime_type": mime_type,
+            "data": base64.b64encode(content).decode("ascii")}
+
+
 def _dispatch(owner, action, body):
     if action == "list":
         query = _parse_field(body, "query", str, maximum=120)
@@ -314,6 +338,8 @@ def _dispatch(owner, action, body):
     file_id = _file_id(body)
     if action == "read":
         return _read_chunk(store.get_file(owner, file_id, content=True), body)
+    if action == "download":
+        return _inline_download(owner, file_id, body.get("copy", "current"))
     revision = _parse_field(body, "revision", int, 1, 2147483647)
     if action == "update":
         row = store.update_file(owner, file_id, revision, _payload(body))
