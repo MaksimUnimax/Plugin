@@ -1,6 +1,43 @@
-<!doctype html><html lang="ru" data-appearance="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Поддержка · Sellrum</title><link rel="stylesheet" href="/public-site/assets/layout.css"><link rel="stylesheet" href="/public-site/assets/manager-admin.css"><script defer src="/public-site/assets/manager.js"></script></head>
-<body class="octo-admin"><main><nav><a href="/">Sellrum</a><a href="/about/">О сервисе</a></nav><h1>Поддержка Sellrum</h1>
-<section><h2>Обращение</h2><p>Обращение сохраняется во внутренней системе поддержки Sellrum. Не вводите ключи, пароли и личные данные.</p>
-{% if data_allowed %}<form id="manager-support-form">{% csrf_token %}<label>Текст обращения<textarea name="text" maxlength="4000" required rows="6"></textarea></label><label class="finance-checkbox"><input type="checkbox" name="confirmed" required> Подтверждаю текст и отправку в поддержку Sellrum.</label><button type="submit">Создать обращение</button></form><output id="manager-support-result" role="status"></output>{% else %}<p>Приём обращений в этом окружении пока не разрешён.</p>{% endif %}</section>
-{% if request.user.is_authenticated %}<section><h2>Мои обращения</h2>{% for ticket in tickets %}<p>{{ ticket.id }} · {{ ticket.status }} · {{ ticket.created_at|date:"Y-m-d H:i" }}</p>{% empty %}<p>Пока нет обращений.</p>{% endfor %}</section>{% endif %}
-</main></body></html>
+<!doctype html>
+<html lang="{{ lang }}" data-appearance="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ words.title }} · Sellrum</title>
+<link rel="stylesheet" href="/public-site/assets/layout.css">
+<link rel="stylesheet" href="/public-site/assets/manager-admin.css">
+<script defer src="/public-site/assets/manager.js"></script>
+</head>
+<body class="octo-admin">
+<main>
+<nav><a href="/">Sellrum</a><a href="/about/">{{ words.about }}</a></nav>
+<h1>{{ words.heading }}</h1>
+<section>
+<h2>{{ words.ticket }}</h2>
+<p>{{ words.notice }}</p>
+{% if data_allowed %}
+<form id="manager-support-form">
+{% csrf_token %}
+<label>{{ words.text }}<textarea name="text" maxlength="4000" required rows="6"></textarea></label>
+<label class="finance-checkbox"><input type="checkbox" name="confirmed" required> {{ words.confirm }}</label>
+<button type="submit">{{ words.send }}</button>
+</form>
+<output id="manager-support-result" role="status"></output>
+{% else %}
+<p>{{ words.unavailable }}</p>
+{% endif %}
+</section>
+{% if request.user.is_authenticated %}
+<section>
+<h2>{{ words.mine }}</h2>
+{% for ticket_id, status, created_at in tickets %}
+<p>{{ ticket_id }} · {{ status }} · {{ created_at|date:"Y-m-d H:i" }}</p>
+{% empty %}
+<p>{{ words.empty }}</p>
+{% endfor %}
+</section>
+{% endif %}
+</main>
+</body>
+</html>

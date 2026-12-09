@@ -1,0 +1,31 @@
+[
+  {
+    "scope": "core",
+    "baseline": "81eee284bd342fa437d96bc515964c84c0860507",
+    "runId": "final-core",
+    "checks": {
+      "MGR-P2-02": 10,
+      "MGR-P2-03": 16,
+      "MGR-P2-04": 11,
+      "MGR-P2-05": 7,
+      "MGR-P2-06": 10,
+      "MGR-P2-07": 4
+    },
+    "pass": 58,
+    "utc": "2026-12-09T08:44:25.910809+00:00",
+    "privateReceiptSha256": "8ac9639e952b672381def12491520f0fba8f1f1b1b5b6fd75acd509ff2799d75"
+  },
+  {
+    "scope": "shell",
+    "baseline": "81eee284bd342fa437d96bc515964c84c0860507",
+    "runId": "final-shell",
+    "checks": {
+      "UI-P1-01": 13,
+      "UI-P1-02": 20,
+      "UI-P1-03": 3
+    },
+    "pass": 36,
+    "utc": "2026-12-09T08:44:37.839467+00:00",
+    "privateReceiptSha256": "80135ea5fcd2d180e1174a2bb0c8cc9ed0cf15c695f4b68012fac33331efb7a3"
+  }
+]

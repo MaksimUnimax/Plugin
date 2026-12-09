@@ -1,0 +1,45 @@
+{
+  "id": "MGR-P3-10",
+  "utc": "2026-12-09T08:43:26.971784+00:00",
+  "git": "ef38439e1bffca2e6684bd8480fdb46770a0e380",
+  "status": "PASS",
+  "checks": [
+    {
+      "browser": "Chromium",
+      "version": "Google Chrome for Testing 151.0.7922.34",
+      "viewport": "desktop",
+      "language": "kk",
+      "status": "PASS",
+      "http": 200,
+      "dbStatus": "open"
+    },
+    {
+      "browser": "Chromium",
+      "version": "Google Chrome for Testing 151.0.7922.34",
+      "viewport": "mobile",
+      "language": "ru",
+      "status": "PASS",
+      "http": 200,
+      "dbStatus": "open"
+    },
+    {
+      "browser": "Opera",
+      "version": "136.0.6008.22",
+      "viewport": "desktop",
+      "language": "kk",
+      "status": "PASS",
+      "http": 200,
+      "dbStatus": "open"
+    },
+    {
+      "browser": "Opera",
+      "version": "136.0.6008.22",
+      "viewport": "mobile",
+      "language": "ru",
+      "status": "PASS",
+      "http": 200,
+      "dbStatus": "open"
+    }
+  ],
+  "error": null
+}

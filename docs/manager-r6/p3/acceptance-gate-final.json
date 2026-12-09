@@ -1,0 +1,53 @@
+{
+  "ids": [
+    "MGR-P3-06",
+    "MGR-P3-07"
+  ],
+  "utc": "2026-12-09T08:44:10.011365+00:00",
+  "candidate": "81eee284bd342fa437d96bc515964c84c0860507",
+  "gateSourceSha256": "0ac2a507e233c18b64e5cb8522ad7d6c1f44a94cafecb0095e9a98066d5563fc",
+  "baselineSha256": "a2802fb049c560d54e90b8e52ff49bb1c2e625a9d905cca9932e43de2dcdaf78",
+  "status": "PASS",
+  "checks": [
+    {
+      "scenario": "actual-tech",
+      "stage": "tech",
+      "status": "PASS",
+      "observedExit": 1,
+      "expectedText": "NOT_ACCEPTED tech: BLOCKED=0, FAIL=0, NOT_RUN=39, PASS=0",
+      "logSha256": "b7be7a9ce9e2f7b201e4af4624c6381591292e4f1d7789dd7abcd833c2008286"
+    },
+    {
+      "scenario": "actual-full",
+      "stage": "full",
+      "status": "PASS",
+      "observedExit": 1,
+      "expectedText": "NOT_ACCEPTED full: BLOCKED=0, FAIL=0, NOT_RUN=40, PASS=0",
+      "logSha256": "5e5563654c9fcba974373b2fa1ca96665360b67a86b920fdd622ba998f998bb6"
+    },
+    {
+      "scenario": "reduced",
+      "stage": "full",
+      "status": "PASS",
+      "observedExit": 2,
+      "expectedText": "criteria differ: missing ['INT-08']",
+      "logSha256": "72cc2798e47711b78370d5aa2a27373a5235abbc07cc79f77405e092a017a68d"
+    },
+    {
+      "scenario": "duplicate",
+      "stage": "full",
+      "status": "PASS",
+      "observedExit": 2,
+      "expectedText": "invalid or duplicate matrix row: INT-08",
+      "logSha256": "7ac86d8471847c222d77c71f3c3167dbf6e6e95b5fd5d266280cd2cfaef932a5"
+    },
+    {
+      "scenario": "foreign-receipt",
+      "stage": "full",
+      "status": "PASS",
+      "observedExit": 1,
+      "expectedText": "GUEST-01: evidence rejected (receipt does not identify this criterion and candidate)",
+      "logSha256": "84d3e7d437d67813080993cec835fc3c534d42a9f391c58c899e3f4cb61167ff"
+    }
+  ]
+}

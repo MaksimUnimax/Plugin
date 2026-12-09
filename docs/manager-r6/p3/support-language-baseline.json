@@ -1,0 +1,23 @@
+{
+  "id": "MGR-P3-09",
+  "phase": "baseline",
+  "utc": "2026-12-09T08:41:30.990455+00:00",
+  "candidate": "52d031dfd678661a0b78406095a87fde36052de2",
+  "observations": [
+    {
+      "lang": "kk",
+      "cabinetHttp": 200,
+      "cabinetLocalized": true,
+      "supportHttp": 200,
+      "supportLocalized": false
+    },
+    {
+      "lang": "ru",
+      "cabinetHttp": 200,
+      "cabinetLocalized": true,
+      "supportHttp": 200,
+      "supportLocalized": true
+    }
+  ],
+  "status": "FAIL"
+}

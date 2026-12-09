@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.debug import sensitive_variables, sensitive_post_parameters
 
 from . import manager_engine as engine, manager_sources as sources, manager_reporting, workspace
+from .accounts import language_for
 from .models import (ManagerConfig, ManagerConversation, ManagerAttempt, ManagerSourceCredential,
                      ManagerAdminAudit, ManagerSupportTicket, ManagerEvent, WorkspaceQuota)
 
@@ -100,16 +101,43 @@ def own_state(request):
     return reply(engine.member_context(engine.actor(request)))
 
 
+SUPPORT_WORDS = {
+    "ru": {
+        "title": "Поддержка", "heading": "Поддержка Sellrum", "about": "О сервисе", "ticket": "Обращение",
+        "notice": "Обращение сохраняется во внутренней системе поддержки Sellrum. Не вводите ключи, пароли и личные данные.",
+        "text": "Текст обращения", "confirm": "Подтверждаю текст и отправку в поддержку Sellrum.",
+        "send": "Создать обращение", "unavailable": "Приём обращений в этом окружении пока не разрешён.",
+        "mine": "Мои обращения", "empty": "Пока нет обращений.",
+        "statuses": {"open": "Открыто", "in_progress": "В работе", "resolved": "Решено"},
+    },
+    "kk": {
+        "title": "Қолдау", "heading": "Sellrum қолдау қызметі", "about": "Қызмет туралы", "ticket": "Өтініш",
+        "notice": "Өтініш Sellrum қолдау жүйесінде сақталады. Кілттерді, құпиясөздерді және жеке деректерді енгізбеңіз.",
+        "text": "Өтініш мәтіні", "confirm": "Өтініш мәтінін және оны Sellrum қолдау қызметіне жіберуді растаймын.",
+        "send": "Өтініш жіберу", "unavailable": "Бұл ортада өтініш қабылдауға әзірге рұқсат берілмеген.",
+        "mine": "Менің өтініштерім", "empty": "Әзірге өтініш жоқ.",
+        "statuses": {"open": "Ашық", "in_progress": "Қаралуда", "resolved": "Шешілді"},
+    },
+}
+
+
 @never_cache
 @require_GET
 def support_page(request):
     available()
-    tickets=[]
+    lang = language_for(request)
+    words = SUPPORT_WORDS[lang]
+    tickets = []
     if request.user.is_authenticated and settings.MANAGER_DATA_ALLOWED:
-        c=engine.conversation(engine.actor(request))
-        if c:tickets=list(ManagerSupportTicket.objects.filter(conversation=c).order_by("-created_at")[:50])
-    return render(request,"seller_plugin/manager_support.html",{"tickets":tickets,"data_allowed":settings.MANAGER_DATA_ALLOWED,
-                  "manager_mode":"member" if request.user.is_authenticated else "guest"})
+        conversation = engine.conversation(engine.actor(request))
+        if conversation:
+            tickets = [
+                (ticket.id, words["statuses"].get(ticket.status, ticket.status), ticket.created_at)
+                for ticket in ManagerSupportTicket.objects.filter(conversation=conversation).order_by("-created_at")[:50]
+            ]
+    return render(request, "seller_plugin/manager_support.html", {
+        "lang": lang, "words": words, "tickets": tickets, "data_allowed": settings.MANAGER_DATA_ALLOWED,
+    })
 
 
 @never_cache

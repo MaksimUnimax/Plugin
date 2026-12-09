@@ -1,0 +1,23 @@
+{
+  "id": "MGR-P3-09",
+  "phase": "fixed",
+  "utc": "2026-12-09T08:43:20.743538+00:00",
+  "candidate": "ef38439e1bffca2e6684bd8480fdb46770a0e380",
+  "observations": [
+    {
+      "lang": "kk",
+      "cabinetHttp": 200,
+      "cabinetLocalized": true,
+      "supportHttp": 200,
+      "supportLocalized": true
+    },
+    {
+      "lang": "ru",
+      "cabinetHttp": 200,
+      "cabinetLocalized": true,
+      "supportHttp": 200,
+      "supportLocalized": true
+    }
+  ],
+  "status": "PASS"
+}

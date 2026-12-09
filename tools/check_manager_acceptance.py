@@ -120,14 +120,17 @@ def validate(results, candidate, evidence_root, stage):
             raise ValueError(f"{criterion}: unsupported status {row['status']!r}")
         if stage == "tech" and fixed["gate"] == "RELEASE":
             continue
-        status_counts[row["status"]] += 1
         if row["status"] != "PASS":
+            status_counts[row["status"]] += 1
             blocked.append(f"{criterion}: {row['status']}")
             continue
         try:
             verify_result(criterion, row, candidate, evidence_root)
         except (OSError, ValueError) as exc:
+            status_counts["FAIL"] += 1
             blocked.append(f"{criterion}: evidence rejected ({exc})")
+        else:
+            status_counts["PASS"] += 1
     return status_counts, blocked
 
 

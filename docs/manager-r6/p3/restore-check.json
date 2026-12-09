@@ -1,0 +1,22 @@
+{
+  "id": "MGR-P3-08",
+  "utc": "2026-12-09T08:40:30.757230+00:00",
+  "checkout": "52d031dfd678661a0b78406095a87fde36052de2",
+  "status": "PASS",
+  "snapshotSha256": "260733f3aeac9b8d22f429b81d5b11a4006f4ffab7e8b13b42f6fb0ad99e5bb2",
+  "restoredIntegrity": "ok",
+  "counts": {
+    "auth_user": 2,
+    "seller_plugin_managerconversation": 4,
+    "seller_plugin_managersupportticket": 5,
+    "seller_plugin_managerevent": 5,
+    "seller_plugin_managerattempt": 0,
+    "seller_plugin_managersourcecredential": 0
+  },
+  "memberTicketHttp": 200,
+  "guestTicketHttp": 403,
+  "reportHttp": 200,
+  "sourceSiteHttp": 200,
+  "originalCountsUnchanged": true,
+  "restoredModelAttempts": 0
+}
