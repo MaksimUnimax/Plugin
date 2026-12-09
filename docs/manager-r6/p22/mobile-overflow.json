@@ -1,0 +1,536 @@
+{
+  "id": "MGR-P22-02",
+  "candidate": "44763e7a8c253e02eafda85be4d5a3d77789d451",
+  "baselineCode": "b5445673dfc0577607866e0aebc678f38e910998",
+  "localFix": "f5f76694c46edea24aa4ef9a67cabb390eafbea6",
+  "localFixAndCandidateTree": "656cb4b5747141a5fde626d30cc6e9b570fce8fa",
+  "source": "Customer email heading, checked by observing root scrollWidth and then hiding the customer section in browser DevTools.",
+  "before": [
+    {
+      "browser": "Chromium",
+      "viewport": 390,
+      "document": 504,
+      "body": 503,
+      "outside": [
+        {
+          "tag": "MAIN",
+          "id": "",
+          "name": null,
+          "classes": "",
+          "width": 390,
+          "right": 390,
+          "overflow": "visible",
+          "scrollWidth": 503,
+          "clientWidth": 390,
+          "parents": [
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "SECTION",
+          "id": "customers",
+          "name": null,
+          "classes": "",
+          "width": 354,
+          "right": 372,
+          "overflow": "visible",
+          "scrollWidth": 484,
+          "clientWidth": 352,
+          "parents": [
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "DIV",
+          "id": "customer-2",
+          "name": null,
+          "classes": "service-integration",
+          "width": 320,
+          "right": 355,
+          "overflow": "visible",
+          "scrollWidth": 467,
+          "clientWidth": 318,
+          "parents": [
+            {
+              "part": "customers",
+              "overflow": "visible"
+            },
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "name": null,
+          "classes": "",
+          "width": 290,
+          "right": 340,
+          "overflow": "visible",
+          "scrollWidth": 453,
+          "clientWidth": 290,
+          "parents": [
+            {
+              "part": "customer-2",
+              "overflow": "visible"
+            },
+            {
+              "part": "customers",
+              "overflow": "visible"
+            },
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            }
+          ]
+        }
+      ],
+      "removed": {
+        "#guest-agent": 504,
+        "#guest-activity": 504,
+        "#customers": 390,
+        "#manager-event-counts": 504,
+        "#guest-metrics": 504,
+        "#manager-report-form": 504,
+        "#support": 504,
+        "body.octo-admin nav": 504
+      }
+    },
+    {
+      "browser": "Opera",
+      "viewport": 390,
+      "document": 504,
+      "body": 503,
+      "outside": [
+        {
+          "tag": "MAIN",
+          "id": "",
+          "name": null,
+          "classes": "",
+          "width": 390,
+          "right": 390,
+          "overflow": "visible",
+          "scrollWidth": 503,
+          "clientWidth": 390,
+          "parents": [
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "SECTION",
+          "id": "customers",
+          "name": null,
+          "classes": "",
+          "width": 354,
+          "right": 372,
+          "overflow": "visible",
+          "scrollWidth": 484,
+          "clientWidth": 352,
+          "parents": [
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "DIV",
+          "id": "customer-2",
+          "name": null,
+          "classes": "service-integration",
+          "width": 320,
+          "right": 355,
+          "overflow": "visible",
+          "scrollWidth": 467,
+          "clientWidth": 318,
+          "parents": [
+            {
+              "part": "customers",
+              "overflow": "visible"
+            },
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "name": null,
+          "classes": "",
+          "width": 290,
+          "right": 340,
+          "overflow": "visible",
+          "scrollWidth": 453,
+          "clientWidth": 290,
+          "parents": [
+            {
+              "part": "customer-2",
+              "overflow": "visible"
+            },
+            {
+              "part": "customers",
+              "overflow": "visible"
+            },
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            }
+          ]
+        }
+      ],
+      "removed": {
+        "#guest-agent": 504,
+        "#guest-activity": 504,
+        "#customers": 390,
+        "#manager-event-counts": 504,
+        "#guest-metrics": 504,
+        "#manager-report-form": 504,
+        "#support": 504,
+        "body.octo-admin nav": 504
+      }
+    }
+  ],
+  "sameTreeAfter": [
+    {
+      "browser": "Chromium",
+      "viewport": 390,
+      "document": 390,
+      "body": 390,
+      "outside": [],
+      "removed": {
+        "#guest-agent": 390,
+        "#guest-activity": 390,
+        "#customers": 390,
+        "#manager-event-counts": 390,
+        "#guest-metrics": 390,
+        "#manager-report-form": 390,
+        "#support": 390,
+        "body.octo-admin nav": 390
+      }
+    },
+    {
+      "browser": "Opera",
+      "viewport": 390,
+      "document": 390,
+      "body": 390,
+      "outside": [],
+      "removed": {
+        "#guest-agent": 390,
+        "#guest-activity": 390,
+        "#customers": 390,
+        "#manager-event-counts": 390,
+        "#guest-metrics": 390,
+        "#manager-report-form": 390,
+        "#support": 390,
+        "body.octo-admin nav": 390
+      }
+    }
+  ],
+  "mutation": [
+    {
+      "browser": "Chromium",
+      "viewport": 390,
+      "document": 507,
+      "body": 507,
+      "outside": [
+        {
+          "tag": "MAIN",
+          "id": "",
+          "name": null,
+          "classes": "",
+          "width": 390,
+          "right": 390,
+          "overflow": "visible",
+          "scrollWidth": 507,
+          "clientWidth": 390,
+          "parents": [
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "SECTION",
+          "id": "customers",
+          "name": null,
+          "classes": "",
+          "width": 354,
+          "right": 372,
+          "overflow": "visible",
+          "scrollWidth": 488,
+          "clientWidth": 352,
+          "parents": [
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "DIV",
+          "id": "customer-2",
+          "name": null,
+          "classes": "service-integration",
+          "width": 320,
+          "right": 355,
+          "overflow": "visible",
+          "scrollWidth": 471,
+          "clientWidth": 318,
+          "parents": [
+            {
+              "part": "customers",
+              "overflow": "visible"
+            },
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "name": null,
+          "classes": "",
+          "width": 290,
+          "right": 340,
+          "overflow": "visible",
+          "scrollWidth": 457,
+          "clientWidth": 290,
+          "parents": [
+            {
+              "part": "customer-2",
+              "overflow": "visible"
+            },
+            {
+              "part": "customers",
+              "overflow": "visible"
+            },
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            }
+          ]
+        }
+      ],
+      "removed": {
+        "#guest-agent": 507,
+        "#guest-activity": 507,
+        "#customers": 390,
+        "#manager-event-counts": 507,
+        "#guest-metrics": 507,
+        "#manager-report-form": 507,
+        "#support": 507,
+        "body.octo-admin nav": 507
+      }
+    },
+    {
+      "browser": "Opera",
+      "viewport": 390,
+      "document": 507,
+      "body": 507,
+      "outside": [
+        {
+          "tag": "MAIN",
+          "id": "",
+          "name": null,
+          "classes": "",
+          "width": 390,
+          "right": 390,
+          "overflow": "visible",
+          "scrollWidth": 507,
+          "clientWidth": 390,
+          "parents": [
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "SECTION",
+          "id": "customers",
+          "name": null,
+          "classes": "",
+          "width": 354,
+          "right": 372,
+          "overflow": "visible",
+          "scrollWidth": 488,
+          "clientWidth": 352,
+          "parents": [
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "DIV",
+          "id": "customer-2",
+          "name": null,
+          "classes": "service-integration",
+          "width": 320,
+          "right": 355,
+          "overflow": "visible",
+          "scrollWidth": 471,
+          "clientWidth": 318,
+          "parents": [
+            {
+              "part": "customers",
+              "overflow": "visible"
+            },
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            },
+            {
+              "part": "HTML",
+              "overflow": "visible"
+            }
+          ]
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "name": null,
+          "classes": "",
+          "width": 290,
+          "right": 340,
+          "overflow": "visible",
+          "scrollWidth": 457,
+          "clientWidth": 290,
+          "parents": [
+            {
+              "part": "customer-2",
+              "overflow": "visible"
+            },
+            {
+              "part": "customers",
+              "overflow": "visible"
+            },
+            {
+              "part": "MAIN",
+              "overflow": "visible"
+            },
+            {
+              "part": "octo-admin",
+              "overflow": "visible"
+            }
+          ]
+        }
+      ],
+      "removed": {
+        "#guest-agent": 507,
+        "#guest-activity": 507,
+        "#customers": 390,
+        "#manager-event-counts": 507,
+        "#guest-metrics": 507,
+        "#manager-report-form": 507,
+        "#support": 507,
+        "body.octo-admin nav": 507
+      }
+    }
+  ]
+}
