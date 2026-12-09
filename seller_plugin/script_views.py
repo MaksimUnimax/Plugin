@@ -10,7 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import permissions, work_scripts
+from . import permissions, schedule_views, scheduled_scripts, work_scripts, workspace
 from .accounts import language_for
 from .models import ScriptVersion
 from .sandbox import WORDS as SANDBOX_WORDS, authenticate_stage, read_calculation_fields, record_stage_success
@@ -31,6 +31,27 @@ WORDS = {
         "invalid_script": "Проверьте название, исходник и номер версии.",
         "occupied_slot": "Этот слот уже занят.",
         "quota_exceeded": "В хранилище недостаточно места.",
+        "schedule_title": "Расписание",
+        "schedule_file": "Входной файл",
+        "schedule_from": "Начало запуска (UTC+5)",
+        "schedule_until": "Крайний срок начала (UTC+5)",
+        "schedule_enqueue": "Запланировать",
+        "schedule_cancel": "Отменить задание",
+        "schedule_download": "Скачать результат",
+        "schedule_empty": "Запланированных запусков пока нет.",
+        "schedule_file_hint": "Выберите файл или введите UUID:версия.",
+        "schedule_pending": "Ожидает запуска",
+        "schedule_running": "Выполняется",
+        "schedule_succeeded": "Завершено",
+        "schedule_failed": "Ошибка",
+        "schedule_cancelled": "Отменено",
+        "invalid_schedule": "Проверьте версию и входной файл.",
+        "invalid_run_window": "Укажите будущее время запуска и более поздний крайний срок начала.",
+        "schedule_not_pending": "Задание уже обработано. Обновите страницу.",
+        "schedule_conflict": "На это время уже поставлено задание с другими параметрами.",
+        "changed_file": "Версия входного файла изменилась.",
+        "file_missing": "Входной файл недоступен.",
+        "account_unavailable": "Учётная запись недоступна.",
     },
     "kk": {
         "title": "Менің скрипттерім", "back": "Жеке кабинет", "all_scripts": "Менің скрипттерім",
@@ -46,6 +67,27 @@ WORDS = {
         "invalid_script": "Атауды, кодты және нұсқа нөмірін тексеріңіз.",
         "occupied_slot": "Бұл орын бос емес.",
         "quota_exceeded": "Қоймада орын жеткіліксіз.",
+        "schedule_title": "Кесте",
+        "schedule_file": "Кіріс файлы",
+        "schedule_from": "Басталу уақыты (UTC+5)",
+        "schedule_until": "Бастаудың соңғы уақыты (UTC+5)",
+        "schedule_enqueue": "Жоспарлау",
+        "schedule_cancel": "Тапсырмадан бас тарту",
+        "schedule_download": "Нәтижені жүктеп алу",
+        "schedule_empty": "Жоспарланған іске қосулар әлі жоқ.",
+        "schedule_file_hint": "Файлды таңдаңыз немесе UUID:нұсқа мәнін енгізіңіз.",
+        "schedule_pending": "Күтілуде",
+        "schedule_running": "Орындалуда",
+        "schedule_succeeded": "Аяқталды",
+        "schedule_failed": "Қате",
+        "schedule_cancelled": "Бас тартылды",
+        "invalid_schedule": "Нұсқа мен кіріс файлын тексеріңіз.",
+        "invalid_run_window": "Болашақ басталу уақытын және одан кейінгі соңғы мерзімді көрсетіңіз.",
+        "schedule_not_pending": "Тапсырма өңделген. Бетті жаңартыңыз.",
+        "schedule_conflict": "Бұл уақытқа басқа параметрлері бар тапсырма қойылған.",
+        "changed_file": "Кіріс файлының нұсқасы өзгерді.",
+        "file_missing": "Кіріс файлы қолжетімсіз.",
+        "account_unavailable": "Тіркелгі қолжетімсіз.",
     },
 }
 
@@ -104,6 +146,10 @@ def _detail(request, script_id, error=None):
     context["draft_number"] = draft.number if draft else 0
     context["editor_source"] = draft.source if draft else active.source if active else ""
     context["script"] = script
+    runs = scheduled_scripts.list_runs(request.user.pk, script.id)
+    context["scheduled_runs"] = [(run, context["t"]["schedule_" + run.status]) for run in runs]
+    if active:
+        context["schedule_files"] = workspace.list_files(request.user.pk, ".json", 1)[0]
     if draft and draft.checked_at:
         context["preview"] = json.dumps(draft.preview_result, ensure_ascii=False, indent=2)
     if script.last_run_at:
@@ -119,8 +165,8 @@ def script_detail(request, script_id):
         return _detail(request, script_id)
     try:
         _change(request, script_id)
-    except work_scripts.ScriptProblem as error:
-        if error.status == 404:
+    except (work_scripts.ScriptProblem, workspace.WorkspaceProblem) as error:
+        if error.status == 404 and error.code in {"script_missing", "schedule_missing"}:
             raise Http404 from error
         return _detail(request, script_id, error)
     return redirect("personal_script", script_id=script_id)
@@ -129,6 +175,9 @@ def script_detail(request, script_id):
 def _change(request, script_id):
     owner_id = request.user.pk
     action = request.POST.get("action")
+    if action in {"schedule", "cancel_scheduled"}:
+        schedule_views.cabinet_change(request, script_id, action)
+        return
     number = _number(request.POST.get("version"))
     if action == "save":
         work_scripts.save_draft(owner_id, script_id, request.POST.get("source", ""), number)

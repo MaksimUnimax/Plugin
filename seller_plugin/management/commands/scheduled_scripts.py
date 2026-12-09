@@ -2,17 +2,8 @@ import json
 from uuid import UUID
 
 from django.core.management.base import BaseCommand, CommandError
-from django.utils import timezone
-from django.utils.dateparse import parse_datetime
 
 from seller_plugin import scheduled_scripts, work_scripts, workspace
-
-
-def _offset_datetime(value):
-    parsed = parse_datetime(value)
-    if parsed is None or timezone.is_naive(parsed):
-        raise ValueError("Include an explicit time zone offset in the scheduled time.")
-    return parsed
 
 
 class Command(BaseCommand):
@@ -39,8 +30,8 @@ class Command(BaseCommand):
             if action == "enqueue":
                 run = scheduled_scripts.enqueue(
                     options["owner_id"], options["script_id"], options["version"], options["input_file_id"],
-                    options["input_revision"], _offset_datetime(options["scheduled_at"]),
-                    _offset_datetime(options["latest_start"]),
+                    options["input_revision"], scheduled_scripts.parse_time(options["scheduled_at"]),
+                    scheduled_scripts.parse_time(options["latest_start"]),
                 )
             elif action == "cancel":
                 scheduled_scripts.cancel(options["owner_id"], options["run_id"])

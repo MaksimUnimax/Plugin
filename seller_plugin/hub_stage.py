@@ -84,6 +84,30 @@ class SavedCalculationReport(CalculationReport):
     version: int
 
 
+class ScheduleSummary(BaseModel):
+    id: UUID
+    script_id: UUID
+    version: int
+    input_file_id: UUID
+    input_revision: int
+    scheduled_at: datetime
+    latest_start: datetime
+    status: Literal["pending", "running", "succeeded", "failed", "cancelled"]
+    started_at: datetime | None
+    finished_at: datetime | None
+    result_file_id: UUID | None
+    error_code: str
+
+
+class ScheduleReceipt(ScheduleSummary):
+    request_id: str
+
+
+class ScheduleList(BaseModel):
+    runs: list[ScheduleSummary]
+    request_id: str
+
+
 def _bearer_for(link_file, subject, operations):
     if not operations.nodes_for(subject):
         raise ToolError("Plugin connection unavailable")
@@ -262,6 +286,18 @@ def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer):
         try:
             async with httpx.AsyncClient(timeout=9, trust_env=False, follow_redirects=False) as client:
                 response = await client.request(method, base_url + suffix, headers=headers, json=payload)
+            if "/schedule/" in suffix and not response.is_success:
+                problem = response.json().get("error")
+                messages = {
+                    "schedule_missing": "Scheduled run unavailable for this account.",
+                    "schedule_not_pending": "The scheduled run is no longer pending.",
+                    "invalid_schedule": "Check the selected script version and input file.",
+                    "invalid_run_window": "Set a future start and later deadline with explicit UTC offsets.",
+                    "schedule_conflict": "A run with different parameters already exists for that script and time.",
+                    "changed_file": "The input file revision changed. Read the file and select its current revision.",
+                }
+                if problem in messages:
+                    raise ToolError(messages[problem])
             if response.status_code == 403:
                 raise ToolError("Connect ChatGPT in your Plugin cabinet to access saved scripts.")
             if response.status_code == 404:
@@ -373,6 +409,51 @@ def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer):
         LOG.info("request_id=%s tool=run_plugin_saved_calculation version=%s completed",
                  REQUEST_ID.get(), receipt.version)
         return receipt
+
+
+    @mcp.tool(annotations=ToolAnnotations(
+        readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ), structured_output=True)
+    async def schedule_saved_calculation(
+        script_id: UUID,
+        version: int = Field(ge=1, le=2147483647, strict=True),
+        input_file_id: UUID,
+        input_revision: int = Field(ge=1, le=2147483647, strict=True),
+        scheduled_at: str = Field(min_length=17, max_length=40, description="ISO 8601 with explicit UTC offset"),
+        latest_start: str = Field(min_length=17, max_length=40, description="Latest permitted start with UTC offset"),
+    ) -> ScheduleReceipt:
+        """Schedule one run of your active script on the selected saved JSON revision.
+
+        Read the active script and saved file metadata first. Use the start and
+        deadline agreed by the owner. The server saves a new workspace result.
+        Repeating the same parameters returns the same run.
+        """
+        payload = {
+            "version": version, "input_file_id": str(input_file_id), "input_revision": input_revision,
+            "scheduled_at": scheduled_at, "latest_start": latest_start,
+        }
+        result = await with_receipt("schedule_saved_calculation", "POST", f"{script_id}/schedule/", payload)
+        return ScheduleReceipt.model_validate(result)
+
+    @mcp.tool(annotations=READ_ONLY, structured_output=True)
+    async def list_scheduled_calculations(script_id: UUID) -> ScheduleList:
+        """List the latest scheduled runs of your saved script, including available result files."""
+        result = await with_receipt("list_scheduled_calculations", "GET", f"{script_id}/schedule/")
+        return ScheduleList.model_validate(result)
+
+    @mcp.tool(annotations=READ_ONLY, structured_output=True)
+    async def read_scheduled_calculation(script_id: UUID, run_id: UUID) -> ScheduleReceipt:
+        """Read status, version, times and the workspace file ID of one scheduled calculation."""
+        result = await with_receipt("read_scheduled_calculation", "GET", f"{script_id}/schedule/{run_id}/")
+        return ScheduleReceipt.model_validate(result)
+
+    @mcp.tool(annotations=ToolAnnotations(
+        readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False,
+    ), structured_output=True)
+    async def cancel_scheduled_calculation(script_id: UUID, run_id: UUID) -> ScheduleReceipt:
+        """Cancel your pending calculation before the worker starts it, at the owner's request."""
+        result = await with_receipt("cancel_scheduled_calculation", "POST", f"{script_id}/schedule/{run_id}/cancel/", {})
+        return ScheduleReceipt.model_validate(result)
 
 
 def main():

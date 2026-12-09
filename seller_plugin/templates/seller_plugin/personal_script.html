@@ -47,6 +47,39 @@ section form+form{margin-top:12px}
 </form>
 {% else %}<p>{{ t.no_active }}</p>{% endif %}
 </section>
+<section id="script-schedule">
+<h2>{{ t.schedule_title }}</h2>
+{% if active %}
+<form method="post" id="schedule-script">{% csrf_token %}
+<input type="hidden" name="version" value="{{ active.number }}">
+<p><label for="schedule-file">{{ t.schedule_file }}</label>
+<input id="schedule-file" name="input_file" list="schedule-files" maxlength="48" required aria-describedby="schedule-file-hint">
+<datalist id="schedule-files">
+{% for file in schedule_files %}<option value="{{ file.id }}:{{ file.revision }}">{{ file.name }}</option>{% endfor %}
+</datalist>
+<small id="schedule-file-hint">{{ t.schedule_file_hint }}</small></p>
+<p><label for="schedule-from">{{ t.schedule_from }}</label>
+<input id="schedule-from" type="datetime-local" step="1" name="scheduled_at" required></p>
+<p><label for="schedule-until">{{ t.schedule_until }}</label>
+<input id="schedule-until" type="datetime-local" step="1" name="latest_start" required></p>
+<button type="submit" name="action" value="schedule">{{ t.schedule_enqueue }}</button>
+</form>
+{% endif %}
+{% for run, state in scheduled_runs %}
+<article data-scheduled-run="{{ run.id }}" data-scheduled-status="{{ run.status }}">
+<p><time datetime="{{ run.scheduled_at|date:'c' }}">{{ run.scheduled_at|date:"d.m.Y H:i:s" }}</time>
+ · {{ t.version }} {{ run.version }} · {{ state }}</p>
+{% if run.error_code %}<p>{{ run.error_code }}</p>{% endif %}
+{% if run.result_file_id %}<p><a href="{% url 'workspace_download' file_id=run.result_file_id %}">{{ t.schedule_download }}</a></p>{% endif %}
+{% if run.status == "pending" %}
+<form method="post">{% csrf_token %}
+<input type="hidden" name="run_id" value="{{ run.id }}">
+<button type="submit" name="action" value="cancel_scheduled">{{ t.schedule_cancel }}</button>
+</form>
+{% endif %}
+</article>
+{% empty %}<p>{{ t.schedule_empty }}</p>{% endfor %}
+</section>
 {% if backup %}
 <section id="script-backup">
 <h2>{{ t.backup }} · {{ backup.number }}</h2>

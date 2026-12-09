@@ -6,6 +6,7 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 from . import work_scripts, workspace
 from .models import ScheduledScriptRun, ScriptVersion
@@ -13,6 +14,28 @@ from .sandbox import MAX_REQUEST_BYTES
 
 Status = ScheduledScriptRun.Status
 RUN_TIMEOUT = timedelta(minutes=2)
+
+
+def parse_time(value):
+    try:
+        parsed = parse_datetime(value) if isinstance(value, str) and len(value) <= 40 else None
+    except ValueError:
+        parsed = None
+    if parsed is None or timezone.is_naive(parsed):
+        raise work_scripts.ScriptProblem("invalid_run_window", 422)
+    return parsed
+
+
+def list_runs(owner_id, script_id):
+    script = work_scripts.get_script(owner_id, script_id)
+    return list(script.scheduled_runs.order_by("-scheduled_at", "id")[:50])
+
+
+def get_run(owner_id, script_id, run_id):
+    try:
+        return ScheduledScriptRun.objects.get(script__owner_id=owner_id, script_id=script_id, pk=run_id)
+    except ScheduledScriptRun.DoesNotExist:
+        raise work_scripts.ScriptProblem("schedule_missing", 404) from None
 
 
 def _require_owner(owner_id):

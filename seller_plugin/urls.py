@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from . import accounts, billing, sandbox, script_views, views, workspace_views
+from . import accounts, billing, sandbox, schedule_views, script_views, views, workspace_views
 
 urlpatterns = [
     path("", views.cabinet, name="cabinet"),
@@ -63,4 +63,7 @@ if settings.STAGE_LINK_ENABLED:
         path("internal/stage/scripts/<uuid:script_id>/preview/", script_views.stage_draft, {"action": "preview"}),
         path("internal/stage/scripts/<uuid:script_id>/restore/", script_views.stage_draft, {"action": "restore"}),
         path("internal/stage/scripts/<uuid:script_id>/run/", script_views.stage_run_script),
+        path("internal/stage/scripts/<uuid:script_id>/schedule/", schedule_views.stage_runs),
+        path("internal/stage/scripts/<uuid:script_id>/schedule/<uuid:run_id>/", schedule_views.stage_run),
+        path("internal/stage/scripts/<uuid:script_id>/schedule/<uuid:run_id>/cancel/", schedule_views.stage_cancel),
     ]
