@@ -1,0 +1,53 @@
+{
+  "id": "MGR-P12-03",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T13:44:23.691628+00:00",
+  "status": "PASS",
+  "loopbackTestPortClosed": true,
+  "neighbors": {
+    "manager_qa": {
+      "http": 200
+    },
+    "stage_cabinet": {
+      "http": 200
+    }
+  },
+  "worktree": "/opt/sellrum-manager-core-r6-20261209",
+  "inspectedUnitProperties": {
+    "sellrum-manager-web-p3-qa.service": {
+      "CPUQuotaPerSecUSec": "1s",
+      "MemoryMax": "524288000",
+      "TasksMax": "40",
+      "User": "sellrum-manager-web-qa",
+      "Group": "sellrum-manager-web-qa",
+      "ActiveState": "active"
+    },
+    "sellrum-manager-broker-p3-qa.service": {
+      "CPUQuotaPerSecUSec": "2s",
+      "MemoryMax": "1258291200",
+      "TasksMax": "96",
+      "User": "sellrum-manager-codex-qa",
+      "Group": "sellrum-manager-codex-qa",
+      "ActiveState": "active"
+    },
+    "sellrum-manager-broker-p3-qa.socket": {
+      "Backlog": "4096",
+      "SocketUser": "root",
+      "SocketGroup": "sellrum-manager-rpc-qa",
+      "SocketMode": "0660",
+      "CPUQuotaPerSecUSec": "infinity",
+      "MemoryMax": "infinity",
+      "TasksMax": "18979",
+      "User": "",
+      "Group": "",
+      "ActiveState": "active"
+    }
+  },
+  "isolatedSqliteReadback": {
+    "tickets": 4,
+    "conversations": 4,
+    "turns": 256,
+    "attempts": 0,
+    "integrity": "ok"
+  }
+}

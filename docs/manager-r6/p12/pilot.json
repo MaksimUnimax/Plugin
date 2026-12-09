@@ -1,0 +1,115 @@
+{
+  "id": "MGR-P12-01",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T11:47:46.395853+00:00",
+  "durationSeconds": 24,
+  "status": "PASS",
+  "dataOrigin": "Independent authorized QA sessions, copied real P4 turn content using test-only identifiers",
+  "loopbackOnly": true,
+  "checks": {
+    "integrity": "ok",
+    "tickets": 4,
+    "conversations": 4,
+    "turns": 256,
+    "attempts": 0,
+    "workers": [
+      {
+        "actor": 1,
+        "mode": "guest",
+        "cycles": 9
+      },
+      {
+        "actor": 2,
+        "mode": "guest",
+        "cycles": 8
+      },
+      {
+        "actor": 3,
+        "mode": "member",
+        "cycles": 8
+      },
+      {
+        "actor": 4,
+        "mode": "member",
+        "cycles": 8
+      }
+    ],
+    "requests": {
+      "landing": {
+        "count": 17,
+        "medianMs": 12.718,
+        "p95Ms": 40.972,
+        "maxMs": 48.266
+      },
+      "mcp": {
+        "count": 16,
+        "medianMs": 19.022,
+        "p95Ms": 53.301,
+        "maxMs": 74.092
+      },
+      "state": {
+        "count": 33,
+        "medianMs": 48.997,
+        "p95Ms": 210.844,
+        "maxMs": 221.292
+      },
+      "support_retry": {
+        "count": 33,
+        "medianMs": 11.334,
+        "p95Ms": 32.203,
+        "maxMs": 35.078
+      }
+    },
+    "elapsedSeconds": 26.93
+  },
+  "neighbors": {
+    "seller-plugin-stage-cabinet.service": {
+      "MainPID": "801424",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    },
+    "octoport-guest-agent.service": {
+      "MainPID": "408838",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    },
+    "sellrum-manager-web-p3-qa.service": {
+      "MainPID": "994882",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    }
+  },
+  "resourceSamples": [
+    {
+      "elapsed": 0.0,
+      "freeDiskMiB": 46539,
+      "dbBytes": 1400832,
+      "neighborsStable": true
+    },
+    {
+      "elapsed": 5.0,
+      "freeDiskMiB": 46539,
+      "dbBytes": 1400832,
+      "neighborsStable": true
+    },
+    {
+      "elapsed": 10.1,
+      "freeDiskMiB": 46539,
+      "dbBytes": 1400832,
+      "neighborsStable": true
+    },
+    {
+      "elapsed": 15.1,
+      "freeDiskMiB": 46539,
+      "dbBytes": 1400832,
+      "neighborsStable": true
+    },
+    {
+      "elapsed": 20.1,
+      "freeDiskMiB": 46539,
+      "dbBytes": 1400832,
+      "neighborsStable": true
+    }
+  ],
+  "failure": null
+}
