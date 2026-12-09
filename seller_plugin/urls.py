@@ -66,6 +66,9 @@ if settings.STAGE_LINK_ENABLED:
         path("internal/stage/scripts/<uuid:script_id>/activate/", schedule_views.stage_activate),
         path("internal/stage/scripts/<uuid:script_id>/schedule/", schedule_views.stage_runs),
         path("internal/stage/scripts/<uuid:script_id>/schedule/ozon/", schedule_views.stage_ozon_schedule),
+        path("internal/stage/scripts/<uuid:script_id>/schedule/ozon/daily/", schedule_views.stage_daily_ozon),
+        path("internal/stage/scripts/<uuid:script_id>/schedule/ozon/daily/<uuid:schedule_id>/stop/",
+             schedule_views.stage_stop_daily_ozon),
         path("internal/stage/scripts/<uuid:script_id>/schedule/<uuid:run_id>/", schedule_views.stage_run),
         path("internal/stage/scripts/<uuid:script_id>/schedule/<uuid:run_id>/cancel/", schedule_views.stage_cancel),
     ]

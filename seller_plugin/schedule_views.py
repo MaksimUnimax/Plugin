@@ -17,6 +17,7 @@ from .sandbox import authenticate_stage, read_calculation_fields, record_stage_s
 
 FIELDS = {"version", "input_file_id", "input_revision", "scheduled_at", "latest_start"}
 OZON_FIELDS = {"version", "key_id", "day", "scheduled_at", "latest_start"}
+DAILY_OZON_FIELDS = OZON_FIELDS - {"day"}
 
 
 def _number(value):
@@ -45,6 +46,13 @@ def _enqueue_ozon(owner_id, script_id, identity_id, values):
         owner_id, script_id, _number(values["version"]), identity_id, _uuid(values["key_id"]),
         ozon_schedule_source.parse_day(values["day"]), scheduled_scripts.parse_time(values["scheduled_at"]),
         scheduled_scripts.parse_time(values["latest_start"]),
+    )
+
+
+def _enqueue_daily_ozon(owner_id, script_id, identity_id, values):
+    return scheduled_scripts.enqueue_daily_ozon(
+        owner_id, script_id, _number(values["version"]), identity_id, _uuid(values["key_id"]),
+        scheduled_scripts.parse_time(values["scheduled_at"]), scheduled_scripts.parse_time(values["latest_start"]),
     )
 
 
@@ -78,6 +86,8 @@ def cabinet_change(request, script_id, action):
     values = request.POST
     if action == "cancel_scheduled":
         return _cancel(owner_id, script_id, _uuid(values.get("run_id")))
+    if action == "stop_daily_ozon":
+        return scheduled_scripts.stop_daily_ozon(owner_id, script_id, _uuid(values.get("daily_schedule_id")))
 
     try:
         payload = {
@@ -90,11 +100,14 @@ def cabinet_change(request, script_id, action):
             payload.update(input_file_id=file_id, input_revision=int(revision))
     except ValueError:
         raise work_scripts.ScriptProblem("invalid_schedule", 422) from None
-    if action == "schedule_ozon":
+    if action in {"schedule_ozon", "schedule_daily_ozon"}:
         identity_id = _cabinet_identity(owner_id)
         if identity_id is None:
             raise permissions.AccessDenied("stage_link_required")
-        payload.update(key_id=values.get("key_id"), day=values.get("day"))
+        payload["key_id"] = values.get("key_id")
+        if action == "schedule_daily_ozon":
+            return _enqueue_daily_ozon(owner_id, script_id, identity_id, payload)
+        payload["day"] = values.get("day")
         return _enqueue_ozon(owner_id, script_id, identity_id, payload)
     return _enqueue(owner_id, script_id, payload)
 
@@ -114,6 +127,8 @@ def _json(run):
         "result_file_id": run.result_file_id,
         "error_code": run.error_code,
     }
+    if run.daily_schedule_id is not None:
+        values["daily_schedule_id"] = run.daily_schedule_id
     if run.ozon_source is not None:
         values["source"] = {
             "provider": "ozon_seller", "key_id": run.ozon_source["key_id"], "day": run.ozon_source["date"],
@@ -146,6 +161,53 @@ def stage_ozon_schedule(request, script_id):
         owner_id = authenticate_stage(request)
         values = read_calculation_fields(request, OZON_FIELDS)
         return JsonResponse(_json(_enqueue_ozon(owner_id, script_id, request._stage_identity_id, values)))
+    except permissions.AccessDenied as error:
+        return JsonResponse({"error": error.code}, status=error.http_status)
+    except work_scripts.ScriptProblem as error:
+        return JsonResponse({"error": error.code}, status=error.status)
+
+
+def _daily_json(plan):
+    return {
+        "id": plan.id,
+        "script_id": plan.script_id,
+        "version": plan.version,
+        "key_id": plan.ozon_source["key_id"],
+        "first_at": plan.first_at,
+        "next_at": plan.next_at,
+        "next_deadline": plan.next_at + plan.window,
+        "skipped": plan.skipped,
+        "stopped_at": plan.stopped_at,
+        "error_code": plan.error_code,
+    }
+
+
+@csrf_exempt  # Authenticated loopback Stage gateway.
+@never_cache
+@require_http_methods(["GET", "POST"])
+@record_stage_success
+def stage_daily_ozon(request, script_id):
+    try:
+        owner_id = authenticate_stage(request)
+        if request.method == "GET":
+            return JsonResponse({"schedules": [_daily_json(plan) for plan in scheduled_scripts.list_daily_ozon(owner_id, script_id)]})
+        values = read_calculation_fields(request, DAILY_OZON_FIELDS)
+        return JsonResponse(_daily_json(_enqueue_daily_ozon(owner_id, script_id, request._stage_identity_id, values)))
+    except permissions.AccessDenied as error:
+        return JsonResponse({"error": error.code}, status=error.http_status)
+    except work_scripts.ScriptProblem as error:
+        return JsonResponse({"error": error.code}, status=error.status)
+
+
+@csrf_exempt  # Authenticated loopback Stage gateway.
+@never_cache
+@require_POST
+@record_stage_success
+def stage_stop_daily_ozon(request, script_id, schedule_id):
+    try:
+        owner_id = authenticate_stage(request)
+        read_calculation_fields(request, set())
+        return JsonResponse(_daily_json(scheduled_scripts.stop_daily_ozon(owner_id, script_id, schedule_id)))
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
     except work_scripts.ScriptProblem as error:

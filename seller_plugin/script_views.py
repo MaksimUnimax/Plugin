@@ -37,6 +37,11 @@ WORDS = {
         "schedule_ozon_store": "Магазин Ozon Seller",
         "schedule_ozon_day": "Дата начислений",
         "schedule_ozon_submit": "Запланировать расчёт по Ozon",
+        "schedule_ozon_daily_title": "Ежедневный отчёт Ozon за вчера",
+        "schedule_ozon_daily_submit": "Создать ежедневное расписание",
+        "schedule_ozon_daily_stop": "Остановить расписание",
+        "schedule_ozon_daily_stopped": "Расписание остановлено",
+        "schedule_ozon_daily_skipped": "Пропущено окон",
         "schedule_from": "Начало запуска (UTC+5)",
         "schedule_until": "Крайний срок начала (UTC+5)",
         "schedule_enqueue": "Запланировать",
@@ -81,6 +86,11 @@ WORDS = {
         "schedule_ozon_store": "Ozon Seller дүкені",
         "schedule_ozon_day": "Есептеу күні",
         "schedule_ozon_submit": "Ozon есебін жоспарлау",
+        "schedule_ozon_daily_title": "Кешегі күнге арналған күнделікті Ozon есебі",
+        "schedule_ozon_daily_submit": "Күнделікті кесте жасау",
+        "schedule_ozon_daily_stop": "Кестені тоқтату",
+        "schedule_ozon_daily_stopped": "Кесте тоқтатылды",
+        "schedule_ozon_daily_skipped": "Өткізіп алған уақыт аралықтары",
         "schedule_from": "Басталу уақыты (UTC+5)",
         "schedule_until": "Бастаудың соңғы уақыты (UTC+5)",
         "schedule_enqueue": "Жоспарлау",
@@ -164,6 +174,7 @@ def _detail(request, script_id, error=None):
     context["script"] = script
     runs = scheduled_scripts.list_runs(request.user.pk, script.id)
     context["scheduled_runs"] = [(run, context["t"]["schedule_" + run.status]) for run in runs]
+    context["daily_ozon_schedules"] = scheduled_scripts.list_daily_ozon(request.user.pk, script.id)
     if active:
         context["schedule_files"] = workspace.list_files(request.user.pk, ".json", 1)[0]
         context["schedule_ozon_stores"] = schedule_views.cabinet_ozon_stores(request.user.pk)
@@ -194,7 +205,7 @@ def script_detail(request, script_id):
 def _change(request, script_id):
     owner_id = request.user.pk
     action = request.POST.get("action")
-    if action in {"schedule", "schedule_ozon", "cancel_scheduled"}:
+    if action in {"schedule", "schedule_ozon", "cancel_scheduled", "schedule_daily_ozon", "stop_daily_ozon"}:
         schedule_views.cabinet_change(request, script_id, action)
         return
     number = _number(request.POST.get("version"))

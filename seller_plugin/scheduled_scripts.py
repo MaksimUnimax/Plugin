@@ -1,20 +1,23 @@
-"""Queue for one-time sandbox calculations on saved workspace data."""
+"""Queue for approved sandbox calculations."""
 
+from collections import Counter
 import json
-from datetime import timedelta
+from datetime import timedelta, timezone as datetime_timezone
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from . import ozon_schedule_source, permissions, work_scripts, workspace
-from .models import ScheduledScriptRun, ScriptVersion
+from .models import DailyOzonSchedule, ScheduledScriptRun, ScriptVersion
 from .sandbox import MAX_REQUEST_BYTES
 
 Status = ScheduledScriptRun.Status
 RUN_TIMEOUT = timedelta(minutes=2)
+DAY = timedelta(days=1)
+KAZAKHSTAN_TIME = datetime_timezone(timedelta(hours=5))
 
 
 def parse_time(value):
@@ -92,6 +95,86 @@ def _enqueue(owner_id, script_id, version, scheduled_at, latest_start, *, file_i
     )
 
 
+def _report_day(start_at):
+    return start_at.astimezone(KAZAKHSTAN_TIME).date() - DAY
+
+
+@transaction.atomic
+def enqueue_daily_ozon(owner_id, script_id, version, identity_id, key_id, first_at, latest_start):
+    _require_owner(owner_id)
+    script = work_scripts.get_script(owner_id, script_id, lock=True)
+    first_at = first_at.astimezone(datetime_timezone.utc)
+    source = ozon_schedule_source.describe(owner_id, identity_id, key_id, _report_day(first_at))
+    window = latest_start - first_at
+    existing = script.daily_ozon_schedules.filter(first_at=first_at).first()
+    if existing is not None:
+        if (existing.version, existing.ozon_source, existing.window) != (version, source, window):
+            raise work_scripts.ScriptProblem("schedule_conflict", 409)
+        return existing
+
+    if not timezone.now() < first_at < latest_start or window > DAY:
+        raise work_scripts.ScriptProblem("invalid_run_window", 422)
+    _require_active_version(script, version)
+    return script.daily_ozon_schedules.create(
+        version=version, ozon_source=source, first_at=first_at, next_at=first_at, window=window,
+    )
+
+
+def list_daily_ozon(owner_id, script_id):
+    script = work_scripts.get_script(owner_id, script_id)
+    return list(script.daily_ozon_schedules.order_by("-first_at", "id")[:50])
+
+
+@transaction.atomic
+def stop_daily_ozon(owner_id, script_id, schedule_id):
+    schedule = DailyOzonSchedule.objects.select_for_update().filter(
+        script__owner_id=owner_id, script_id=script_id, pk=schedule_id,
+    ).first()
+    if schedule is None:
+        raise work_scripts.ScriptProblem("schedule_missing", 404)
+    if schedule.stopped_at is None:
+        schedule.stopped_at = timezone.now()
+        schedule.save(update_fields=["stopped_at"])
+    return schedule
+
+
+def _materialize_daily_ozon(now, script_id, version):
+    daily = DailyOzonSchedule.objects.select_for_update().filter(stopped_at__isnull=True, next_at__lte=now)
+    if script_id is not None:
+        daily = daily.filter(script_id=script_id, version=version)
+    plan = daily.order_by("next_at", "id").first()
+    if plan is None:
+        return
+
+    passed = (now - plan.next_at) // DAY
+    slot = plan.next_at + passed * DAY
+    deadline = slot + plan.window
+    try:
+        owner_id = plan.script.owner_id
+        _require_owner(owner_id)
+        script = work_scripts.get_script(owner_id, plan.script_id, lock=True)
+        _require_active_version(script, plan.version)
+        ozon_schedule_source.check_access(owner_id, plan.ozon_source)
+        if now < deadline:
+            if script.scheduled_runs.filter(scheduled_at=slot).exists():
+                raise work_scripts.ScriptProblem("schedule_conflict", 409)
+            script.scheduled_runs.create(
+                daily_schedule=plan, version=plan.version, scheduled_at=slot, latest_start=deadline,
+                ozon_source={**plan.ozon_source, "date": _report_day(slot).isoformat()},
+            )
+        else:
+            passed += 1
+    except (permissions.AccessDenied, work_scripts.ScriptProblem) as error:
+        plan.stopped_at = now
+        plan.error_code = error.code
+        plan.save(update_fields=["stopped_at", "error_code"])
+        return
+
+    plan.skipped += passed
+    plan.next_at = slot + DAY
+    plan.save(update_fields=["skipped", "next_at"])
+
+
 @transaction.atomic
 def cancel(owner_id, run_id):
     updated = ScheduledScriptRun.objects.filter(
@@ -111,11 +194,19 @@ def _claim(script_id, version):
         status=Status.FAILED, error_code="interrupted", finished_at=now,
     )
     pending = runs.filter(status=Status.PENDING)
-    pending.filter(latest_start__lte=now).update(
-        status=Status.FAILED, error_code="missed_window", finished_at=now,
+    pending.filter(daily_schedule__stopped_at__isnull=False).update(
+        status=Status.CANCELLED, error_code="daily_schedule_stopped", finished_at=now,
     )
+    expired = pending.filter(latest_start__lte=now)
+    missed_by_schedule = Counter(
+        expired.filter(daily_schedule__isnull=False).values_list("daily_schedule_id", flat=True)
+    )
+    expired.update(status=Status.FAILED, error_code="missed_window", finished_at=now)
+    for schedule_id, missed in missed_by_schedule.items():
+        DailyOzonSchedule.objects.filter(pk=schedule_id).update(skipped=F("skipped") + missed)
     if all_runs.filter(status=Status.RUNNING).exists():
         return None
+    _materialize_daily_ozon(now, script_id, version)
     run = pending.select_related("script").filter(scheduled_at__lte=now).order_by("scheduled_at", "id").first()
     if run is not None:
         run.status = Status.RUNNING
@@ -141,6 +232,14 @@ def _publish(run, owner_id, result, source_meta):
     current = ScheduledScriptRun.objects.select_for_update().get(pk=run.pk)
     if current.status != Status.RUNNING:
         return
+    if current.daily_schedule_id is not None:
+        plan = DailyOzonSchedule.objects.select_for_update().get(pk=current.daily_schedule_id)
+        if plan.stopped_at is not None:
+            current.status = Status.CANCELLED
+            current.error_code = "daily_schedule_stopped"
+            current.finished_at = timezone.now()
+            current.save(update_fields=["status", "error_code", "finished_at"])
+            return
     _require_owner(owner_id)
     script = work_scripts.get_script(owner_id, run.script_id, lock=True)
     _require_active_version(script, run.version)
@@ -154,6 +253,8 @@ def _publish(run, owner_id, result, source_meta):
         "script_id": str(run.script_id),
         "version": run.version,
     }
+    if run.daily_schedule_id is not None:
+        document["daily_schedule_id"] = str(run.daily_schedule_id)
     if source_meta is None:
         document["source_file_id"] = str(run.input_file_id)
         document["source_file_revision"] = run.input_revision
@@ -176,7 +277,7 @@ def has_ready_work():
     return ScheduledScriptRun.objects.filter(
         Q(status=Status.PENDING, scheduled_at__lte=now)
         | Q(status=Status.RUNNING, started_at__lte=now - RUN_TIMEOUT),
-    ).exists()
+    ).exists() or DailyOzonSchedule.objects.filter(stopped_at__isnull=True, next_at__lte=now).exists()
 
 
 def run_once(*, script_id=None, version=None):
@@ -184,6 +285,14 @@ def run_once(*, script_id=None, version=None):
     if run is None:
         return None
     owner_id = run.script.owner_id
+    if run.daily_schedule_id is not None and DailyOzonSchedule.objects.filter(
+        pk=run.daily_schedule_id, stopped_at__isnull=False,
+    ).exists():
+        ScheduledScriptRun.objects.filter(pk=run.pk, status=Status.RUNNING).update(
+            status=Status.CANCELLED, error_code="daily_schedule_stopped", finished_at=timezone.now(),
+        )
+        run.refresh_from_db()
+        return run
     try:
         _require_owner(owner_id)
         source_meta = None

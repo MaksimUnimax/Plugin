@@ -160,6 +160,25 @@ class ScriptVersion(models.Model):
 
 
 
+class DailyOzonSchedule(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    script = models.ForeignKey(PersonalScript, on_delete=models.CASCADE, related_name="daily_ozon_schedules")
+    version = models.PositiveIntegerField()
+    ozon_source = models.JSONField()
+    first_at = models.DateTimeField()
+    next_at = models.DateTimeField()
+    window = models.DurationField()
+    skipped = models.PositiveIntegerField(default=0)
+    stopped_at = models.DateTimeField(null=True)
+    error_code = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("script", "first_at"), name="unique_daily_ozon_start"),
+        ]
+        indexes = [models.Index(fields=("stopped_at", "next_at"), name="daily_ozon_due_idx")]
+
+
 class ScheduledScriptRun(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
@@ -170,6 +189,7 @@ class ScheduledScriptRun(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     script = models.ForeignKey(PersonalScript, on_delete=models.CASCADE, related_name="scheduled_runs")
+    daily_schedule = models.ForeignKey(DailyOzonSchedule, on_delete=models.SET_NULL, null=True, related_name="runs")
     version = models.PositiveIntegerField()
     input_file_id = models.UUIDField(null=True)
     input_revision = models.PositiveIntegerField(null=True)

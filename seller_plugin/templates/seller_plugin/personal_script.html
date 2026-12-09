@@ -79,8 +79,36 @@ section form+form{margin-top:12px}
 <input id="schedule-ozon-until" type="datetime-local" step="1" name="latest_start" required></p>
 <button type="submit" name="action" value="schedule_ozon">{{ t.schedule_ozon_submit }}</button>
 </form>
+<form method="post" id="schedule-daily-ozon">{% csrf_token %}
+<h3>{{ t.schedule_ozon_daily_title }}</h3>
+<input type="hidden" name="version" value="{{ active.number }}">
+<p><label for="daily-ozon-store">{{ t.schedule_ozon_store }}</label>
+<select id="daily-ozon-store" name="key_id" required>
+{% for store in schedule_ozon_stores %}<option value="{{ store.key_id }}">{{ store.label }}</option>{% endfor %}
+</select></p>
+<p><label for="daily-ozon-from">{{ t.schedule_from }}</label>
+<input id="daily-ozon-from" type="datetime-local" step="1" name="scheduled_at" required></p>
+<p><label for="daily-ozon-until">{{ t.schedule_until }}</label>
+<input id="daily-ozon-until" type="datetime-local" step="1" name="latest_start" required></p>
+<button type="submit" name="action" value="schedule_daily_ozon">{{ t.schedule_ozon_daily_submit }}</button>
+</form>
 {% endif %}
 {% endif %}
+{% for plan in daily_ozon_schedules %}
+<article data-daily-ozon-schedule="{{ plan.id }}">
+<p>{{ t.schedule_ozon_daily_title }} · {{ plan.id }} · v{{ plan.version }}</p>
+{% if plan.stopped_at %}
+<p>{{ t.schedule_ozon_daily_stopped }}{% if plan.error_code %} · {{ plan.error_code }}{% endif %}</p>
+{% else %}
+<p><time datetime="{{ plan.next_at|date:'c' }}">{{ plan.next_at|date:"d.m.Y H:i:s" }}</time></p>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="daily_schedule_id" value="{{ plan.id }}">
+<button type="submit" name="action" value="stop_daily_ozon">{{ t.schedule_ozon_daily_stop }}</button>
+</form>
+{% endif %}
+{% if plan.skipped %}<p>{{ t.schedule_ozon_daily_skipped }}: {{ plan.skipped }}</p>{% endif %}
+</article>
+{% endfor %}
 {% for run, state in scheduled_runs %}
 <article data-scheduled-run="{{ run.id }}" data-scheduled-status="{{ run.status }}">
 <p><time datetime="{{ run.scheduled_at|date:'c' }}">{{ run.scheduled_at|date:"d.m.Y H:i:s" }}</time>

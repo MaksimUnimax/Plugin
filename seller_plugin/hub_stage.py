@@ -90,6 +90,28 @@ class OzonScheduleSource(BaseModel):
     day: date
 
 
+class DailyOzonScheduleSummary(BaseModel):
+    id: UUID
+    script_id: UUID
+    version: int
+    key_id: UUID
+    first_at: datetime
+    next_at: datetime
+    next_deadline: datetime
+    skipped: int
+    stopped_at: datetime | None
+    error_code: str
+
+
+class DailyOzonScheduleReceipt(DailyOzonScheduleSummary):
+    request_id: str
+
+
+class DailyOzonScheduleList(BaseModel):
+    schedules: list[DailyOzonScheduleSummary]
+    request_id: str
+
+
 class ScheduleSummary(BaseModel):
     id: UUID
     script_id: UUID
@@ -97,6 +119,7 @@ class ScheduleSummary(BaseModel):
     input_file_id: UUID | None
     input_revision: int | None
     source: OzonScheduleSource | None = None
+    daily_schedule_id: UUID | None = None
     scheduled_at: datetime
     latest_start: datetime
     status: Literal["pending", "running", "succeeded", "failed", "cancelled"]
@@ -474,6 +497,44 @@ def register_saved_scripts(
             }
             result = await with_receipt("schedule_ozon_accrual_calculation", "POST", f"{script_id}/schedule/ozon/", payload)
             return ScheduleReceipt.model_validate(result)
+
+    if allow_ozon_schedule:
+        @mcp.tool(annotations=ToolAnnotations(
+            readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True,
+        ), structured_output=True)
+        async def schedule_daily_ozon_accrual_calculation(
+            script_id: UUID,
+            key_id: UUID,
+            version: int = Field(ge=1, le=2147483647, strict=True),
+            scheduled_at: str = Field(min_length=17, max_length=40, description="First window, ISO 8601 with offset"),
+            latest_start: str = Field(min_length=17, max_length=40, description="Deadline for the first start"),
+        ) -> DailyOzonScheduleReceipt:
+            """Schedule an approved script each day for the preceding date in UTC+5.
+
+            Use the store, active version and first start window agreed by the owner.
+            Subsequent starts repeat every 24 hours within the same delay window.
+            Expired windows are skipped. The same request returns the existing schedule.
+            """
+            payload = {
+                "version": version, "key_id": str(key_id),
+                "scheduled_at": scheduled_at, "latest_start": latest_start,
+            }
+            result = await with_receipt("schedule_daily_ozon_accrual_calculation", "POST", f"{script_id}/schedule/ozon/daily/", payload)
+            return DailyOzonScheduleReceipt.model_validate(result)
+
+        @mcp.tool(annotations=READ_ONLY, structured_output=True)
+        async def list_daily_ozon_schedules(script_id: UUID) -> DailyOzonScheduleList:
+            """Read the user's daily Ozon schedules, their next windows, and any stop reason."""
+            result = await with_receipt("list_daily_ozon_schedules", "GET", f"{script_id}/schedule/ozon/daily/")
+            return DailyOzonScheduleList.model_validate(result)
+
+        @mcp.tool(annotations=ToolAnnotations(
+            readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False,
+        ), structured_output=True)
+        async def stop_daily_ozon_schedule(script_id: UUID, schedule_id: UUID) -> DailyOzonScheduleReceipt:
+            """Stop a daily schedule at the owner's request. Existing reports stay available."""
+            result = await with_receipt("stop_daily_ozon_schedule", "POST", f"{script_id}/schedule/ozon/daily/{schedule_id}/stop/", {})
+            return DailyOzonScheduleReceipt.model_validate(result)
 
     @mcp.tool(annotations=READ_ONLY, structured_output=True)
     async def list_scheduled_calculations(script_id: UUID) -> ScheduleList:
