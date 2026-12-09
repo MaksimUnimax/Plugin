@@ -1,0 +1,56 @@
+{
+  "id": "MGR-P17-01",
+  "status": "PASS",
+  "candidate": "287a32f2e0b9cd15b8561008365efda0dacec08e",
+  "timeUtc": "2026-12-09T14:12:29.771829+00:00",
+  "cssMatches": [
+    {
+      "sourceFile": "public-info/guest-layout.css",
+      "sourceSha256": "e2baa04d83c8a4500327ef4db04255b135bdab85e1ba6cb553d056e98317a0ef",
+      "targetFile": "seller_plugin/public_site_assets/layout.css",
+      "targetSha256": "fe09d1a0e4905d657a7e2b0e46265206d89c6204e94adcd5af8d0131dc66249d",
+      "identicalRules": 85,
+      "representativeRules": [
+        ".octo-guest-layout",
+        "body[data-public-nav=closed]#public-menu",
+        "body[data-public-surface=chat]#public-info-pane"
+      ]
+    },
+    {
+      "sourceFile": "native/web/admin.css",
+      "sourceSha256": "132271d4179dff7615dc8820dad8aada56a0fe8148cf8e3ce227aa646132108a",
+      "targetFile": "seller_plugin/public_site_assets/manager-admin.css",
+      "targetSha256": "2f1279a5add4a8b98f415c262fe581101290e6c6540b0ed82f6952a2cdf58442",
+      "identicalRules": 159,
+      "representativeRules": [
+        "section",
+        ".ga-settings",
+        ".guest-period",
+        ".stats-table"
+      ]
+    }
+  ],
+  "behavior": {
+    "public": "Harness three-panel markup and state selectors; localized public links and Sellrum content",
+    "cabinet": "Same three-panel styles, controller and manager template; existing Django cabinet form handlers",
+    "administration": "Shared admin form, metrics and table CSS primitives; Django form actions and role enforcement"
+  },
+  "referenceFiles": {
+    "public-info/guest-layout.html": "4c743e044d036a7cabfccaf547a16d7ae0f9d91565c12539648725dd98c6a8fd",
+    "public-info/guest-layout.js": "5113e9e1377a772760253405befacb73430f23b17c269f50cdffed0c85205fb2",
+    "native/web/index.html": "41bc5cdf10ffd85b32aea6dd9a045193f4de1f3d0dd835ffbb6c62d9c3ee414a",
+    "native/web/appearance.css": "822d9c532d811f1ad679a8a62b7e26b34cb0ff1afc5df6216690326e2630008a",
+    "native/web/admin.html": "5cdeeaee4512720d17a7b0539d24cbfc50212717d5724b51c3b5c02e76f08773",
+    "native/web/admin.js": "3e0c8a4bd167631bc0dd85df68a446975ea1de53dc616de0e9b1f0d5a33d7fd3"
+  },
+  "sellrumFiles": {
+    "seller_plugin/templates/seller_plugin/public_site.html": "c853234b4b5b317a20892522498f52714ae5be80a533bcf76c7d35b08bbc4d73",
+    "seller_plugin/templates/seller_plugin/cabinet.html": "9bd6b63171095d03f52e33b5b82dc76a08fb1bfbb4be2b71e87074fccaca0e56",
+    "seller_plugin/templates/seller_plugin/cabinet_content.html": "b39690bd9eae60beb9aab80d3b345ebdea9c03667b480b4c90c8d47a27d673bb",
+    "seller_plugin/templates/seller_plugin/manager_panel.html": "b33253c6639ee09434319c44658475d5f84eb5f58fbf21364ae9ee3c9d802da7",
+    "seller_plugin/templates/seller_plugin/manager_admin.html": "9689671d1fa1743472cabeb43fd151a4e856eac4e6f1cc8ea5bb8db0b1e9d772",
+    "seller_plugin/public_site_assets/layout.js": "30905a61081215ba507fbf25fd3bd4de39d5461c2f136ae500a4f6e2d6ff41d8",
+    "seller_plugin/public_site_assets/manager-admin.js": "bb5a0f2528099af7c843bc332783a8cc6a66fd9f51f94dd070eacd40c8a2adc6",
+    "seller_plugin/public_site_assets/cabinet.css": "c0178e21282ef9ff49cc0a5ccce0fa055d2cd04e95d069f340a894d9baffb0af"
+  }
+}

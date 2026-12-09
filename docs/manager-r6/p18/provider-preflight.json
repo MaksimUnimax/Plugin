@@ -1,0 +1,83 @@
+{
+  "id": "MGR-P16-01",
+  "candidate": "287a32f2e0b9cd15b8561008365efda0dacec08e",
+  "timeUtc": "2026-12-09T14:12:15.177141+00:00",
+  "status": "LOCAL_PREFLIGHT_COMPLETE",
+  "providerCalls": 0,
+  "sixteenGenerationReservationUsd": "0.80",
+  "estimatePerGenerationUsd": "0.0151521",
+  "estimateBasis": "Full-price cold input; JSON byte estimate plus history allowance",
+  "pricingSource": "https://api-docs.deepseek.com/quick_start/pricing/",
+  "cases": [
+    {
+      "id": "P16-G01",
+      "requestBytesWithoutHistory": 27420,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-G02",
+      "requestBytesWithoutHistory": 27395,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-G03",
+      "requestBytesWithoutHistory": 27389,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-G04",
+      "requestBytesWithoutHistory": 27392,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-G05",
+      "requestBytesWithoutHistory": 27337,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-G06",
+      "requestBytesWithoutHistory": 27370,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-G07",
+      "requestBytesWithoutHistory": 27393,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-G08",
+      "requestBytesWithoutHistory": 27410,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-M01",
+      "requestBytesWithoutHistory": 28324,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-M02",
+      "requestBytesWithoutHistory": 28276,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-M03",
+      "requestBytesWithoutHistory": 28283,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-M04",
+      "requestBytesWithoutHistory": 28363,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-B01",
+      "requestBytesWithoutHistory": 28266,
+      "maxOutputTokens": 1024
+    },
+    {
+      "id": "P16-B02",
+      "requestBytesWithoutHistory": 27342,
+      "maxOutputTokens": 1024
+    }
+  ]
+}
