@@ -159,6 +159,37 @@ class ScriptVersion(models.Model):
         ]
 
 
+
+class ScheduledScriptRun(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        RUNNING = "running", "Running"
+        SUCCEEDED = "succeeded", "Succeeded"
+        FAILED = "failed", "Failed"
+        CANCELLED = "cancelled", "Cancelled"
+
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    script = models.ForeignKey(PersonalScript, on_delete=models.CASCADE, related_name="scheduled_runs")
+    version = models.PositiveIntegerField()
+    input_file_id = models.UUIDField()
+    input_revision = models.PositiveIntegerField()
+    scheduled_at = models.DateTimeField()
+    latest_start = models.DateTimeField()
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.PENDING)
+    started_at = models.DateTimeField(null=True)
+    finished_at = models.DateTimeField(null=True)
+    error_code = models.CharField(max_length=40, blank=True)
+    result_file_id = models.UUIDField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("script", "scheduled_at"), name="unique_script_schedule_time"),
+            models.CheckConstraint(
+                condition=Q(latest_start__gt=models.F("scheduled_at")), name="valid_script_schedule_window",
+            ),
+        ]
+        indexes = [models.Index(fields=("status", "scheduled_at"), name="script_run_due_idx")]
+
 class AccountRequestLimit(models.Model):
     bucket = models.CharField(primary_key=True, max_length=64)
     expires_at = models.DateTimeField(db_index=True)

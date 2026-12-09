@@ -1,0 +1,142 @@
+"""Queue for one-time sandbox calculations on saved workspace data."""
+
+import json
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.utils import timezone
+
+from . import work_scripts, workspace
+from .models import ScheduledScriptRun, ScriptVersion
+from .sandbox import MAX_REQUEST_BYTES
+
+Status = ScheduledScriptRun.Status
+RUN_TIMEOUT = timedelta(minutes=2)
+
+
+def _require_owner(owner_id):
+    if not get_user_model().objects.filter(pk=owner_id, is_active=True).exists():
+        raise work_scripts.ScriptProblem("account_unavailable", 403)
+
+
+def _require_active_version(script, version):
+    if not script.versions.filter(
+        number=version, state=ScriptVersion.State.ACTIVE, checked_at__isnull=False,
+    ).exists():
+        raise work_scripts.ScriptProblem("changed_version", 409)
+
+
+def _require_input(file, revision):
+    if file.revision != revision:
+        raise workspace.WorkspaceProblem("changed_file", 409)
+    if file.size > MAX_REQUEST_BYTES:
+        raise workspace.WorkspaceProblem("too_large", 422)
+
+
+@transaction.atomic
+def enqueue(owner_id, script_id, version, file_id, revision, scheduled_at, latest_start):
+    _require_owner(owner_id)
+    script = work_scripts.get_script(owner_id, script_id, lock=True)
+    existing = script.scheduled_runs.filter(scheduled_at=scheduled_at).first()
+    if existing is not None:
+        if (existing.version, existing.input_file_id, existing.input_revision, existing.latest_start) != (
+            version, file_id, revision, latest_start,
+        ):
+            raise work_scripts.ScriptProblem("schedule_conflict", 409)
+        return existing
+
+    if not timezone.now() < scheduled_at < latest_start:
+        raise work_scripts.ScriptProblem("invalid_run_window", 422)
+    _require_active_version(script, version)
+    _require_input(workspace.get_file(owner_id, file_id), revision)
+    return script.scheduled_runs.create(
+        version=version, input_file_id=file_id, input_revision=revision,
+        scheduled_at=scheduled_at, latest_start=latest_start,
+    )
+
+
+@transaction.atomic
+def cancel(owner_id, run_id):
+    updated = ScheduledScriptRun.objects.filter(
+        script__owner_id=owner_id, pk=run_id, status=Status.PENDING,
+    ).update(status=Status.CANCELLED, finished_at=timezone.now())
+    if not updated:
+        raise work_scripts.ScriptProblem("schedule_not_pending", 409)
+
+
+@transaction.atomic
+def _claim():
+    now = timezone.now()
+    running = ScheduledScriptRun.objects.filter(status=Status.RUNNING)
+    running.filter(started_at__lte=now - RUN_TIMEOUT).update(
+        status=Status.FAILED, error_code="interrupted", finished_at=now,
+    )
+    pending = ScheduledScriptRun.objects.filter(status=Status.PENDING)
+    pending.filter(latest_start__lte=now).update(
+        status=Status.FAILED, error_code="missed_window", finished_at=now,
+    )
+    if running.exists():
+        return None
+    run = pending.select_related("script").filter(scheduled_at__lte=now).order_by("scheduled_at", "id").first()
+    if run is not None:
+        run.status = Status.RUNNING
+        run.started_at = now
+        run.save(update_fields=["status", "started_at"])
+    return run
+
+
+def _load_input(run, owner_id):
+    file = workspace.get_file(owner_id, run.input_file_id, content=True)
+    _require_input(file, run.input_revision)
+    try:
+        data = json.loads(file.content)
+    except (ValueError, RecursionError):
+        raise workspace.WorkspaceProblem("bad_input", 422) from None
+    if not isinstance(data, dict):
+        raise workspace.WorkspaceProblem("bad_input", 422)
+    return data
+
+
+@transaction.atomic
+def _publish(run, owner_id, result):
+    current = ScheduledScriptRun.objects.select_for_update().get(pk=run.pk)
+    if current.status != Status.RUNNING:
+        return
+    _require_owner(owner_id)
+    script = work_scripts.get_script(owner_id, run.script_id, lock=True)
+    _require_active_version(script, run.version)
+    name = f"scheduled-report-{run.id}.json"
+    document = {
+        "run_id": str(run.id),
+        "script_id": str(run.script_id),
+        "version": run.version,
+        "source_file_id": str(run.input_file_id),
+        "source_file_revision": run.input_revision,
+        "scheduled_at": run.scheduled_at.isoformat(),
+        "started_at": run.started_at.isoformat(),
+        "result": result,
+    }
+    file, _ = workspace.create_file(owner_id, name, json.dumps(document, ensure_ascii=False).encode("utf-8"))
+    current.result_file_id = file.id
+    current.status = Status.SUCCEEDED
+    current.finished_at = timezone.now()
+    current.save(update_fields=["result_file_id", "status", "finished_at"])
+
+
+def run_once():
+    run = _claim()
+    if run is None:
+        return None
+    owner_id = run.script.owner_id
+    try:
+        _require_owner(owner_id)
+        data = _load_input(run, owner_id)
+        output = work_scripts.run_active(owner_id, run.script_id, run.version, data)
+        _publish(run, owner_id, output)
+    except (work_scripts.ScriptProblem, workspace.WorkspaceProblem) as error:
+        ScheduledScriptRun.objects.filter(pk=run.pk, status=Status.RUNNING).update(
+            status=Status.FAILED, error_code=error.code, finished_at=timezone.now(),
+        )
+    run.refresh_from_db()
+    return run
