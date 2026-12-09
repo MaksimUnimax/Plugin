@@ -1,0 +1,47 @@
+{
+  "id": "MGR-P7-03",
+  "timeUtc": "2026-12-09T09:55:01.429385+00:00",
+  "candidate": "182ea54d5dcb15dcedbd9c9981e7c3e8c6415cd5",
+  "results": [
+    {
+      "variant": "missing-date",
+      "rejectedPage": {
+        "url": "/about/",
+        "locale": "ru",
+        "status": "FAIL",
+        "http": 200,
+        "date": "8 декабря 2026 года",
+        "referenceIds": [
+          "CHAT-PRO-READ-OZ-SELLER",
+          "CHAT-PRO-READ-OZ-PERF",
+          "CHAT-PRO-READ-WB"
+        ],
+        "expectedBounds": [
+          "отправления Ozon Seller",
+          "рекламные кампании"
+        ],
+        "renderedEvidence": "В закрытом испытании Sellrum прочитаны отправления Ozon Seller и рекламные кампании Ozon и WB. Протоколы CHAT-PRO-READ-OZ-SELLER, CHAT-PRO-READ-OZ-PERF и CHAT-PRO-READ-WB."
+      },
+      "status": "PASS"
+    },
+    {
+      "variant": "overstatement",
+      "rejectedPage": {
+        "url": "/kk/about/seller-analytics",
+        "locale": "kk",
+        "status": "FAIL",
+        "http": 200,
+        "date": "2026 жылғы 8 желтоқсанда",
+        "referenceIds": [
+          "CHAT-PRO-READ-OZ-SELLER-P2"
+        ],
+        "expectedBounds": [
+          "екі беті",
+          "курсор арқылы"
+        ],
+        "renderedEvidence": "2026 жылғы 8 желтоқсанда Stage ортасында курсор арқылы нақты Ozon FBS жөнелтілімдерінің барлық беті ChatGPT-тің бір жауабында алынды. Бұл — беттерді кезекпен оқу сынағы. CHAT-PRO-READ-OZ-SELLER-P2 хаттамасы."
+      },
+      "status": "PASS"
+    }
+  ]
+}

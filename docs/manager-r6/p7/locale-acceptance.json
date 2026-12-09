@@ -1,0 +1,1073 @@
+{
+  "checkout": "182ea54d5dcb15dcedbd9c9981e7c3e8c6415cd5",
+  "utc": "2026-12-09T09:55:01.970205+00:00",
+  "observations": [
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage ru /about/",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/about/"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/",
+        "kk": "http://127.0.0.1:18769/kk/about/"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage kk /about/",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/kk/about/"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/",
+        "kk": "http://127.0.0.1:18769/kk/about/"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage ru /about/install",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/about/install"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/install",
+        "kk": "http://127.0.0.1:18769/kk/about/install"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage kk /about/install",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/kk/about/install"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/install",
+        "kk": "http://127.0.0.1:18769/kk/about/install"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage ru /about/seller-analytics",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/about/seller-analytics"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/seller-analytics",
+        "kk": "http://127.0.0.1:18769/kk/about/seller-analytics"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage kk /about/seller-analytics",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/kk/about/seller-analytics"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/seller-analytics",
+        "kk": "http://127.0.0.1:18769/kk/about/seller-analytics"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage ru /about/accounting",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/about/accounting"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/accounting",
+        "kk": "http://127.0.0.1:18769/kk/about/accounting"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage kk /about/accounting",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/kk/about/accounting"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/accounting",
+        "kk": "http://127.0.0.1:18769/kk/about/accounting"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage ru /about/cards",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/about/cards"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/cards",
+        "kk": "http://127.0.0.1:18769/kk/about/cards"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage kk /about/cards",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/kk/about/cards"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/cards",
+        "kk": "http://127.0.0.1:18769/kk/about/cards"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage ru /about/infographics",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/about/infographics"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/infographics",
+        "kk": "http://127.0.0.1:18769/kk/about/infographics"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage kk /about/infographics",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/kk/about/infographics"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/infographics",
+        "kk": "http://127.0.0.1:18769/kk/about/infographics"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage ru /about/profit",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/about/profit"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/profit",
+        "kk": "http://127.0.0.1:18769/kk/about/profit"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage kk /about/profit",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/kk/about/profit"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/profit",
+        "kk": "http://127.0.0.1:18769/kk/about/profit"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage ru /about/capabilities",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/about/capabilities"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/capabilities",
+        "kk": "http://127.0.0.1:18769/kk/about/capabilities"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Stage kk /about/capabilities",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "http://127.0.0.1:18769/kk/about/capabilities"
+      ],
+      "alternates": {
+        "ru": "http://127.0.0.1:18769/about/capabilities",
+        "kk": "http://127.0.0.1:18769/kk/about/capabilities"
+      },
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Anonymous sitemap scope",
+      "status": "PASS",
+      "indexable": false,
+      "locations": 0
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "robots mode",
+      "status": "PASS",
+      "indexable": false
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Localized chat alias /about/ask",
+      "status": "PASS",
+      "location": "/?panel=chat"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Localized chat alias /kk/about/ask",
+      "status": "PASS",
+      "location": "/kk/about/?panel=chat"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /",
+      "status": "PASS",
+      "indexable": false,
+      "statusCode": 200
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /login/",
+      "status": "PASS",
+      "indexable": false,
+      "statusCode": 200
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /register/",
+      "status": "PASS",
+      "indexable": false,
+      "statusCode": 200
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /manager/support/",
+      "status": "PASS",
+      "indexable": false,
+      "statusCode": 200
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /manager/state/",
+      "status": "PASS",
+      "indexable": false,
+      "statusCode": 200
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /workspace/",
+      "status": "PASS",
+      "indexable": false,
+      "statusCode": 302
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Authenticated page uses separate response headers",
+      "status": "PASS",
+      "indexable": false
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS ru /about/",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/about/"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/",
+        "kk": "https://127.0.0.1:18770/kk/about/"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS kk /about/",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/kk/about/"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/",
+        "kk": "https://127.0.0.1:18770/kk/about/"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS ru /about/install",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/about/install"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/install",
+        "kk": "https://127.0.0.1:18770/kk/about/install"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS kk /about/install",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/kk/about/install"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/install",
+        "kk": "https://127.0.0.1:18770/kk/about/install"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS ru /about/seller-analytics",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/about/seller-analytics"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/seller-analytics",
+        "kk": "https://127.0.0.1:18770/kk/about/seller-analytics"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS kk /about/seller-analytics",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/kk/about/seller-analytics"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/seller-analytics",
+        "kk": "https://127.0.0.1:18770/kk/about/seller-analytics"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS ru /about/accounting",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/about/accounting"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/accounting",
+        "kk": "https://127.0.0.1:18770/kk/about/accounting"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS kk /about/accounting",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/kk/about/accounting"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/accounting",
+        "kk": "https://127.0.0.1:18770/kk/about/accounting"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS ru /about/cards",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/about/cards"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/cards",
+        "kk": "https://127.0.0.1:18770/kk/about/cards"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS kk /about/cards",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/kk/about/cards"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/cards",
+        "kk": "https://127.0.0.1:18770/kk/about/cards"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS ru /about/infographics",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/about/infographics"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/infographics",
+        "kk": "https://127.0.0.1:18770/kk/about/infographics"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS kk /about/infographics",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/kk/about/infographics"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/infographics",
+        "kk": "https://127.0.0.1:18770/kk/about/infographics"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS ru /about/profit",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/about/profit"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/profit",
+        "kk": "https://127.0.0.1:18770/kk/about/profit"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS kk /about/profit",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/kk/about/profit"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/profit",
+        "kk": "https://127.0.0.1:18770/kk/about/profit"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS ru /about/capabilities",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "ru",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/about/capabilities"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/capabilities",
+        "kk": "https://127.0.0.1:18770/kk/about/capabilities"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "HTTPS kk /about/capabilities",
+      "status": "PASS",
+      "statusCode": 200,
+      "lang": "kk",
+      "headingCount": 1,
+      "canonical": [
+        "https://127.0.0.1:18770/kk/about/capabilities"
+      ],
+      "alternates": {
+        "ru": "https://127.0.0.1:18770/about/capabilities",
+        "kk": "https://127.0.0.1:18770/kk/about/capabilities"
+      },
+      "indexing": "index, follow"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Anonymous sitemap scope",
+      "status": "PASS",
+      "indexable": true,
+      "locations": 16
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "robots mode",
+      "status": "PASS",
+      "indexable": true
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Localized chat alias /about/ask",
+      "status": "PASS",
+      "location": "/?panel=chat"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Localized chat alias /kk/about/ask",
+      "status": "PASS",
+      "location": "/kk/about/?panel=chat"
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /",
+      "status": "PASS",
+      "indexable": true,
+      "statusCode": 200
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /login/",
+      "status": "PASS",
+      "indexable": true,
+      "statusCode": 200
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /register/",
+      "status": "PASS",
+      "indexable": true,
+      "statusCode": 404
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /manager/support/",
+      "status": "PASS",
+      "indexable": true,
+      "statusCode": 200
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /manager/state/",
+      "status": "PASS",
+      "indexable": true,
+      "statusCode": 200
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Private or service page /workspace/",
+      "status": "PASS",
+      "indexable": true,
+      "statusCode": 302
+    },
+    {
+      "id": "MGR-P5-02",
+      "case": "Authenticated page uses separate response headers",
+      "status": "PASS",
+      "indexable": true
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop ru /about/",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop kk /about/",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop ru /about/install",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop kk /about/install",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop ru /about/seller-analytics",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop kk /about/seller-analytics",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop ru /about/accounting",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop kk /about/accounting",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop ru /about/cards",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop kk /about/cards",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop ru /about/infographics",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop kk /about/infographics",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop ru /about/profit",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop kk /about/profit",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop ru /about/capabilities",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium desktop kk /about/capabilities",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-04",
+      "case": "Chromium desktop dynamic navigation and language switch",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile ru /about/",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile kk /about/",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile ru /about/install",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile kk /about/install",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile ru /about/seller-analytics",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile kk /about/seller-analytics",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile ru /about/accounting",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile kk /about/accounting",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile ru /about/cards",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile kk /about/cards",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile ru /about/infographics",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile kk /about/infographics",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile ru /about/profit",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile kk /about/profit",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile ru /about/capabilities",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Chromium mobile kk /about/capabilities",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-04",
+      "case": "Chromium mobile dynamic navigation and language switch",
+      "status": "PASS",
+      "build": "Google Chrome for Testing 151.0.7922.34"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop ru /about/",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop kk /about/",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop ru /about/install",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop kk /about/install",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop ru /about/seller-analytics",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop kk /about/seller-analytics",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop ru /about/accounting",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop kk /about/accounting",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop ru /about/cards",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop kk /about/cards",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop ru /about/infographics",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop kk /about/infographics",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop ru /about/profit",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop kk /about/profit",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop ru /about/capabilities",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera desktop kk /about/capabilities",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-04",
+      "case": "Opera desktop dynamic navigation and language switch",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile ru /about/",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile kk /about/",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile ru /about/install",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile kk /about/install",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile ru /about/seller-analytics",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile kk /about/seller-analytics",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile ru /about/accounting",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile kk /about/accounting",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile ru /about/cards",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile kk /about/cards",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile ru /about/infographics",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile kk /about/infographics",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile ru /about/profit",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile kk /about/profit",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile ru /about/capabilities",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-03",
+      "case": "Opera mobile kk /about/capabilities",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    },
+    {
+      "id": "MGR-P5-04",
+      "case": "Opera mobile dynamic navigation and language switch",
+      "status": "PASS",
+      "build": "136.0.6008.22"
+    }
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,271 @@
+{
+  "id": "MGR-P7-02",
+  "timeUtc": "2026-12-09T09:54:50.337714+00:00",
+  "candidate": "182ea54d5dcb15dcedbd9c9981e7c3e8c6415cd5",
+  "environment": "Easyscript isolated Stage, HTTP and SSR",
+  "sources": {
+    "docs/MARKETPLACE-API.md": "4b1c28a2c116c8a539e67ffc33b302ad5c1e0cba02a2f8dae4ed771e077027b0",
+    "docs/MCP-CONSENT-STAGE.md": "10e0e4444ce878fcdcb2569a3c8364220f8c42a3da78dd2fa6b6ac4c8e6a6bf5",
+    "docs/WORKSPACE-STAGE.md": "0ca6dfec8645c2e1a04b3395ae350fb955f7483962721923efade708c6f91acf",
+    "docs/seo/competitor-history-2026-12-09/claim-gates-r6.tsv": "a89292204b11074bf1e0848d19020db9bdaec1069e9808a2813c4fe022edccb2"
+  },
+  "observations": [
+    {
+      "url": "/about/",
+      "locale": "ru",
+      "status": "PASS",
+      "http": 200,
+      "date": "8 декабря 2026 года",
+      "referenceIds": [
+        "CHAT-PRO-READ-OZ-SELLER",
+        "CHAT-PRO-READ-OZ-PERF",
+        "CHAT-PRO-READ-WB"
+      ],
+      "expectedBounds": [
+        "отправления Ozon Seller",
+        "рекламные кампании"
+      ],
+      "renderedEvidence": "8 декабря 2026 года в закрытом испытании Sellrum прочитаны отправления Ozon Seller и рекламные кампании Ozon и WB. Протоколы CHAT-PRO-READ-OZ-SELLER, CHAT-PRO-READ-OZ-PERF и CHAT-PRO-READ-WB."
+    },
+    {
+      "url": "/kk/about/",
+      "locale": "kk",
+      "status": "PASS",
+      "http": 200,
+      "date": "2026 жылғы 8 желтоқсанда",
+      "referenceIds": [
+        "CHAT-PRO-READ-OZ-SELLER",
+        "CHAT-PRO-READ-OZ-PERF",
+        "CHAT-PRO-READ-WB"
+      ],
+      "expectedBounds": [
+        "Ozon Seller жөнелтілімдері",
+        "жарнама науқандары"
+      ],
+      "renderedEvidence": "2026 жылғы 8 желтоқсанда Sellrum жабық сынағында Ozon Seller жөнелтілімдері мен Ozon және WB жарнама науқандары оқылды. CHAT-PRO-READ-OZ-SELLER, CHAT-PRO-READ-OZ-PERF және CHAT-PRO-READ-WB хаттамалары."
+    },
+    {
+      "url": "/about/install",
+      "locale": "ru",
+      "status": "PASS",
+      "http": 200,
+      "date": "8 декабря 2026 года",
+      "referenceIds": [
+        "CHAT-PRO-READ-OZ-SELLER",
+        "CHAT-PRO-READ-OZ-PERF",
+        "CHAT-PRO-READ-WB"
+      ],
+      "expectedBounds": [
+        "уже подключённый MCP Hub Stage",
+        "принимаются отдельно"
+      ],
+      "renderedEvidence": "8 декабря 2026 года три запроса на чтение прошли через уже подключённый MCP Hub Stage в ChatGPT Pro. Регистрация по почте и самостоятельное подключение выпуска принимаются отдельно. Протоколы CHAT-PRO-READ-OZ-SELLER, CHAT-PRO-READ-OZ-PERF и CHAT-PRO-READ-WB."
+    },
+    {
+      "url": "/kk/about/install",
+      "locale": "kk",
+      "status": "PASS",
+      "http": 200,
+      "date": "2026 жылғы 8 желтоқсанда",
+      "referenceIds": [
+        "CHAT-PRO-READ-OZ-SELLER",
+        "CHAT-PRO-READ-OZ-PERF",
+        "CHAT-PRO-READ-WB"
+      ],
+      "expectedBounds": [
+        "бұрын қосылған MCP Hub Stage",
+        "бөлек тексеріледі"
+      ],
+      "renderedEvidence": "2026 жылғы 8 желтоқсанда ChatGPT Pro жүйесіне бұрын қосылған MCP Hub Stage арқылы үш оқу сұрауы сәтті орындалды. Электрондық поштамен тіркелу мен шығарылымға өз бетінше қосылу бөлек тексеріледі. CHAT-PRO-READ-OZ-SELLER, CHAT-PRO-READ-OZ-PERF және CHAT-PRO-READ-WB хаттамалары."
+    },
+    {
+      "url": "/about/seller-analytics",
+      "locale": "ru",
+      "status": "PASS",
+      "http": 200,
+      "date": "8 декабря 2026 года",
+      "referenceIds": [
+        "CHAT-PRO-READ-OZ-SELLER-P2"
+      ],
+      "expectedBounds": [
+        "две страницы реальных отправлений",
+        "через курсор"
+      ],
+      "renderedEvidence": "8 декабря 2026 года в Stage через курсор получили две страницы реальных отправлений Ozon FBS в одном ответе ChatGPT. Это проверка пагинации. Протокол CHAT-PRO-READ-OZ-SELLER-P2."
+    },
+    {
+      "url": "/kk/about/seller-analytics",
+      "locale": "kk",
+      "status": "PASS",
+      "http": 200,
+      "date": "2026 жылғы 8 желтоқсанда",
+      "referenceIds": [
+        "CHAT-PRO-READ-OZ-SELLER-P2"
+      ],
+      "expectedBounds": [
+        "екі беті",
+        "курсор арқылы"
+      ],
+      "renderedEvidence": "2026 жылғы 8 желтоқсанда Stage ортасында курсор арқылы нақты Ozon FBS жөнелтілімдерінің екі беті ChatGPT-тің бір жауабында алынды. Бұл — беттерді кезекпен оқу сынағы. CHAT-PRO-READ-OZ-SELLER-P2 хаттамасы."
+    },
+    {
+      "url": "/about/accounting",
+      "locale": "ru",
+      "status": "PASS",
+      "http": 200,
+      "date": "8 декабря 2026 года",
+      "referenceIds": [
+        "CHAT-WORK-FILE-SAVE",
+        "CHAT-PRO-FILE-READ"
+      ],
+      "expectedBounds": [
+        "CSV из двух отправлений",
+        "в новом чате"
+      ],
+      "renderedEvidence": "8 декабря 2026 года в Stage сохранили CSV из двух отправлений Ozon в ChatGPT Work и прочитали его в новом чате. Протоколы CHAT-WORK-FILE-SAVE и CHAT-PRO-FILE-READ."
+    },
+    {
+      "url": "/kk/about/accounting",
+      "locale": "kk",
+      "status": "PASS",
+      "http": 200,
+      "date": "2026 жылғы 8 желтоқсанда",
+      "referenceIds": [
+        "CHAT-WORK-FILE-SAVE",
+        "CHAT-PRO-FILE-READ"
+      ],
+      "expectedBounds": [
+        "екі Ozon жөнелтілімінен",
+        "жаңа чатта оқылды"
+      ],
+      "renderedEvidence": "2026 жылғы 8 желтоқсанда Stage ортасында екі Ozon жөнелтілімінен жасалған CSV файлы ChatGPT Work арқылы сақталып, жаңа чатта оқылды. CHAT-WORK-FILE-SAVE және CHAT-PRO-FILE-READ хаттамалары."
+    },
+    {
+      "url": "/about/cards",
+      "locale": "ru",
+      "status": "PASS",
+      "http": 200,
+      "date": "9 декабря 2026 года",
+      "referenceIds": [
+        "FILE-02",
+        "FILE-03"
+      ],
+      "expectedBounds": [
+        "скачанные байты",
+        "по диапазонам"
+      ],
+      "renderedEvidence": "9 декабря 2026 года в Stage создали изображения и документы в ChatGPT, сохранили оригиналы и сверили скачанные байты. Крупные PNG прочитаны по диапазонам. Протоколы FILE-02 и FILE-03."
+    },
+    {
+      "url": "/kk/about/cards",
+      "locale": "kk",
+      "status": "PASS",
+      "http": 200,
+      "date": "2026 жылғы 9 желтоқсанда",
+      "referenceIds": [
+        "FILE-02",
+        "FILE-03"
+      ],
+      "expectedBounds": [
+        "жүктеп алынған байттары",
+        "бөліктермен"
+      ],
+      "renderedEvidence": "2026 жылғы 9 желтоқсанда Stage ортасында ChatGPT көмегімен суреттер мен құжаттар жасалды, түпнұсқалары сақталып, жүктеп алынған байттары салыстырылды. Үлкен PNG файлдары бөліктермен оқылды. FILE-02 және FILE-03 хаттамалары."
+    },
+    {
+      "url": "/about/infographics",
+      "locale": "ru",
+      "status": "PASS",
+      "http": 200,
+      "date": "9 декабря 2026 года",
+      "referenceIds": [
+        "FILE-02"
+      ],
+      "expectedBounds": [
+        "контрольный PNG",
+        "цвет фигуры",
+        "по диапазонам"
+      ],
+      "renderedEvidence": "9 декабря 2026 года в ChatGPT создали контрольный PNG и изменили цвет фигуры. Оба оригинала сохранили в Stage и полностью прочитали по диапазонам. Протокол FILE-02."
+    },
+    {
+      "url": "/kk/about/infographics",
+      "locale": "kk",
+      "status": "PASS",
+      "http": 200,
+      "date": "2026 жылғы 9 желтоқсанда",
+      "referenceIds": [
+        "FILE-02"
+      ],
+      "expectedBounds": [
+        "сынақ PNG",
+        "пішіннің түсі",
+        "бөліктермен толық оқылды"
+      ],
+      "renderedEvidence": "2026 жылғы 9 желтоқсанда ChatGPT арқылы сынақ PNG файлы жасалып, пішіннің түсі өзгертілді. Екі түпнұсқа Stage ортасында сақталып, бөліктермен толық оқылды. FILE-02 хаттамасы."
+    },
+    {
+      "url": "/about/profit",
+      "locale": "ru",
+      "status": "PASS",
+      "http": 200,
+      "date": "8 декабря 2026 года",
+      "referenceIds": [
+        "USER-01"
+      ],
+      "expectedBounds": [
+        "трём условным заказам",
+        "5 100 ₸"
+      ],
+      "renderedEvidence": "8 декабря 2026 года в Stage два расчёта по трём условным заказам дали одинаковый результат 5 100 ₸. Один запуск использовал скачанные из хранилища данные. Пример USER-01."
+    },
+    {
+      "url": "/kk/about/profit",
+      "locale": "kk",
+      "status": "PASS",
+      "http": 200,
+      "date": "2026 жылғы 8 желтоқсанда",
+      "referenceIds": [
+        "USER-01"
+      ],
+      "expectedBounds": [
+        "үш шартты тапсырыс",
+        "5 100 ₸"
+      ],
+      "renderedEvidence": "2026 жылғы 8 желтоқсанда Stage ортасында үш шартты тапсырыс екі рет есептелді. Екі нәтиже де 5 100 ₸ болды. Бір есептеуде қоймадан жүктеп алынған деректер қолданылды. USER-01 мысалы."
+    },
+    {
+      "url": "/about/capabilities",
+      "locale": "ru",
+      "status": "PASS",
+      "http": 200,
+      "date": "8 декабря 2026 года",
+      "referenceIds": [
+        "CHAT-PRO-01",
+        "CHAT-PRO-02"
+      ],
+      "expectedBounds": [
+        "уже подключённом ChatGPT Pro",
+        "черновика скрипта"
+      ],
+      "renderedEvidence": "8 декабря 2026 года в уже подключённом ChatGPT Pro проверили создание, предпросмотр и чтение черновика скрипта в Stage. Протоколы CHAT-PRO-01 и CHAT-PRO-02."
+    },
+    {
+      "url": "/kk/about/capabilities",
+      "locale": "kk",
+      "status": "PASS",
+      "http": 200,
+      "date": "2026 жылғы 8 желтоқсанда",
+      "referenceIds": [
+        "CHAT-PRO-01",
+        "CHAT-PRO-02"
+      ],
+      "expectedBounds": [
+        "бұрын қосылған ChatGPT Pro",
+        "скрипт нобайын"
+      ],
+      "renderedEvidence": "2026 жылғы 8 желтоқсанда бұрын қосылған ChatGPT Pro арқылы Stage ортасында скрипт нобайын жасау, алдын ала тексеру және оқу сыналды. CHAT-PRO-01 және CHAT-PRO-02 хаттамалары."
+    }
+  ],
+  "status": "PASS"
+}

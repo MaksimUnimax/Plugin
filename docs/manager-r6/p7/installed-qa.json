@@ -1,0 +1,123 @@
+{
+  "id": "MGR-P7-04",
+  "timeUtc": "2026-12-09T09:58:23.967247+00:00",
+  "candidate": "182ea54d5dcb15dcedbd9c9981e7c3e8c6415cd5",
+  "environment": "Easyscript existing closed QA",
+  "processId": "980459",
+  "managerAvailable": false,
+  "robotsDisallow": true,
+  "observations": [
+    {
+      "path": "/about/",
+      "http": 200,
+      "lang": "ru",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/about/install",
+      "http": 200,
+      "lang": "ru",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/about/seller-analytics",
+      "http": 200,
+      "lang": "ru",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/about/accounting",
+      "http": 200,
+      "lang": "ru",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/about/cards",
+      "http": 200,
+      "lang": "ru",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/about/infographics",
+      "http": 200,
+      "lang": "ru",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/about/profit",
+      "http": 200,
+      "lang": "ru",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/about/capabilities",
+      "http": 200,
+      "lang": "ru",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/",
+      "http": 200,
+      "lang": "kk",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/install",
+      "http": 200,
+      "lang": "kk",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/seller-analytics",
+      "http": 200,
+      "lang": "kk",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/accounting",
+      "http": 200,
+      "lang": "kk",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/cards",
+      "http": 200,
+      "lang": "kk",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/infographics",
+      "http": 200,
+      "lang": "kk",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/profit",
+      "http": 200,
+      "lang": "kk",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/capabilities",
+      "http": 200,
+      "lang": "kk",
+      "datedExample": true,
+      "indexing": "noindex, nofollow"
+    }
+  ]
+}
