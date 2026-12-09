@@ -14,7 +14,7 @@
     const host=q(expanded?'#public-menu-heading':surface==='info'?'#public-info-heading':'#public-chat-heading');
     const focused=document.activeElement===menu;
     if(menu.parentElement!==host){if(expanded)host.append(menu);else host.prepend(menu);}
-    menu.textContent=expanded?'Свернуть':'Меню';
+    menu.textContent=document.documentElement.lang==='kk'?(expanded?'Жию':'Мәзір'):(expanded?'Свернуть':'Меню');
     menu.setAttribute('aria-expanded',String(expanded));
     if(focused&&document.activeElement!==menu)menu.focus({preventScroll:true});
     chat.setAttribute('aria-pressed',String(surface!=='info'));info.setAttribute('aria-pressed',String(surface!=='chat'));
@@ -28,6 +28,7 @@
   chat.addEventListener('click',()=>show('chat',true));info.addEventListener('click',()=>show('info',true));
   q('#public-open-chat').addEventListener('click',()=>show('chat'));q('#public-open-info').addEventListener('click',()=>show('info'));
   q('#guest-theme').addEventListener('click',()=>{const root=document.documentElement;root.dataset.appearance=root.dataset.appearance==='dark'?'light':'dark';});
+  const member=body.dataset.managerMode==='member';
   const paths=new Set(Array.from(document.querySelectorAll('#public-menu [data-public-panel]'),a=>new URL(a.href).pathname));paths.add('/');
   async function select(url,push=true){
     const id=++navigation;
@@ -56,9 +57,9 @@
     const a=e.target.closest('a');if(!a||a.target||a.hasAttribute('download'))return;
     const url=new URL(a.href,location.href);if(url.origin!==location.origin)return;
     if(a.hasAttribute('data-public-chat')){e.preventDefault();show('chat');return;}
-    if(a.hasAttribute('data-public-panel')&&paths.has(url.pathname)){e.preventDefault();select(url);}
+    if(!member&&a.hasAttribute('data-public-panel')&&paths.has(url.pathname)){e.preventDefault();select(url);}
   });
-  addEventListener('popstate',()=>{const url=new URL(location.href);if(paths.has(url.pathname))select(url,false);else location.reload();});
+  addEventListener('popstate',()=>{if(member)return;const url=new URL(location.href);if(paths.has(url.pathname))select(url,false);else location.reload();});
   compact.addEventListener('change',()=>{if(compact.matches)mobileSurface=desktopSurface==='split'?'info':desktopSurface;render();});
   render();
 })();

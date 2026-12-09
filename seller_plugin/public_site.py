@@ -30,14 +30,17 @@ def page(request, key, root_shell=False):
         raise Http404
     p = BY_KEY[key]
     canonical = settings.PUBLIC_ORIGIN + p["url"]
-    indexable = settings.PUBLIC_SITE_INDEXABLE and not root_shell
+    indexable = settings.PUBLIC_SITE_INDEXABLE and not root_shell and not request.user.is_authenticated
     response = render(request, "seller_plugin/public_site.html", {
         "page": p, "pages": PAGES, "related": [BY_KEY[k] for k in p["links"]],
         "canonical": canonical, "indexable": indexable,
         "root_shell": root_shell, "signup_enabled": settings.CUSTOMER_SIGNUP_ENABLED,
     })
-    if not indexable:
+    if not indexable or request.user.is_authenticated:
         response["X-Robots-Tag"] = "noindex, nofollow"
+    if request.user.is_authenticated:
+        from django.utils.cache import add_never_cache_headers
+        add_never_cache_headers(response)
     return response
 
 @require_safe
@@ -65,7 +68,7 @@ def sitemap(request):
 
 @require_safe
 def asset(request, name):
-    if not settings.PUBLIC_SITE_ENABLED or name not in ("layout.css", "layout.js"):
+    if not settings.PUBLIC_SITE_ENABLED or name not in ("layout.css", "layout.js", "cabinet.css"):
         raise Http404
     path = Path(__file__).with_name("public_site_assets") / name
     response = HttpResponse(path.read_bytes(), content_type="text/css; charset=utf-8" if name.endswith(".css") else "application/javascript; charset=utf-8")

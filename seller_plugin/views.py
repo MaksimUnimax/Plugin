@@ -131,6 +131,7 @@ def _display(request, error=None, status=200):
         "providers": Provider.choices, "connections": connections, "chat": current,
         "error": _WORDS[language].get(error) if error else None,
         "stage_link_enabled": settings.STAGE_LINK_ENABLED,
+        "manager_shell": settings.PUBLIC_SITE_ENABLED,
     }, status=status)
 
 

@@ -1,0 +1,23 @@
+/* Cabinet forms in the existing Harness-derived R6 shell. Original form actions remain unchanged. */
+.cabinet-content{max-width:900px!important}
+.cabinet-content h1{margin:0 0 24px}
+.cabinet-content .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cabinet-content .card,.cabinet-content .panel,.cabinet-content .scope{background:var(--octo-panel);border:1px solid var(--octo-line);border-radius:12px;padding:16px}
+.cabinet-content article{margin:0 0 12px}
+.cabinet-content .cardhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.cabinet-content .pill{display:inline-block;border-radius:18px;padding:3px 9px;background:var(--octo-active);color:var(--octo-ink);font-size:.8rem}
+.cabinet-content .pill.enabled{border:1px solid var(--octo-action)}
+.cabinet-content .caption{color:var(--octo-muted);font-size:.9rem}
+.cabinet-content label{display:block;font-size:.9rem;font-weight:600}
+.cabinet-content input:not([type=checkbox]),.cabinet-content select{display:block;width:100%;min-width:0;margin:5px 0 12px;padding:9px;border:1px solid var(--octo-line);border-radius:6px;font:inherit;background:var(--octo-field);color:var(--octo-ink)}
+.cabinet-content button,#public-menu form button{padding:8px 12px;border:1px solid var(--octo-action);border-radius:8px;background:var(--octo-action);color:var(--octo-on-action);font:inherit;cursor:pointer}
+.cabinet-content button.secondary,#public-menu form button.secondary{background:var(--octo-panel);color:var(--octo-ink);border-color:var(--octo-line)}
+.cabinet-content .scope{margin-bottom:16px}
+.cabinet-content .check{display:flex;gap:8px;align-items:flex-start;margin:8px 0 12px}
+.cabinet-content .controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cabinet-content details{margin-top:12px}
+.cabinet-content details form{margin-top:10px}
+.cabinet-content .error{border:1px solid var(--octo-line);padding:10px;border-radius:6px;color:var(--octo-ink);font-weight:600}
+#public-menu nav form{padding:7px 12px}
+#public-menu nav strong{padding:4px 12px}
+@media(min-width:1200px){body[data-public-surface=info] .cabinet-content .layout{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
