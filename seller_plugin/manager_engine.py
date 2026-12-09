@@ -19,6 +19,7 @@ from django.utils.crypto import salted_hmac
 from . import manager_contract, manager_playbook, manager_security, manager_sources, manager_actions
 from .accounts import consume_request_budget
 from .manager_funnel import traffic_origin as origin
+from .manager_recovery import attempt_guard
 from .models import (ManagerConfig, ManagerConversation, ManagerTurn, ManagerAttempt,
                      ManagerEvent, ManagerSupportTicket, ManagerAdminAudit,
                      StoreKey, StageIdentity, ChatConnection)
@@ -245,14 +246,21 @@ def reserve(request, request_id, value):
 
 
 def complete(request, request_id, text):
-    t,attempt,source,payload,a=reserve(request,request_id,text)
-    if attempt is None:return turn_result(t)
-    key=request.session.session_key
-    started=time.monotonic()
-    try:result=async_to_sync(source.complete)(payload)
-    except Exception:result={"error":"provider_unconfirmed"}
-    if not isinstance(result,dict):result={"error":"provider_unconfirmed"}
-    return finish(t,attempt,result,payload,a,key,int((time.monotonic()-started)*1000))
+    data_allowed()
+    with attempt_guard():
+        turn, attempt, source, payload, active_actor = reserve(request, request_id, text)
+        if attempt is None:
+            return turn_result(turn)
+        key = request.session.session_key
+        started = time.monotonic()
+        try:
+            result = async_to_sync(source.complete)(payload)
+        except Exception:
+            result = {"error": "provider_unconfirmed"}
+        if not isinstance(result, dict):
+            result = {"error": "provider_unconfirmed"}
+        duration_ms = int((time.monotonic() - started) * 1000)
+        return finish(turn, attempt, result, payload, active_actor, key, duration_ms)
 
 
 def finish(t,attempt,result,payload,a,key,duration):
