@@ -1,0 +1,50 @@
+<!doctype html><html lang="ru" data-appearance="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Администрирование · Sellrum</title><link rel="stylesheet" href="/public-site/assets/layout.css"><link rel="stylesheet" href="/public-site/assets/manager-admin.css"><script defer src="/public-site/assets/manager-admin.js"></script></head>
+<body class="octo-admin"><main>
+<nav><a href="/">Sellrum · В кабинет</a><a href="#guest-agent">Менеджер</a><a href="#guest-activity">Статистика</a><a href="#support">Поддержка</a><a href="#customers">Пользователи</a><button type="button" id="admin-theme">◐</button></nav>
+<h1>Администрирование</h1>
+<section id="guest-agent" aria-labelledby="manager-heading">
+<h2 id="manager-heading">Менеджер Sellrum</h2>
+<p class="balance-status">Общий независимый менеджер. Отдельные источники токенов и история. Настройки применяются к следующему запросу.</p>
+<p class="balance-status">Обработка данных: {% if data_allowed %}разрешена настройкой контура{% else %}не разрешена{% endif %}. CLI-генерация: {% if cli_allowed %}разрешена настройкой контура{% else %}закрыта{% endif %}. API-генерация: {% if api_allowed %}разрешена настройкой контура{% else %}закрыта{% endif %}.</p>
+{{ config_data|json_script:"manager-config-data" }}
+<form id="manager-config-form">{% csrf_token %}
+<div class="ga-settings">
+<label>Источник<select name="source">{% for s in sources %}<option value="{{ s.id }}">{{ s.label }}</option>{% endfor %}</select></label>
+<label>Модель<input name="model" list="manager-model-list" maxlength="160"><datalist id="manager-model-list"></datalist></label>
+<label>Уровень рассуждения<input name="effort" maxlength="32"></label>
+<label>Общий лимит в сутки<input type="number" name="daily_limit" min="0" max="100000" required></label>
+<label>Лимит на пользователя в сутки<input type="number" name="actor_daily_limit" min="0" max="10000" required></label>
+<label>Параллельность<input type="number" name="parallel_limit" min="1" max="8" required></label>
+<label>Порог подписки, %<input type="number" name="max_provider_percent" min="1" max="100" required></label>
+<label>Бюджет API в сутки, USD<input name="api_budget_usd" inputmode="decimal" required></label>
+<label>Резерв одной попытки API, USD<input name="api_attempt_reserve_usd" inputmode="decimal" required></label>
+<label>Макс. выходных токенов API<input type="number" name="max_output_tokens" min="1" max="8192" required></label>
+</div>
+<label class="finance-checkbox"><input type="checkbox" name="enabled">Включить генерацию менеджера</label>
+<p class="balance-status">Нулевой лимит означает запрет генерации, а не отсутствие ограничений. Для API требуются внешний лимит провайдера и утверждённый резерв. При неизвестном расходе резерв остаётся занятым.</p>
+<button type="submit">Сохранить настройки</button>
+</form><output id="manager-config-result" role="status"></output>
+<h3>Состояние выбранного источника</h3><div class="ga-actions"><button type="button" id="source-overview">Проверить подключение и модели</button></div>
+<output id="source-status" role="status"></output><div id="source-limits"></div>
+<h3>Отдельная подписка ChatGPT / Codex</h3>
+<p>Штатная device-code авторизация администратора. Не используем файлы авторизации Октопорта. До разрешения подписочного режима генерация отключена.</p>
+<div class="ga-actions"><button type="button" data-cli="start">Подключить Codex</button><button type="button" data-cli="cancel">Отменить вход</button><button type="button" data-cli="logout">Отключить Codex</button></div><div class="ga-device" id="manager-device" hidden><p>Откройте официальную страницу авторизации:</p><a id="manager-device-url" rel="noopener noreferrer" target="_blank"></a><p id="manager-device-code"></p><button type="button" id="manager-device-check">Проверить завершение входа</button></div>
+<h3>Ключи API</h3><div class="service-integrations-grid">
+{% for s in sources %}{% if s.kind == "api" %}<div class="service-integration"><h3>{{ s.label }}</h3><p class="balance-status">{% if s.id in credential_sources %}Ключ сохранён (доступ не подтверждён).{% else %}Ключ не задан.{% endif %}</p>
+<form data-credential="{{ s.id }}" autocomplete="off">{% csrf_token %}<label>Новый ключ<input type="password" name="key" autocomplete="new-password" maxlength="512" required></label><button type="submit">Сохранить ключ</button><button type="button" data-remove="{{ s.id }}">Удалить сохранённый ключ</button><output role="status"></output></form></div>{% endif %}{% endfor %}
+</div></section>
+<section id="guest-activity"><h2>Статистика менеджера</h2>
+<form id="manager-report-form" class="guest-period"><label>Период<select name="period"><option value="today">Сегодня</option><option value="30days">30 дней</option><option value="90days">90 дней</option><option value="all">Всё время</option></select></label><label>Режим<select name="mode"><option value="">Все</option><option value="guest">Гости</option><option value="member">Клиенты</option><option value="diagnostic">Диагностика</option></select></label><label>Происхождение<select name="origin"><option value="">Все</option><option value="public">Публичные</option><option value="test">Испытания</option></select></label><label>Источник<select name="source"><option value="">Все</option>{% for s in sources %}<option value="{{ s.id }}">{{ s.label }}</option>{% endfor %}</select></label><button type="submit">Обновить</button></form>
+<dl id="guest-metrics"><div><dt>Попытки</dt><dd data-summary="attempts">—</dd></div><div><dt>Токены всего</dt><dd data-summary="totalTokens">—</dd></div><div><dt>Расход API, USD</dt><dd data-summary="apiCostUsd">—</dd></div><div><dt>Расход не подтверждён</dt><dd data-summary="apiCostUnknown">—</dd></div></dl>
+<p class="balance-status">Кэш входит во входные токены, рассуждение — в выходные. Подписка не переводится в деньги. Неизвестные значения обозначены «—».</p>
+<div class="stats-table ga-table" tabindex="0"><table><thead><tr><th>Источник</th><th>Модель</th><th>Режим</th><th>Происхождение</th><th>Назначение</th><th>Попытки</th><th>Вход</th><th>Кэш</th><th>Выход</th><th>Рассуждение</th><th>Всего</th><th>Неизвестные квитанции</th><th>USD</th><th>Среднее время, мс</th></tr></thead><tbody id="manager-usage-rows"></tbody></table></div>
+<h3>Подтверждённые события</h3><pre id="manager-event-counts"></pre><h3>Последние обращения (не более 50)</h3><p id="manager-history-count"></p><div id="manager-admin-history"></div><output id="manager-report-result" role="status"></output></section>
+<section id="support"><h2>Обращения в поддержку</h2><p>Внутренние сохранённые обращения. Внешняя доставка не подтверждена.</p>
+{% for t in tickets %}<div class="service-integration"><p>{{ t.id }} · {{ t.created_at|date:"Y-m-d H:i" }}</p><p>{{ t.text }}</p><form data-ticket="{{ t.id }}">{% csrf_token %}<label>Статус<select name="status"><option value="open" {% if t.status == "open" %}selected{% endif %}>Открыто</option><option value="in_progress" {% if t.status == "in_progress" %}selected{% endif %}>В работе</option><option value="resolved" {% if t.status == "resolved" %}selected{% endif %}>Решено</option></select></label><button type="submit">Сохранить</button><output role="status"></output></form></div>{% empty %}<p>Обращений пока нет.</p>{% endfor %}
+</section>
+<section id="customers"><h2>Пользователи и рабочее пространство</h2>
+<p>Первые 50 клиентских аккаунтов. Квота применяется общим серверным обработчиком хранилища. Изменение тарифа или прав доступа здесь пока не предусмотрено.</p>
+{% for u in customers %}<div class="service-integration"><h3>{{ u.email }}</h3><p>Аккаунт {{ u.id }} · {% if u.active %}активен{% else %}отключён{% endif %} · занято {{ u.quota.used_bytes }} байт</p>
+<form data-customer-quota="{{ u.id }}" data-expected="{{ u.quota.limit_bytes }}">{% csrf_token %}<label>Лимит, байт<input name="limit_bytes" type="number" min="{{ u.quota.used_bytes }}" max="9007199254740991" step="1" value="{{ u.quota.limit_bytes }}" required></label><button type="submit">Сохранить квоту</button><output role="status"></output></form></div>{% empty %}<p>Клиентов пока нет.</p>{% endfor %}
+</section>
+</main></body></html>

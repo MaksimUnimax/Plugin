@@ -144,3 +144,11 @@ if PUBLIC_SITE_ENABLED:
             or site_url.hostname not in ALLOWED_HOSTS or site_url.username or site_url.password
             or site_url.path or site_url.query or site_url.fragment):
         raise ValueError("Configure a dedicated canonical PUBLIC_ORIGIN for Sellrum site")
+
+# Manager has independent source credentials and a fail-closed enablement boundary.
+# No provider is called simply by enabling the public shell.
+MANAGER_ENABLED = PUBLIC_SITE_ENABLED and os.environ.get("PLUGIN_MANAGER_ENABLED") == "1"
+MANAGER_DATA_ALLOWED = MANAGER_ENABLED and os.environ.get("PLUGIN_MANAGER_DATA_ALLOWED") == "1"
+MANAGER_CLI_ALLOWED = MANAGER_DATA_ALLOWED and os.environ.get("PLUGIN_MANAGER_CLI_ALLOWED") == "1"
+MANAGER_API_ALLOWED = MANAGER_DATA_ALLOWED and os.environ.get("PLUGIN_MANAGER_API_ALLOWED") == "1"
+MANAGER_CODEX_SOCKET = os.environ.get("PLUGIN_MANAGER_CODEX_SOCKET", "/run/sellrum-manager-codex/provider.sock")

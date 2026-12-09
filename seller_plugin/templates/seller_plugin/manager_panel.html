@@ -1,10 +1,15 @@
-<aside id="public-chat-pane" aria-label="{% if lang == "kk" %}Sellrum менеджері{% else %}Менеджер Sellrum{% endif %}">
-<div class="guest-pane-heading"><div class="guest-pane-title" id="public-chat-heading"><strong>{% if lang == "kk" %}Sellrum менеджері{% else %}Менеджер Sellrum{% endif %}</strong></div><button type="button" id="public-open-info">{% if manager_shell %}Кабинет{% else %}Описание{% endif %}</button></div>
-<div class="guest-chat">
+<aside id="public-chat-pane" aria-label="{% if lang == 'kk' %}Sellrum менеджері{% else %}Менеджер Sellrum{% endif %}">
+<div class="guest-pane-heading"><div class="guest-pane-title" id="public-chat-heading"><strong>{% if lang == 'kk' %}Sellrum менеджері{% else %}Менеджер Sellrum{% endif %}</strong></div><button type="button" id="public-open-info">{% if manager_shell %}Кабинет{% else %}Описание{% endif %}</button></div>
+<div class="guest-chat" id="manager-chat">
 <div class="guest-transcript" aria-live="polite">
 <div class="guest-heading"><span class="brand-mark large" aria-hidden="true">S</span>{% if lang == "kk" %}<h2>Сізге қалай көмектесе аламын?</h2><p>Sellrum менеджері қосылу мен кабинет параметрлерін түсіндіреді.</p>{% else %}<h2>Чем могу помочь?</h2><p>{% if request.user.is_authenticated %}Менеджер Sellrum помогает с подключениями, настройками и поддержкой.{% else %}Менеджер Sellrum поможет разобраться, как подготовить рабочее место для вашего ChatGPT.{% endif %}</p>{% endif %}</div>
-<p class="guest-notice">{% if lang == "kk" %}Модель көзі әлі қосылмаған. Кабинет пен мәзір қолжетімді. API кілттерін чатқа жібермеңіз.{% else %}Модельный источник менеджера пока не подключён. Обычные разделы и формы доступны. Не отправляйте ключи API или личные данные в чат.{% endif %}</p>
+<div class="guest-history" id="manager-history"></div>
+<p class="guest-notice" id="manager-notice">{% if lang == "kk" %}Модель көзі әлі қосылмаған. Кабинет пен мәзір қолжетімді. API кілттерін чатқа жібермеңіз.{% else %}Модельный источник менеджера пока не подключён. Обычные разделы и формы доступны. Не отправляйте ключи API или личные данные в чат.{% endif %}</p>
+{% if manager_enabled %}<button type="button" id="manager-adopt" class="guest-older" hidden>Перенести гостевой диалог в мой аккаунт</button>{% endif %}
 </div>
-<div class="guest-input-area"><div class="guest-composer"><textarea id="guest-question" maxlength="4000" aria-label="{% if lang == "kk" %}Хабарлама{% else %}Сообщение менеджеру{% endif %}" placeholder="{% if lang == "kk" %}Менеджер әлі қосылмаған{% else %}Менеджер пока не подключён{% endif %}" disabled></textarea><div class="guest-composer-actions"><button class="guest-send" aria-label="{% if lang == "kk" %}Жіберу{% else %}Отправить сообщение{% endif %}" disabled>↑</button></div></div></div>
-</div>
-</aside>
+<div class="guest-input-area">
+{% if manager_enabled %}<form id="manager-form">{% csrf_token %}{% endif %}
+<div class="guest-composer"><textarea id="guest-question" maxlength="4000" aria-label="{% if lang == 'kk' %}Хабарлама{% else %}Сообщение менеджеру{% endif %}" placeholder="{% if lang == 'kk' %}Хабарлама{% else %}Введите сообщение{% endif %}" disabled></textarea>
+<div class="guest-composer-actions"><button class="guest-send" type="submit" aria-label="{% if lang == 'kk' %}Жіберу{% else %}Отправить сообщение{% endif %}" disabled>↑</button></div></div>
+{% if manager_enabled %}<label class="manager-consent"><input type="checkbox" id="manager-consent"> Согласен на обработку сообщения для консультации. Не отправляю ключи и личные данные.</label></form><p><a href="{% url 'manager_support' %}">Поддержка</a></p>{% endif %}
+</div></div></aside>

@@ -205,3 +205,142 @@ class Checkout(models.Model):
     paid_at = models.DateTimeField(null=True, blank=True)
     declined_at = models.DateTimeField(null=True, blank=True)
     transaction_id = models.CharField(max_length=80, unique=True, null=True, blank=True)
+
+
+# Shared Manager Sellrum. No additional account or marketplace credential store.
+class ManagerConfig(models.Model):
+    """One configuration; persisted independently of history and provider."""
+    singleton = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    enabled = models.BooleanField(default=False)
+    source = models.CharField(max_length=32, default="codex-subscription")
+    model = models.CharField(max_length=160, blank=True)
+    effort = models.CharField(max_length=32, blank=True)
+    daily_limit = models.PositiveIntegerField(default=0)
+    actor_daily_limit = models.PositiveIntegerField(default=0)
+    parallel_limit = models.PositiveSmallIntegerField(default=1)
+    max_provider_percent = models.PositiveSmallIntegerField(default=50)
+    api_budget_usd = models.DecimalField(max_digits=18, decimal_places=8, default=0)
+    api_attempt_reserve_usd = models.DecimalField(max_digits=18, decimal_places=8, default=0)
+    max_output_tokens = models.PositiveIntegerField(default=1024)
+    revision = models.PositiveIntegerField(default=1)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(singleton=1), name="manager_one_config"),
+            models.CheckConstraint(condition=Q(parallel_limit__gte=1, parallel_limit__lte=8), name="manager_parallel_range"),
+            models.CheckConstraint(condition=Q(max_provider_percent__gte=1, max_provider_percent__lte=100), name="manager_provider_limit"),
+            models.CheckConstraint(condition=Q(api_budget_usd__gte=0, api_attempt_reserve_usd__gte=0), name="manager_budget_nonnegative"),
+        ]
+
+
+class ManagerSourceCredential(models.Model):
+    source = models.CharField(primary_key=True, max_length=32)
+    sealed = models.BinaryField(editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class ManagerConversation(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE)
+    guest_digest = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(
+            condition=(Q(owner__isnull=False, guest_digest__isnull=True) |
+                       Q(owner__isnull=True, guest_digest__isnull=False)),
+            name="manager_conversation_one_owner")]
+
+
+class ManagerTurn(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    conversation = models.ForeignKey(ManagerConversation, on_delete=models.CASCADE, related_name="turns")
+    request_id = models.UUIDField()
+    fingerprint = models.CharField(max_length=64)
+    question = models.TextField()
+    answer = models.TextField(blank=True)
+    mode = models.CharField(max_length=12)
+    origin = models.CharField(max_length=12, default="unknown")
+    status = models.CharField(max_length=32, default="pending")
+    error = models.CharField(max_length=64, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("conversation", "request_id"), name="manager_idempotent_turn")]
+
+
+class ManagerAttempt(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    turn = models.ForeignKey(ManagerTurn, null=True, blank=True, on_delete=models.SET_NULL, related_name="attempts")
+    actor_digest = models.CharField(max_length=64, db_index=True)
+    source = models.CharField(max_length=32)
+    kind = models.CharField(max_length=16)
+    model = models.CharField(max_length=160)
+    effort = models.CharField(max_length=32, blank=True)
+    purpose = models.CharField(max_length=32, default="conversation")
+    mode = models.CharField(max_length=12)
+    origin = models.CharField(max_length=12)
+    config_revision = models.PositiveIntegerField()
+    status = models.CharField(max_length=32, default="pending", db_index=True)
+    context_bytes = models.PositiveIntegerField()
+    started_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    duration_ms = models.PositiveBigIntegerField(null=True, blank=True)
+    usage = models.JSONField(null=True, blank=True)
+    provider_receipt = models.CharField(max_length=64, null=True, blank=True)
+    cost_usd = models.DecimalField(max_digits=18, decimal_places=12, null=True, blank=True)
+    reserve_usd = models.DecimalField(max_digits=18, decimal_places=8, default=0)
+    error = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("source", "provider_receipt"), name="manager_unique_provider_receipt"),
+            models.CheckConstraint(condition=Q(reserve_usd__gte=0), name="manager_reserve_nonnegative"),
+            models.CheckConstraint(condition=Q(cost_usd__isnull=True) | Q(cost_usd__gte=0), name="manager_cost_nonnegative"),
+        ]
+
+
+class ManagerEvent(models.Model):
+    event_id = models.CharField(max_length=128, primary_key=True)
+    mode = models.CharField(max_length=12)
+    origin = models.CharField(max_length=12)
+    kind = models.CharField(max_length=48)
+    conversation = models.ForeignKey(ManagerConversation, null=True, blank=True, on_delete=models.SET_NULL)
+    details = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+
+class ManagerSupportTicket(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    conversation = models.ForeignKey(ManagerConversation, on_delete=models.CASCADE)
+    request_id = models.UUIDField()
+    text = models.TextField()
+    status = models.CharField(max_length=24, default="open")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("conversation", "request_id"), name="manager_idempotent_support")]
+
+
+class ManagerAdminAudit(models.Model):
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    action = models.CharField(max_length=48)
+    details = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class ManagerAction(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    conversation = models.ForeignKey(ManagerConversation, on_delete=models.CASCADE)
+    turn = models.OneToOneField(ManagerTurn, on_delete=models.CASCADE, related_name="proposal")
+    actor_digest = models.CharField(max_length=64)
+    kind = models.CharField(max_length=32)
+    params = models.JSONField(default=dict)
+    status = models.CharField(max_length=24, default="pending")
+    result = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    applied_at = models.DateTimeField(null=True, blank=True)

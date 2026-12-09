@@ -120,3 +120,5 @@ body[data-public-nav=closed][data-public-surface=info] .octo-guest-layout{grid-t
 @media(prefers-reduced-motion:reduce){.guest-progress-dot{animation:none}}
 
 @media(max-width:960px){body:not([data-layout-ready]) #public-menu{display:flex}body:not([data-layout-ready]) .octo-guest-layout{grid-template-columns:minmax(115px,33vw) minmax(0,1fr)}}
+
+.manager-consent{display:flex;gap:6px;align-items:flex-start;margin:6px 0;color:var(--octo-muted);font-size:12px}.manager-consent input{flex:none} .guest-input-area>p{margin:5px 0;font-size:12px}

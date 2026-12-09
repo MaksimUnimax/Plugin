@@ -1,0 +1,747 @@
+[
+  {
+    "run_id": "sellrum-manager-core-evidence-04",
+    "utc": "2026-12-09T07:41:08.172232+00:00",
+    "baseline": "d1b3913af19f25aa99df86ad7c3751cf066ab40c",
+    "scope": "Closed real Django/SQLite/Chromium/Opera and disconnected isolated CLI; no model generation or paid API/marketplace calls",
+    "observations": [
+      {
+        "id": "MGR-P2-02",
+        "case": "existing account survives migration",
+        "status": "PASS",
+        "observed": {
+          "before": [
+            [
+              1
+            ]
+          ],
+          "after": [
+            [
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "id": "MGR-P2-02",
+        "case": "django check",
+        "status": "PASS",
+        "observed": "Django system check"
+      },
+      {
+        "id": "MGR-P2-02",
+        "case": "migration definition",
+        "status": "PASS",
+        "observed": "no schema delta"
+      },
+      {
+        "id": "MGR-P2-02",
+        "case": "guest state",
+        "status": "PASS",
+        "observed": {
+          "HTTP": 200,
+          "mode": "guest",
+          "available": false
+        }
+      },
+      {
+        "id": "MGR-P2-02",
+        "case": "guest cannot access admin",
+        "status": "PASS",
+        "observed": "HTTP 404"
+      },
+      {
+        "id": "MGR-P2-02",
+        "case": "guest cannot read account state",
+        "status": "PASS",
+        "observed": "HTTP 403"
+      },
+      {
+        "id": "MGR-P2-02",
+        "case": "CSRF missing",
+        "status": "PASS",
+        "observed": "HTTP 403"
+      },
+      {
+        "id": "MGR-P2-02",
+        "case": "consent missing",
+        "status": "PASS",
+        "observed": {
+          "error": "consent_required"
+        }
+      },
+      {
+        "id": "MGR-P2-02",
+        "case": "generation closed",
+        "status": "PASS",
+        "observed": {
+          "error": "manager_unavailable"
+        }
+      },
+      {
+        "id": "MGR-P2-02",
+        "case": "no model attempt on refusal",
+        "status": "PASS",
+        "observed": "0 ledger rows"
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "support confirmation required",
+        "status": "PASS",
+        "observed": {
+          "error": "confirmation_required"
+        }
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "actual support form",
+        "status": "PASS",
+        "observed": {
+          "HTTP": 200,
+          "ticket": "1acb3e3d-fd78-41e5-843c-5b918b2e385f"
+        }
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "support repeat",
+        "status": "PASS",
+        "observed": {
+          "HTTP": 200,
+          "ticket": "1acb3e3d-fd78-41e5-843c-5b918b2e385f"
+        }
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "support changed duplicate refused",
+        "status": "PASS",
+        "observed": {
+          "error": "request_id_conflict"
+        }
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "guest cannot read member ticket",
+        "status": "PASS",
+        "observed": "HTTP 403"
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "existing registration and login with guest claim",
+        "status": "PASS",
+        "observed": {
+          "available": false,
+          "dataAllowed": true,
+          "mode": "member",
+          "history": [],
+          "adoptable": true
+        }
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "adoption requires confirmation",
+        "status": "PASS",
+        "observed": "HTTP 403"
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "adopt guest conversation",
+        "status": "PASS",
+        "observed": {
+          "conversationId": "f1233f3d-c9e9-4222-8227-2c88c7631a76"
+        }
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "own ticket after adoption",
+        "status": "PASS",
+        "observed": {
+          "id": "1acb3e3d-fd78-41e5-843c-5b918b2e385f",
+          "status": "open"
+        }
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "actual own account state",
+        "status": "PASS",
+        "observed": {
+          "stores": {},
+          "chatgptConnection": false,
+          "workspaceQuota": {
+            "used_bytes": 0,
+            "limit_bytes": 200000000,
+            "remaining_bytes": 200000000
+          },
+          "sellrumAccess": "Первый выпуск бесплатный; условия будущих тарифов не утверждены."
+        }
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "member admin access denied",
+        "status": "PASS",
+        "observed": "HTTP 404"
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "member admin POST denied",
+        "status": "PASS",
+        "observed": "HTTP 404"
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "other account ticket denied",
+        "status": "PASS",
+        "observed": "HTTP 404"
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "other account cannot adopt",
+        "status": "PASS",
+        "observed": "HTTP 404"
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "other account history isolated",
+        "status": "PASS",
+        "observed": {
+          "available": false,
+          "dataAllowed": true,
+          "mode": "member",
+          "history": [],
+          "adoptable": false
+        }
+      },
+      {
+        "id": "MGR-P2-03",
+        "case": "logout revokes ticket access",
+        "status": "PASS",
+        "observed": "HTTP 403"
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "admin page real login",
+        "status": "PASS",
+        "observed": "HTML admin form"
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "save source selection disabled",
+        "status": "PASS",
+        "observed": {
+          "config": {
+            "enabled": false,
+            "source": "deepseek-api",
+            "model": "deepseek-flash",
+            "effort": "none",
+            "daily_limit": 12,
+            "actor_daily_limit": 3,
+            "parallel_limit": 1,
+            "max_provider_percent": 50,
+            "api_budget_usd": "0.00000000",
+            "api_attempt_reserve_usd": "0.00000000",
+            "max_output_tokens": 1024,
+            "revision": 2
+          }
+        }
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "persisted config separate read",
+        "status": "PASS",
+        "observed": "SQLite readback"
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "stale config rejected",
+        "status": "PASS",
+        "observed": {
+          "error": "revision_conflict"
+        }
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "generation cannot be enabled without deployment grant",
+        "status": "PASS",
+        "observed": {
+          "error": "generation_not_authorized"
+        }
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "actual source status deepseek-api",
+        "status": "PASS",
+        "observed": {
+          "HTTP": 200,
+          "state": "disconnected",
+          "catalogStatus": "disconnected"
+        }
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "actual source status openrouter-api",
+        "status": "PASS",
+        "observed": {
+          "HTTP": 200,
+          "state": "disconnected",
+          "catalogStatus": "disconnected"
+        }
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "actual source status codex-subscription",
+        "status": "PASS",
+        "observed": {
+          "HTTP": 200,
+          "state": "disconnected",
+          "catalogStatus": "disconnected"
+        }
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "empty API credential rejected",
+        "status": "PASS",
+        "observed": {
+          "error": "credential_store_unavailable_or_invalid"
+        }
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "admin resolves actual ticket",
+        "status": "PASS",
+        "observed": {
+          "id": "1acb3e3d-fd78-41e5-843c-5b918b2e385f",
+          "status": "resolved"
+        }
+      },
+      {
+        "id": "MGR-P2-04",
+        "case": "client reads changed status",
+        "status": "PASS",
+        "observed": {
+          "id": "1acb3e3d-fd78-41e5-843c-5b918b2e385f",
+          "status": "resolved"
+        }
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "real customer appears in admin",
+        "status": "PASS",
+        "observed": {
+          "HTTP": 200,
+          "found": true
+        }
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "client cannot change administrative quota",
+        "status": "PASS",
+        "observed": "HTTP 404"
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "quota confirmation required",
+        "status": "PASS",
+        "observed": "HTTP 403"
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "admin saves real workspace quota",
+        "status": "PASS",
+        "observed": {
+          "ownerId": 2,
+          "quota": {
+            "used_bytes": 0,
+            "limit_bytes": 190000000,
+            "remaining_bytes": 190000000
+          }
+        }
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "customer sees quota through existing workspace core",
+        "status": "PASS",
+        "observed": {
+          "stores": {},
+          "chatgptConnection": false,
+          "workspaceQuota": {
+            "used_bytes": 0,
+            "limit_bytes": 190000000,
+            "remaining_bytes": 190000000
+          },
+          "sellrumAccess": "Первый выпуск бесплатный; условия будущих тарифов не утверждены."
+        }
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "quota independent DB read",
+        "status": "PASS",
+        "observed": "SQLite readback"
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "stale quota change refused",
+        "status": "PASS",
+        "observed": "HTTP 409"
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "second account quota unchanged",
+        "status": "PASS",
+        "observed": "second account retains default"
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "restore test quota",
+        "status": "PASS",
+        "observed": {
+          "ownerId": 2,
+          "quota": {
+            "used_bytes": 0,
+            "limit_bytes": 200000000,
+            "remaining_bytes": 200000000
+          }
+        }
+      },
+      {
+        "id": "MGR-P2-06",
+        "case": "restored quota readback",
+        "status": "PASS",
+        "observed": {
+          "used_bytes": 0,
+          "limit_bytes": 200000000,
+          "remaining_bytes": 200000000
+        }
+      },
+      {
+        "id": "MGR-P2-07",
+        "case": "action confirmation required",
+        "status": "PASS",
+        "observed": {
+          "error": "confirmation_required"
+        }
+      },
+      {
+        "id": "MGR-P2-07",
+        "case": "unissued action refused",
+        "status": "PASS",
+        "observed": {
+          "error": "not_found"
+        }
+      },
+      {
+        "id": "MGR-P2-07",
+        "case": "arbitrary action/URL cannot be supplied",
+        "status": "PASS",
+        "observed": {
+          "error": "invalid_request"
+        }
+      },
+      {
+        "id": "MGR-P2-07",
+        "case": "no fabricated model action or expense",
+        "status": "PASS",
+        "observed": "0 proposals, 0 model attempts"
+      },
+      {
+        "id": "MGR-P2-05",
+        "case": "events reconcile with SQLite",
+        "status": "PASS",
+        "observed": {
+          "report": {
+            "guest_history_adopted": 1,
+            "register_success": 2,
+            "support_created": 1
+          },
+          "db": {
+            "guest_history_adopted": 1,
+            "register_success": 2,
+            "support_created": 1
+          }
+        }
+      },
+      {
+        "id": "MGR-P2-05",
+        "case": "unknown tokens and cost not zero",
+        "status": "PASS",
+        "observed": "0 attempts; null usage/cost"
+      },
+      {
+        "id": "MGR-P2-05",
+        "case": "test traffic excluded from public report",
+        "status": "PASS",
+        "observed": {}
+      },
+      {
+        "id": "MGR-P2-05",
+        "case": "admin audit recorded",
+        "status": "PASS",
+        "observed": "audit records exist"
+      },
+      {
+        "id": "MGR-P2-05",
+        "case": "Chromium admin mobile no document overflow",
+        "status": "PASS",
+        "observed": "390px"
+      },
+      {
+        "id": "MGR-P2-05",
+        "case": "Opera real admin page",
+        "status": "PASS",
+        "observed": "admin form visible"
+      },
+      {
+        "id": "MGR-P2-05",
+        "case": "Opera admin mobile no document overflow",
+        "status": "PASS",
+        "observed": "390px"
+      }
+    ],
+    "failure": null,
+    "private_artifact_sha256": {
+      "Chromium-admin-desktop.png": "74ec91d54daea09abd9feb69f6ed3e074eaad95451bee87a8490c91cda7cb70b",
+      "Chromium-admin-mobile.png": "6e9e91dd129e910f95160397c29de58a01130181be68dffe8fdfee86edaa0995",
+      "Opera-admin-desktop.png": "126df54be10c8c5685573a4a3178e071966311bea70e710b6cbad47d6764e363",
+      "Opera-admin-mobile.png": "cd4185625f43af23a2a4c376b7ffea77ae88e48783df72d0f248f012f903bcb3",
+      "guest-desktop.png": "72f126496261e19c2cb26ae1ac88b256bec1460c571a2c629a752f7bda6cf12d",
+      "preview.sqlite3": "c34914eada94c3ab8c7042c5bc0d3be7079f9c4656b8f0deb3df18aac03954c8",
+      "server.log": "bd3fede1245622ec6a2fc6ac4ffd707d4debbdb22ecb166819b08f2b15de4c14"
+    },
+    "raw_receipt_sha256": "7f8561be78d581c83931f6c533e18f6d59f9f39afac42d9ae8df5a118b35c960",
+    "evidence_directory": "/opt/sellrum-manager-core-evidence-04"
+  },
+  {
+    "run_id": "sellrum-manager-core-shell-evidence-01",
+    "utc": "2026-12-09T08:06:53.582002+00:00",
+    "baseline": "d1b3913af19f25aa99df86ad7c3751cf066ab40c",
+    "scope": "partial UI smoke; no live model or marketplace calls; not full acceptance",
+    "observations": [
+      {
+        "id": "UI-P1-01",
+        "case": "django check",
+        "status": "PASS",
+        "observed": "System check identified no issues (0 silenced)."
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "/about/",
+        "status": "PASS",
+        "observed": "HTTP 200"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "/about/install",
+        "status": "PASS",
+        "observed": "HTTP 200"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "/about/seller-analytics",
+        "status": "PASS",
+        "observed": "HTTP 200"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "/about/accounting",
+        "status": "PASS",
+        "observed": "HTTP 200"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "/about/cards",
+        "status": "PASS",
+        "observed": "HTTP 200"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "/about/infographics",
+        "status": "PASS",
+        "observed": "HTTP 200"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "/about/profit",
+        "status": "PASS",
+        "observed": "HTTP 200"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "/about/capabilities",
+        "status": "PASS",
+        "observed": "HTTP 200"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "guest workspace access",
+        "status": "PASS",
+        "observed": "HTTP 302"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "Chromium guest shell",
+        "status": "PASS",
+        "observed": "public panel, model disabled"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "real registration and activation",
+        "status": "PASS",
+        "observed": "file mail transport and actual account activation"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium authenticated shell",
+        "status": "PASS",
+        "observed": "http://127.0.0.1:18766/"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium manager title",
+        "status": "PASS",
+        "observed": "shared manager panel"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium actual form and disabled model",
+        "status": "PASS",
+        "observed": "original connection form, no generation"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium theme",
+        "status": "PASS",
+        "observed": "dark"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium mobile chat",
+        "status": "PASS",
+        "observed": "chat panel"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium mobile cabinet",
+        "status": "PASS",
+        "observed": "cabinet form"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium no horizontal overflow",
+        "status": "PASS",
+        "observed": "390px viewport"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium kk cabinet",
+        "status": "PASS",
+        "observed": "language preserved"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium ru cabinet",
+        "status": "PASS",
+        "observed": "language preserved"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Chromium logout returns public",
+        "status": "PASS",
+        "observed": "member UI inaccessible after logout"
+      },
+      {
+        "id": "UI-P1-01",
+        "case": "Opera guest shell",
+        "status": "PASS",
+        "observed": "public panel, model disabled"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera authenticated shell",
+        "status": "PASS",
+        "observed": "http://127.0.0.1:18766/"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera manager title",
+        "status": "PASS",
+        "observed": "shared manager panel"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera actual form and disabled model",
+        "status": "PASS",
+        "observed": "original connection form, no generation"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera theme",
+        "status": "PASS",
+        "observed": "dark"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera mobile chat",
+        "status": "PASS",
+        "observed": "chat panel"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera mobile cabinet",
+        "status": "PASS",
+        "observed": "cabinet form"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera no horizontal overflow",
+        "status": "PASS",
+        "observed": "390px viewport"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera kk cabinet",
+        "status": "PASS",
+        "observed": "language preserved"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera ru cabinet",
+        "status": "PASS",
+        "observed": "language preserved"
+      },
+      {
+        "id": "UI-P1-02",
+        "case": "Opera logout returns public",
+        "status": "PASS",
+        "observed": "member UI inaccessible after logout"
+      },
+      {
+        "id": "UI-P1-03",
+        "case": "feature off guest redirects",
+        "status": "PASS",
+        "observed": "HTTP 302"
+      },
+      {
+        "id": "UI-P1-03",
+        "case": "feature off public URL",
+        "status": "PASS",
+        "observed": "HTTP 404"
+      },
+      {
+        "id": "UI-P1-03",
+        "case": "legacy real login and form",
+        "status": "PASS",
+        "observed": "original cabinet available"
+      }
+    ],
+    "failure": null,
+    "private_artifact_sha256": {
+      "Chromium-member-desktop.png": "d0ea070d662aff5fabda3fddca8cda970719e1836e1ab4c3b2ab6efd579f95ea",
+      "Chromium-member-mobile.png": "3bdca1241ba8f7ab259cab8a61eca1ce871bdcbdcf12ca6df79bf95fdfef4769",
+      "Opera-member-desktop.png": "31ccad84729137d7d666879e5e378368a1cd6c6136f2bb314848446ae8f79e3c",
+      "Opera-member-mobile.png": "fe474904555fd747310cf5cf059adb2cc13d719a89b99556fba25e96c34acb85",
+      "preview.sqlite3": "6728aaf7119ece0f0b9264ac2402406906e17f47eec64b1e925837b4acb09fd6",
+      "server-0.log": "0f78fba894aef7d3b0aecf4a464ee52aefa89616da971bf6ffb6c0defd234c90",
+      "server-1.log": "bac3d4b2203b2b9851d9b71bd74cd79cf5cc5cc059d38ba3da2e4f7969978079"
+    },
+    "raw_receipt_sha256": "b71acfc8ad781a0684dbde14853d9941c0e23bf2ffdcaf0b571bc215c4195132",
+    "evidence_directory": "/opt/sellrum-manager-core-shell-evidence-01"
+  }
+]

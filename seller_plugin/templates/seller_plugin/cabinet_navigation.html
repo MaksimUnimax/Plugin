@@ -8,3 +8,4 @@
 <a href="?lang=ru{% if chat %}&amp;chat={{ chat.id }}{% endif %}" {% if lang == "ru" %}aria-current="page"{% endif %} lang="ru">Русский</a>
 <a href="?lang=kk{% if chat %}&amp;chat={{ chat.id }}{% endif %}" {% if lang == "kk" %}aria-current="page"{% endif %} lang="kk">Қазақша</a>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary" type="submit">{{ t.logout }}</button></form>
+{% if manager_enabled %}<a href="{% url 'manager_support' %}">Поддержка</a>{% if request.user.is_superuser %}<a href="{% url 'manager_admin' %}">Администрирование</a>{% endif %}{% endif %}

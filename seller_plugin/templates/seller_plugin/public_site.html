@@ -13,6 +13,7 @@
 <meta property="og:url" content="{{ canonical }}">
 <link rel="stylesheet" href="/public-site/assets/layout.css">
 <script defer src="/public-site/assets/layout.js"></script>
+{% if manager_enabled %}<script defer src="/public-site/assets/manager.js"></script>{% endif %}
 </head>
 <body data-guest-layout data-manager-mode="public" data-public-nav="open" data-public-surface="split" data-public-key="{{ page.key }}">
 <a class="skip" href="#public-info-content">К содержанию</a>

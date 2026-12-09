@@ -75,3 +75,26 @@ if settings.PUBLIC_SITE_ENABLED:
         *[path(p["url"].lstrip("/"), public_site.page, {"key": p["key"]},
                name="public_" + p["key"]) for p in public_site.PAGES],
     ]
+
+
+if settings.MANAGER_ENABLED:
+    from . import manager_views
+    urlpatterns += [
+        path("manager/state/", manager_views.state, name="manager_state"),
+        path("manager/send/", manager_views.send, name="manager_send"),
+        path("manager/adopt/", manager_views.adopt, name="manager_adopt"),
+        path("manager/actions/<uuid:action_id>/confirm/", manager_views.confirm_action, name="manager_confirm_action"),
+        path("manager/own-state/", manager_views.own_state, name="manager_own_state"),
+        path("manager/support/", manager_views.support_page, name="manager_support"),
+        path("manager/support/send/", manager_views.support_send, name="manager_support_send"),
+        path("manager/support/<uuid:ticket_id>/", manager_views.support_status, name="manager_support_status"),
+        path("manager/admin/", manager_views.admin_page, name="manager_admin"),
+        path("manager/admin/overview/", manager_views.admin_overview),
+        path("manager/admin/authorize/", manager_views.admin_authorize),
+        path("manager/admin/credential/", manager_views.admin_credential),
+        path("manager/admin/config/", manager_views.admin_config),
+        path("manager/admin/report/", manager_views.admin_report),
+        path("manager/admin/customers/", manager_views.admin_customers),
+        path("manager/admin/customers/<int:owner_id>/quota/", manager_views.admin_customer_quota),
+        path("manager/admin/tickets/<uuid:ticket_id>/", manager_views.admin_ticket),
+    ]

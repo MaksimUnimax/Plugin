@@ -1,0 +1,35 @@
+{
+  "utc": "2026-12-09T08:07:51.239079+00:00",
+  "run_id": "broker-readback-qa",
+  "observations": [
+    {
+      "id": "MGR-P2-01",
+      "case": "no private header",
+      "http": 403,
+      "observed": {
+        "error": "forbidden"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P2-01",
+      "case": "generation deployment grant disabled",
+      "http": 403,
+      "observed": {
+        "error": "subscription_generation_not_authorized"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P2-01",
+      "case": "isolated CLI actual account status",
+      "http": 200,
+      "observed": {
+        "state": "disconnected",
+        "catalogStatus": "disconnected"
+      },
+      "status": "PASS"
+    }
+  ],
+  "generation_attempts": 0
+}

@@ -35,6 +35,7 @@ def page(request, key, root_shell=False):
         "page": p, "pages": PAGES, "related": [BY_KEY[k] for k in p["links"]],
         "canonical": canonical, "indexable": indexable,
         "root_shell": root_shell, "signup_enabled": settings.CUSTOMER_SIGNUP_ENABLED,
+        "manager_enabled": settings.MANAGER_ENABLED,
     })
     if not indexable or request.user.is_authenticated:
         response["X-Robots-Tag"] = "noindex, nofollow"
@@ -68,7 +69,7 @@ def sitemap(request):
 
 @require_safe
 def asset(request, name):
-    if not settings.PUBLIC_SITE_ENABLED or name not in ("layout.css", "layout.js", "cabinet.css"):
+    if not settings.PUBLIC_SITE_ENABLED or name not in ("layout.css", "layout.js", "cabinet.css", "manager.js", "manager-admin.js", "manager-admin.css"):
         raise Http404
     path = Path(__file__).with_name("public_site_assets") / name
     response = HttpResponse(path.read_bytes(), content_type="text/css; charset=utf-8" if name.endswith(".css") else "application/javascript; charset=utf-8")

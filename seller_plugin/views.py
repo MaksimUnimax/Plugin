@@ -132,6 +132,7 @@ def _display(request, error=None, status=200):
         "error": _WORDS[language].get(error) if error else None,
         "stage_link_enabled": settings.STAGE_LINK_ENABLED,
         "manager_shell": settings.PUBLIC_SITE_ENABLED,
+        "manager_enabled": settings.MANAGER_ENABLED,
     }, status=status)
 
 

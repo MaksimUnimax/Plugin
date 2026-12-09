@@ -1,0 +1,25 @@
+{
+  "source_root": "/opt/octoport-test/release/products/harness-platform/platform_core",
+  "sha256": {
+    "codex_auth_lab.py": "567f923a44f87a6dae22b7e879ea49935e2dbb7d88e5004469861bcd11a304ae",
+    "codex_lab_metadata.py": "7e6cd98899813d275060e1ad9cefc80e5ec0639292b443364e33c742f4fee33a",
+    "codex_token_usage.py": "e74525897b990c513a59a76e2acf034b49293bf952121d654ed5f22aedfd5612",
+    "codex_native_transport.py": "7a1e60b10f2b06df232c0a3f51da4201d76bac19d4a04dae909488b95e6a561a",
+    "guest_agent_broker.py": "42c9040fb362b4b8cab9a9282dcb993aa99c44dc24203afa396f1d070f36b738"
+  },
+  "notes": "Port of actual guest broker and text transport; Sellrum separate HOME, restricted RPC, no voice/artifact/web/tools; generation disabled by deployment default.",
+  "ui_and_engine": {
+    "native/web/admin.css": "132271d4179dff7615dc8820dad8aada56a0fe8148cf8e3ce227aa646132108a",
+    "platform_core/guest_agent_contract.py": "efeb6e517ba8f7b4e600a760c65bbe06c3484250929aabaa764a8264bb997af1",
+    "platform_core/guest_agent_security.py": "d46e8abb7892775789c1fc8ca8355fd818062697b21460e4e3182978ee6d6db6",
+    "platform_core/guest_agent_playbook.py": "afe559df9a30954de60b5603ee784b2cb560635f493c0e9eba6576e731533c13",
+    "platform_core/guest_agent_sources.py": "1bd6330c9e25e55d27d81f331120e5069c6098c525cae89be0cc49f1e8043acc",
+    "platform_core/guest_agent_ledger.py": "64beaf08855604595d6707cae440b433939dd51264a4fd5b7b623c0fbc0ec0a1"
+  },
+  "api_contract_sources": [
+    "https://api-docs.deepseek.com/api/create-chat-completion/",
+    "https://openrouter.ai/docs/api/api-reference/models/get-models",
+    "https://openrouter.ai/blog/insights/model-routing/",
+    "https://openrouter.ai/blog/tutorials/llm-cost-per-customer/"
+  ]
+}
