@@ -42,6 +42,8 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         "bad_name": "Use a filename without a directory or control characters.",
         "attachment_batch_size": f"Attach between 2 and {MAX_NATIVE_ATTACHMENTS} files.",
         "attachment_not_png": "Attach the original PNG file.",
+        "attachment_not_jpeg": "Attach the original JPEG file.",
+        "attachment_not_webp": "Attach the original WebP file.",
         "attachment_not_pdf": "Attach the original PDF file.",
         "attachment_not_xlsx": "Attach the original Excel workbook in XLSX format.",
         "attachment_not_docx": "Attach the original Word document in DOCX format.",

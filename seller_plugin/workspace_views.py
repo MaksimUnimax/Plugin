@@ -316,8 +316,8 @@ def _inline_download(owner, file_id, copy):
     store._expected(row, version.revision)
     content = bytes(row.previous_content if previous else row.content)
     mime_type = "application/octet-stream"
-    for candidate, (extension, _) in native_attachment._ATTACHMENT_TYPES.items():
-        if row.name.lower().endswith(extension) and native_attachment._matches_format(content, candidate):
+    for candidate, (extensions, _) in native_attachment._ATTACHMENT_TYPES.items():
+        if row.name.lower().endswith(extensions) and native_attachment._matches_format(content, candidate):
             mime_type = candidate
             break
     return {"id": str(row.pk), "name": row.name, "copy": copy, "revision": row.revision,

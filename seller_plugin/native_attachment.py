@@ -21,10 +21,12 @@ _XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 _DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 _WORKSPACE_OFFICE_PARTS = {_XLSX_MIME: "xl/workbook.xml", _DOCX_MIME: "word/document.xml"}
 _ATTACHMENT_TYPES = {
-    "image/png": (".png", "attachment_not_png"),
-    "application/pdf": (".pdf", "attachment_not_pdf"),
-    _XLSX_MIME: (".xlsx", "attachment_not_xlsx"),
-    _DOCX_MIME: (".docx", "attachment_not_docx"),
+    "image/png": ((".png",), "attachment_not_png"),
+    "image/jpeg": ((".jpg", ".jpeg"), "attachment_not_jpeg"),
+    "image/webp": ((".webp",), "attachment_not_webp"),
+    "application/pdf": ((".pdf",), "attachment_not_pdf"),
+    _XLSX_MIME: ((".xlsx",), "attachment_not_xlsx"),
+    _DOCX_MIME: ((".docx",), "attachment_not_docx"),
 }
 _LOG = logging.getLogger(__name__)
 _DOWNLOAD_SECONDS = 10
@@ -110,6 +112,23 @@ def _download_target(url, receipt, hop):
     return host, path + ("?" + parsed.query if parsed.query else ""), origin
 
 
+def _matches_webp(content):
+    if len(content) < 20 or content[:4] != b"RIFF" or content[8:12] != b"WEBP":
+        return False
+    if int.from_bytes(content[4:8], "little") != len(content) - 8:
+        return False
+    chunk = content[12:16]
+    chunk_size = int.from_bytes(content[16:20], "little")
+    chunk_end = 20 + chunk_size + (chunk_size % 2)
+    if chunk_end > len(content):
+        return False
+    if chunk == b"VP8 ":
+        return chunk_size >= 10 and content[23:26] == b"\x9d\x01\x2a"
+    if chunk == b"VP8L":
+        return chunk_size >= 5 and content[20] == 0x2F
+    return chunk == b"VP8X" and chunk_size == 10 and len(content) >= chunk_end + 8
+
+
 def _matches_format(content, mime_type):
     office_part = _WORKSPACE_OFFICE_PARTS.get(mime_type)
     if office_part:
@@ -129,7 +148,11 @@ def _matches_format(content, mime_type):
             re.match(rb"%PDF-[12]\.[0-9](?:\r\n|[\r\n])", content) is not None
             and content.rstrip(b" \t\r\n\f").endswith(b"%%EOF")
         )
-    return len(content) >= 45 and content.startswith(_PNG_START) and content.endswith(_PNG_END)
+    if mime_type == "image/jpeg":
+        return len(content) >= 12 and content.startswith(b"\xff\xd8\xff") and content.endswith(b"\xff\xd9")
+    if mime_type == "image/webp":
+        return _matches_webp(content)
+    return mime_type == "image/png" and len(content) >= 45 and content.startswith(_PNG_START) and content.endswith(_PNG_END)
 
 
 def _compatible_mime(offered_type, mime_type):
@@ -203,8 +226,8 @@ def _download_attachment(url, receipt, mime_type, bad_format, deadline):
 
 def _attachment_type(name, offered_type):
     if isinstance(name, str):
-        for mime_type, (extension, _) in _ATTACHMENT_TYPES.items():
-            if name.lower().endswith(extension):
+        for mime_type, (extensions, _) in _ATTACHMENT_TYPES.items():
+            if name.lower().endswith(extensions):
                 return mime_type
     if name is None and isinstance(offered_type, str) and offered_type.lower() in _ATTACHMENT_TYPES:
         return offered_type.lower()
@@ -223,14 +246,14 @@ def read_attachment(attachment, mime_type, receipt="", *, deadline=None):
     offered_type = attachment.get("mime_type")
     name = attachment.get("file_name")
     mime_type = mime_type or _attachment_type(name, offered_type)
-    extension, bad_format = _ATTACHMENT_TYPES[mime_type]
+    extensions, bad_format = _ATTACHMENT_TYPES[mime_type]
     if offered_type is not None and (
         not isinstance(offered_type, str) or not _compatible_mime(offered_type.lower(), mime_type)
     ):
         raise workspace.WorkspaceProblem(bad_format, 422)
     if name is None:
-        name = "attachment-" + sha256(file_id.encode()).hexdigest()[:12] + extension
-    if not isinstance(name, str) or not name.lower().endswith(extension):
+        name = "attachment-" + sha256(file_id.encode()).hexdigest()[:12] + extensions[0]
+    if not isinstance(name, str) or not name.lower().endswith(extensions):
         raise workspace.WorkspaceProblem(bad_format, 422)
     name = workspace._name(name)
     if deadline is None:
