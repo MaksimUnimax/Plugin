@@ -1,0 +1,27 @@
+{
+  "target_domains": 14,
+  "target_pages": 27,
+  "current_http200": 26,
+  "current_meaningful": 25,
+  "archive_availability_checks": 81,
+  "archive_initial_fetches": 50,
+  "archive_retries": 9,
+  "usable_archives": 25,
+  "pages_with_usable_archive": 17,
+  "domains_with_usable_archive": 12,
+  "calendar_years": {
+    "2025": 11,
+    "2026": 11,
+    "2024": 3
+  },
+  "current_sitemap_observed_urls": 4178,
+  "historical_sitemap_parsed": 5,
+  "historical_sitemap_attempts": 6,
+  "old_navigation_url_checks": 6,
+  "old_sitemap_url_checks": 13,
+  "old_url_check_states": {
+    "REDIRECTED_FINAL": 16,
+    "HTTP_NOT_FOUND": 3
+  },
+  "scope": "Sampled public HTML and sitemap evidence. Not full ranking portfolios, traffic or conversion data."
+}
