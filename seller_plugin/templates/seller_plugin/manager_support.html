@@ -11,7 +11,7 @@
 </head>
 <body class="octo-admin">
 <main>
-<nav><a href="/">Sellrum</a><a href="/about/">{{ words.about }}</a></nav>
+<nav><a href="/">Sellrum</a><a href="{% if lang == 'kk' %}/kk/about/{% else %}/about/{% endif %}">{{ words.about }}</a></nav>
 <h1>{{ words.heading }}</h1>
 <section>
 <h2>{{ words.ticket }}</h2>

@@ -32,6 +32,7 @@
 <nav aria-label="{{ words.sections }}">
 {% for item in pages %}<a href="{{ item.url }}" data-public-panel="{{ item.key }}"{% if item.key == page.key %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
 <a href="{{ ask_url }}" data-public-chat>{{ words.ask }}</a>
+{% if manager_enabled %}<a href="{% url 'manager_support' %}?lang={{ lang }}">{{ words.support }}</a>{% endif %}
 </nav>
 <nav id="public-language-links" aria-label="{{ words.locales }}">
 {% for code, url in language_paths.items %}<a href="{{ url }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{% if code == "kk" %}Қазақша{% else %}Русский{% endif %}</a>{% endfor %}
