@@ -1,0 +1,123 @@
+{
+  "raw": [
+    {
+      "name": "cluster-receipts-001.ndjson.gz.b64",
+      "records": 6,
+      "gzip_bytes": 29761,
+      "gzip_sha256": "34ab71d28b2eeb9d25566fb3dbf6779ebb3235475ecaf0e7f3f8e08dc5c7b6f7",
+      "raw_sha256": "ad2da3161a702c9b41dd871106e8c853c781962e5dd58a0b429dc31cc1b83d79",
+      "lines": 10
+    },
+    {
+      "name": "cluster-receipts-002.ndjson.gz.b64",
+      "records": 5,
+      "gzip_bytes": 24596,
+      "gzip_sha256": "3ce3c8ad3bd854460956d421a0f7c24ea55243c62c273a25c02d5b1e6f8123c4",
+      "raw_sha256": "64bc97bc43d7acbaf6d07b94836c36c02ab27649aeb373d0060a2389453a961d",
+      "lines": 9
+    },
+    {
+      "name": "cluster-receipts-003.ndjson.gz.b64",
+      "records": 5,
+      "gzip_bytes": 27022,
+      "gzip_sha256": "602b75ff755b26a102ebd3cf0a0acdfc12818cd43a657e0d80d3aae554403176",
+      "raw_sha256": "f912026a5d8214011b60fc7104f00ed1d03223b1f548ab327dc41d372b9e986f",
+      "lines": 10
+    },
+    {
+      "name": "cluster-receipts-004.ndjson.gz.b64",
+      "records": 6,
+      "gzip_bytes": 28088,
+      "gzip_sha256": "030c16fd6964705d8ae3e9ae511be01854cae4cf07ecd9228c1a2ca342b99697",
+      "raw_sha256": "fc1bebb13e799f48dcda84618fa03b65a0715c3306f185328012297c523babeb",
+      "lines": 10
+    },
+    {
+      "name": "cluster-receipts-005.ndjson.gz.b64",
+      "records": 7,
+      "gzip_bytes": 28210,
+      "gzip_sha256": "87482bd628c2f3b2c3deb63e62140350c9decd4fc89fd5b06433cd82fb2549ed",
+      "raw_sha256": "601340b40f4248252265c994040a133a3871e68ed42ee9dcdb6a45189483af8c",
+      "lines": 10
+    },
+    {
+      "name": "cluster-receipts-006.ndjson.gz.b64",
+      "records": 6,
+      "gzip_bytes": 27437,
+      "gzip_sha256": "a5f45667df6844a253d5ce1d1963df84751e81605f098a2318f2f3cfcb812945",
+      "raw_sha256": "06316c6e60e06468f3817552566c73c6ae56c796c687c2856753a780350e333a",
+      "lines": 10
+    },
+    {
+      "name": "cluster-receipts-007.ndjson.gz.b64",
+      "records": 6,
+      "gzip_bytes": 31439,
+      "gzip_sha256": "463ffde1d6e90f5165e276d2d1364a1582d447327778910c64aee2ba9013ce41",
+      "raw_sha256": "ccc6fb8ba3721a866dc1782d4252b7d16ce0be5bba25d436540751d946bc08f6",
+      "lines": 11
+    },
+    {
+      "name": "cluster-receipts-008.ndjson.gz.b64",
+      "records": 6,
+      "gzip_bytes": 26101,
+      "gzip_sha256": "03ab83b998ba5b03ac862e37263e9fdda0a6ab92b88ee76d8cc4aec3fdc2ab94",
+      "raw_sha256": "b3c62bed244570e8de467b345e35fdbe2fd961e3799055a9eaec19edae3da607",
+      "lines": 9
+    },
+    {
+      "name": "cluster-receipts-009.ndjson.gz.b64",
+      "records": 5,
+      "gzip_bytes": 31179,
+      "gzip_sha256": "39f7fc254d6ac05a6e7bface53cf477e003c921bd65a0b6262f0d6732f231e17",
+      "raw_sha256": "bb21931b08a2ac89cb48b8c3a889acb6fb7c6cc7bd817905c6d392c4500517b0",
+      "lines": 11
+    },
+    {
+      "name": "cluster-receipts-010.ndjson.gz.b64",
+      "records": 5,
+      "gzip_bytes": 32683,
+      "gzip_sha256": "c0ef762a0ef4957bbe0349744c4464eff3158053c4f1d03d5f5a4385066186b0",
+      "raw_sha256": "9ce58717ce5522bc6207da2149e3f241edb7126b4913b39a2d5a8dc72ae70de1",
+      "lines": 11
+    },
+    {
+      "name": "cluster-receipts-011.ndjson.gz.b64",
+      "records": 26,
+      "gzip_bytes": 22856,
+      "gzip_sha256": "046f5b787720a1751dc1081b49f09ffd05030ed7a19804c40c3b55933b9eb4f7",
+      "raw_sha256": "c355bc9dca574a96818b43e9ae0c468188401cf407e5940518d04c1bc7b300e1",
+      "lines": 8
+    }
+  ],
+  "text": [
+    {
+      "name": "cluster-serp-positions-r6.tsv",
+      "bytes": 499657,
+      "sha256": "5ef8589f9e9f41de56e7c034b5e3c57e7cd75a400028b3ca1040f287d917471d",
+      "lines": 167
+    },
+    {
+      "name": "cluster-serp-overlap-r6.tsv",
+      "bytes": 219033,
+      "sha256": "afe5d95aa3f3ba5fc5a8d7187bedca3dc2eb779ef8afae3167a3fab88771345a",
+      "lines": 74
+    },
+    {
+      "name": "cluster-queries-r6.tsv",
+      "bytes": 15486,
+      "sha256": "82b3126d5ddd8a7cb0924f1d928a1d3dcda50e1ca8d2cbb224e9acd450722273",
+      "lines": 6
+    },
+    {
+      "name": "cluster-serp-summary-r6.json",
+      "bytes": 178,
+      "sha256": "b2bd1ad6035fbafe2e89c856c10a8afc7e82c655e91902c8167f68cd18b8b9ec",
+      "lines": 1
+    }
+  ],
+  "raw_path": "raw/",
+  "reuse_source": "../wordstat-2026-12-08/r3/serp-positions.tsv",
+  "format": "Base64-wrapped gzip NDJSON; original receipt bodies and request IDs. Reused results refer to R3 receipts. SHA-256 hashes of source files and archives.",
+  "new_receipts": 61,
+  "retry_receipts": 22
+}
