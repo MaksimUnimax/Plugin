@@ -1,0 +1,498 @@
+{
+  "source_blob": "79afab935169de3e512510faa5d049c364ae6768",
+  "region": "225",
+  "devices": [
+    "DEVICE_ALL"
+  ],
+  "plan": [
+    {
+      "id": "GAP-001",
+      "phrase": "как создать карточку товара на озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-9",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "169"
+    },
+    {
+      "id": "GAP-002",
+      "phrase": "перенос карточек с вб на озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-12",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "39"
+    },
+    {
+      "id": "GAP-003",
+      "phrase": "что такое дрр на озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-13",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "45"
+    },
+    {
+      "id": "GAP-004",
+      "phrase": "биддер озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-14",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "27"
+    },
+    {
+      "id": "GAP-005",
+      "phrase": "как посмотреть остатки на складе озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-15",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "15"
+    },
+    {
+      "id": "GAP-006",
+      "phrase": "синхронизация остатков на маркетплейсах",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-16",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "27"
+    },
+    {
+      "id": "GAP-007",
+      "phrase": "бот заказов озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-17",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "3"
+    },
+    {
+      "id": "GAP-008",
+      "phrase": "автоответы на отзывы вб",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-18",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "25"
+    },
+    {
+      "id": "GAP-009",
+      "phrase": "репрайсер озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-19",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "121"
+    },
+    {
+      "id": "GAP-010",
+      "phrase": "отгрузка фбс озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-20",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "10"
+    },
+    {
+      "id": "GAP-011",
+      "phrase": "ии для селлеров",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-23",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "29"
+    },
+    {
+      "id": "GAP-012",
+      "phrase": "программа для анализа продаж на маркетплейсах",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-24",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "140"
+    },
+    {
+      "id": "GAP-013",
+      "phrase": "сервис аналитики озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-25",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "89"
+    },
+    {
+      "id": "GAP-014",
+      "phrase": "аналитика продаж озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-26",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "45"
+    },
+    {
+      "id": "GAP-015",
+      "phrase": "как посчитать прибыль на озон селлер",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-28",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "39"
+    },
+    {
+      "id": "GAP-016",
+      "phrase": "как читать финансовый отчет вб",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-30",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "18"
+    },
+    {
+      "id": "GAP-017",
+      "phrase": "нейросеть для создания карточек для маркетплейсов",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-33",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "702"
+    },
+    {
+      "id": "GAP-018",
+      "phrase": "как создать карточку товара на вайлдберриз",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-34",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "70"
+    },
+    {
+      "id": "GAP-019",
+      "phrase": "перенос карточек с озон на вб",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-37",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "39"
+    },
+    {
+      "id": "GAP-020",
+      "phrase": "что такое дрр на вб",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-38",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "13"
+    },
+    {
+      "id": "GAP-021",
+      "phrase": "биддер для вб",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-39",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "48"
+    },
+    {
+      "id": "GAP-022",
+      "phrase": "ответы на отзывы озон",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-41",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "45"
+    },
+    {
+      "id": "GAP-023",
+      "phrase": "как сделать поставку по фбс на вайлдберриз",
+      "source": "NOV21_SERP",
+      "source_ref": "MAIN-42",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/queries.tsv",
+      "old_quote": "19"
+    },
+    {
+      "id": "GAP-024",
+      "phrase": "ищу менеджера маркетплейсов",
+      "source": "NOV21_SERP",
+      "source_ref": "ROLES-17",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/roles-serp.tsv",
+      "old_quote": "16"
+    },
+    {
+      "id": "GAP-025",
+      "phrase": "найти менеджера маркетплейсов",
+      "source": "NOV21_SERP",
+      "source_ref": "ROLES-18",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/roles-serp.tsv",
+      "old_quote": "8"
+    },
+    {
+      "id": "GAP-026",
+      "phrase": "найти менеджера для озон",
+      "source": "NOV21_SERP",
+      "source_ref": "ROLES-20",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/roles-serp.tsv",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-027",
+      "phrase": "найти менеджера для вайлдберриз",
+      "source": "NOV21_SERP",
+      "source_ref": "ROLES-21",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/roles-serp.tsv",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-028",
+      "phrase": "услуги менеджера озон",
+      "source": "NOV21_SERP",
+      "source_ref": "ROLES-23",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/roles-serp.tsv",
+      "old_quote": "3"
+    },
+    {
+      "id": "GAP-029",
+      "phrase": "услуги менеджера вайлдберриз",
+      "source": "NOV21_SERP",
+      "source_ref": "ROLES-24",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/roles-serp.tsv",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-030",
+      "phrase": "ведение магазина на озон",
+      "source": "NOV21_SERP",
+      "source_ref": "ROLES-25",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/roles-serp.tsv",
+      "old_quote": "6"
+    },
+    {
+      "id": "GAP-031",
+      "phrase": "ведение магазина на вайлдберриз",
+      "source": "NOV21_SERP",
+      "source_ref": "ROLES-26",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/roles-serp.tsv",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-032",
+      "phrase": "обязанности менеджера маркетплейсов",
+      "source": "NOV21_SERP",
+      "source_ref": "ROLES-31",
+      "source_url": "https://github.com/MaksimUnimax/runtime-fixtures/blob/c6b42e118b69b93856f4b5fe4746d6d38c5f925b/docs/seo/serp-2026-11-21/roles-serp.tsv",
+      "old_quote": "64"
+    },
+    {
+      "id": "GAP-033",
+      "phrase": "чистая прибыль wildberries и ozon",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://jafo.ru/blog/chistaya-pribyl-wildberries-ozon",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-034",
+      "phrase": "калькулятор маржинальности wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://jafo.ru/blog/kalkulyator-marzhinalnosti-wb-ozon",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-035",
+      "phrase": "как считать процент выкупа wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://jafo.ru/blog/protsent-vykupa-wildberries-ozon",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-036",
+      "phrase": "оборачиваемость товара на маркетплейсах",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://jafo.ru/blog/oborachivaemost-wildberries-ozon",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-037",
+      "phrase": "ии агент для работы с несколькими магазинами",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://jafo.ru/blog/kompaniya-magaziny-menedzhery-jafo",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-038",
+      "phrase": "как подключить chatgpt к wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://jafo.ru/blog/kak-podklyuchit-chatgpt-k-jafo",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-039",
+      "phrase": "как подключить chatgpt к ozon",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://jafo.ru/blog/kak-podklyuchit-chatgpt-k-jafo",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-040",
+      "phrase": "калькулятор дрр для маркетплейсов",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpfact.ru/instrumenty/kalkulyator-drr",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-041",
+      "phrase": "калькулятор налогов для селлеров",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpfact.ru/instrumenty/kalkulyator-nalogov",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-042",
+      "phrase": "калькулятор наценки и маржи маркетплейсов",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpfact.ru/instrumenty/kalkulyator-nacenki-marzhi",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-043",
+      "phrase": "abc анализ wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpfact.ru/abc-wildberries",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-044",
+      "phrase": "abc анализ ozon",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpfact.ru/abc-ozon",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-045",
+      "phrase": "расшифровка финансового отчета wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpfact.ru/wildberries-financial-statements-decrypted",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-046",
+      "phrase": "прогноз поставок ozon",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpfact.ru/prognoz-postavok-ozon",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-047",
+      "phrase": "прогноз поставок wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpfact.ru/prognoz-postavok-wb",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-048",
+      "phrase": "шаблон таблицы учета продаж маркетплейсов",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpfact.ru/shablony/bazovye-shablony-sellera",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-049",
+      "phrase": "автоматическое заполнение характеристик ozon",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpmgr.ru/features/auto-characteristics/ozon",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-050",
+      "phrase": "генерация описания карточки wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpmgr.ru/docs/features/products/wildberries/gen-descriptions",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-051",
+      "phrase": "генерация фото товара ozon",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpmgr.ru/docs/features/products/ozon/gen-photo",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-052",
+      "phrase": "автоматический расчет поставки wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpmgr.ru/features/auto-supplies/wildberries",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-053",
+      "phrase": "ии для управления ценами маркетплейсов",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://jvo.ru/agent-prices",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-054",
+      "phrase": "ии для ответов на вопросы покупателей wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://jvo.ru/agent-communication",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-055",
+      "phrase": "рнп отчет wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://seller-alert.com/rnp/",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-056",
+      "phrase": "анализ рекламных кластеров wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://seller-alert.com/klastery/",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-057",
+      "phrase": "а б тестирование карточек wildberries",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://seller-alert.com/ab-test-foto/",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-058",
+      "phrase": "удалить фон фото товара для маркетплейсов",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://neiro-card.ai/zamena-fona",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-059",
+      "phrase": "белый фон фото товара для маркетплейсов",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://neiro-card.ai/dobavit-belyj-fon",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-060",
+      "phrase": "rich контент для ozon",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://supa.ru/create/marketplace",
+      "old_quote": null
+    },
+    {
+      "id": "GAP-061",
+      "phrase": "программа для расчета себестоимости товаров на маркетплейсах",
+      "source": "COMPETITOR_ONPAGE_OR_SITEMAP",
+      "source_ref": "DERIVED_SEED_NOT_OBSERVED_QUERY",
+      "source_url": "https://mpmgr.ru/docs/features/products/wildberries/cost-price",
+      "old_quote": null
+    }
+  ],
+  "method": "One direct wide and one quoted GetTop probe per previously unmeasured exact phrase, numPhrases=1. Do not copy historical counts. Check original R3 first; do not charge twice. Preserve receipts and missing numeric values."
+}
