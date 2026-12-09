@@ -1,0 +1,38 @@
+{
+  "universe": 2827,
+  "working": 908,
+  "review": 1406,
+  "excluded": 513,
+  "measured": 2184,
+  "positive": 1840,
+  "missing_numeric": 344,
+  "family_counts": {
+    "ADS": 28,
+    "AI": 35,
+    "CONTENT": 356,
+    "ANALYTICS": 129,
+    "AUTO": 41,
+    "FINANCE": 209,
+    "GUIDE": 11,
+    "MANAGER": 8,
+    "MARKET": 36,
+    "MCP": 11,
+    "PRICE": 17,
+    "REVIEWS": 8,
+    "STOCK": 19
+  },
+  "intent_counts": {
+    "COMMERCIAL_OR_TASK": 770,
+    "INFORMATIONAL": 77,
+    "EMPLOYER_SERVICE": 52,
+    "COMPARISON": 9
+  },
+  "exact_serp_queries": 46,
+  "positions": 460,
+  "overlap_pairs": 1035,
+  "candidate_pages": 30,
+  "editorial_delta_events": 93,
+  "all_original_frequency_and_lineage_fields_preserved": true,
+  "accepted_page_owners": 0,
+  "status": "WORKING_CORE_AND_REPRESENTATIVE_SERP_COMPLETE; FINAL_PAGE_OWNERSHIP_HOLD"
+}
