@@ -1,9 +1,11 @@
 """Import original attachments through the authenticated ChatGPT file input."""
 
+from codecs import BOM_UTF16_BE, BOM_UTF16_LE, BOM_UTF32_BE, BOM_UTF32_LE
 from hashlib import sha256
 from io import BytesIO
 from http.client import HTTPSConnection, HTTPException
 from ipaddress import ip_address
+import json
 import logging
 import re
 import socket
@@ -25,6 +27,14 @@ _WORKSPACE_OFFICE_PARTS = {
     _DOCX_MIME: "word/document.xml",
     _PPTX_MIME: "ppt/presentation.xml",
 }
+_TEXT_INPUT_ALIASES = {
+    "text/csv": ("text/plain", "application/csv", "application/vnd.ms-excel"),
+    "text/tab-separated-values": ("text/plain", "text/tsv"),
+    "application/json": ("text/plain", "text/json"),
+    "text/plain": (),
+    "text/markdown": ("text/plain", "text/x-markdown"),
+}
+_TEXT_CONTROLS = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\x7f-\x9f]")
 _ATTACHMENT_TYPES = {
     "image/png": ((".png",), "attachment_not_png"),
     "image/jpeg": ((".jpg", ".jpeg"), "attachment_not_jpeg"),
@@ -33,6 +43,11 @@ _ATTACHMENT_TYPES = {
     _XLSX_MIME: ((".xlsx",), "attachment_not_xlsx"),
     _DOCX_MIME: ((".docx",), "attachment_not_docx"),
     _PPTX_MIME: ((".pptx",), "attachment_not_pptx"),
+    "text/csv": ((".csv",), "attachment_not_text"),
+    "text/tab-separated-values": ((".tsv",), "attachment_not_text"),
+    "application/json": ((".json",), "attachment_not_json"),
+    "text/plain": ((".txt",), "attachment_not_text"),
+    "text/markdown": ((".md", ".markdown"), "attachment_not_text"),
 }
 _LOG = logging.getLogger(__name__)
 _DOWNLOAD_SECONDS = 10
@@ -135,7 +150,31 @@ def _matches_webp(content):
     return chunk == b"VP8X" and chunk_size == 10 and len(content) >= chunk_end + 8
 
 
+def _reject_json_constant(value):
+    raise ValueError("Invalid JSON constant: " + value)
+
+
+def _matches_text(content, mime_type):
+    if content.startswith((BOM_UTF32_BE, BOM_UTF32_LE)):
+        encoding = "utf-32"
+    elif content.startswith((BOM_UTF16_BE, BOM_UTF16_LE)):
+        encoding = "utf-16"
+    else:
+        encoding = "utf-8-sig"
+    try:
+        decoded = content.decode(encoding)
+        if _TEXT_CONTROLS.search(decoded):
+            return False
+        if mime_type == "application/json":
+            json.loads(decoded, parse_constant=_reject_json_constant)
+    except (ValueError, RecursionError):
+        return False
+    return True
+
+
 def _matches_format(content, mime_type):
+    if mime_type in _TEXT_INPUT_ALIASES:
+        return _matches_text(content, mime_type)
     office_part = _WORKSPACE_OFFICE_PARTS.get(mime_type)
     if office_part:
         if not content.startswith(b"PK\x03\x04"):
@@ -164,7 +203,7 @@ def _matches_format(content, mime_type):
 def _compatible_mime(offered_type, mime_type):
     return offered_type in (mime_type, _BINARY_MIME) or (
         mime_type in _WORKSPACE_OFFICE_PARTS and offered_type == "application/zip"
-    )
+    ) or offered_type in _TEXT_INPUT_ALIASES.get(mime_type, ())
 
 
 def _read_original(response, deadline, mime_type, bad_format):
