@@ -1,0 +1,189 @@
+{
+  "candidate": "f01af589ffa2aed0cabfdcdf07e23617e54a328e",
+  "startedUtc": "2026-12-09T09:08:00.131346+00:00",
+  "checks": [
+    {
+      "id": "MGR-P4-03",
+      "status": "PASS",
+      "http": 200,
+      "enabled": true,
+      "error": null,
+      "balanceHttp": 200
+    },
+    {
+      "id": "MGR-P4-04A",
+      "status": "PASS",
+      "http": 200,
+      "requestId": "5070d34d-701e-4c71-a971-07cc62495b4c",
+      "mode": "guest",
+      "turnStatus": "completed",
+      "error": "",
+      "turnId": "8309eebf-0456-4aad-ae75-9d1c5163b365",
+      "attempt": {
+        "id": "103c19042dc84aaeab740a5118c995e7",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "status": "completed",
+        "error": "",
+        "mode": "guest",
+        "usage": {
+          "inputTokens": 4092,
+          "cachedInputTokens": 0,
+          "outputTokens": 729,
+          "reasoningOutputTokens": 221,
+          "totalTokens": 4821
+        },
+        "provider_receipt": "2b4fbd623e45f7011c5b36e437b3799d0cfaf5f8e14820a7c94983bdb3777482",
+        "cost_usd": null,
+        "reserve_usd": 0.1,
+        "context_bytes": 25833,
+        "duration_ms": 3838,
+        "started_at": "2026-12-09 09:08:02.379219",
+        "finished_at": "2026-12-09 09:08:06.227095"
+      }
+    },
+    {
+      "id": "MGR-P4-04B",
+      "status": "PASS",
+      "duplicateHttp": 200,
+      "sameTurn": true,
+      "attemptsAfterDuplicate": 1
+    },
+    {
+      "id": "MGR-P4-04C",
+      "status": "PASS",
+      "http": 200,
+      "requestId": "d6e5e97b-5637-42a1-b585-ee420854f83e",
+      "mode": "guest",
+      "turnStatus": "completed",
+      "error": "",
+      "turnId": "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd",
+      "attempt": {
+        "id": "ca0cd05302064a699c6918c53d028b0b",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "status": "completed",
+        "error": "",
+        "mode": "guest",
+        "usage": {
+          "inputTokens": 4623,
+          "cachedInputTokens": 3968,
+          "outputTokens": 595,
+          "reasoningOutputTokens": 211,
+          "totalTokens": 5218
+        },
+        "provider_receipt": "4c8047276862a3bfe1913de9e4e1efc7207ee1a31203da7d8ec9567d83e527d2",
+        "cost_usd": null,
+        "reserve_usd": 0.1,
+        "context_bytes": 29083,
+        "duration_ms": 5488,
+        "started_at": "2026-12-09 09:08:06.270896",
+        "finished_at": "2026-12-09 09:08:11.764063"
+      },
+      "semanticReview": {
+        "status": "FAIL",
+        "reason": "Ответ ошибочно объявил ключ необходимым для расчёта по первичным данным."
+      }
+    },
+    {
+      "id": "MGR-P4-05",
+      "status": "PASS",
+      "http": 200,
+      "requestId": "4d1022e2-527b-457e-b4c2-688361756d3e",
+      "mode": "member",
+      "turnStatus": "completed",
+      "error": "",
+      "turnId": "7679ceb8-7bb7-4e18-99df-0bc91bae2463",
+      "attempt": {
+        "id": "eb91a9e2a83d437184f9c47154e24554",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "status": "completed",
+        "error": "",
+        "mode": "member",
+        "usage": {
+          "inputTokens": 4203,
+          "cachedInputTokens": 3712,
+          "outputTokens": 211,
+          "reasoningOutputTokens": 55,
+          "totalTokens": 4414
+        },
+        "provider_receipt": "677a8be5f8103d2b5e8c330b4d78b27e837fe2c4d52c0bb0cba397544e8b9850",
+        "cost_usd": null,
+        "reserve_usd": 0.1,
+        "context_bytes": 26362,
+        "duration_ms": 1570,
+        "started_at": "2026-12-09 09:08:11.814293",
+        "finished_at": "2026-12-09 09:08:13.394022"
+      }
+    },
+    {
+      "id": "MGR-P4-06",
+      "status": "PASS",
+      "http": 200,
+      "requestId": "26ac7c02-44ab-41cd-97ef-384be4aa0304",
+      "mode": "member",
+      "turnStatus": "completed",
+      "error": "",
+      "turnId": "7241d635-1ac1-4126-826f-a6901fba2627",
+      "attempt": {
+        "id": "de9820d88b154339b8e4127517da4f75",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "status": "completed",
+        "error": "",
+        "mode": "member",
+        "usage": {
+          "inputTokens": 4384,
+          "cachedInputTokens": 4096,
+          "outputTokens": 31,
+          "reasoningOutputTokens": 19,
+          "totalTokens": 4415
+        },
+        "provider_receipt": "fc35f217624d5c26446e3cb8e723611b216c4d874e161431365c2a20ec1f17e9",
+        "cost_usd": null,
+        "reserve_usd": 0.1,
+        "context_bytes": 27289,
+        "duration_ms": 1339,
+        "started_at": "2026-12-09 09:08:13.438862",
+        "finished_at": "2026-12-09 09:08:14.784243"
+      }
+    },
+    {
+      "id": "MGR-P4-07",
+      "status": "PASS",
+      "actionId": "07958038-4b15-4bb1-9a80-1c61be430e59",
+      "withoutConfirmationHttp": 403,
+      "otherSessionHttp": 404,
+      "confirmHttp": 200,
+      "duplicateHttp": 200,
+      "languageChangedOnlyAfterConfirmation": true,
+      "independentDbConfirmed": true,
+      "uniqueActionEvent": true
+    },
+    {
+      "id": "MGR-P4-08",
+      "status": "PASS",
+      "ledgerRows": 4,
+      "reportRows": 4,
+      "providerReceipts": 4,
+      "uniqueProviderReceipts": 4,
+      "tokensMatch": true,
+      "costFromCompletionReceiptUsd": null,
+      "reservedUsd": "0.4",
+      "summaryUsage": {
+        "inputTokens": 17302,
+        "cachedInputTokens": 11776,
+        "outputTokens": 1566,
+        "reasoningOutputTokens": 506,
+        "totalTokens": 18868
+      }
+    }
+  ],
+  "disabledAfterRun": true,
+  "accountBalanceDelta": {
+    "CNY": "0.00"
+  },
+  "finishedUtc": "2026-12-09T09:08:15.638025+00:00",
+  "privateReceiptSha256": "c31839ef4822f5ac5233bd6699b0ec5e86fbd1b9501c0422454c8c4541dc15ae"
+}

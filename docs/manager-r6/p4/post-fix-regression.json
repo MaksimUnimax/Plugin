@@ -1,0 +1,29 @@
+[
+  {
+    "scope": "core",
+    "candidate": "32ce1c5550da91f839f00bf4aa8e5631977d09ef",
+    "testUtc": "2026-12-09T09:13:24.901932+00:00",
+    "pass": 58,
+    "criteria": {
+      "MGR-P2-02": 10,
+      "MGR-P2-03": 16,
+      "MGR-P2-04": 11,
+      "MGR-P2-05": 7,
+      "MGR-P2-06": 10,
+      "MGR-P2-07": 4
+    },
+    "privateReceiptSha256": "a9156d7219229b58cb3aa0f6e6c14e2e6e6cbf6336787e4651cec6a44e5c7b43"
+  },
+  {
+    "scope": "shell",
+    "candidate": "32ce1c5550da91f839f00bf4aa8e5631977d09ef",
+    "testUtc": "2026-12-09T09:13:36.494566+00:00",
+    "pass": 36,
+    "criteria": {
+      "UI-P1-01": 13,
+      "UI-P1-02": 20,
+      "UI-P1-03": 3
+    },
+    "privateReceiptSha256": "2366b3e047fb69dcf3d49f0bfee099102565f3c75d8536102defd9bb8ab201f5"
+  }
+]

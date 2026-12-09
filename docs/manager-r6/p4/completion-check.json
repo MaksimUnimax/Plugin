@@ -1,0 +1,39 @@
+{
+  "id": "MGR-P4-11",
+  "utc": "2026-12-09T09:13:07.435627+00:00",
+  "checkout": "32ce1c5550da91f839f00bf4aa8e5631977d09ef",
+  "status": "PASS",
+  "model": "deepseek-flash",
+  "providerRequests": {
+    "generations": 6,
+    "catalogReads": 2,
+    "balanceReads": 2,
+    "total": 10,
+    "limit": 10
+  },
+  "tokens": {
+    "inputTokens": 26363,
+    "cachedInputTokens": 16384,
+    "outputTokens": 3303,
+    "reasoningOutputTokens": 1239,
+    "totalTokens": 29666
+  },
+  "nonCachedInputTokens": 9979,
+  "uniqueReceipts": 6,
+  "monetary": {
+    "estimateUsdAtPeakRates": "0.007055604",
+    "actualCostUsd": null,
+    "providerAccountBalanceDeltaFirstRun": {
+      "CNY": "0.00"
+    },
+    "internalReserveUsd": "0.6",
+    "authorisedLimitUsd": "1.00",
+    "priceSource": "https://api-docs.deepseek.com/quick_start/pricing/"
+  },
+  "cleanup": {
+    "qaProviderCredentials": 0,
+    "apiGenerationOn": false,
+    "operatorKeyMatchesPreRunBaseline": true,
+    "qaLoopbackListener": "127.0.0.1:18767"
+  }
+}

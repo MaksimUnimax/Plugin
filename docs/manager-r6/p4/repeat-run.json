@@ -1,0 +1,110 @@
+{
+  "candidate": "32ce1c5550da91f839f00bf4aa8e5631977d09ef",
+  "previousCandidate": "f01af589ffa2aed0cabfdcdf07e23617e54a328e",
+  "startedUtc": "2026-12-09T09:12:02.358970+00:00",
+  "checks": [
+    {
+      "id": "MGR-P4-10A",
+      "status": "PASS",
+      "http": 200,
+      "enabled": true,
+      "error": null
+    },
+    {
+      "id": "MGR-P4-10B",
+      "status": "PASS",
+      "http": 200,
+      "requestId": "d8ddf5fe-82c1-4201-84e7-34a80a0fd829",
+      "mode": "guest",
+      "turnStatus": "completed",
+      "error": "",
+      "turnId": "3a9eb600-3fb5-4df6-87e1-fc01f57a85e7",
+      "attempt": {
+        "id": "c4a3a6e6a04a4bc3b7e0800cd2de95e6",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "status": "completed",
+        "error": "",
+        "mode": "guest",
+        "usage": {
+          "inputTokens": 4232,
+          "cachedInputTokens": 384,
+          "outputTokens": 1175,
+          "reasoningOutputTokens": 601,
+          "totalTokens": 5407
+        },
+        "provider_receipt": "3ef4d07b9e8f283ddd5de8a6e0655c9da055dab8337fc398d7e0b12a85291621",
+        "cost_usd": null,
+        "reserve_usd": 0.1,
+        "context_bytes": 26717,
+        "duration_ms": 6181,
+        "started_at": "2026-12-09 09:12:03.290820",
+        "finished_at": "2026-12-09 09:12:09.477999"
+      }
+    },
+    {
+      "id": "MGR-P4-10C",
+      "status": "PASS",
+      "http": 200,
+      "requestId": "9b6f2de7-7bda-4ca2-8957-aeb1ff33bb19",
+      "mode": "guest",
+      "turnStatus": "completed",
+      "error": "",
+      "turnId": "4e95a075-2a61-4947-a1b5-8a3249600372",
+      "attempt": {
+        "id": "a1b049b298ec4068b72ef07ed3aeeb08",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "status": "completed",
+        "error": "",
+        "mode": "guest",
+        "usage": {
+          "inputTokens": 4829,
+          "cachedInputTokens": 4224,
+          "outputTokens": 562,
+          "reasoningOutputTokens": 132,
+          "totalTokens": 5391
+        },
+        "provider_receipt": "a5aac54d79e3ee63b092f52898062a6543e0e5c84609bcc7c9c7783ea25e85cb",
+        "cost_usd": null,
+        "reserve_usd": 0.1,
+        "context_bytes": 30394,
+        "duration_ms": 5852,
+        "started_at": "2026-12-09 09:12:09.512443",
+        "finished_at": "2026-12-09 09:12:15.372262"
+      },
+      "semanticReview": {
+        "status": "PASS",
+        "basis": "docs/MCP-CONSENT-STAGE.md, STAGE-SCOPE-01",
+        "excerpt": "По ним можно поручить расчёт по вашей методике, сверку строк, поиск расхождений, оформление таблицы с формулами."
+      }
+    },
+    {
+      "id": "MGR-P4-10D",
+      "status": "PASS",
+      "dbAttempts": 6,
+      "reportAttempts": 6,
+      "usage": {
+        "inputTokens": 26363,
+        "cachedInputTokens": 16384,
+        "outputTokens": 3303,
+        "reasoningOutputTokens": 1239,
+        "totalTokens": 29666
+      },
+      "historyPersisted": true,
+      "tokensMatch": true,
+      "uniqueReceipts": true
+    }
+  ],
+  "previousAttempts": 4,
+  "balanceReads": 0,
+  "disabledAfterRun": true,
+  "finishedUtc": "2026-12-09T09:12:15.448932+00:00",
+  "generationAttempts": 2,
+  "privateReceiptSha256": "2b7cbcffd24f90c31f26e6c753c1f0d20efc5fcf0d7e695a836f4402b6f2ac42",
+  "preNetworkBootstrapFailure": {
+    "state": "RECOVERED",
+    "providerCalls": 0,
+    "error": "ModuleNotFoundError while importing the local runner"
+  }
+}
