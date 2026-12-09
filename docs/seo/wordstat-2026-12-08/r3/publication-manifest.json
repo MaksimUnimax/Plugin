@@ -1,0 +1,216 @@
+{
+  "scope": "Sellrum RU225 working core R3; exact representative SERP only",
+  "raw": [
+    {
+      "name": "retry-001.ndjson.gz.b64",
+      "records": 22,
+      "gzip_bytes": 2990,
+      "gzip_sha256": "a761fe1a61fc696edfb06d8198d0f33e85d23318d36c066b164c46ce40f963fa",
+      "uncompressed_bytes": 20407,
+      "uncompressed_sha256": "24ad9d1898fa34a4d407a6969d2aa6e946cfcba84692c5a96b6d3cf7166bdee3",
+      "encoded_lines": 1
+    },
+    {
+      "name": "serp-001.ndjson.gz.b64",
+      "records": 6,
+      "gzip_bytes": 27127,
+      "gzip_sha256": "13592f59e782387c94b1fa4fe2ed6a48f336e7ef04b3040c0ee05bdeb69a3389",
+      "uncompressed_bytes": 130460,
+      "uncompressed_sha256": "96c7e47994331431378ea61e1e934d4746e98756d04d700aeba13988aaf506e0",
+      "encoded_lines": 10
+    },
+    {
+      "name": "serp-002.ndjson.gz.b64",
+      "records": 4,
+      "gzip_bytes": 24628,
+      "gzip_sha256": "378dec1cf12f63011152af4fea3566f743469ca3098adc5708579fb3c3925304",
+      "uncompressed_bytes": 111308,
+      "uncompressed_sha256": "d116412142535cf50e68b66f171ad49becf3941b8fe8c009fe414a2ae6fd6855",
+      "encoded_lines": 9
+    },
+    {
+      "name": "serp-003.ndjson.gz.b64",
+      "records": 4,
+      "gzip_bytes": 21877,
+      "gzip_sha256": "92c7a6b593873bca4533b70b2a695c48a90a27b230fe927ca780f5fad89262a2",
+      "uncompressed_bytes": 105422,
+      "uncompressed_sha256": "294759c81280636e947a14c0600091d12b692b3ba497db2e3796afcd1756f383",
+      "encoded_lines": 8
+    },
+    {
+      "name": "serp-004.ndjson.gz.b64",
+      "records": 4,
+      "gzip_bytes": 23162,
+      "gzip_sha256": "6c3357b9b2ceb5b7c50528e64f514ed0b788b4f00d4ce24f27006a505814859f",
+      "uncompressed_bytes": 110763,
+      "uncompressed_sha256": "f6be3997bae552be8c9a6c6a75dd24ddcef9bf368d772bc2da7f0114f588e24f",
+      "encoded_lines": 8
+    },
+    {
+      "name": "serp-005.ndjson.gz.b64",
+      "records": 5,
+      "gzip_bytes": 26116,
+      "gzip_sha256": "3749e78d6bfd1ac9dd7ca1a86db4c095aca499b6625aa845e633e5f2de5f11b0",
+      "uncompressed_bytes": 120419,
+      "uncompressed_sha256": "620498f02499b61cdbad15c5a2731f4a38771c717d7b981e0b6a880f9fa60bd7",
+      "encoded_lines": 9
+    },
+    {
+      "name": "serp-006.ndjson.gz.b64",
+      "records": 5,
+      "gzip_bytes": 27243,
+      "gzip_sha256": "ae2458a5802edde492b8c6b054e1684fc0a1ee93387b2ad80a57a385503c1476",
+      "uncompressed_bytes": 132813,
+      "uncompressed_sha256": "e8535e23f7f26821870b257982a3e3490d825a75353a30ea9885b640d85dae2d",
+      "encoded_lines": 10
+    },
+    {
+      "name": "serp-007.ndjson.gz.b64",
+      "records": 6,
+      "gzip_bytes": 24461,
+      "gzip_sha256": "8d778fc305f47a23cabf0a0fa89cce70b4de857f2276b8be6c241669ead65d7c",
+      "uncompressed_bytes": 120363,
+      "uncompressed_sha256": "1b705830cb785b80f3d89d27f5e8def919a45a341b813eb3a86ae077905c2149",
+      "encoded_lines": 9
+    },
+    {
+      "name": "serp-008.ndjson.gz.b64",
+      "records": 5,
+      "gzip_bytes": 25124,
+      "gzip_sha256": "9eb31100592e2e43f4cfcc8b6a44a7db968355efbb847d43c5dfd1e6a17989ef",
+      "uncompressed_bytes": 124409,
+      "uncompressed_sha256": "e8d3b51bd9ea5f406ea32093f0926168721d91b7604ed3fe08008c96242ebd57",
+      "encoded_lines": 9
+    },
+    {
+      "name": "serp-009.ndjson.gz.b64",
+      "records": 4,
+      "gzip_bytes": 20835,
+      "gzip_sha256": "9506a795f71bb37523144e38d88479ab72c656c71710e212891e820165b3120e",
+      "uncompressed_bytes": 114155,
+      "uncompressed_sha256": "5ae1789669a883f2ebdb1a49b322ca770ed314eceabe63df36bf8ad3506b787f",
+      "encoded_lines": 7
+    },
+    {
+      "name": "serp-010.ndjson.gz.b64",
+      "records": 3,
+      "gzip_bytes": 17918,
+      "gzip_sha256": "a0997bb805e7cd326f8725cec7383e8a662b60af1d9ffe0446b857a61e3ffdbc",
+      "uncompressed_bytes": 80444,
+      "uncompressed_sha256": "5e83d5475d0762cd305ef1cb848b3cedd5c4bcea8793c966230057ca78a0d06e",
+      "encoded_lines": 6
+    },
+    {
+      "name": "supplement-001.ndjson.gz.b64",
+      "records": 55,
+      "gzip_bytes": 5579,
+      "gzip_sha256": "7355b90ae582bbad55edd9ad841ae6bf8503daf2ad9387fb504ebf3d61411d84",
+      "uncompressed_bytes": 33582,
+      "uncompressed_sha256": "0c5db8ff925f5e0de54c4a677465b96300a9b1f6411d6af8c250b15dedb6d878",
+      "encoded_lines": 2
+    }
+  ],
+  "text": [
+    {
+      "name": "universe.tsv",
+      "bytes": 600463,
+      "sha256": "8cda8f61ade2642a6b417d4a50ded606d8a9cb820dfed11b33641e48a297ebfb",
+      "lines": 2828,
+      "transport": "universe.tsv.transport",
+      "encoded_lines": 201
+    },
+    {
+      "name": "working-core.tsv",
+      "bytes": 226342,
+      "sha256": "51665a0a841718e9770527d3822007e11b1ef27af1a1ee85dbe385ff472ba9f4",
+      "lines": 909,
+      "transport": "working-core.tsv.transport",
+      "encoded_lines": 76
+    },
+    {
+      "name": "serp-positions.tsv",
+      "bytes": 195837,
+      "sha256": "c9fdd64e58b149b4365c37f0e78df79008cd261b88620e465bd4dfee40cdf0b5",
+      "lines": 461,
+      "transport": "serp-positions.tsv.transport",
+      "encoded_lines": 66
+    },
+    {
+      "name": "serp-intents.tsv",
+      "bytes": 13922,
+      "sha256": "c094a2c600ae0dce9bc446fa27fbe76cf66a8229b9e17510dd6eaf5d0f6067be",
+      "lines": 47,
+      "transport": "serp-intents.tsv.transport",
+      "encoded_lines": 5
+    },
+    {
+      "name": "serp-overlap.tsv",
+      "bytes": 52272,
+      "sha256": "c4fa4f84da779cc7e91edb63f0fbcea5fad06a7f206d02e41417f0f551cb1475",
+      "lines": 1036,
+      "transport": "serp-overlap.tsv.transport",
+      "encoded_lines": 18
+    },
+    {
+      "name": "page-candidates.tsv",
+      "bytes": 7672,
+      "sha256": "0d1a635472801b11b9fda470c48600cf85f8bc8cfa787f9863badfd6bb9f68a6",
+      "lines": 31,
+      "transport": "page-candidates.tsv.transport",
+      "encoded_lines": 3
+    },
+    {
+      "name": "editorial-delta.tsv",
+      "bytes": 16111,
+      "sha256": "0b8be4f65c9d5b045c99c8c5aad50a6c60f6650f5334cd6e270224fed328d196",
+      "lines": 94,
+      "transport": "editorial-delta.tsv.transport",
+      "encoded_lines": 6
+    },
+    {
+      "name": "qa.json",
+      "bytes": 836,
+      "sha256": "bd5fdb71eb892fc628a8b5dc8fab4f71b27a92e28c5132ee640ec1e59c1da5ca",
+      "lines": 38,
+      "transport": "qa.json.transport",
+      "encoded_lines": 1
+    },
+    {
+      "name": "classify-r2.py",
+      "bytes": 22487,
+      "sha256": "a13e2e5293e1b83a260f6656d03cde3ac4d46e631d18bd7401f92abb5a761307",
+      "lines": 162,
+      "transport": "classify-r2.py.transport",
+      "encoded_lines": 8
+    },
+    {
+      "name": "finalize-r3.py",
+      "bytes": 6095,
+      "sha256": "4dc131fbf1628333422e4db37c35fb0714a935fba47b1f4c3344ac5510d64297",
+      "lines": 74,
+      "transport": "finalize-r3.py.transport",
+      "encoded_lines": 3
+    },
+    {
+      "name": "editorial-decisions-r3.json",
+      "bytes": 3956,
+      "sha256": "5493fe72d2a9d07003da4955b576c012abfdfea3b7b1a8a32c9a221e290c1c5c",
+      "lines": 106,
+      "transport": "editorial-decisions-r3.json.transport",
+      "encoded_lines": 2
+    },
+    {
+      "name": "serp-assessments-r3.json",
+      "bytes": 13442,
+      "sha256": "5f00263397f9f2b55bd7934f0063631c8c98981e1147a214fba73ede0098931e",
+      "lines": 278,
+      "transport": "serp-assessments-r3.json.transport",
+      "encoded_lines": 5
+    }
+  ],
+  "published_paths": {
+    "raw": "raw/",
+    "text": "./"
+  },
+  "transport_note": "Raw archives are base64-wrapped gzip. Decode to gzip bytes, verify gzip_sha256, decompress and verify uncompressed_sha256. Plain text outputs are stored directly as UTF-8. .transport files are not required in GitHub."
+}
