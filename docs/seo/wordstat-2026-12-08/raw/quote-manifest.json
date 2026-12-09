@@ -1,0 +1,117 @@
+{
+  "capture_first": "2026-12-08T13:34:08.700393+00:00",
+  "capture_last": "2026-12-08T13:50:51.431518+00:00",
+  "records": 2157,
+  "numeric_status": {
+    "positive": 1819,
+    "missing": 338
+  },
+  "retry_records": 96,
+  "files": [
+    {
+      "name": "quote-001.ndjson.gz",
+      "sha256": "2e280218f3e72965a23c7677763e979502927331dc1eff6653a042039012a0b7",
+      "bytes": 18106,
+      "raw_sha256": "18ec36baaf43358e7b3c2ddc519c2c5b1ea2f8cd27ed4f4baa0f41c36035032c",
+      "raw_bytes": 107926,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-002.ndjson.gz",
+      "sha256": "bb72f850f747417ec264336a0541a78606b5bced8096dda413be09a8df120dfd",
+      "bytes": 19313,
+      "raw_sha256": "2ca9ea141ffc74dc5163688c813df8c7cd14c1879f7a8c279d81c84e1054e7d6",
+      "raw_bytes": 112877,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-003.ndjson.gz",
+      "sha256": "473e9d688f3713976fd484d9d975441f6644bd17fd6fa21c8b7bd4f2d1eb9a47",
+      "bytes": 19778,
+      "raw_sha256": "73bc8338ac8c043f4e003842d3cd6ebd0d5c744627c0676e7151ab3541dabb17",
+      "raw_bytes": 123082,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-004.ndjson.gz",
+      "sha256": "d3e373d933bf019eb3f788b9926e191ceb423f3b91980d513f8a107d094d8a0d",
+      "bytes": 19675,
+      "raw_sha256": "757e6b56f4730a2e3ae76bac88552951fc73295d4829748e5aeee6348ccadd75",
+      "raw_bytes": 123322,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-005.ndjson.gz",
+      "sha256": "9ae9987c5e866b8a67d0b21f000324036dfe9668aee6313b82c17b38d749f451",
+      "bytes": 20005,
+      "raw_sha256": "763ef4879f164610411b342c7e7b860ac91050de2ec4984e34916fa1dcdf444d",
+      "raw_bytes": 125098,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-006.ndjson.gz",
+      "sha256": "34576faae3459cd5f0532d72a89afc9a169a83ac4f6336cad0f1ea08b08fb007",
+      "bytes": 19899,
+      "raw_sha256": "39e5eb5d647cb4138ec2f2f40c636ada5b6c1a88f8b54ffa27bedead2b48893a",
+      "raw_bytes": 122772,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-007.ndjson.gz",
+      "sha256": "add99258d69c7d5dbd7464958d036c325fbb2cc56d090210cc27b909cab6fc84",
+      "bytes": 20062,
+      "raw_sha256": "4f62c64d795fb331f2f0e0b403b2cf37d34d754803b54a79fc23275a96d15209",
+      "raw_bytes": 125457,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-008.ndjson.gz",
+      "sha256": "8a127c9eacf4a92f9b60f72ae3b367ad445eb677a93c87561e2c83101d1761ea",
+      "bytes": 19535,
+      "raw_sha256": "05e9938ba2d2bd194dd845314a75e1b30956383a46a4fd4074e358ce1734287a",
+      "raw_bytes": 124254,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-009.ndjson.gz",
+      "sha256": "ae012844a83bb3cac668ed6913f3fa74962da8d843ca4569abaf59682ab3d6aa",
+      "bytes": 19955,
+      "raw_sha256": "a7c2faeecf48525004483656b613f0574a14b336333719033db44265bb5b51d4",
+      "raw_bytes": 117526,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-010.ndjson.gz",
+      "sha256": "69db54c0737f3ac5a3ec22dcde05edcef36cb9e4b2c383d46ffd516a0ac793fc",
+      "bytes": 20737,
+      "raw_sha256": "49acae0ef4aadf2650e201a81abe51c2fb03baa1600a01803b904e17ba29a7af",
+      "raw_bytes": 114109,
+      "base64_lines": 7
+    },
+    {
+      "name": "quote-011.ndjson.gz",
+      "sha256": "c82c0dba26410eb00141babffa6afd028f416e1eb3be0a88e2c18c8771a99945",
+      "bytes": 16395,
+      "raw_sha256": "38e3a02a004f282c774f949513695b38ce99f7956c67152ee78dbbf019f9afb0",
+      "raw_bytes": 88700,
+      "base64_lines": 6
+    },
+    {
+      "name": "quote-retries.ndjson.gz",
+      "sha256": "228492ea5f2abacf676d6a90d946be02de3c9ca7dc531a26e3cacb03b7031e7d",
+      "bytes": 10409,
+      "raw_sha256": "8d1466c8309a584f1e573ae59f51fa3c1fd733d797fd24e80e16afcbb1e0f303",
+      "raw_bytes": 68158,
+      "base64_lines": 4
+    },
+    {
+      "name": "quote-plan.ndjson.gz",
+      "sha256": "29f04fd1194a68642cfae2fdeb8c52da6c0a4f520cac0a21204d041b62ddce6b",
+      "bytes": 36022,
+      "raw_sha256": "0640a9623cd9a0a324e86c1094c80c48daaaa8f0c8486c501d9d9a9ec8b5edd5",
+      "raw_bytes": 456288,
+      "base64_lines": 13
+    }
+  ],
+  "storage": "Each .gz.b64 is the exact gzip bytes encoded in RFC4648 base64, with line wrapping. Decode base64 then verify sha256 and decompress; raw_sha256 covers the uncompressed NDJSON."
+}
