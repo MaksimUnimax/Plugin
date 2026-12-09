@@ -29,6 +29,22 @@ EXPORT_SALT = "plugin.workspace.export"
 
 WORDS = {
     "ru": {
+        "original_upload_hint": "Чтобы сохранить исходный JPEG, загрузите его здесь. Затем откройте карточку файла и скопируйте запрос для подключённого ChatGPT.",
+        "chat_prompt": "Запрос для ChatGPT",
+        "copy_chat_prompt": "Копировать запрос для ChatGPT",
+        "chat_prompt_copied": "Запрос скопирован.",
+        "copy_chat_prompt_hint": "Текст выделен. Скопируйте его вручную.",
+        "chat_download_prompt": (
+            "Скачай оригинал файла Sellrum через download_workspace_file "
+            "с file_id={file_id} и copy=current. Ожидаю {size} байт и SHA-256 {digest}. "
+            "Сверь байты перед использованием. Если файл недоступен или изменился, сообщи об этом."
+        ),
+        "chat_read_prompt": (
+            "Прочитай файл Sellrum через read_workspace_file с file_id={file_id}. "
+            "Текущий размер {size} байт, SHA-256 {digest}. Используй нужные диапазоны. "
+            "Если текущий SHA-256 отличается, остановись и сообщи об изменении. "
+            "Оригинал целиком доступен кнопкой «Скачать» в кабинете Sellrum."
+        ),
         "title": "Мои файлы", "back": "Личный кабинет", "all": "Все файлы",
         "upload": "Загрузить файл", "choose": "Файл", "name": "Название",
         "quota": "Хранилище, байт", "of": "из", "available": "Свободно",
@@ -50,6 +66,23 @@ WORDS = {
         "invalid_request": "Проверьте данные формы.",
     },
     "kk": {
+        "original_upload_hint": "JPEG түпнұсқасын сақтау үшін оны осында жүктеңіз. Содан кейін файл карточкасын ашып, қосылған ChatGPT үшін сұрауды көшіріңіз.",
+        "chat_prompt": "ChatGPT сұрауы",
+        "copy_chat_prompt": "ChatGPT сұрауын көшіру",
+        "chat_prompt_copied": "Сұрау көшірілді.",
+        "copy_chat_prompt_hint": "Мәтін таңдалды. Оны қолмен көшіріңіз.",
+        "chat_download_prompt": (
+            "Sellrum файл түпнұсқасын download_workspace_file арқылы "
+            "file_id={file_id} және copy=current параметрлерімен жүктеп ал. "
+            "Күтілетін өлшемі {size} байт, SHA-256 {digest}. Қолданар алдында байттарын тексер. "
+            "Файл қолжетімсіз немесе өзгерген болса, хабарла."
+        ),
+        "chat_read_prompt": (
+            "Sellrum файлын read_workspace_file арқылы file_id={file_id} параметрімен оқы. "
+            "Қазіргі өлшемі {size} байт, SHA-256 {digest}. Қажетті ауқымдарды пайдалан. "
+            "Қазіргі SHA-256 сәйкес келмесе, тоқтап, файл өзгергенін хабарла. "
+            "Түпнұсқаны толығымен Sellrum кабинетінде «Жүктеп алу» батырмасымен алуға болады."
+        ),
         "title": "Менің файлдарым", "back": "Жеке кабинет", "all": "Барлық файлдар",
         "upload": "Файл жүктеу", "choose": "Файл", "name": "Атауы",
         "quota": "Қойма, байт", "of": "/", "available": "Бос орын",
@@ -168,8 +201,11 @@ def file_detail(request, file_id):
         row = store.get_file(owner, file_id)
     except store.WorkspaceProblem as problem:
         raise Http404 from problem
+    context = _context(request, error)
+    prompt_key = "chat_download_prompt" if row.size <= MAX_INLINE_DOWNLOAD_BYTES else "chat_read_prompt"
+    chat_prompt = context["t"][prompt_key].format(file_id=row.pk, size=row.size, digest=row.digest)
     return render(request, "seller_plugin/workspace_file.html",
-                  {**_context(request, error), "file": row, "confirmation": confirmation},
+                  {**context, "file": row, "confirmation": confirmation, "chat_prompt": chat_prompt},
                   status=error.status if error else 200)
 
 

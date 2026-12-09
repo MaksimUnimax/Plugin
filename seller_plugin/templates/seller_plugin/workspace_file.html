@@ -5,6 +5,27 @@
 <p>{{ t.revision }} {{ file.revision }} · {{ t.size }} {{ file.size }}</p>
 <p><a href="{% url 'workspace_download' file.pk %}">{{ t.download }}</a>
 {% if file.previous_digest %} · <a href="{% url 'workspace_download' file.pk %}?copy=previous">{{ t.backup }}</a>{% endif %}</p>
+<div>
+  <label for="workspace-chat-prompt">{{ t.chat_prompt }}</label>
+  <textarea id="workspace-chat-prompt" rows="4" style="display:block;width:100%;margin:4px 0 8px;font:inherit" readonly>{{ chat_prompt }}</textarea>
+  <button id="copy-workspace-chat-prompt" type="button" data-copied="{{ t.chat_prompt_copied }}" data-hint="{{ t.copy_chat_prompt_hint }}">{{ t.copy_chat_prompt }}</button>
+  <span id="workspace-chat-copy-status" role="status"></span>
+</div>
+<script>
+document.getElementById("copy-workspace-chat-prompt").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  const field = document.getElementById("workspace-chat-prompt");
+  const status = document.getElementById("workspace-chat-copy-status");
+  try {
+    await navigator.clipboard.writeText(field.value);
+    status.textContent = button.dataset.copied;
+  } catch {
+    field.focus();
+    field.select();
+    status.textContent = button.dataset.hint;
+  }
+});
+</script>
 <p>{{ t.quota }} <strong>{{ quota.used_bytes }} {{ t.of }} {{ quota.limit_bytes }}</strong> · {{ t.available }} {{ quota.remaining_bytes }}</p>
 {% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
 <form method="post" enctype="multipart/form-data">
