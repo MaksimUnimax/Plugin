@@ -1,0 +1,41 @@
+{
+  "id": "MGR-P3-03",
+  "phase": "baseline",
+  "utc": "2026-12-09T08:29:39.855332+00:00",
+  "git": "b8a8d1e506547c5e104b583672f8e29bf68d7463",
+  "status": "FAIL",
+  "checks": [
+    {
+      "mode": "guest",
+      "jsonHttp": 200,
+      "exportHttp": 200,
+      "attachment": null,
+      "cacheControl": "no-store, private, max-age=0, no-cache, must-revalidate",
+      "matchesSummary": true,
+      "knownEventsMatchDatabase": true,
+      "excludeDialogRows": false,
+      "excludeSupportIDs": true,
+      "apiCostIsUnknown": true
+    },
+    {
+      "mode": "member",
+      "jsonHttp": 200,
+      "exportHttp": 200,
+      "attachment": null,
+      "cacheControl": "no-store, private, max-age=0, no-cache, must-revalidate",
+      "matchesSummary": true,
+      "knownEventsMatchDatabase": true,
+      "excludeDialogRows": false,
+      "excludeSupportIDs": true,
+      "apiCostIsUnknown": true
+    }
+  ],
+  "guestHttp": 404,
+  "invalidFormatHttp": 200,
+  "auditIds": [],
+  "supportEventCounts": {
+    "guest": 2,
+    "member": 1
+  },
+  "duplicateTickets": 0
+}

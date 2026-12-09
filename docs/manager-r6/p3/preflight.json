@@ -1,0 +1,20 @@
+{
+  "id": "MGR-P3-00",
+  "utc": "2026-12-09T08:21:12.565726+00:00",
+  "head": "238b47f923174bbd70b639aefc93df5cdb71807e",
+  "base": "993b9e8caa4c8e4347ebe16bd618649a4d1c446e",
+  "originMain": "c5acb5c7d4ec71b838cd52788930dd758915797d",
+  "clean": true,
+  "sourceMatches": 35,
+  "sourceExpected": 35,
+  "sourceMismatchPaths": [],
+  "previousPartialObservations": 97,
+  "previousPartialPass": 97,
+  "qaPortFree": true,
+  "qaSocketAbsent": true,
+  "currentQaService": "inactive",
+  "freeGiB": 45.96,
+  "/opt/seller-plugin/self-service-01-venv/bin/python": "{'django': True, 'uvicorn': False, 'starlette': False, 'cryptography': True}",
+  "/usr/bin/python3": "{'django': False, 'uvicorn': False, 'starlette': False, 'cryptography': True}",
+  "codexMode": "0o755"
+}

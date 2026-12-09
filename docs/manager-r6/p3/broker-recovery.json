@@ -1,0 +1,108 @@
+{
+  "id": "MGR-P3-02",
+  "utc": "2026-12-09T08:28:17.998352+00:00",
+  "git": "238b47f923174bbd70b639aefc93df5cdb71807e",
+  "pidBefore": 941141,
+  "pidAfter": 942361,
+  "observations": [
+    {
+      "phase": "stopped",
+      "browser": "Chromium",
+      "version": "Google Chrome for Testing 151.0.7922.34",
+      "viewport": "desktop",
+      "status": "PASS",
+      "sourceState": "unavailable",
+      "statusHttp": 200,
+      "landingHttp": 200,
+      "image": "stopped-Chromium-desktop.png",
+      "imageSha256": "08e98fecbb11ab3bf0e055e8fb9cc6ebfe5b9aee2e7522bce70894cdc1aee4dd"
+    },
+    {
+      "phase": "stopped",
+      "browser": "Chromium",
+      "version": "Google Chrome for Testing 151.0.7922.34",
+      "viewport": "mobile",
+      "status": "PASS",
+      "sourceState": "unavailable",
+      "statusHttp": 200,
+      "landingHttp": 200,
+      "image": "stopped-Chromium-mobile.png",
+      "imageSha256": "090b4a3ada6eafa8a6a2e46d5fa9bec274ffbc4cb82b61c8c48c4e052c6bc7f9"
+    },
+    {
+      "phase": "stopped",
+      "browser": "Opera",
+      "version": "136.0.6008.22",
+      "viewport": "desktop",
+      "status": "PASS",
+      "sourceState": "unavailable",
+      "statusHttp": 200,
+      "landingHttp": 200,
+      "image": "stopped-Opera-desktop.png",
+      "imageSha256": "6b2845fe5973fd0941bd49940c62a29be5c4660741880e42f81f7d5a541d1d4d"
+    },
+    {
+      "phase": "stopped",
+      "browser": "Opera",
+      "version": "136.0.6008.22",
+      "viewport": "mobile",
+      "status": "PASS",
+      "sourceState": "unavailable",
+      "statusHttp": 200,
+      "landingHttp": 200,
+      "image": "stopped-Opera-mobile.png",
+      "imageSha256": "797a201a52bac262c11007ee0d8e05fb7ba6dca334ffbabfdde5b3be69096f3d"
+    },
+    {
+      "phase": "restored",
+      "browser": "Chromium",
+      "version": "Google Chrome for Testing 151.0.7922.34",
+      "viewport": "desktop",
+      "status": "PASS",
+      "sourceState": "disconnected",
+      "statusHttp": 200,
+      "landingHttp": 200,
+      "image": "restored-Chromium-desktop.png",
+      "imageSha256": "307dae19faa54d095dc5b6762477b425093581007785c878a9243c03500074dc"
+    },
+    {
+      "phase": "restored",
+      "browser": "Chromium",
+      "version": "Google Chrome for Testing 151.0.7922.34",
+      "viewport": "mobile",
+      "status": "PASS",
+      "sourceState": "disconnected",
+      "statusHttp": 200,
+      "landingHttp": 200,
+      "image": "restored-Chromium-mobile.png",
+      "imageSha256": "609709dd65158b7c1751e5ac8ccabeeeacf3ea02f524a05d584eb31e5938ad74"
+    },
+    {
+      "phase": "restored",
+      "browser": "Opera",
+      "version": "136.0.6008.22",
+      "viewport": "desktop",
+      "status": "PASS",
+      "sourceState": "disconnected",
+      "statusHttp": 200,
+      "landingHttp": 200,
+      "image": "restored-Opera-desktop.png",
+      "imageSha256": "4334b67a2da5bb54ec4f342450130dc048030a9a2c8a1a87c3ce16c6adb0d437"
+    },
+    {
+      "phase": "restored",
+      "browser": "Opera",
+      "version": "136.0.6008.22",
+      "viewport": "mobile",
+      "status": "PASS",
+      "sourceState": "disconnected",
+      "statusHttp": 200,
+      "landingHttp": 200,
+      "image": "restored-Opera-mobile.png",
+      "imageSha256": "a25720f485205b8d39d93850678b0e8a64b691386019a5bea7e3d891e072134d"
+    }
+  ],
+  "modelAttempts": 0,
+  "error": null,
+  "status": "PASS"
+}

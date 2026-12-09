@@ -271,12 +271,25 @@ def admin_config(request):
 def admin_report(request):
     admin_only(request)
     try:
-        source=request.GET.get("source","")
-        if source and source not in {x["id"] for x in sources.registered()}:raise ValueError("invalid_source")
-        report=manager_reporting.filtered_report(request.GET.get("period","today"),request.GET.get("mode",""),request.GET.get("origin",""),source)
-        audit(request,"report_read")
-        return reply(report)
-    except ValueError:return reply({"error":"invalid_report_or_window"},400)
+        source = request.GET.get("source", "")
+        if source and source not in {adapter["id"] for adapter in sources.registered()}:
+            raise ValueError("invalid_source")
+        download = request.GET.get("download")
+        if download not in (None, "aggregate"):
+            raise ValueError("invalid_download")
+        report = manager_reporting.filtered_report(
+            request.GET.get("period", "today"), request.GET.get("mode", ""),
+            request.GET.get("origin", ""), source, include_history=download is None,
+        )
+    except ValueError:
+        return reply({"error": "invalid_report_or_window"}, 400)
+    response = reply(report)
+    if download == "aggregate":
+        audit(request, "report_export", {key: report[key] for key in ("period", "mode", "origin", "source")})
+        response["Content-Disposition"] = 'attachment; filename="sellrum-manager-summary.json"'
+    else:
+        audit(request, "report_read")
+    return response
 
 
 @never_cache

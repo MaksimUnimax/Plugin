@@ -1,0 +1,24 @@
+{
+  "id": "MGR-P3-05",
+  "utc": "2026-12-09T08:31:26.926422+00:00",
+  "git": "4c373601f9de63bffb99a6681543d5a25f1695ad",
+  "startHttp": 200,
+  "startState": "pending",
+  "startError": null,
+  "officialVerificationUrl": true,
+  "deviceCodeIssued": true,
+  "pollHttp": 200,
+  "pollState": "pending",
+  "cancelHttp": 200,
+  "cancelState": "cancelled",
+  "afterHttp": 200,
+  "afterState": "cancelled",
+  "codeClearedAfterCancel": true,
+  "modelAttempts": 0,
+  "generationEnabled": false,
+  "auditIds": {
+    "cli_cancel": 81,
+    "cli_start": 79
+  },
+  "status": "PASS"
+}

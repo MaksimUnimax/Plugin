@@ -1,0 +1,38 @@
+{
+  "id": "MGR-P3-01",
+  "phase": "baseline",
+  "utc": "2026-12-09T08:23:26.086617+00:00",
+  "git": "238b47f923174bbd70b639aefc93df5cdb71807e",
+  "adminPage": 200,
+  "adminOverviewHttp": 200,
+  "adminSourceState": "unavailable",
+  "adminSourceError": "broker_unavailable",
+  "brokerSourceState": "disconnected",
+  "adminAuditId": 2,
+  "unauthorizedOsSocketConnectExit": 7,
+  "brokerMissingHeaderHttp": 403,
+  "brokerGenerationHttp": 403,
+  "brokerGenerationError": "subscription_generation_not_authorized",
+  "modelAttempts": 0,
+  "listener": "127.0.0.1:18767",
+  "socketMode": "0o666",
+  "units": {
+    "sellrum-manager-broker-p3-qa": {
+      "pid": 937939,
+      "euid": 64929,
+      "egid": 64929,
+      "groups": [
+        64929
+      ]
+    },
+    "sellrum-manager-web-p3-qa": {
+      "pid": 938073,
+      "euid": 63773,
+      "egid": 63773,
+      "groups": [
+        63773
+      ]
+    }
+  },
+  "status": "FAIL"
+}

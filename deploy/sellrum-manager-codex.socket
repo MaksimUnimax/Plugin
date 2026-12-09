@@ -1,0 +1,13 @@
+[Unit]
+Description=Sellrum Manager private Codex RPC socket
+
+[Socket]
+ListenStream=/run/sellrum-manager-codex/provider.sock
+SocketUser=root
+SocketGroup=sellrum-manager-rpc
+SocketMode=0660
+DirectoryMode=0711
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

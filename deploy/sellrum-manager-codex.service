@@ -1,6 +1,8 @@
 [Unit]
 Description=Sellrum Manager isolated Codex provider
-After=network-online.target
+Requires=sellrum-manager-codex.socket
+After=network-online.target sellrum-manager-codex.socket
+PartOf=sellrum-manager-codex.socket
 
 [Service]
 Type=simple
@@ -8,11 +10,9 @@ DynamicUser=yes
 User=sellrum-manager-codex
 StateDirectory=sellrum-manager-codex
 StateDirectoryMode=0700
-RuntimeDirectory=sellrum-manager-codex
-RuntimeDirectoryMode=0750
 UMask=0077
 WorkingDirectory=/opt/sellrum-manager
-ExecStart=/opt/sellrum-manager/venv/bin/python -m uvicorn sellrum_manager_broker.broker:app --uds /run/sellrum-manager-codex/provider.sock --no-access-log
+ExecStart=/opt/sellrum-manager/venv/bin/python -m uvicorn sellrum_manager_broker.broker:app --fd 3 --no-access-log
 Environment=SELLRUM_CODEX_GENERATION_ALLOWED=0
 Environment=PYTHONDONTWRITEBYTECODE=1
 NoNewPrivileges=yes
@@ -26,6 +26,3 @@ TasksMax=96
 CPUQuota=200%
 Restart=on-failure
 TimeoutStopSec=15
-
-[Install]
-WantedBy=multi-user.target

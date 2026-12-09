@@ -1,0 +1,53 @@
+{
+  "id": "MGR-P3-04",
+  "utc": "2026-12-09T08:30:53.431104+00:00",
+  "git": "4c373601f9de63bffb99a6681543d5a25f1695ad",
+  "status": "PASS",
+  "checks": [
+    {
+      "browser": "Chromium",
+      "version": "Google Chrome for Testing 151.0.7922.34",
+      "viewport": "desktop",
+      "mode": "guest",
+      "status": "PASS",
+      "sha256": "6487143150de5b34d57400879ff6216035c040301331c5127796ee0854cd81d2",
+      "events": {
+        "support_created": 3
+      }
+    },
+    {
+      "browser": "Chromium",
+      "version": "Google Chrome for Testing 151.0.7922.34",
+      "viewport": "mobile",
+      "mode": "member",
+      "status": "PASS",
+      "sha256": "197db34b11382cedad200704729fc2a624c1f34afef6f3b215bfb6cd7a4abb9d",
+      "events": {
+        "support_created": 2
+      }
+    },
+    {
+      "browser": "Opera",
+      "version": "136.0.6008.22",
+      "viewport": "desktop",
+      "mode": "guest",
+      "status": "PASS",
+      "sha256": "6487143150de5b34d57400879ff6216035c040301331c5127796ee0854cd81d2",
+      "events": {
+        "support_created": 3
+      }
+    },
+    {
+      "browser": "Opera",
+      "version": "136.0.6008.22",
+      "viewport": "mobile",
+      "mode": "member",
+      "status": "PASS",
+      "sha256": "197db34b11382cedad200704729fc2a624c1f34afef6f3b215bfb6cd7a4abb9d",
+      "events": {
+        "support_created": 2
+      }
+    }
+  ],
+  "error": null
+}

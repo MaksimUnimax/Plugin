@@ -1,0 +1,44 @@
+{
+  "id": "MGR-P3-03",
+  "phase": "fixed",
+  "utc": "2026-12-09T08:30:21.586759+00:00",
+  "git": "4c373601f9de63bffb99a6681543d5a25f1695ad",
+  "status": "PASS",
+  "checks": [
+    {
+      "mode": "guest",
+      "jsonHttp": 200,
+      "exportHttp": 200,
+      "attachment": "attachment; filename=\"sellrum-manager-summary.json\"",
+      "cacheControl": "no-store, private, max-age=0, no-cache, must-revalidate",
+      "matchesSummary": true,
+      "knownEventsMatchDatabase": true,
+      "excludeDialogRows": true,
+      "excludeSupportIDs": true,
+      "apiCostIsUnknown": true
+    },
+    {
+      "mode": "member",
+      "jsonHttp": 200,
+      "exportHttp": 200,
+      "attachment": "attachment; filename=\"sellrum-manager-summary.json\"",
+      "cacheControl": "no-store, private, max-age=0, no-cache, must-revalidate",
+      "matchesSummary": true,
+      "knownEventsMatchDatabase": true,
+      "excludeDialogRows": true,
+      "excludeSupportIDs": true,
+      "apiCostIsUnknown": true
+    }
+  ],
+  "guestHttp": 404,
+  "invalidFormatHttp": 400,
+  "auditIds": [
+    60,
+    58
+  ],
+  "supportEventCounts": {
+    "guest": 3,
+    "member": 2
+  },
+  "duplicateTickets": 0
+}

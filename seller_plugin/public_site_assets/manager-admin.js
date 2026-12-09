@@ -60,7 +60,12 @@
       $('#manager-report-result').textContent='Отчёт обновлён';
     }catch(e){$('#manager-report-result').textContent=e.message}
   }
-  rf.addEventListener('submit',e=>{e.preventDefault();report()});report();
+  rf.addEventListener('submit', event => {
+    if (event.submitter?.name === 'download') return;
+    event.preventDefault();
+    report();
+  });
+  report();
   document.querySelectorAll('form[data-customer-quota]').forEach(f=>f.addEventListener('submit',async e=>{
     e.preventDefault();const n=Number(f.elements.limit_bytes.value);
     if(!Number.isSafeInteger(n)||n<0||!confirm('Изменить квоту рабочего пространства этого клиента?'))return;

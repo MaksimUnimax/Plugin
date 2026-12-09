@@ -1,0 +1,3 @@
+cf3ab789c91d8b5445d26b146805718ce2ecefc3f8933f11d9eea60834423c2b  deploy/sellrum-manager-codex.service
+0a0023d32694cee6b40eadd11daa91af966934bf160d4fa1f21c24b76bd221d3  deploy/sellrum-manager-codex.socket
+d19574b41c976a175e3ce8158f96328ee9ac12e11cb51c3a14706a8b61cdd8df  deploy/sellrum-manager-rpc.sysusers.conf

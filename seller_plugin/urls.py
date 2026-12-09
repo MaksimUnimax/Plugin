@@ -93,7 +93,7 @@ if settings.MANAGER_ENABLED:
         path("manager/admin/authorize/", manager_views.admin_authorize),
         path("manager/admin/credential/", manager_views.admin_credential),
         path("manager/admin/config/", manager_views.admin_config),
-        path("manager/admin/report/", manager_views.admin_report),
+        path("manager/admin/report/", manager_views.admin_report, name="manager_admin_report"),
         path("manager/admin/customers/", manager_views.admin_customers),
         path("manager/admin/customers/<int:owner_id>/quota/", manager_views.admin_customer_quota),
         path("manager/admin/tickets/<uuid:ticket_id>/", manager_views.admin_ticket),

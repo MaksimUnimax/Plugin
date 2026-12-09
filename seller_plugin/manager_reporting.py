@@ -34,7 +34,7 @@ def summarize(rows):
             "avgContextBytes":round(sum(contexts)/len(contexts)) if contexts else None}
 
 
-def filtered_report(period, mode="", traffic="", source=""):
+def filtered_report(period, mode="", traffic="", source="", *, include_history=True):
     if period not in ("today","30days","90days","all"):
         raise ValueError("invalid_period")
     if mode not in ("","guest","member","diagnostic") or traffic not in ("","public","test"):
@@ -64,7 +64,12 @@ def filtered_report(period, mode="", traffic="", source=""):
     if mode:history=history.filter(mode=mode)
     if traffic:history=history.filter(origin=traffic)
     if source:history=history.filter(attempts__source=source).distinct()
-    latest=[{"id":str(t.id),"mode":t.mode,"question":t.question,"answer":t.answer,
-             "status":t.status,"createdAt":t.created_at.isoformat()} for t in history.order_by("-created_at")[:50]]
-    return {"period":period,"mode":mode,"origin":traffic,"source":source,
-            "summary":summary,"groups":result,"events":event_counts,"latest":latest,"historyCount":history.count()}
+    report = {"period": period, "mode": mode, "origin": traffic, "source": source,
+              "summary": summary, "groups": result, "events": event_counts, "historyCount": history.count()}
+    if include_history:
+        report["latest"] = [
+            {"id": str(turn.id), "mode": turn.mode, "question": turn.question, "answer": turn.answer,
+             "status": turn.status, "createdAt": turn.created_at.isoformat()}
+            for turn in history.order_by("-created_at")[:50]
+        ]
+    return report
