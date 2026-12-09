@@ -1,0 +1,120 @@
+{
+  "evidence_records": 66,
+  "archives": [
+    {
+      "name": "evidence-001.ndjson.gz.b64",
+      "records": 6,
+      "gzip_bytes": 14345,
+      "gzip_sha256": "6e345e32b4b49c2761cd3c8592bb6155a408c0aa3b3199cc2d890238e1c76583",
+      "raw_bytes": 118598,
+      "raw_sha256": "00b2a95916dee56a16431fb76df4ebb3154223268fcceb64153bfbb44adb90f5",
+      "lines": 5
+    },
+    {
+      "name": "evidence-002.ndjson.gz.b64",
+      "records": 9,
+      "gzip_bytes": 17998,
+      "gzip_sha256": "45c99c0e301b9a0d6755c19769db2ce1ad965c3049f036ebfc365ee36e4a0cd4",
+      "raw_bytes": 119680,
+      "raw_sha256": "89949b4a59d8e9487e9d11df3276c256cdd01ba966cd0c720c8c76be0ba68305",
+      "lines": 6
+    },
+    {
+      "name": "evidence-003.ndjson.gz.b64",
+      "records": 9,
+      "gzip_bytes": 18337,
+      "gzip_sha256": "013cefbfa178fbf2bb499a0c94b5d8528cc3033f60f754afb8e193b175ddac60",
+      "raw_bytes": 101332,
+      "raw_sha256": "b401dbc2fa692ec9d663209ef296fba90e728dae5423c7073626497b69cde063",
+      "lines": 7
+    },
+    {
+      "name": "evidence-004.ndjson.gz.b64",
+      "records": 7,
+      "gzip_bytes": 18554,
+      "gzip_sha256": "15ea2e0a44933494a5431e6fbd2b4e047766bc54d44a4fd8984da7e9a77bc3cb",
+      "raw_bytes": 106073,
+      "raw_sha256": "1a962940c9b10cd82a59b6a7dfe0661b64baaf3c2c07af61d83e8f1dc6235a63",
+      "lines": 7
+    },
+    {
+      "name": "evidence-005.ndjson.gz.b64",
+      "records": 2,
+      "gzip_bytes": 8221,
+      "gzip_sha256": "12dfa7fa1c8f218bbe03c5cba18ac8641770bd8a2909f223bcd177bfe78a336f",
+      "raw_bytes": 39648,
+      "raw_sha256": "fe2b7341e115bcba14da6c0e1e1be2710d4c3640e9ba588e050271255cba8119",
+      "lines": 3
+    },
+    {
+      "name": "evidence-006.ndjson.gz.b64",
+      "records": 4,
+      "gzip_bytes": 18870,
+      "gzip_sha256": "314a76e2caa6ff42bb541d596a7b774c3d2b211c55182ca2e38360e19fa87a16",
+      "raw_bytes": 116811,
+      "raw_sha256": "d15317f765b91e47248702bec148498b8b03bad022d487371025a3a31a32adc9",
+      "lines": 7
+    },
+    {
+      "name": "evidence-007.ndjson.gz.b64",
+      "records": 29,
+      "gzip_bytes": 18358,
+      "gzip_sha256": "9a3c6b3dbe85a8bc6b8f0c82c1aa2743c44b7fc5bf01e859afa7d61104d30f1c",
+      "raw_bytes": 90408,
+      "raw_sha256": "27da1c0d165984474ff255207b9ce749e0490aad9921233d05b0571ac613ef96",
+      "lines": 7
+    }
+  ],
+  "text": [
+    {
+      "name": "onpage-history.tsv",
+      "bytes": 71122,
+      "sha256": "a59b3705bec43b138d6b5b697b19d7525adea6467e454ff53793849990783608",
+      "lines": 24
+    },
+    {
+      "name": "sitemap-current.tsv",
+      "bytes": 6526,
+      "sha256": "aa63714715f5974be931e3d19a40287f3b8033da81fb505572cf6a400573373e",
+      "lines": 3
+    },
+    {
+      "name": "sitemap-history.tsv",
+      "bytes": 3229,
+      "sha256": "2cf04027597e23c304e208b76f4615224aa012afcdd818cb3870766027b2858e",
+      "lines": 2
+    },
+    {
+      "name": "nav-link-delta.tsv",
+      "bytes": 32456,
+      "sha256": "1c5db2bcd6e38826a868a9869f01b3de3d0c60b2e645591ffce263fdf4b2e957",
+      "lines": 11
+    },
+    {
+      "name": "audit-summary.json",
+      "bytes": 741,
+      "sha256": "fe5fe3bd608cb042938dae26a18bd252612d5e2429e9419e22f70412b3ac3bf1",
+      "lines": 1
+    },
+    {
+      "name": "old-links-status.json",
+      "bytes": 3813,
+      "sha256": "0d620b3d56b9e1011df54b558c71c9c39f8a3ddaf3d89c743f8a3accfc757457",
+      "lines": 2
+    },
+    {
+      "name": "old-sitemap-links-status.json",
+      "bytes": 9508,
+      "sha256": "10d29310d3f02e5712b6ea75f8ba054d6e14bff8fb36cb78f0c07687754761aa",
+      "lines": 4
+    },
+    {
+      "name": "onpage-index.json",
+      "bytes": 62597,
+      "sha256": "f19aed56ffe64bca6212e468d6176667121a402913d794ed4164024aa807fb56",
+      "lines": 21
+    }
+  ],
+  "raw_path": "raw/",
+  "format": "Base64-encoded gzip NDJSON; decode and check gzip and uncompressed SHA256. Contains parsed source receipts and bounded URL inventories, not original HTML. Original raw page hashes in receipts."
+}
