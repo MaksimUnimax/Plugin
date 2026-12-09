@@ -1,12 +1,12 @@
 """Expose the owner-scoped workspace through the authenticated Stage gateway."""
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import httpx
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, ToolAnnotations
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, ValidationError, ValidatorFunctionWrapHandler, WrapValidator
 from typing_extensions import NotRequired, TypedDict
 
 from .workspace_contract import MAX_EXPORT_FILES, MAX_NATIVE_ATTACHMENTS
@@ -19,6 +19,25 @@ class ChatGPTFile(TypedDict):
     file_id: str
     mime_type: NotRequired[str]
     file_name: NotRequired[str]
+
+
+def _validate_attachment_input(value: Any, validate: ValidatorFunctionWrapHandler) -> Any:
+    """Report invalid file arguments without echoing a signed URL."""
+    try:
+        return validate(value)
+    except ValidationError as error:
+        issues = error.errors(include_input=False, include_context=False, include_url=False)
+        if any(not issue["loc"] and issue["type"] in ("too_short", "too_long") for issue in issues):
+            raise ToolError(f"Attach between 2 and {MAX_NATIVE_ATTACHMENTS} files.") from None
+        raise ToolError("Invalid attachment metadata.") from None
+
+
+AttachmentInput = Annotated[ChatGPTFile, WrapValidator(_validate_attachment_input)]
+BatchAttachmentInput = Annotated[
+    list[ChatGPTFile],
+    Field(min_length=2, max_length=MAX_NATIVE_ATTACHMENTS),
+    WrapValidator(_validate_attachment_input),
+]
 
 
 def register_workspace(mcp, cabinet_port, service_token, issuer):
@@ -143,7 +162,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         meta={"openai/fileParams": ["file"]},
         structured_output=True,
     )
-    async def save_attached_png(file: ChatGPTFile) -> dict[str, Any]:
+    async def save_attached_png(file: AttachmentInput) -> dict[str, Any]:
         """Save the original bytes of a PNG attached to this ChatGPT message.
 
         Pass the attachment via the native file parameter. Return the saved
@@ -154,7 +173,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
     @mcp.tool(
         annotations=native_write, meta={"openai/fileParams": ["file"]}, structured_output=True,
     )
-    async def save_attached_pdf(file: ChatGPTFile) -> dict[str, Any]:
+    async def save_attached_pdf(file: AttachmentInput) -> dict[str, Any]:
         """Save the original bytes of a PDF attached to this ChatGPT message.
 
         Pass the attachment via the native file parameter. Return the saved
@@ -165,7 +184,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
     @mcp.tool(
         annotations=native_write, meta={"openai/fileParams": ["file"]}, structured_output=True,
     )
-    async def save_attached_file(file: ChatGPTFile) -> dict[str, Any]:
+    async def save_attached_file(file: AttachmentInput) -> dict[str, Any]:
         """Save original bytes of a supported file attached to this ChatGPT message.
 
         Pass the attachment via the native file parameter. Return the stored
@@ -177,7 +196,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         annotations=native_write, meta={"openai/fileParams": ["files"]}, structured_output=True,
     )
     async def save_attached_files(
-        files: list[ChatGPTFile] = Field(min_length=2, max_length=MAX_NATIVE_ATTACHMENTS),
+        files: BatchAttachmentInput,
     ) -> dict[str, Any]:
         """Save several attachments from this ChatGPT message as one operation.
 
