@@ -49,6 +49,8 @@
       for(const link of parsed.head.querySelectorAll('link[rel="alternate"][hreflang]'))document.head.append(link.cloneNode(true));
       const languages=parsed.querySelector('#public-language-links'),targetLanguages=q('#public-language-links');
       if(languages&&targetLanguages)targetLanguages.replaceChildren(...languages.children);
+      const registration=parsed.querySelector('#public-menu [data-public-registration]'),menuRegistration=q('#public-menu [data-public-registration]');
+      if(registration&&menuRegistration)menuRegistration.setAttribute('href',registration.getAttribute('href'));
       for(const a of document.querySelectorAll('#public-menu [data-public-panel]')){
         if(a.dataset.publicPanel===body.dataset.publicKey)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
       }

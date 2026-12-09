@@ -18,6 +18,7 @@ from django.utils.crypto import salted_hmac
 
 from . import manager_contract, manager_playbook, manager_security, manager_sources, manager_actions
 from .accounts import consume_request_budget
+from .manager_funnel import traffic_origin as origin
 from .models import (ManagerConfig, ManagerConversation, ManagerTurn, ManagerAttempt,
                      ManagerEvent, ManagerSupportTicket, ManagerAdminAudit,
                      StoreKey, StageIdentity, ChatConnection)
@@ -53,10 +54,6 @@ def digest(namespace, value):
 
 def redact(text):
     return PRIVATE.sub("[скрыто]", text)
-
-
-def origin():
-    return "test" if settings.LOCAL_STAGE else "public"
 
 
 def data_allowed():

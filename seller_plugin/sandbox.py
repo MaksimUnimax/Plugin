@@ -1,6 +1,6 @@
 """Run a calculation through the local socket without passing account data."""
 
-from functools import wraps
+from functools import partial, wraps
 from hmac import compare_digest
 import json
 import logging
@@ -20,6 +20,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import permissions
 from .accounts import consume_request_budget, language_for
+from .manager_funnel import record_member_milestone
 from .models import StageIdentity
 
 
@@ -148,7 +149,10 @@ def chat_calculation(request):
     return _calculation_response(request, connection.owner_id)
 
 
-def record_stage_success(view):
+def record_stage_success(view=None, *, business_operation=None):
+    if view is None:
+        return partial(record_stage_success, business_operation=business_operation)
+
     @wraps(view)
     def wrapped(request, *args, **kwargs):
         response = view(request, *args, **kwargs)
@@ -162,6 +166,10 @@ def record_stage_success(view):
             except DatabaseError:
                 # A telemetry failure must not turn an already applied mutation into a retriable error.
                 LOG.warning("Could not update Stage connection activity")
+            subject = str(request._stage_owner_id)
+            record_member_milestone("mcp_connection_verified", subject, {"channel": "mcp_stage"})
+            if business_operation is not None:
+                record_member_milestone("first_business_task_success", subject, {"operation": business_operation})
         return response
     return wrapped
 
@@ -195,8 +203,8 @@ def authenticate_stage(request):
     ).values_list("pk", "owner_id").first()
     if identity is None:
         raise permissions.AccessDenied("stage_link_required", 403)
-    request._stage_identity_id, owner_id = identity
-    return owner_id
+    request._stage_identity_id, request._stage_owner_id = identity
+    return request._stage_owner_id
 
 
 def read_calculation_fields(request, keys):

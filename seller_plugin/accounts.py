@@ -25,6 +25,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from .manager_funnel import record_registration_click
 from .models import AccountRequestLimit, CustomerAccount
 
 
@@ -167,7 +168,9 @@ def register(request):
                         logger.warning("Account activation mail delivery unavailable")
                         return _page(request, "register", 503, form=form, problem="mail_failed")
             return redirect("register_done")
-        return _page(request, "register", form=form)
+        response = _page(request, "register", form=form)
+    record_registration_click(request)
+    return response
 
 
 @never_cache

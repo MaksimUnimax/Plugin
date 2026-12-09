@@ -9,7 +9,7 @@ from django.utils.cache import add_never_cache_headers
 from django.utils.html import escape
 from django.views.decorators.http import require_safe
 
-from . import views
+from . import manager_funnel, views
 
 
 PAGES = tuple(json.loads(Path(__file__).with_name("public_site_catalog.json").read_text(encoding="utf-8")))
@@ -66,6 +66,7 @@ def page(request, key, root_shell=False, lang="ru"):
     translations = {language: catalog[key]["url"] for language, catalog in PAGES_BY_LANGUAGE.items() if key in catalog}
     canonical = settings.PUBLIC_ORIGIN + current["url"]
     indexable = settings.PUBLIC_SITE_INDEXABLE and not root_shell and not request.user.is_authenticated
+    visit_id = manager_funnel.landing_id(request)
     response = render(request, "seller_plugin/public_site.html", {
         "page": current, "pages": pages.values(),
         "related": [pages[k] for k in current["links"] if k in pages],
@@ -76,9 +77,12 @@ def page(request, key, root_shell=False, lang="ru"):
             language: settings.PUBLIC_ORIGIN + url for language, url in translations.items()
         } if len(translations) > 1 and not root_shell else {},
         "signup_enabled": settings.CUSTOMER_SIGNUP_ENABLED, "manager_enabled": settings.MANAGER_ENABLED,
+        "register_url": manager_funnel.registration_url(lang, visit_id) if settings.CUSTOMER_SIGNUP_ENABLED else "",
     })
     response["X-Robots-Tag"] = "index, follow" if indexable else "noindex, nofollow"
-    if request.user.is_authenticated:
+    if visit_id:
+        manager_funnel.record_landing(visit_id, key, lang)
+    if request.user.is_authenticated or (visit_id and settings.CUSTOMER_SIGNUP_ENABLED):
         add_never_cache_headers(response)
     return response
 

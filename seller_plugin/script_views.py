@@ -246,7 +246,7 @@ def stage_draft(request, script_id, action):
 @csrf_exempt  # Only an authenticated local Stage gateway may run a saved version.
 @never_cache
 @require_POST
-@record_stage_success
+@record_stage_success(business_operation="saved_script_run")
 def stage_run_script(request, script_id):
     try:
         owner_id = authenticate_stage(request)

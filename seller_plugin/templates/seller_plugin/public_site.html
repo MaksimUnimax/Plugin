@@ -39,7 +39,7 @@
 <div class="account">
 {% if request.user.is_authenticated %}<a href="{% url 'cabinet' %}?lang={{ lang }}">{{ words.cabinet }}</a>{% else %}
 <a href="{% url 'login' %}?lang={{ lang }}">{{ words.login }}</a>
-{% if signup_enabled %}<a href="{% url 'register' %}?lang={{ lang }}">{{ words.register }}</a>{% endif %}
+{% if signup_enabled %}<a data-public-registration href="{{ register_url }}">{{ words.register }}</a>{% endif %}
 {% endif %}
 </div>
 </aside>
@@ -52,7 +52,7 @@
 <h1>{{ page.h1 }}</h1>
 <p class="lead">{{ page.lead }}</p>
 <div class="actions">
-{% if not request.user.is_authenticated and signup_enabled %}<a class="primary" href="{% url 'register' %}?lang={{ lang }}">{{ words.register }}</a>{% endif %}
+{% if not request.user.is_authenticated and signup_enabled %}<a class="primary" data-public-registration href="{{ register_url }}">{{ words.register }}</a>{% endif %}
 <a class="secondary" href="{{ connect_url }}" data-public-panel="connect">{{ words.connect }}</a>
 </div>
 <p class="stage">{{ words.stage }}</p>

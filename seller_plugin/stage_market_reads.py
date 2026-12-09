@@ -96,7 +96,7 @@ def _credentials(key):
 @csrf_exempt  # Authenticated only by the local Stage service.
 @never_cache
 @require_POST
-@record_stage_success
+@record_stage_success(business_operation="marketplace_read")
 def read(request, key_id, operation):
     try:
         owner_id = authenticate_stage(request)
