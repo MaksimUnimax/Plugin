@@ -19,7 +19,12 @@ _PNG_END = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
 _BINARY_MIME = "application/octet-stream"
 _XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 _DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-_WORKSPACE_OFFICE_PARTS = {_XLSX_MIME: "xl/workbook.xml", _DOCX_MIME: "word/document.xml"}
+_PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+_WORKSPACE_OFFICE_PARTS = {
+    _XLSX_MIME: "xl/workbook.xml",
+    _DOCX_MIME: "word/document.xml",
+    _PPTX_MIME: "ppt/presentation.xml",
+}
 _ATTACHMENT_TYPES = {
     "image/png": ((".png",), "attachment_not_png"),
     "image/jpeg": ((".jpg", ".jpeg"), "attachment_not_jpeg"),
@@ -27,6 +32,7 @@ _ATTACHMENT_TYPES = {
     "application/pdf": ((".pdf",), "attachment_not_pdf"),
     _XLSX_MIME: ((".xlsx",), "attachment_not_xlsx"),
     _DOCX_MIME: ((".docx",), "attachment_not_docx"),
+    _PPTX_MIME: ((".pptx",), "attachment_not_pptx"),
 }
 _LOG = logging.getLogger(__name__)
 _DOWNLOAD_SECONDS = 10

@@ -47,6 +47,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         "attachment_not_pdf": "Attach the original PDF file.",
         "attachment_not_xlsx": "Attach the original Excel workbook in XLSX format.",
         "attachment_not_docx": "Attach the original Word document in DOCX format.",
+        "attachment_not_pptx": "Attach the original PowerPoint presentation in PPTX format.",
         "attachment_type_unsupported": "This attachment format is not supported.",
         "attachment_source_not_allowed": "The attachment source is not enabled for this tool.",
         "attachment_link_unavailable": "Attach the original file again to obtain a fresh link.",
