@@ -7,9 +7,12 @@ from uuid import UUID
 from asgiref.sync import async_to_sync
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.http import Http404, JsonResponse
 from django.shortcuts import render, redirect
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
@@ -29,6 +32,22 @@ def admin_only(request):
     available()
     if not request.user.is_authenticated or not request.user.is_active or not request.user.is_superuser:
         raise Http404
+
+
+SUPPORT_PERMISSION = {
+    "content_type__app_label": "seller_plugin",
+    "content_type__model": "managersupportticket",
+    "codename": "change_managersupportticket",
+}
+
+
+def has_support_role(user):
+    return (settings.MANAGER_DATA_ALLOWED and user.is_authenticated and user.is_active
+            and user.user_permissions.filter(**SUPPORT_PERMISSION).exists())
+
+
+def recent_tickets():
+    return ManagerSupportTicket.objects.order_by("-created_at", "-id")[:50]
 
 
 def reply(data, status=200):
@@ -184,7 +203,7 @@ def admin_page(request):
     return render(request,"seller_plugin/manager_admin.html",{"config":c,"config_data":config_json(c),"sources":sources.registered(),
         "data_allowed":settings.MANAGER_DATA_ALLOWED,"cli_allowed":settings.MANAGER_CLI_ALLOWED,"api_allowed":settings.MANAGER_API_ALLOWED,
         "credential_sources":list(ManagerSourceCredential.objects.values_list("source",flat=True)),
-        "tickets":ManagerSupportTicket.objects.order_by("-created_at")[:50],
+        "tickets":recent_tickets(),
         "customers":customer_rows()})
 
 
@@ -320,20 +339,86 @@ def admin_report(request):
     return response
 
 
+def update_ticket(request, ticket_id, status):
+    if not isinstance(status, str) or status not in SUPPORT_WORDS["ru"]["statuses"]:
+        raise engine.ManagerProblem("invalid_status")
+    ticket = ManagerSupportTicket.objects.filter(pk=ticket_id).first()
+    if ticket is None:
+        raise Http404
+    ticket.status = status
+    ticket.save(update_fields=["status"])
+    audit(request, "support_status", {"id": str(ticket.id), "status": status})
+    return ticket
+
+
 @never_cache
 @require_POST
-def admin_ticket(request,ticket_id):
+def admin_ticket(request, ticket_id):
     admin_only(request)
     try:
-        v=payload(request,("status",))
-        if v["status"] not in ("open","in_progress","resolved"):raise engine.ManagerProblem("invalid_status")
+        data = payload(request, ("status",))
         with transaction.atomic():
-            t=ManagerSupportTicket.objects.filter(pk=ticket_id).first()
-            if not t:raise Http404
-            t.status=v["status"];t.save(update_fields=["status"])
-            audit(request,"support_status",{"id":str(t.id),"status":t.status})
-        return reply({"id":str(t.id),"status":t.status})
-    except engine.ManagerProblem as exc:return problem(exc)
+            ticket = update_ticket(request, ticket_id, data["status"])
+        return reply({"id": str(ticket.id), "status": ticket.status})
+    except engine.ManagerProblem as exc:
+        return problem(exc)
+
+
+@never_cache
+@require_GET
+def operator_support(request):
+    available()
+    if not has_support_role(request.user):
+        raise Http404
+    audit(request, "support_queue_read")
+    lang = language_for(request)
+    return render(request, "seller_plugin/manager_support_operator.html", {
+        "lang": lang,
+        "tickets": recent_tickets(),
+        "ticket_statuses": SUPPORT_WORDS[lang]["statuses"],
+    })
+
+
+@never_cache
+@require_POST
+def operator_ticket(request, ticket_id):
+    available()
+    try:
+        with transaction.atomic():
+            if not has_support_role(request.user):
+                raise Http404
+            update_ticket(request, ticket_id, request.POST.get("status"))
+    except engine.ManagerProblem as exc:
+        return problem(exc)
+    return redirect("manager_operator_support")
+
+
+@never_cache
+@require_POST
+def admin_customer_support_role(request, owner_id):
+    admin_only(request)
+    expected = request.POST.get("expected")
+    enabled = request.POST.get("enabled")
+    if expected not in ("0", "1") or enabled not in ("0", "1"):
+        return reply({"error": "invalid_request"}, 400)
+    with transaction.atomic():
+        user = get_user_model().objects.select_for_update().filter(pk=owner_id, is_superuser=False).first()
+        if user is None:
+            raise Http404
+        permission = Permission.objects.get(**SUPPORT_PERMISSION)
+        current = user.user_permissions.filter(pk=permission.pk).exists()
+        desired = enabled == "1"
+        if current != desired:
+            if current != (expected == "1"):
+                return reply({"error": "revision_conflict"}, 409)
+            if desired:
+                if not user.is_active:
+                    return reply({"error": "inactive_account"}, 409)
+                user.user_permissions.add(permission)
+            else:
+                user.user_permissions.remove(permission)
+            audit(request, "support_role_saved", {"owner_id": user.pk, "enabled": desired})
+    return redirect(reverse("manager_admin") + f"#customer-{owner_id}")
 
 
 @never_cache
@@ -349,9 +434,11 @@ def confirm_action(request, action_id):
 
 def customer_rows():
     # No merchant secrets, account credential hashes or files in this view.
-    return [{"id":u.pk,"email":u.email,"active":u.is_active,
-             "quota":workspace.quota(u.pk)}
-            for u in get_user_model().objects.filter(is_superuser=False).order_by("pk").only("pk","email","is_active")[:50]]
+    permissions = Permission.objects.filter(user=OuterRef("pk"), **SUPPORT_PERMISSION)
+    users = get_user_model().objects.filter(is_superuser=False).annotate(support_role=Exists(permissions))
+    return [{"id": user.pk, "email": user.email, "active": user.is_active, "quota": workspace.quota(user.pk),
+             "support_role": user.support_role}
+            for user in users.only("pk", "email", "is_active").order_by("pk")[:50]]
 
 
 @never_cache

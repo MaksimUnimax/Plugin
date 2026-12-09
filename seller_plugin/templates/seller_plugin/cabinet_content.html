@@ -1,4 +1,5 @@
 
+{% if support_operator %}<p><a href="{% url 'manager_operator_support' %}">{% if lang == "kk" %}Қолдау өтініштері{% else %}Очередь поддержки{% endif %}</a></p>{% endif %}
 <h1>{{ t.title }}</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 {% if connections %}

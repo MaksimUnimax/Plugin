@@ -43,8 +43,17 @@
 {% for t in tickets %}<div class="service-integration"><p>{{ t.id }} · {{ t.created_at|date:"Y-m-d H:i" }}</p><p>{{ t.text }}</p><form data-ticket="{{ t.id }}">{% csrf_token %}<label>Статус<select name="status"><option value="open" {% if t.status == "open" %}selected{% endif %}>Открыто</option><option value="in_progress" {% if t.status == "in_progress" %}selected{% endif %}>В работе</option><option value="resolved" {% if t.status == "resolved" %}selected{% endif %}>Решено</option></select></label><button type="submit">Сохранить</button><output role="status"></output></form></div>{% empty %}<p>Обращений пока нет.</p>{% endfor %}
 </section>
 <section id="customers"><h2>Пользователи и рабочее пространство</h2>
-<p>Первые 50 клиентских аккаунтов. Квота применяется общим серверным обработчиком хранилища. Изменение тарифа или прав доступа здесь пока не предусмотрено.</p>
-{% for u in customers %}<div class="service-integration"><h3>{{ u.email }}</h3><p>Аккаунт {{ u.id }} · {% if u.active %}активен{% else %}отключён{% endif %} · занято {{ u.quota.used_bytes }} байт</p>
-<form data-customer-quota="{{ u.id }}" data-expected="{{ u.quota.limit_bytes }}">{% csrf_token %}<label>Лимит, байт<input name="limit_bytes" type="number" min="{{ u.quota.used_bytes }}" max="9007199254740991" step="1" value="{{ u.quota.limit_bytes }}" required></label><button type="submit">Сохранить квоту</button><output role="status"></output></form></div>{% empty %}<p>Клиентов пока нет.</p>{% endfor %}
+<p>Первые 50 клиентских аккаунтов. Роль оператора открывает список обращений и редактирование их статуса.</p>
+{% for u in customers %}<div class="service-integration" id="customer-{{ u.id }}"><h3>{{ u.email }}</h3><p>Аккаунт {{ u.id }} · {% if u.active %}активен{% else %}отключён{% endif %} · занято {{ u.quota.used_bytes }} байт</p>
+<form data-customer-quota="{{ u.id }}" data-expected="{{ u.quota.limit_bytes }}">{% csrf_token %}<label>Лимит, байт<input name="limit_bytes" type="number" min="{{ u.quota.used_bytes }}" max="9007199254740991" step="1" value="{{ u.quota.limit_bytes }}" required></label><button type="submit">Сохранить квоту</button><output role="status"></output></form>
+<form method="post" action="{% url 'manager_admin_customer_support_role' u.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="expected" value="{{ u.support_role|yesno:'1,0' }}">
+  {% if u.support_role %}
+  <button type="submit" name="enabled" value="0">Отозвать роль оператора поддержки</button>
+  {% elif u.active %}
+  <button type="submit" name="enabled" value="1">Назначить оператором поддержки</button>
+  {% endif %}
+</form></div>{% empty %}<p>Клиентов пока нет.</p>{% endfor %}
 </section>
 </main></body></html>

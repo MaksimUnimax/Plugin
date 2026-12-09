@@ -102,6 +102,13 @@ def _verification_failure(request, error):
     return _display(request, "failed", 422)
 
 
+def support_operator(user):
+    if not settings.MANAGER_ENABLED:
+        return False
+    from .manager_views import has_support_role
+    return has_support_role(user)
+
+
 def _display(request, error=None, status=200):
     language = _language(request)
     owner = request.user.pk
@@ -133,6 +140,7 @@ def _display(request, error=None, status=200):
         "stage_link_enabled": settings.STAGE_LINK_ENABLED,
         "manager_shell": settings.PUBLIC_SITE_ENABLED,
         "manager_enabled": settings.MANAGER_ENABLED,
+        "support_operator": support_operator(request.user),
     }, status=status)
 
 

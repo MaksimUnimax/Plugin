@@ -101,4 +101,8 @@ if settings.MANAGER_ENABLED:
         path("manager/admin/customers/", manager_views.admin_customers),
         path("manager/admin/customers/<int:owner_id>/quota/", manager_views.admin_customer_quota),
         path("manager/admin/tickets/<uuid:ticket_id>/", manager_views.admin_ticket),
+        path("manager/admin/customers/<int:owner_id>/support-role/", manager_views.admin_customer_support_role,
+             name="manager_admin_customer_support_role"),
+        path("manager/operator/support/", manager_views.operator_support, name="manager_operator_support"),
+        path("manager/operator/support/<uuid:ticket_id>/", manager_views.operator_ticket, name="manager_operator_ticket"),
     ]
