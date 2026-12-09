@@ -1,0 +1,123 @@
+{
+  "id": "MGR-P21-02",
+  "candidate": "b5445673dfc0577607866e0aebc678f38e910998",
+  "runId": "67f92ebf8bb14ac6804a2527647751fd",
+  "timeUtc": "2026-12-09T14:53:22.333889+00:00",
+  "results": [
+    {
+      "id": "MGR-P21-02",
+      "case": "Support exists, role not assigned",
+      "expected": "ordinary sessions receive 404 and administrator can see the role form",
+      "status": "PASS",
+      "observed": {
+        "guestAndCustomerQueueCodes": [
+          404,
+          404,
+          404
+        ],
+        "adminPage": 200,
+        "ticketId": "7cf18904-96e1-487c-8ffa-8f8bdedfa2f4"
+      }
+    },
+    {
+      "id": "MGR-P21-02",
+      "case": "Grant is visible in an existing session and repeat does not duplicate audit",
+      "expected": "two 302 responses, one role record, operator page and link available, other user denied",
+      "status": "PASS",
+      "observed": {
+        "http": [
+          302,
+          302,
+          200,
+          200,
+          404
+        ],
+        "roleAudit": [
+          [
+            1,
+            "support_role_saved",
+            {
+              "owner_id": 2,
+              "enabled": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "MGR-P21-02",
+      "case": "Scope, localized page and validated input",
+      "expected": "Kazakh queue loads, administrative functions return 404 and invalid status returns 400",
+      "status": "PASS",
+      "observed": {
+        "adminHTTP": {
+          "admin": 404,
+          "report": 404,
+          "customers": 404,
+          "modelSettings": 404,
+          "quota": 404,
+          "roleAdministration": 404
+        },
+        "invalidStatus": 400,
+        "locale": 200
+      }
+    },
+    {
+      "id": "MGR-P21-02",
+      "case": "Authorized form is shared with support ticket storage",
+      "expected": "HTTP and both browsers save status with the same ticket and the operator's audit identity",
+      "status": "PASS",
+      "observed": {
+        "formHTTP": 302,
+        "testedBrowsers": [
+          [
+            "Chromium",
+            "resolved"
+          ],
+          [
+            "Opera",
+            "open"
+          ]
+        ],
+        "auditUpdates": 4
+      }
+    },
+    {
+      "id": "MGR-P21-02",
+      "case": "Revocation applies to already signed-in operator",
+      "expected": "Queue and update are denied, role removed, ticket preserved, registration and support are separate counts",
+      "status": "PASS",
+      "observed": {
+        "revoke": 302,
+        "revokedWrite": 404,
+        "directPermissions": 0,
+        "ticketStatus": "open",
+        "roleAudit": [
+          [
+            1,
+            "support_role_saved",
+            {
+              "owner_id": 2,
+              "enabled": true
+            }
+          ],
+          [
+            1,
+            "support_role_saved",
+            {
+              "owner_id": 2,
+              "enabled": false
+            }
+          ]
+        ],
+        "eventCounts": {
+          "register_success": 2,
+          "support_created": 1
+        },
+        "modelAttempts": 0
+      }
+    }
+  ],
+  "environment": "Isolated Easyscript Django/SQLite, Chromium/Opera, no model or external marketplace.",
+  "dataOrigin": "Fresh registered QA accounts, a new synthetic ticket sent through normal support flow."
+}

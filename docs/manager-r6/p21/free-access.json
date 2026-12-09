@@ -1,0 +1,29 @@
+{
+  "id": "MGR-P21-04",
+  "runId": "ba2b7ce0aff7445cada1c90a6b5a2d70",
+  "candidate": "b5445673dfc0577607866e0aebc678f38e910998",
+  "timeUtc": "2026-12-09T14:57:28.262690+00:00",
+  "status": "PASS",
+  "environment": "Easyscript private Django; payment checkout disabled by configuration",
+  "freeAccessCopy": {
+    "ru": true,
+    "kk": true
+  },
+  "billingPageStatuses": {
+    "ru": 200,
+    "kk": 200
+  },
+  "checkoutHTTP": 404,
+  "recordsBefore": {
+    "plan": 0,
+    "checkout": 0,
+    "subscription": 0,
+    "managerattempt": 0
+  },
+  "recordsAfter": {
+    "plan": 0,
+    "checkout": 0,
+    "subscription": 0,
+    "managerattempt": 0
+  }
+}

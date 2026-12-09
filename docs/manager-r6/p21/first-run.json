@@ -1,0 +1,50 @@
+{
+  "id": "MGR-P21-02",
+  "candidate": "dc6a9bcd91fa28eb365b8122e21241bd6e07f5f5",
+  "runId": "2ebeff93655e48f987db9758fe9c7cca",
+  "timeUtc": "2026-12-09T14:46:02.654314+00:00",
+  "results": [
+    {
+      "id": "MGR-P21-02",
+      "case": "Support exists, role not assigned",
+      "expected": "ordinary sessions receive 404 and administrator can see the role form",
+      "status": "PASS",
+      "observed": {
+        "guestAndCustomerQueueCodes": [
+          404,
+          404,
+          404
+        ],
+        "adminPage": 200,
+        "ticketId": "6d2ccb3c-de71-469b-bfe1-face8c67e9be"
+      }
+    },
+    {
+      "id": "MGR-P21-02",
+      "case": "Grant is visible in an existing session and repeat does not duplicate audit",
+      "expected": "two 302 responses, one role record, operator page and link available, other user denied",
+      "status": "FAIL",
+      "observed": {
+        "http": [
+          302,
+          302,
+          200,
+          500,
+          404
+        ],
+        "roleAudit": [
+          [
+            1,
+            "support_role_saved",
+            {
+              "owner_id": 2,
+              "enabled": true
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "environment": "Isolated Easyscript Django/SQLite, Chromium/Opera, no model or external marketplace.",
+  "dataOrigin": "Fresh registered QA accounts, a new synthetic ticket sent through normal support flow."
+}

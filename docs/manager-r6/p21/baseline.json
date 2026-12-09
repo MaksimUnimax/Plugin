@@ -1,0 +1,8 @@
+{
+  "id": "MGR-P21-01",
+  "candidate": "287a32f",
+  "requested": "/manager/operator/support/",
+  "operatorRoute": 404,
+  "ticketStored": 200,
+  "sourceRoutes": "There is only the superuser support path in baseline"
+}
