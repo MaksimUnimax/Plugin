@@ -1,0 +1,178 @@
+{
+  "status": "R5 working core + proposed ownership, no accepted page owners",
+  "working": 939,
+  "assigned": 929,
+  "hold": 10,
+  "seo_candidate_pages": 26,
+  "first_priority_content_pages": 7,
+  "phase_counts": {
+    "P2_GATE": 322,
+    "HOLD": 10,
+    "P1": 607
+  },
+  "evidence_counts": {
+    "LEXICAL_ONLY": 838,
+    "NOV2026_EXACT_SERP": 41,
+    "DEC2026_EXACT_SERP": 41,
+    "COMPETITOR_ONPAGE_MATCH": 19
+  },
+  "pages": [
+    {
+      "id": "HOME",
+      "assigned": 44,
+      "exact_serp": 6,
+      "phase": "P1"
+    },
+    {
+      "id": "CONNECT",
+      "assigned": 12,
+      "exact_serp": 3,
+      "phase": "P1"
+    },
+    {
+      "id": "ANALYTICS",
+      "assigned": 139,
+      "exact_serp": 10,
+      "phase": "P1"
+    },
+    {
+      "id": "FINANCE",
+      "assigned": 118,
+      "exact_serp": 4,
+      "phase": "P1"
+    },
+    {
+      "id": "CARDS",
+      "assigned": 126,
+      "exact_serp": 7,
+      "phase": "P1"
+    },
+    {
+      "id": "INFOGRAPHIC",
+      "assigned": 132,
+      "exact_serp": 3,
+      "phase": "P1"
+    },
+    {
+      "id": "PROFIT",
+      "assigned": 36,
+      "exact_serp": 4,
+      "phase": "P1"
+    },
+    {
+      "id": "AUTOMATION",
+      "assigned": 25,
+      "exact_serp": 1,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "PHOTO",
+      "assigned": 80,
+      "exact_serp": 1,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "ADS",
+      "assigned": 23,
+      "exact_serp": 4,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "PRICE",
+      "assigned": 18,
+      "exact_serp": 3,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "STOCK",
+      "assigned": 24,
+      "exact_serp": 6,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "REVIEWS",
+      "assigned": 9,
+      "exact_serp": 3,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "MARKET",
+      "assigned": 36,
+      "exact_serp": 2,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "MANAGER",
+      "assigned": 14,
+      "exact_serp": 8,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "CALC_OZON",
+      "assigned": 6,
+      "exact_serp": 1,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "CALC_WB",
+      "assigned": 3,
+      "exact_serp": 1,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "TAX",
+      "assigned": 48,
+      "exact_serp": 1,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "FINANCE_GUIDE",
+      "assigned": 1,
+      "exact_serp": 1,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "GUIDE_ADS",
+      "assigned": 8,
+      "exact_serp": 2,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "GUIDE_CARD_OZON",
+      "assigned": 6,
+      "exact_serp": 2,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "GUIDE_CARD_WB",
+      "assigned": 4,
+      "exact_serp": 2,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "GUIDE_CARD_TRANSFER",
+      "assigned": 2,
+      "exact_serp": 2,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "GUIDE_CARD_SEO",
+      "assigned": 4,
+      "exact_serp": 1,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "GUIDE_START",
+      "assigned": 10,
+      "exact_serp": 1,
+      "phase": "P2_GATE"
+    },
+    {
+      "id": "GUIDE_REVIEWS",
+      "assigned": 1,
+      "exact_serp": 1,
+      "phase": "P2_GATE"
+    }
+  ],
+  "note": "All rows retain the R5 research status. Proposed URL ownership is not SERP acceptance or permission to publish. Guest chat is independent of the indexable about page."
+}
