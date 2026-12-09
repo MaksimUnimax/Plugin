@@ -1,6 +1,6 @@
 """Expose selected-store reads on the signed-in development MCP endpoint."""
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 import httpx
@@ -16,6 +16,20 @@ class Posting(BaseModel):
 
 class OzonFbsPage(BaseModel):
     postings: list[Posting]
+    next_cursor: str | None
+    request_id: str
+
+
+class OzonFinanceAccrual(BaseModel):
+    accrual_id: str
+    date: str
+    category: str
+    amount: str
+    currency: str
+
+
+class OzonFinancePage(BaseModel):
+    accruals: list[OzonFinanceAccrual]
     next_cursor: str | None
     request_id: str
 
@@ -103,6 +117,20 @@ def register_market_reads(mcp, cabinet_port, service_token, service_issuer):
         """
         payload = {"since": since.isoformat(), "to": to.isoformat(), "limit": limit, "cursor": cursor}
         return await read("ozon-fbs", key_id, payload, OzonFbsPage)
+
+    @mcp.tool(annotations=annotations, structured_output=True)
+    async def ozon_get_financial_transactions(
+        key_id: UUID,
+        day: date = Field(description="Ozon accrual reporting date, YYYY-MM-DD"),
+        cursor: str = Field(default="", max_length=2048),
+    ) -> OzonFinancePage:
+        """Read one page of accruals for the selected Ozon Seller store.
+
+        Follow next_cursor sequentially using the same key and date. Accruals
+        include different financial categories and are not profit or payouts.
+        Amounts are decimal strings in the currency returned by Ozon.
+        """
+        return await read("ozon-accruals", key_id, {"date": day.isoformat(), "cursor": cursor}, OzonFinancePage)
 
     @mcp.tool(annotations=annotations, structured_output=True)
     async def list_wb_campaigns(

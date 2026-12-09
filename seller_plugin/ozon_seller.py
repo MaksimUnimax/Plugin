@@ -1,15 +1,17 @@
-"""Read-only Ozon Seller API operations for FBS postings."""
+"""Read-only Ozon Seller API operations."""
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from http.client import HTTPSConnection, HTTPException
 import json
+import re
 from zoneinfo import ZoneInfo
 
 
 _HOST = "api-seller.ozon.ru"
 _LIST_PATH = "/v4/posting/fbs/list"
 _DETAIL_PATH = "/v3/posting/fbs/get"
+FINANCE_ACCRUAL_DAY_PATH = "/v1/finance/accrual/by-day"
 _PAGE_SIZE = 100
 _MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 
@@ -26,6 +28,15 @@ class SellerAPIError(RuntimeError):
 class FbsPosting:
     posting_number: str
     status: str
+
+
+@dataclass(frozen=True)
+class FinanceAccrual:
+    accrual_id: str
+    date: str
+    category: str
+    amount: str
+    currency: str
 
 
 class OzonSellerClient:
@@ -118,6 +129,33 @@ class OzonSellerClient:
         if posting.posting_number != posting_number:
             raise SellerAPIError("Ozon Seller returned a different FBS posting")
         return posting
+
+    def list_finance_accruals_page(
+        self, day: date, cursor: str = "",
+    ) -> tuple[list[FinanceAccrual], str | None]:
+        """Read one page of accruals for an Ozon reporting date."""
+        body = self._post(FINANCE_ACCRUAL_DAY_PATH, {"date": day.isoformat(), "last_id": cursor})
+        rows, next_cursor = body.get("accruals"), body.get("last_id")
+        if not isinstance(rows, list) or not isinstance(next_cursor, str):
+            raise SellerAPIError("Ozon Seller returned an invalid accrual page")
+        if next_cursor and (next_cursor == cursor or len(next_cursor) > 2048 or not next_cursor.isprintable()):
+            raise SellerAPIError("Ozon Seller returned an invalid accrual cursor")
+        return [_decode_accrual(row) for row in rows], next_cursor or None
+
+
+def _decode_accrual(value: object) -> FinanceAccrual:
+    if isinstance(value, dict):
+        identifier = value.get("accrual_id")
+        day, category = value.get("date"), value.get("accrued_category")
+        total = value.get("total_amount")
+        if (type(identifier) in (int, str) and identifier and isinstance(day, str)
+                and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day)
+                and isinstance(category, str) and category and isinstance(total, dict)):
+            amount, currency = total.get("amount"), total.get("currency")
+            if (isinstance(amount, str) and re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", amount)
+                    and isinstance(currency, str) and re.fullmatch(r"[A-Z]{3}", currency)):
+                return FinanceAccrual(str(identifier), day, category, amount, currency)
+    raise SellerAPIError("Ozon Seller returned an accrual without its required fields")
 
 
 def _decode_posting(value: object) -> FbsPosting:

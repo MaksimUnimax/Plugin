@@ -49,6 +49,8 @@ if settings.STAGE_LINK_ENABLED:
         path("internal/stage/access/<uuid:key_id>/", stage_permissions.access),
         path("internal/stage/market/<uuid:key_id>/ozon-fbs/", stage_market_reads.read,
              {"operation": stage_market_reads.OZON_FBS}),
+        path("internal/stage/market/<uuid:key_id>/ozon-accruals/", stage_market_reads.read,
+             {"operation": stage_market_reads.OZON_FINANCE_ACCRUALS}),
         path("internal/stage/market/<uuid:key_id>/ozon-campaigns/", stage_market_reads.read,
              {"operation": stage_market_reads.OZON_CAMPAIGNS}),
         path("internal/stage/market/<uuid:key_id>/wb-campaigns/", stage_market_reads.read,

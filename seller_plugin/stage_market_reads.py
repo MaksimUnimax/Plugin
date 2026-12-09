@@ -1,7 +1,7 @@
 """Run supported provider reads using the OAuth link's current store grant."""
 
 from dataclasses import asdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
 from cryptography.exceptions import InvalidTag
@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 
 from . import permissions
 from .market_access import (
-    OZON_CAMPAIGNS, OZON_FBS, WB_CAMPAIGN_LIST, VerificationError,
+    OZON_CAMPAIGNS, OZON_FBS, OZON_FINANCE_ACCRUALS, WB_CAMPAIGN_LIST, VerificationError,
     _request, ozon_performance_campaigns, ozon_performance_token,
 )
 from .models import Provider
@@ -31,12 +31,15 @@ def _time(value):
 
 def _page(values, max_limit):
     limit = values["limit"]
-    cursor = values["cursor"]
     if type(limit) is not int or not 1 <= limit <= max_limit:
         raise ValueError
+    return limit, _cursor(values["cursor"])
+
+
+def _cursor(cursor):
     if not isinstance(cursor, str) or len(cursor) > 2048 or (cursor and not cursor.isprintable()):
         raise ValueError
-    return limit, cursor
+    return cursor
 
 
 def _objects(body, key):
@@ -112,6 +115,20 @@ def read(request, key_id, operation):
             client = OzonSellerClient(credential["client_id"], credential["secret"])
             postings, next_cursor = client.list_fbs_page(since, to, limit, cursor)
             result = {"postings": [asdict(posting) for posting in postings], "next_cursor": next_cursor}
+        elif operation == OZON_FINANCE_ACCRUALS:
+            values = read_calculation_fields(request, {"date", "cursor"})
+            raw_date = values["date"]
+            if not isinstance(raw_date, str):
+                raise ValueError
+            day = date.fromisoformat(raw_date)
+            if day.isoformat() != raw_date:
+                raise ValueError
+            cursor = _cursor(values["cursor"])
+            key = permissions.stage_read_key(*access)
+            credential = _credentials(key)
+            client = OzonSellerClient(credential["client_id"], credential["secret"])
+            accruals, next_cursor = client.list_finance_accruals_page(day, cursor)
+            result = {"accruals": [asdict(accrual) for accrual in accruals], "next_cursor": next_cursor}
         elif operation == WB_CAMPAIGN_LIST:
             limit, cursor = _page(read_calculation_fields(request, {"limit", "cursor"}), 50)
             key = permissions.stage_read_key(*access)

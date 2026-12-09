@@ -7,15 +7,18 @@ import json
 import re
 
 from .models import Provider
+from .ozon_seller import FINANCE_ACCRUAL_DAY_PATH
 
 WB_CAMPAIGN_BID = "wb.campaign_bid"
 WB_CAMPAIGN_LIST = "wb.campaigns"
 OZON_FBS = "ozon.fbs"
+OZON_FINANCE_ACCRUALS = "ozon.finance_accruals"
 OZON_CAMPAIGNS = "ozon.performance_campaigns"
 OZON_PERFORMANCE_BID = "ozon.performance_bid"
 READ_PROVIDER = {
     WB_CAMPAIGN_LIST: Provider.WB,
     OZON_FBS: Provider.OZON_SELLER,
+    OZON_FINANCE_ACCRUALS: Provider.OZON_SELLER,
     OZON_CAMPAIGNS: Provider.OZON_PERFORMANCE,
 }
 WRITE_PROVIDER = {
@@ -27,6 +30,7 @@ _ACTION_NAMES = {
     WB_CAMPAIGN_BID: ("Ставка кампании WB", "WB науқанының мөлшерлемесі"),
     WB_CAMPAIGN_LIST: ("Кампании WB", "WB науқандары"),
     OZON_FBS: ("Отправления FBS", "FBS жөнелтілімдері"),
+    OZON_FINANCE_ACCRUALS: ("Начисления Ozon", "Ozon есептеулері"),
     OZON_CAMPAIGNS: ("Кампании Ozon", "Ozon науқандары"),
     OZON_PERFORMANCE_BID: ("Ставка кампании Ozon", "Ozon науқанының мөлшерлемесі"),
 }
@@ -132,7 +136,10 @@ def verify_ozon_seller(client_id, secret):
         for path in role["methods"]
         if isinstance(path, str)
     }
-    reads = (OZON_FBS,) if "/v4/posting/fbs/list" in methods else ()
+    reads = tuple(action for path, action in (
+        ("/v4/posting/fbs/list", OZON_FBS),
+        (FINANCE_ACCRUAL_DAY_PATH, OZON_FINANCE_ACCRUALS),
+    ) if path in methods)
     # Seller profile write operations are outside the current operation catalog.
     return VerifiedAccess(client_id, reads)
 
