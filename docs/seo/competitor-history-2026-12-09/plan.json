@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-09",
+  "base": "98570d81de2e33ccf68562ba1548f880bff10ec6",
+  "purpose": "Historical competitor audit of Sellrum. Separate archived on-page positioning, observed current rank, observed past rank, and conversion hypotheses.",
+  "archive_dates": [
+    "20241201",
+    "20250901",
+    "20260815"
+  ],
+  "archive_rule": "Wayback closest available snapshot for requested date; keep actual capture time; if farther than 183 days mark OUTSIDE_WINDOW and never present as requested year. Dedupe captures by timestamp and page; no snapshot does not mean no page. Compare same URL; check title/H1/H2/description/canonical/index flags/links. Record all failures. Current sitemap and archive CDX are bounded discovery, not complete inventories.",
+  "targets": [
+    {
+      "domain": "mpstats.io",
+      "group": "platform",
+      "urls": [
+        "https://mpstats.io/",
+        "https://mpstats.io/instruments/ai",
+        "https://mpstats.io/instruments/wildberries/repricers"
+      ]
+    },
+    {
+      "domain": "mpmgr.ru",
+      "group": "direct",
+      "urls": [
+        "https://mpmgr.ru/",
+        "https://mpmgr.ru/features/mcp",
+        "https://mpmgr.ru/features/analytics",
+        "https://mpmgr.ru/features/auto-campaigns/ozon"
+      ]
+    },
+    {
+      "domain": "jafo.ru",
+      "group": "direct",
+      "urls": [
+        "https://jafo.ru/",
+        "https://jafo.ru/blog/kak-podklyuchit-chatgpt-k-jafo"
+      ]
+    },
+    {
+      "domain": "seller-alert.com",
+      "group": "direct",
+      "urls": [
+        "https://seller-alert.com/",
+        "https://seller-alert.com/mcp/"
+      ]
+    },
+    {
+      "domain": "jvo.ru",
+      "group": "direct",
+      "urls": [
+        "https://jvo.ru/",
+        "https://jvo.ru/agent"
+      ]
+    },
+    {
+      "domain": "mobz.io",
+      "group": "direct",
+      "urls": [
+        "https://mobz.io/",
+        "https://mobz.io/mcp-server",
+        "https://mobz.io/mobzio-ai"
+      ]
+    },
+    {
+      "domain": "mpfact.ru",
+      "group": "finance_analytics",
+      "urls": [
+        "https://mpfact.ru/"
+      ]
+    },
+    {
+      "domain": "sellmonitor.com",
+      "group": "platform",
+      "urls": [
+        "https://sellmonitor.com/",
+        "https://sellmonitor.com/store-analytics-mcp/"
+      ]
+    },
+    {
+      "domain": "mpspace.ru",
+      "group": "platform",
+      "urls": [
+        "https://mpspace.ru/",
+        "https://mpspace.ru/repricer-marketplaces"
+      ]
+    },
+    {
+      "domain": "aidesk.io",
+      "group": "content",
+      "urls": [
+        "https://aidesk.io/tasks/marketplace-images"
+      ]
+    },
+    {
+      "domain": "neiro-card.ai",
+      "group": "content",
+      "urls": [
+        "https://neiro-card.ai/"
+      ]
+    },
+    {
+      "domain": "supa.ru",
+      "group": "content",
+      "urls": [
+        "https://supa.ru/create/marketplace",
+        "https://supa.ru/features/marketplace"
+      ]
+    },
+    {
+      "domain": "pbu.ru",
+      "group": "finance",
+      "urls": [
+        "https://pbu.ru/vedenie-buhgalterii-dlya-marketplejsov/"
+      ]
+    },
+    {
+      "domain": "kontur.ru",
+      "group": "finance",
+      "urls": [
+        "https://kontur.ru/elba/spravka/56652-buhgalteriya_na_marketpleysah"
+      ]
+    }
+  ],
+  "serp_old": {
+    "repo": "MaksimUnimax/runtime-fixtures",
+    "ref": "c6b42e118b69b93856f4b5fe4746d6d38c5f925b",
+    "paths": [
+      "docs/seo/serp-2026-11-21/positions.tsv",
+      "docs/seo/serp-2026-11-21/roles-positions.tsv"
+    ],
+    "region": 225,
+    "limit": 10
+  },
+  "serp_new": {
+    "repo": "MaksimUnimax/Plugin",
+    "ref": "98570d81de2e33ccf68562ba1548f880bff10ec6",
+    "path": "docs/seo/wordstat-2026-12-08/r3/serp-positions.tsv",
+    "region": 225,
+    "limit": 10
+  },
+  "boundaries": [
+    "No paid calls; no credentials required. No site or application modifications.",
+    "No deletion of R3 keywords solely from competitor page changes. Historical rankings only on exact intersecting queries, same region and top-10 depth. No inference of conversion, profitability or full keyword portfolio from archives.",
+    "Archive snapshot links, timestamp, HTTP, checksum and parsed fields saved; full public HTML retained only in temporary audit directory. Explicitly record incomplete archive coverage, redirects, unrelated/JS-only pages. Sitemap and link inventory are not index coverage.",
+    "Output a proposed decisions register for 908 WORKING + REVIEW candidates, gap hypotheses and page architecture; final keyword deletion requires independent intent/product-fit evidence."
+  ]
+}
