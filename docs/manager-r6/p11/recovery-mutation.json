@@ -1,0 +1,19 @@
+{
+  "id": "MGR-P11-02",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T11:44:08.719310+00:00",
+  "case": "restore from re-migrated DB instead of the formerly verified snapshot",
+  "observed": {
+    "id": "MGR-P11-01",
+    "case": "Detect wrong point-in-time snapshot",
+    "expected": "preserve original support ticket after restore",
+    "observed": {
+      "expectedTickets": 1,
+      "restoredTickets": 0,
+      "workspaceMatches": true,
+      "integrity": "ok"
+    },
+    "status": "FAIL"
+  },
+  "status": "PASS"
+}

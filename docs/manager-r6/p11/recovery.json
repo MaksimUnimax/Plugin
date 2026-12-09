@@ -1,0 +1,84 @@
+{
+  "id": "MGR-P11-01",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "environment": "Easyscript, disposable SQLite and local signed Stage gateway",
+  "timeUtc": "2026-12-09T11:43:23.420195+00:00",
+  "results": [
+    {
+      "id": "MGR-P11-01",
+      "case": "Independent backup from actual browser and Stage data",
+      "expected": "file, owner, SQL integrity and support ticket saved",
+      "observed": {
+        "physicalSnapshotHash": "08fe0022d6c6617cfe9a64d5a0494ad1f28b056b81620fce4550df437d346856",
+        "fileId": "f2105c3a-9abe-454f-9ecb-64f3db63f86b",
+        "ticketId": "6700e3e2-12f5-4f9a-b54f-2c2ee9d6a3d2",
+        "independent": {
+          "cabinet": 200,
+          "gateway": 200,
+          "cabinetHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+          "mcpHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+          "mcpReportedHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+          "revision": 1
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P11-01",
+      "case": "Downgrade Manager schema only",
+      "expected": "0009 retains account, file and connection rows",
+      "observed": {
+        "migration": "0009_stage_store_scope",
+        "workspace": 1,
+        "owners": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P11-01",
+      "case": "Existing cabinet and gateway after reverse",
+      "expected": "ordinary login and identical file bytes, disabled Manager route",
+      "observed": {
+        "manager": 404,
+        "cabinet": 200,
+        "gateway": 200,
+        "cabinetHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+        "mcpHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+        "mcpReportedHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+        "revision": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P11-01",
+      "case": "Reapply forward",
+      "expected": "Manager tables recreated, account and workspace retained",
+      "observed": {
+        "migration": "0011_manager_actions",
+        "coreWorkspace": 1,
+        "accounts": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P11-01",
+      "case": "Restore plus independent account negative",
+      "expected": "same file and ticket, snapshots safe, unrelated account denied",
+      "observed": {
+        "ticket": {
+          "id": "6700e3e2-12f5-4f9a-b54f-2c2ee9d6a3d2",
+          "status": "open"
+        },
+        "outsideFile": 404,
+        "outsideTicket": 404,
+        "cabinet": 200,
+        "gateway": 200,
+        "cabinetHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+        "mcpHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+        "mcpReportedHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+        "revision": 1
+      },
+      "status": "PASS"
+    }
+  ]
+}
