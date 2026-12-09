@@ -1,0 +1,102 @@
+{
+  "id": "MGR-P19-02",
+  "runId": "70d99a52-eb6b-42e9-877e-d37026ba1cb7",
+  "results": [
+    {
+      "id": "MGR-P19-02",
+      "browser": "Chromium",
+      "width": 1440,
+      "observed": {
+        "pagePaths": [
+          "/about/seller-analytics",
+          "/about/cards"
+        ],
+        "visibleHistoryIds": [
+          [
+            "8309eebf-0456-4aad-ae75-9d1c5163b365",
+            "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+          ],
+          [
+            "3a9eb600-3fb5-4df6-87e1-fc01f57a85e7",
+            "4e95a075-2a61-4947-a1b5-8a3249600372"
+          ]
+        ],
+        "guestProfiles": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P19-02",
+      "browser": "Chromium",
+      "width": 390,
+      "observed": {
+        "pagePaths": [
+          "/about/seller-analytics",
+          "/about/cards"
+        ],
+        "visibleHistoryIds": [
+          [
+            "8309eebf-0456-4aad-ae75-9d1c5163b365",
+            "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+          ],
+          [
+            "3a9eb600-3fb5-4df6-87e1-fc01f57a85e7",
+            "4e95a075-2a61-4947-a1b5-8a3249600372"
+          ]
+        ],
+        "guestProfiles": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P19-02",
+      "browser": "Opera",
+      "width": 1440,
+      "observed": {
+        "pagePaths": [
+          "/about/seller-analytics",
+          "/about/cards"
+        ],
+        "visibleHistoryIds": [
+          [
+            "8309eebf-0456-4aad-ae75-9d1c5163b365",
+            "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+          ],
+          [
+            "3a9eb600-3fb5-4df6-87e1-fc01f57a85e7",
+            "4e95a075-2a61-4947-a1b5-8a3249600372"
+          ]
+        ],
+        "guestProfiles": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P19-02",
+      "browser": "Opera",
+      "width": 390,
+      "observed": {
+        "pagePaths": [
+          "/about/seller-analytics",
+          "/about/cards"
+        ],
+        "visibleHistoryIds": [
+          [
+            "8309eebf-0456-4aad-ae75-9d1c5163b365",
+            "6c1a44f8-8cc1-48e8-b775-e7a0a23275dd"
+          ],
+          [
+            "3a9eb600-3fb5-4df6-87e1-fc01f57a85e7",
+            "4e95a075-2a61-4947-a1b5-8a3249600372"
+          ]
+        ],
+        "guestProfiles": 2
+      },
+      "status": "PASS"
+    }
+  ],
+  "candidate": "287a32f2e0b9cd15b8561008365efda0dacec08e",
+  "timeUtc": "2026-12-09T14:34:29.363462+00:00",
+  "environment": "Fresh Easyscript SQLite in isolated loopback; Chromium and Opera browser contexts; CLI/API disabled",
+  "provenance": "Four completed guest P4 test turns replayed using the P8 fixture reader; real HTTP and browsers."
+}
