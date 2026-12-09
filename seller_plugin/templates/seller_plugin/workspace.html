@@ -13,6 +13,7 @@
   <button type="submit">{{ t.upload }}</button>
   <small>{{ t.max_size }}</small>
 </form>
+<p>{{ t.original_upload_hint }}</p>
 <form method="post">
   {% csrf_token %}
   <input type="hidden" name="action" value="search">
