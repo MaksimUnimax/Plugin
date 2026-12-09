@@ -1,19 +1,51 @@
-"""R6 public site: server HTML, isolated from authenticated workspaces.
-
-Only an explicitly enabled instance exposes these routes. No model, tracking,
-shop credentials, or paid requests are wired into the initial landing candidate.
-"""
+"""Server-rendered public landing pages, separate from authenticated workspaces."""
 import json
 from pathlib import Path
+
 from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_safe
+from django.utils.cache import add_never_cache_headers
 from django.utils.html import escape
+from django.views.decorators.http import require_safe
+
 from . import views
 
+
 PAGES = tuple(json.loads(Path(__file__).with_name("public_site_catalog.json").read_text(encoding="utf-8")))
+KK_TRANSLATIONS = json.loads(Path(__file__).with_name("public_site_catalog_kk.json").read_text(encoding="utf-8"))
 BY_KEY = {p["key"]: p for p in PAGES}
+PAGES_BY_LANGUAGE = {
+    "ru": BY_KEY,
+    "kk": {
+        p["key"]: {**p, **KK_TRANSLATIONS[p["key"]], "url": "/kk" + p["url"]}
+        for p in PAGES
+        if p["key"] in KK_TRANSLATIONS
+    },
+}
+WORDS = {
+    "ru": {
+        "skip": "К содержанию", "panels": "Панели", "chat": "Чат", "description": "Описание",
+        "theme": "Сменить тему", "menu": "Меню Sellrum", "collapse": "Свернуть", "sections": "Разделы Sellrum",
+        "locales": "Язык страницы", "ask": "Задать вопрос", "cabinet": "Личный кабинет", "login": "Войти",
+        "register": "Создать аккаунт", "info": "Информация о сервисе", "manager": "Менеджер Sellrum",
+        "connect": "Как подключить",
+        "stage": "Сайт в разработке. Описания относятся к целевому продукту, подтверждённые примеры отмечены как Stage.",
+        "evidence": "Что уже проверялось", "related": "Читайте также",
+        "footer": "Рабочее пространство вашего ChatGPT.", "registration_closed": "Регистрация в этом окружении отключена.",
+    },
+    "kk": {
+        "skip": "Мазмұнға өту", "panels": "Панельдер", "chat": "Чат", "description": "Сипаттама",
+        "theme": "Тақырыпты ауыстыру", "menu": "Sellrum мәзірі", "collapse": "Жию", "sections": "Sellrum бөлімдері",
+        "locales": "Бет тілі", "ask": "Сұрақ қою", "cabinet": "Жеке кабинет", "login": "Кіру",
+        "register": "Аккаунт ашу", "info": "Қызмет туралы ақпарат", "manager": "Sellrum менеджері",
+        "connect": "Қалай қосылуға болады",
+        "stage": "Сайт әзірленіп жатыр. Сипаттамалар жоспарланған өнімге қатысты, тексерілген мысалдар Stage деп белгіленген.",
+        "evidence": "Не тексерілді", "related": "Қосымша бөлімдер",
+        "footer": "Сіздің ChatGPT жұмыс кеңістігіңіз.", "registration_closed": "Бұл ортада тіркелу өшірілген.",
+    },
+}
+
 
 def root(request):
     # Preserve the existing authenticated cabinet and every POST path.
@@ -24,31 +56,50 @@ def root(request):
         return views.cabinet(request)
     return page(request, "home", root_shell=True)
 
+
 @require_safe
-def page(request, key, root_shell=False):
-    if not settings.PUBLIC_SITE_ENABLED or key not in BY_KEY:
+def page(request, key, root_shell=False, lang="ru"):
+    pages = PAGES_BY_LANGUAGE.get(lang, {})
+    if not settings.PUBLIC_SITE_ENABLED or key not in pages:
         raise Http404
-    p = BY_KEY[key]
-    canonical = settings.PUBLIC_ORIGIN + p["url"]
+    current = pages[key]
+    translations = {language: catalog[key]["url"] for language, catalog in PAGES_BY_LANGUAGE.items() if key in catalog}
+    canonical = settings.PUBLIC_ORIGIN + current["url"]
     indexable = settings.PUBLIC_SITE_INDEXABLE and not root_shell and not request.user.is_authenticated
     response = render(request, "seller_plugin/public_site.html", {
-        "page": p, "pages": PAGES, "related": [BY_KEY[k] for k in p["links"]],
-        "canonical": canonical, "indexable": indexable,
-        "root_shell": root_shell, "signup_enabled": settings.CUSTOMER_SIGNUP_ENABLED,
-        "manager_enabled": settings.MANAGER_ENABLED,
+        "page": current, "pages": pages.values(),
+        "related": [pages[k] for k in current["links"] if k in pages],
+        "canonical": canonical, "indexable": indexable, "lang": lang, "words": WORDS[lang],
+        "language_paths": translations, "connect_url": pages["connect"]["url"], "brand_url": pages["home"]["url"] if lang == "kk" else "/",
+        "ask_url": "/kk/about/ask" if lang == "kk" else "/about/ask",
+        "alternate_urls": {
+            language: settings.PUBLIC_ORIGIN + url for language, url in translations.items()
+        } if len(translations) > 1 and not root_shell else {},
+        "signup_enabled": settings.CUSTOMER_SIGNUP_ENABLED, "manager_enabled": settings.MANAGER_ENABLED,
     })
-    if not indexable or request.user.is_authenticated:
-        response["X-Robots-Tag"] = "noindex, nofollow"
+    response["X-Robots-Tag"] = "index, follow" if indexable else "noindex, nofollow"
     if request.user.is_authenticated:
-        from django.utils.cache import add_never_cache_headers
         add_never_cache_headers(response)
     return response
 
+
+def index_headers(get_response):
+    """Only public landing pages explicitly opt in to indexing."""
+    def middleware(request):
+        response = get_response(request)
+        if request.path_info not in ("/robots.txt", "/sitemap.xml") and not request.path_info.startswith("/public-site/assets/"):
+            response.setdefault("X-Robots-Tag", "noindex, nofollow")
+        return response
+    return middleware
+
+
 @require_safe
-def ask(request):
+def ask(request, lang="ru"):
     if not settings.PUBLIC_SITE_ENABLED:
         raise Http404
-    return redirect("/?panel=chat")
+    path = PAGES_BY_LANGUAGE["kk"]["home"]["url"] if lang == "kk" else "/"
+    return redirect(path + "?panel=chat")
+
 
 @require_safe
 def robots(request):
@@ -56,14 +107,19 @@ def robots(request):
         raise Http404
     if not settings.PUBLIC_SITE_INDEXABLE:
         return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain")
-    return HttpResponse("User-agent: *\nDisallow: /\nAllow: /$\nAllow: /about/\nAllow: /public-site/assets/\nDisallow: /about/ask\nSitemap: " + settings.PUBLIC_ORIGIN + "/sitemap.xml\n", content_type="text/plain")
+    return HttpResponse(
+        "User-agent: *\nAllow: /$\nAllow: /about/\nAllow: /kk/about/\nAllow: /public-site/assets/\n"
+        "Disallow: /about/ask\nDisallow: /kk/about/ask\nSitemap: " + settings.PUBLIC_ORIGIN + "/sitemap.xml\n",
+        content_type="text/plain",
+    )
+
 
 @require_safe
 def sitemap(request):
     if not settings.PUBLIC_SITE_ENABLED:
         raise Http404
-    urls = PAGES if settings.PUBLIC_SITE_INDEXABLE else ()
-    body = "".join("<url><loc>" + escape(settings.PUBLIC_ORIGIN + p["url"]) + "</loc></url>" for p in urls)
+    pages = (p for catalog in PAGES_BY_LANGUAGE.values() for p in catalog.values()) if settings.PUBLIC_SITE_INDEXABLE else ()
+    body = "".join("<url><loc>" + escape(settings.PUBLIC_ORIGIN + p["url"]) + "</loc></url>" for p in pages)
     return HttpResponse('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + body + "</urlset>", content_type="application/xml")
 
 

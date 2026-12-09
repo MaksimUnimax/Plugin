@@ -139,6 +139,7 @@ if CUSTOMER_SIGNUP_ENABLED:
 PUBLIC_SITE_ENABLED = os.environ.get("PLUGIN_PUBLIC_SITE_ENABLED") == "1"
 PUBLIC_SITE_INDEXABLE = PUBLIC_SITE_ENABLED and not LOCAL_STAGE and os.environ.get("PLUGIN_PUBLIC_SITE_INDEXABLE") == "1"
 if PUBLIC_SITE_ENABLED:
+    MIDDLEWARE.insert(0, "seller_plugin.public_site.index_headers")
     site_url = urlsplit(PUBLIC_ORIGIN)
     if (site_url.scheme != ("http" if LOCAL_STAGE else "https")
             or site_url.hostname not in ALLOWED_HOSTS or site_url.username or site_url.password

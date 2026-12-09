@@ -37,7 +37,7 @@
       if(!response.ok)throw Error('navigation');
       const parsed=new DOMParser().parseFromString(await response.text(),'text/html');
       const node=parsed.querySelector('#public-info-content'), heading=parsed.querySelector('#public-panel-title');
-      if(!node||!heading)throw Error('not a public page');
+      if(!node||!heading||parsed.documentElement.lang!==document.documentElement.lang)throw Error('not a matching public page');
       if(id!==navigation)return;
       content.replaceChildren(...Array.from(node.childNodes));title.textContent=heading.textContent;
       document.title=parsed.title;body.dataset.publicKey=parsed.body.dataset.publicKey;
@@ -45,6 +45,10 @@
         const source=parsed.querySelector(selector),target=q(selector);
         if(source&&target)target.replaceWith(source.cloneNode(true));else if(source)document.head.append(source.cloneNode(true));else if(target)target.remove();
       }
+      document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link=>link.remove());
+      for(const link of parsed.head.querySelectorAll('link[rel="alternate"][hreflang]'))document.head.append(link.cloneNode(true));
+      const languages=parsed.querySelector('#public-language-links'),targetLanguages=q('#public-language-links');
+      if(languages&&targetLanguages)targetLanguages.replaceChildren(...languages.children);
       for(const a of document.querySelectorAll('#public-menu [data-public-panel]')){
         if(a.dataset.publicPanel===body.dataset.publicKey)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
       }

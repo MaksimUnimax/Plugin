@@ -69,11 +69,15 @@ if settings.PUBLIC_SITE_ENABLED:
     urlpatterns += [
         path("about/ask", public_site.ask, name="public_ask"),
         path("about/ask/", public_site.ask),
+        path("kk/about/ask", public_site.ask, {"lang": "kk"}, name="public_ask_kk"),
+        path("kk/about/ask/", public_site.ask, {"lang": "kk"}),
         path("robots.txt", public_site.robots),
         path("sitemap.xml", public_site.sitemap),
         path("public-site/assets/<str:name>", public_site.asset),
         *[path(p["url"].lstrip("/"), public_site.page, {"key": p["key"]},
                name="public_" + p["key"]) for p in public_site.PAGES],
+        *[path(p["url"].lstrip("/"), public_site.page, {"key": p["key"], "lang": "kk"},
+               name="public_kk_" + p["key"]) for p in public_site.PAGES_BY_LANGUAGE["kk"].values()],
     ]
 
 
