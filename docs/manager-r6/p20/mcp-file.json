@@ -1,0 +1,99 @@
+{
+  "id": "MGR-P20-02",
+  "candidate": "287a32f2e0b9cd15b8561008365efda0dacec08e",
+  "runId": "82c1601a-5dcf-4a94-8b82-2031d7cd537f",
+  "timeUtc": "2026-12-09T14:40:44.025913+00:00",
+  "environment": "Two private Easyscript HTTP processes, separate SQLite databases, local stage mail.",
+  "dataOrigin": "Own fresh QA accounts; browser file upload and local Stage gateway file read; Stage identities provisioned as fixtures. Real MCP SDK and HTTP to the trusted loopback test issuer.",
+  "unverified": [
+    "approval and verification of live marketplace keys",
+    "external OAuth/MCP round trip",
+    "settings actions selected by a paid model"
+  ],
+  "checks": {
+    "manager-on": {
+      "managerState": 200,
+      "fileId": "66936316-4326-46d4-a0f4-b3b0c43de865",
+      "stageReceipt": "e8d8b072300e454eb6e76172d75ec5a1",
+      "verifiedAt": "2026-12-09 14:40:36.937889",
+      "mcp": {
+        "protocolVersion": "2025-11-25",
+        "tools": [
+          "get_plugin_permissions",
+          "download_workspace_file"
+        ],
+        "permissionReceipt": "7c8be70cfa864c7ba31216ad8d340979",
+        "downloadReceipt": "facae88065a546b7a07fd1b970e3ad52",
+        "sha256": "4fa07cdc154ff93a9fffc4afcb173c23357e29ef4d297368f36ef92c6a195509",
+        "fileBytes": 64,
+        "resourceMime": "text/plain",
+        "connections": 0,
+        "authorityRequests": {
+          "jwks": 1,
+          "introspection": 5
+        }
+      },
+      "commonOutcome": {
+        "signupActivation": 1,
+        "guestWorkspace": 302,
+        "cabinet": 200,
+        "emptyKeyFormResponse": 400,
+        "localizedWorkspace": 200,
+        "upload": 302,
+        "browserDownload": 200,
+        "stageConnection": 200,
+        "gatewayPermissions": 200,
+        "gatewayFileDownload": 200,
+        "fileHash": "4fa07cdc154ff93a9fffc4afcb173c23357e29ef4d297368f36ef92c6a195509",
+        "fileVersion": 1,
+        "fileBytes": 64,
+        "listed": 200,
+        "loggedOutDownload": 302,
+        "keysSaved": 0,
+        "modelAttempts": 0
+      }
+    },
+    "manager-off": {
+      "managerState": 404,
+      "fileId": "d6ceb150-b3bb-48b2-8320-0eefeeeb5927",
+      "stageReceipt": "e5d3eab171fe4a37abac34790df96c9b",
+      "verifiedAt": "2026-12-09 14:40:43.416563",
+      "mcp": {
+        "protocolVersion": "2025-11-25",
+        "tools": [
+          "get_plugin_permissions",
+          "download_workspace_file"
+        ],
+        "permissionReceipt": "d518bfeee99444adb680cdec0cd46c5c",
+        "downloadReceipt": "a29934869e4b451eb4e09764d3057c14",
+        "sha256": "4fa07cdc154ff93a9fffc4afcb173c23357e29ef4d297368f36ef92c6a195509",
+        "fileBytes": 64,
+        "resourceMime": "text/plain",
+        "connections": 0,
+        "authorityRequests": {
+          "jwks": 1,
+          "introspection": 5
+        }
+      },
+      "commonOutcome": {
+        "signupActivation": 1,
+        "guestWorkspace": 302,
+        "cabinet": 200,
+        "emptyKeyFormResponse": 400,
+        "localizedWorkspace": 200,
+        "upload": 302,
+        "browserDownload": 200,
+        "stageConnection": 200,
+        "gatewayPermissions": 200,
+        "gatewayFileDownload": 200,
+        "fileHash": "4fa07cdc154ff93a9fffc4afcb173c23357e29ef4d297368f36ef92c6a195509",
+        "fileVersion": 1,
+        "fileBytes": 64,
+        "listed": 200,
+        "loggedOutDownload": 302,
+        "keysSaved": 0,
+        "modelAttempts": 0
+      }
+    }
+  }
+}

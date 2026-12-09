@@ -1,0 +1,65 @@
+{
+  "id": "MGR-P20-01",
+  "candidate": "287a32f2e0b9cd15b8561008365efda0dacec08e",
+  "runId": "c11a9a9e-2e77-4d04-b053-403326071858",
+  "timeUtc": "2026-12-09T14:38:20.384991+00:00",
+  "environment": "Two private Easyscript HTTP processes, separate SQLite databases, local stage mail.",
+  "dataOrigin": "Own fresh QA accounts; browser file upload and local Stage gateway file read; Stage identities provisioned as fixtures.",
+  "unverified": [
+    "approval and verification of live marketplace keys",
+    "external OAuth/MCP round trip",
+    "settings actions selected by a paid model"
+  ],
+  "checks": {
+    "manager-on": {
+      "managerState": 200,
+      "fileId": "95d75f6f-dd3b-4b5a-9d8e-db03fe4f906c",
+      "stageReceipt": "29e72cca7b2e4455a40f60b269dd2045",
+      "verifiedAt": "2026-12-09 14:38:16.134104",
+      "commonOutcome": {
+        "signupActivation": 1,
+        "guestWorkspace": 302,
+        "cabinet": 200,
+        "emptyKeyFormResponse": 400,
+        "localizedWorkspace": 200,
+        "upload": 302,
+        "browserDownload": 200,
+        "stageConnection": 200,
+        "gatewayPermissions": 200,
+        "gatewayFileDownload": 200,
+        "fileHash": "4fa07cdc154ff93a9fffc4afcb173c23357e29ef4d297368f36ef92c6a195509",
+        "fileVersion": 1,
+        "fileBytes": 64,
+        "listed": 200,
+        "loggedOutDownload": 302,
+        "keysSaved": 0,
+        "modelAttempts": 0
+      }
+    },
+    "manager-off": {
+      "managerState": 404,
+      "fileId": "9ad71aee-5025-462b-8dfd-a337d4a48940",
+      "stageReceipt": "eb6b80fb04fb4bdaadd3501afe4eb13d",
+      "verifiedAt": "2026-12-09 14:38:20.351582",
+      "commonOutcome": {
+        "signupActivation": 1,
+        "guestWorkspace": 302,
+        "cabinet": 200,
+        "emptyKeyFormResponse": 400,
+        "localizedWorkspace": 200,
+        "upload": 302,
+        "browserDownload": 200,
+        "stageConnection": 200,
+        "gatewayPermissions": 200,
+        "gatewayFileDownload": 200,
+        "fileHash": "4fa07cdc154ff93a9fffc4afcb173c23357e29ef4d297368f36ef92c6a195509",
+        "fileVersion": 1,
+        "fileBytes": 64,
+        "listed": 200,
+        "loggedOutDownload": 302,
+        "keysSaved": 0,
+        "modelAttempts": 0
+      }
+    }
+  }
+}
