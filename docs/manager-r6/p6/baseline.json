@@ -1,0 +1,24 @@
+{
+  "id": "MGR-P6-01",
+  "timeUtc": "2026-12-09T09:34:30.315515+00:00",
+  "commit": "6aae0cc2bf7ec8105f2d5d16d1bc9bb35374ee0d",
+  "environment": "Easyscript / isolated closed loopback Stage",
+  "routes": [
+    "/kk/about/profit",
+    "/register/?lang=kk"
+  ],
+  "http": [
+    200,
+    200
+  ],
+  "expected": {
+    "landing_view": 1,
+    "register_click": 1
+  },
+  "observed": {
+    "landing_view": 0,
+    "register_click": 0
+  },
+  "modelAttempts": 0,
+  "status": "FAIL"
+}

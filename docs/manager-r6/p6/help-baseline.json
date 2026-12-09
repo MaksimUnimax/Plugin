@@ -1,0 +1,51 @@
+{
+  "candidate": "4a36be89155ed83d5981c33164e7af628edf8f98",
+  "timeUtc": "2026-12-09T09:44:36.433558+00:00",
+  "results": [
+    {
+      "id": "MGR-P6-07",
+      "case": "Real disabled source",
+      "expected": "state unavailable, request rejected with 503, zero attempts",
+      "observed": {
+        "statusCode": 503,
+        "phase": "manager_unavailable",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Chromium desktop ru accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "ru",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Chromium desktop kk accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "kk",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Chromium mobile ru support baseline",
+      "expected": "a visible support link without JavaScript",
+      "observed": {
+        "visibleSupportLinks": 0,
+        "availableSections": 8
+      },
+      "status": "FAIL"
+    }
+  ]
+}

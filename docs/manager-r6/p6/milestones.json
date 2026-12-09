@@ -1,0 +1,114 @@
+{
+  "timeUtc": "2026-12-09T09:43:12.279565+00:00",
+  "commit": "4a36be89155ed83d5981c33164e7af628edf8f98",
+  "environment": "Easyscript isolated loopback Stage, existing restricted Starlark QA socket",
+  "results": [
+    {
+      "id": "MGR-P6-05",
+      "case": "Verified shop",
+      "expected": "two read-only Ozon verifications for the same store produce one test milestone",
+      "observed": {
+        "statusCodes": [
+          400,
+          302,
+          302
+        ],
+        "verifiedKeys": 2,
+        "permissionAuditIds": [
+          1,
+          2
+        ],
+        "milestone": {
+          "id": "shop_connection_verified:bcdef8ded40a41bf9ab6aac936222557f9c51983050631b33334d8de528ea797",
+          "origin": "test",
+          "details": {
+            "provider": "ozon_seller"
+          }
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-05",
+      "case": "Verified Stage gateway",
+      "expected": "binding and denied requests do not count; two authenticated successes count once",
+      "observed": {
+        "statusCodes": [
+          401,
+          200,
+          200
+        ],
+        "connectionId": 1,
+        "lastSuccessfulCall": "2026-12-09 09:43:11.765984",
+        "milestone": {
+          "id": "mcp_connection_verified:86ff38090a6cee29b79fae73c41a260c7d7702d8291a9a3baa5c8912415a1d51",
+          "origin": "test",
+          "details": {
+            "channel": "mcp_stage"
+          }
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-05",
+      "case": "First verified working task",
+      "expected": "successful active script returns the computed value, persisted and counted once",
+      "observed": {
+        "statusCodes": [
+          409,
+          200,
+          200
+        ],
+        "scriptId": "8531cb6c-eba3-4664-8d90-63e7a9e6849e",
+        "values": [
+          {
+            "sellable": 47
+          },
+          {
+            "sellable": 47
+          }
+        ],
+        "storedResult": {
+          "sellable": 47
+        },
+        "milestone": {
+          "id": "first_business_task_success:daab6a5836c312346d074c11c8d4e9666111a0d6868b4eb217c66b6be65ae3a1",
+          "origin": "test",
+          "details": {
+            "operation": "saved_script_run"
+          }
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-05",
+      "case": "Real marketplace read after the first saved task",
+      "expected": "verified read succeeds without counting a second first task",
+      "observed": {
+        "statusCode": 200,
+        "returnedRows": 1,
+        "action": "ozon.fbs",
+        "firstTask": "first_business_task_success:daab6a5836c312346d074c11c8d4e9666111a0d6868b4eb217c66b6be65ae3a1"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-05",
+      "case": "Traffic classification",
+      "expected": "one confirmed event of each kind, zero external model calls",
+      "observed": {
+        "events": {
+          "first_business_task_success": 1,
+          "mcp_connection_verified": 1,
+          "register_success": 1,
+          "shop_connection_verified": 1
+        },
+        "modelAttempts": 0,
+        "activated": 1
+      },
+      "status": "PASS"
+    }
+  ]
+}

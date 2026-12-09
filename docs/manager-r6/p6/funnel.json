@@ -1,0 +1,259 @@
+{
+  "timeUtc": "2026-12-09T09:43:06.370278+00:00",
+  "commit": "4a36be89155ed83d5981c33164e7af628edf8f98",
+  "environment": "Easyscript isolated loopback Stage",
+  "results": [
+    {
+      "id": "MGR-P6-02",
+      "case": "HEAD",
+      "expected": "HTTP 200 without landing rows",
+      "observed": {
+        "http": [
+          200,
+          200
+        ],
+        "events": {},
+        "modelAttempts": 0,
+        "activated": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-02",
+      "case": "SSR CTA",
+      "expected": "HTTP 200, two matching Kazakh CTAs, no shared cache",
+      "observed": {
+        "statusCode": 200,
+        "ctas": 2,
+        "locale": [
+          "kk"
+        ],
+        "signed": true,
+        "cache": "max-age=0, no-cache, no-store, must-revalidate, private"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-02",
+      "case": "Ordinary registration available without valid attribution",
+      "expected": "HTTP 200 and no register click for absent, invalid or overly long link",
+      "observed": {
+        "events": {
+          "landing_view": 1
+        },
+        "modelAttempts": 0,
+        "activated": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-02",
+      "case": "Landing and registration replay",
+      "expected": "one landing and one attributed CTA event at server",
+      "observed": {
+        "http": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "events": {
+          "landing:94b63880bdd543d7ae808456e62a4edd": {
+            "mode": "guest",
+            "origin": "test",
+            "kind": "landing_view",
+            "details": {
+              "page": "profit",
+              "language": "kk"
+            }
+          },
+          "register-click:landing:94b63880bdd543d7ae808456e62a4edd": {
+            "mode": "guest",
+            "origin": "test",
+            "kind": "register_click",
+            "details": {
+              "page": "profit",
+              "language": "kk"
+            }
+          }
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-02",
+      "case": "Email account activation",
+      "expected": "registration is counted once only after email confirmation",
+      "observed": {
+        "http": [
+          302,
+          302,
+          400
+        ],
+        "events": {
+          "landing_view": 1,
+          "register_click": 1,
+          "register_success": 1
+        },
+        "modelAttempts": 0,
+        "activated": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-02",
+      "case": "Report gate",
+      "expected": "guest cannot fetch aggregate",
+      "observed": {
+        "statusCode": 404
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-03",
+      "case": "Chromium desktop no JS",
+      "expected": "the CTA belongs to the final page after navigation",
+      "observed": {
+        "details": {
+          "page": "home",
+          "language": "kk"
+        },
+        "clickCount": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-03",
+      "case": "Chromium desktop AJAX",
+      "expected": "the CTA belongs to the final page after navigation",
+      "observed": {
+        "details": {
+          "page": "finance",
+          "language": "ru"
+        },
+        "clickCount": 3
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-03",
+      "case": "Chromium mobile no JS",
+      "expected": "the CTA belongs to the final page after navigation",
+      "observed": {
+        "details": {
+          "page": "home",
+          "language": "kk"
+        },
+        "clickCount": 4
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-03",
+      "case": "Chromium mobile AJAX",
+      "expected": "the CTA belongs to the final page after navigation",
+      "observed": {
+        "details": {
+          "page": "finance",
+          "language": "ru"
+        },
+        "clickCount": 5
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-03",
+      "case": "Opera desktop no JS",
+      "expected": "the CTA belongs to the final page after navigation",
+      "observed": {
+        "details": {
+          "page": "home",
+          "language": "kk"
+        },
+        "clickCount": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-03",
+      "case": "Opera desktop AJAX",
+      "expected": "the CTA belongs to the final page after navigation",
+      "observed": {
+        "details": {
+          "page": "finance",
+          "language": "ru"
+        },
+        "clickCount": 7
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-03",
+      "case": "Opera mobile no JS",
+      "expected": "the CTA belongs to the final page after navigation",
+      "observed": {
+        "details": {
+          "page": "home",
+          "language": "kk"
+        },
+        "clickCount": 8
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-03",
+      "case": "Opera mobile AJAX",
+      "expected": "the CTA belongs to the final page after navigation",
+      "observed": {
+        "details": {
+          "page": "finance",
+          "language": "ru"
+        },
+        "clickCount": 9
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-04",
+      "case": "Signed-in landing",
+      "expected": "private response adds no guest rows",
+      "observed": {
+        "statusCode": 200,
+        "events": {
+          "landing_view": 17,
+          "register_click": 9,
+          "register_success": 1
+        },
+        "modelAttempts": 0,
+        "activated": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-04",
+      "case": "Database to admin and aggregate download",
+      "expected": "Stage DB, report and export match, no public events and no provider calls",
+      "observed": {
+        "database": {
+          "landing_view": 17,
+          "register_click": 9,
+          "register_success": 1
+        },
+        "admin": {
+          "landing_view": 17,
+          "register_click": 9,
+          "register_success": 1
+        },
+        "export": {
+          "landing_view": 17,
+          "register_click": 9,
+          "register_success": 1
+        },
+        "public": {},
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "MGR-P6-10",
+  "timeUtc": "2026-12-09T09:49:24.222138+00:00",
+  "candidate": "c42823e3db1818a25c91063581020cc9d0496aed",
+  "service": "sellrum-manager-web-p3-qa.service",
+  "processId": "975039",
+  "environment": "Easyscript existing closed Manager QA",
+  "robotsDisallowed": true,
+  "managerAvailable": false,
+  "pages": [
+    {
+      "path": "/about/",
+      "statusCode": 200,
+      "locale": "ru",
+      "supportLink": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/",
+      "statusCode": 200,
+      "locale": "kk",
+      "supportLink": true,
+      "indexing": "noindex, nofollow"
+    },
+    {
+      "path": "/kk/about/profit",
+      "statusCode": 200,
+      "locale": "kk",
+      "supportLink": true,
+      "indexing": "noindex, nofollow"
+    }
+  ]
+}

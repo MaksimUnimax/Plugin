@@ -1,0 +1,113 @@
+{
+  "candidate": "c42823e3db1818a25c91063581020cc9d0496aed",
+  "timeUtc": "2026-12-09T09:46:48.308166+00:00",
+  "results": [
+    {
+      "id": "MGR-P6-07",
+      "case": "Real disabled source",
+      "expected": "state unavailable, request rejected with 503, zero attempts",
+      "observed": {
+        "statusCode": 503,
+        "phase": "manager_unavailable",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Chromium desktop ru accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "ru",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Chromium desktop kk accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "kk",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Chromium mobile ru accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "ru",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Chromium mobile kk accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "kk",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Opera desktop ru accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "ru",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Opera desktop kk accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "kk",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Opera mobile ru accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "ru",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-07",
+      "case": "Opera mobile kk accessible outage",
+      "expected": "visible help, login and registration; eight valid links; model unavailable",
+      "observed": {
+        "availableSections": 8,
+        "supportLocale": "kk",
+        "registrationPath": "/register/",
+        "modelAttempts": 0
+      },
+      "status": "PASS"
+    }
+  ]
+}

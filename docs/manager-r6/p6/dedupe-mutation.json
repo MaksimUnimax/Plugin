@@ -1,0 +1,12 @@
+{
+  "id": "MGR-P6-06",
+  "utc": "2026-12-09T09:44:18.263084+00:00",
+  "candidate": "4a36be89155ed83d5981c33164e7af628edf8f98",
+  "mutation": "issue new registration event id on every replay",
+  "status": "PASS",
+  "detectedAt": "Landing and registration replay",
+  "mutantCounts": {
+    "landing_view": 1,
+    "register_click": 5
+  }
+}

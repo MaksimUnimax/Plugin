@@ -1,0 +1,21 @@
+{
+  "candidate": "c42823e3db1818a25c91063581020cc9d0496aed",
+  "timeUtc": "2026-12-09T09:48:39.460551+00:00",
+  "environment": "Easyscript loopback Stage / Chromium and Opera",
+  "commands": [
+    "tools/test_manager_core.py --port 18988",
+    "tools/test_manager_shell.py --port 18989"
+  ],
+  "core": {
+    "run_id": "latest-core",
+    "counts": {
+      "PASS": 58
+    }
+  },
+  "shell": {
+    "run_id": "latest-shell",
+    "counts": {
+      "PASS": 36
+    }
+  }
+}

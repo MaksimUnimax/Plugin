@@ -1,0 +1,47 @@
+{
+  "id": "MGR-P5-05",
+  "utc": "2026-12-09T09:48:12.354758+00:00",
+  "candidate": "c42823e3db1818a25c91063581020cc9d0496aed",
+  "status": "PASS",
+  "observations": [
+    {
+      "case": "missing-hreflang",
+      "path": "seller_plugin/templates/seller_plugin/public_site.html",
+      "status": "PASS",
+      "detectedAt": "Stage ru /about/",
+      "observedRealHttp": {
+        "http": 200,
+        "indexingHeader": "noindex, nofollow",
+        "title": "Sellrum — ИИ-сотрудник для Ozon и Wildberries в вашем ChatGPT",
+        "hreflang": {}
+      }
+    },
+    {
+      "case": "duplicate-title",
+      "path": "seller_plugin/public_site_catalog_kk.json",
+      "status": "PASS",
+      "detectedAt": "Stage kk /about/install",
+      "observedRealHttp": {
+        "http": 200,
+        "indexingHeader": "noindex, nofollow",
+        "title": "Sellrum — Ozon және Wildberries үшін ChatGPT жұмыс кеңістігі",
+        "hreflang": {
+          "ru": "http://127.0.0.1:18772/about/install",
+          "kk": "http://127.0.0.1:18772/kk/about/install"
+        }
+      }
+    },
+    {
+      "case": "missing-private-noindex",
+      "path": "seller_plugin/settings.py",
+      "status": "PASS",
+      "detectedAt": "Localized chat alias /about/ask",
+      "observedRealHttp": {
+        "http": 200,
+        "indexingHeader": null,
+        "title": "Войти · Plugin",
+        "hreflang": {}
+      }
+    }
+  ]
+}

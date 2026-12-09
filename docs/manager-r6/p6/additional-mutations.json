@@ -1,0 +1,40 @@
+{
+  "timeUtc": "2026-12-09T09:47:35.712329+00:00",
+  "candidate": "c42823e3db1818a25c91063581020cc9d0496aed",
+  "results": [
+    {
+      "id": "MGR-P6-09a",
+      "mutation": "remove mobile fallback link",
+      "observed": {
+        "id": "MGR-P6-07",
+        "case": "Chromium mobile ru support baseline",
+        "expected": "a visible support link without JavaScript",
+        "observed": {
+          "visibleSupportLinks": 0,
+          "availableSections": 8
+        },
+        "status": "FAIL"
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "MGR-P6-09b",
+      "mutation": "return wrong delivery state",
+      "observed": {
+        "id": "MGR-P6-08",
+        "case": "Guest case with confirmed submission and retry",
+        "expected": "one ticket, same receipt on retry, no public status",
+        "observed": {
+          "ticketId": "8b0aeb31-0c46-4c85-905e-0860b098b26d",
+          "state": "open",
+          "replayCode": 200,
+          "conflictingRetry": 409,
+          "guestLookup": 403,
+          "savedTickets": 1
+        },
+        "status": "FAIL"
+      },
+      "status": "PASS"
+    }
+  ]
+}
