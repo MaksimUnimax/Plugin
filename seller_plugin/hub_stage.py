@@ -3,7 +3,7 @@
 import argparse
 import json
 import os
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Literal
 from uuid import UUID
@@ -84,12 +84,19 @@ class SavedCalculationReport(CalculationReport):
     version: int
 
 
+class OzonScheduleSource(BaseModel):
+    provider: Literal["ozon_seller"]
+    key_id: UUID
+    day: date
+
+
 class ScheduleSummary(BaseModel):
     id: UUID
     script_id: UUID
     version: int
-    input_file_id: UUID
-    input_revision: int
+    input_file_id: UUID | None
+    input_revision: int | None
+    source: OzonScheduleSource | None = None
     scheduled_at: datetime
     latest_start: datetime
     status: Literal["pending", "running", "succeeded", "failed", "cancelled"]
@@ -272,7 +279,9 @@ def register_calculation_tool(link_file, cabinet_port, service_token=None, servi
     return register
 
 
-def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer, *, allow_stage_activation=False):
+def register_saved_scripts(
+    mcp, cabinet_port, service_token, service_issuer, *, allow_stage_activation=False, allow_ozon_schedule=False,
+):
     from infra.mcp_hub.server import LOG, READ_ONLY, REQUEST_ID, principal
 
     base_url = f"http://127.0.0.1:{cabinet_port}/internal/stage/scripts/"
@@ -297,6 +306,9 @@ def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer, *, 
                     "invalid_run_window": "Set a future start and later deadline with explicit UTC offsets.",
                     "schedule_conflict": "A run with different parameters already exists for that script and time.",
                     "changed_file": "The input file revision changed. Read the file and select its current revision.",
+                    "invalid_source_date": "Set the Ozon accrual date as YYYY-MM-DD.",
+                    "key_not_found": "Marketplace connection unavailable for this account.",
+                    "unverified_read": "This store has no verified permission to read Ozon accruals.",
                 }
                 if problem in messages:
                     raise ToolError(messages[problem])
@@ -437,6 +449,32 @@ def register_saved_scripts(mcp, cabinet_port, service_token, service_issuer, *, 
         result = await with_receipt("schedule_saved_calculation", "POST", f"{script_id}/schedule/", payload)
         return ScheduleReceipt.model_validate(result)
 
+    if allow_ozon_schedule:
+        @mcp.tool(annotations=ToolAnnotations(
+            readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True,
+        ), structured_output=True)
+        async def schedule_ozon_accrual_calculation(
+            script_id: UUID,
+            key_id: UUID,
+            day: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$", description="Ozon accrual date as YYYY-MM-DD"),
+            version: int = Field(ge=1, le=2147483647, strict=True),
+            scheduled_at: str = Field(min_length=17, max_length=40, description="ISO 8601 with explicit UTC offset"),
+            latest_start: str = Field(min_length=17, max_length=40, description="Latest permitted start with UTC offset"),
+        ) -> ScheduleReceipt:
+            """Schedule one approved script run on fresh accruals from the selected Ozon Seller store.
+
+            Resolve the key UUID and its ozon.finance_accruals permission first.
+            Use the date and start window agreed by the owner. The script receives
+            the accrual rows when the worker starts. The server saves one private
+            workspace report. A repeat with the same parameters returns the same run.
+            """
+            payload = {
+                "version": version, "key_id": str(key_id), "day": day,
+                "scheduled_at": scheduled_at, "latest_start": latest_start,
+            }
+            result = await with_receipt("schedule_ozon_accrual_calculation", "POST", f"{script_id}/schedule/ozon/", payload)
+            return ScheduleReceipt.model_validate(result)
+
     @mcp.tool(annotations=READ_ONLY, structured_output=True)
     async def list_scheduled_calculations(script_id: UUID) -> ScheduleList:
         """List the latest scheduled runs of your saved script, including available result files."""
@@ -491,11 +529,14 @@ def main():
     calculation_auth = parser.add_mutually_exclusive_group()
     calculation_auth.add_argument("--calculation-bindings", type=Path)
     calculation_auth.add_argument("--self-service-calculations", action="store_true")
+    parser.add_argument("--stage-ozon-schedules", action="store_true")
     parser.add_argument("--port", type=int, required=True)
     args = parser.parse_args()
     calculation_enabled = args.calculation_bindings is not None or args.self_service_calculations
     if calculation_enabled != (args.calculation_port is not None):
         parser.error("Provide both calculation port and authorization mode")
+    if args.stage_ozon_schedules and not args.self_service_calculations:
+        parser.error("Stage Ozon schedules require self-service calculations")
     service_token = os.environ.get("PLUGIN_STAGE_CALC_SERVICE_TOKEN", "") if args.self_service_calculations else None
     if args.self_service_calculations and (not service_token.isascii() or len(service_token) < 43):
         parser.error("Configure a dedicated Stage calculation service token")
@@ -515,7 +556,9 @@ def main():
                 args.calculation_bindings, args.calculation_port, service_token, auth.issuer,
             )(mcp, operations)
         if args.self_service_calculations:
-            register_saved_scripts(mcp, args.calculation_port, service_token, auth.issuer)
+            register_saved_scripts(
+                mcp, args.calculation_port, service_token, auth.issuer, allow_ozon_schedule=args.stage_ozon_schedules,
+            )
             register_workspace(mcp, args.calculation_port, service_token, auth.issuer)
 
     app = build_app(load_registry(args.registry), auth, register_tools=register_tools)

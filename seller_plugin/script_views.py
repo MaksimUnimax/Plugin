@@ -33,6 +33,10 @@ WORDS = {
         "quota_exceeded": "В хранилище недостаточно места.",
         "schedule_title": "Расписание",
         "schedule_file": "Входной файл",
+        "schedule_ozon": "Начисления Ozon",
+        "schedule_ozon_store": "Магазин Ozon Seller",
+        "schedule_ozon_day": "Дата начислений",
+        "schedule_ozon_submit": "Запланировать расчёт по Ozon",
         "schedule_from": "Начало запуска (UTC+5)",
         "schedule_until": "Крайний срок начала (UTC+5)",
         "schedule_enqueue": "Запланировать",
@@ -46,6 +50,10 @@ WORDS = {
         "schedule_failed": "Ошибка",
         "schedule_cancelled": "Отменено",
         "invalid_schedule": "Проверьте версию и входной файл.",
+        "invalid_source_date": "Укажите дату начислений.",
+        "key_not_found": "Подключение магазина недоступно.",
+        "unverified_read": "Для магазина недоступно чтение начислений.",
+        "stage_link_required": "Подключите ChatGPT и выберите магазин Ozon Seller.",
         "invalid_run_window": "Укажите будущее время запуска и более поздний крайний срок начала.",
         "schedule_not_pending": "Задание уже обработано. Обновите страницу.",
         "schedule_conflict": "На это время уже поставлено задание с другими параметрами.",
@@ -69,6 +77,10 @@ WORDS = {
         "quota_exceeded": "Қоймада орын жеткіліксіз.",
         "schedule_title": "Кесте",
         "schedule_file": "Кіріс файлы",
+        "schedule_ozon": "Ozon есептеулері",
+        "schedule_ozon_store": "Ozon Seller дүкені",
+        "schedule_ozon_day": "Есептеу күні",
+        "schedule_ozon_submit": "Ozon есебін жоспарлау",
         "schedule_from": "Басталу уақыты (UTC+5)",
         "schedule_until": "Бастаудың соңғы уақыты (UTC+5)",
         "schedule_enqueue": "Жоспарлау",
@@ -82,6 +94,10 @@ WORDS = {
         "schedule_failed": "Қате",
         "schedule_cancelled": "Бас тартылды",
         "invalid_schedule": "Нұсқа мен кіріс файлын тексеріңіз.",
+        "invalid_source_date": "Есептеу күнін көрсетіңіз.",
+        "key_not_found": "Дүкен байланысы қолжетімсіз.",
+        "unverified_read": "Бұл дүкеннің есептеулерін оқу қолжетімсіз.",
+        "stage_link_required": "ChatGPT-ті қосып, Ozon Seller дүкенін таңдаңыз.",
         "invalid_run_window": "Болашақ басталу уақытын және одан кейінгі соңғы мерзімді көрсетіңіз.",
         "schedule_not_pending": "Тапсырма өңделген. Бетті жаңартыңыз.",
         "schedule_conflict": "Бұл уақытқа басқа параметрлері бар тапсырма қойылған.",
@@ -150,6 +166,7 @@ def _detail(request, script_id, error=None):
     context["scheduled_runs"] = [(run, context["t"]["schedule_" + run.status]) for run in runs]
     if active:
         context["schedule_files"] = workspace.list_files(request.user.pk, ".json", 1)[0]
+        context["schedule_ozon_stores"] = schedule_views.cabinet_ozon_stores(request.user.pk)
     if draft and draft.checked_at:
         context["preview"] = json.dumps(draft.preview_result, ensure_ascii=False, indent=2)
     if script.last_run_at:
@@ -165,6 +182,8 @@ def script_detail(request, script_id):
         return _detail(request, script_id)
     try:
         _change(request, script_id)
+    except permissions.AccessDenied as error:
+        return _detail(request, script_id, work_scripts.ScriptProblem(error.code, error.http_status))
     except (work_scripts.ScriptProblem, workspace.WorkspaceProblem) as error:
         if error.status == 404 and error.code in {"script_missing", "schedule_missing"}:
             raise Http404 from error
@@ -175,7 +194,7 @@ def script_detail(request, script_id):
 def _change(request, script_id):
     owner_id = request.user.pk
     action = request.POST.get("action")
-    if action in {"schedule", "cancel_scheduled"}:
+    if action in {"schedule", "schedule_ozon", "cancel_scheduled"}:
         schedule_views.cabinet_change(request, script_id, action)
         return
     number = _number(request.POST.get("version"))

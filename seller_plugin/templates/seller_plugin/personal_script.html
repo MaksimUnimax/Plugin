@@ -64,11 +64,28 @@ section form+form{margin-top:12px}
 <input id="schedule-until" type="datetime-local" step="1" name="latest_start" required></p>
 <button type="submit" name="action" value="schedule">{{ t.schedule_enqueue }}</button>
 </form>
+{% if schedule_ozon_stores %}
+<form method="post" id="schedule-ozon">{% csrf_token %}
+<input type="hidden" name="version" value="{{ active.number }}">
+<p><label for="schedule-ozon-store">{{ t.schedule_ozon_store }}</label>
+<select id="schedule-ozon-store" name="key_id" required>
+{% for store in schedule_ozon_stores %}<option value="{{ store.key_id }}">{{ store.label }}</option>{% endfor %}
+</select></p>
+<p><label for="schedule-ozon-day">{{ t.schedule_ozon_day }}</label>
+<input id="schedule-ozon-day" type="date" name="day" required></p>
+<p><label for="schedule-ozon-from">{{ t.schedule_from }}</label>
+<input id="schedule-ozon-from" type="datetime-local" step="1" name="scheduled_at" required></p>
+<p><label for="schedule-ozon-until">{{ t.schedule_until }}</label>
+<input id="schedule-ozon-until" type="datetime-local" step="1" name="latest_start" required></p>
+<button type="submit" name="action" value="schedule_ozon">{{ t.schedule_ozon_submit }}</button>
+</form>
+{% endif %}
 {% endif %}
 {% for run, state in scheduled_runs %}
 <article data-scheduled-run="{{ run.id }}" data-scheduled-status="{{ run.status }}">
 <p><time datetime="{{ run.scheduled_at|date:'c' }}">{{ run.scheduled_at|date:"d.m.Y H:i:s" }}</time>
  · {{ t.version }} {{ run.version }} · {{ state }}</p>
+{% if run.ozon_source %}<p>{{ t.schedule_ozon }} · <time datetime="{{ run.ozon_source.date }}">{{ run.ozon_source.date }}</time></p>{% endif %}
 {% if run.error_code %}<p>{{ run.error_code }}</p>{% endif %}
 {% if run.result_file_id %}<p><a href="{% url 'workspace_download' file_id=run.result_file_id %}">{{ t.schedule_download }}</a></p>{% endif %}
 {% if run.status == "pending" %}
