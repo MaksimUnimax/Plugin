@@ -1,0 +1,107 @@
+[
+  {
+    "source_page_id": "CP-003",
+    "archive_timestamp": "20250923100502",
+    "url": "https://mpstats.io/instruments/avito",
+    "status": 200,
+    "final": "https://mpstats.io/login?redirect=%2Fseo%2Fposition-tracking",
+    "bytes": 15117,
+    "sha256": "a38545648f8e4d7397fa3a9a300be442b4d54b9247620a6032a75c850b729b3a",
+    "truncated": false,
+    "content_type": "text/html; charset=UTF-8",
+    "retrieved_utc": "2026-12-09T02:35:17.905300+00:00",
+    "status_assessment": "REDIRECTED_FINAL",
+    "title": [
+      "Вход в личный кабинет MPSTATS"
+    ],
+    "h1": [],
+    "canonical": "https://mpstats.io/login"
+  },
+  {
+    "source_page_id": "CP-003",
+    "archive_timestamp": "20250923100502",
+    "url": "https://mpstats.io/instruments/choose-market",
+    "status": 200,
+    "final": "https://mpstats.io/login?redirect=%2Fseo%2Fposition-tracking",
+    "bytes": 15117,
+    "sha256": "a38545648f8e4d7397fa3a9a300be442b4d54b9247620a6032a75c850b729b3a",
+    "truncated": false,
+    "content_type": "text/html; charset=UTF-8",
+    "retrieved_utc": "2026-12-09T02:35:17.871045+00:00",
+    "status_assessment": "REDIRECTED_FINAL",
+    "title": [
+      "Вход в личный кабинет MPSTATS"
+    ],
+    "h1": [],
+    "canonical": "https://mpstats.io/login"
+  },
+  {
+    "source_page_id": "CP-003",
+    "archive_timestamp": "20250923100502",
+    "url": "https://mpstats.io/instruments/keep-hand",
+    "status": 200,
+    "final": "https://mpstats.io/login?redirect=%2Fseo%2Fposition-tracking",
+    "bytes": 15117,
+    "sha256": "a38545648f8e4d7397fa3a9a300be442b4d54b9247620a6032a75c850b729b3a",
+    "truncated": false,
+    "content_type": "text/html; charset=UTF-8",
+    "retrieved_utc": "2026-12-09T02:35:17.734240+00:00",
+    "status_assessment": "REDIRECTED_FINAL",
+    "title": [
+      "Вход в личный кабинет MPSTATS"
+    ],
+    "h1": [],
+    "canonical": "https://mpstats.io/login"
+  },
+  {
+    "source_page_id": "CP-003",
+    "archive_timestamp": "20250923100502",
+    "url": "https://mpstats.io/instruments/yandex-market/analytics",
+    "status": 200,
+    "final": "https://mpstats.io/login?redirect=%2Fseo%2Fposition-tracking",
+    "bytes": 15117,
+    "sha256": "a38545648f8e4d7397fa3a9a300be442b4d54b9247620a6032a75c850b729b3a",
+    "truncated": false,
+    "content_type": "text/html; charset=UTF-8",
+    "retrieved_utc": "2026-12-09T02:35:19.231008+00:00",
+    "status_assessment": "REDIRECTED_FINAL",
+    "title": [
+      "Вход в личный кабинет MPSTATS"
+    ],
+    "h1": [],
+    "canonical": "https://mpstats.io/login"
+  },
+  {
+    "source_page_id": "CP-004",
+    "archive_timestamp": "20241203212105",
+    "url": "https://mpmgr.ru/product-tracker",
+    "status": 200,
+    "final": "https://mpmgr.ru/features/product-trackers",
+    "bytes": 381592,
+    "sha256": "c3eceeb7a1f8d07d972652a7d7e71b28178f02022c5acd8e19b1ec0af6c60f92",
+    "truncated": false,
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_utc": "2026-12-09T02:35:18.385971+00:00",
+    "status_assessment": "REDIRECTED_FINAL",
+    "title": [
+      "SEO для карточек на Wildberries, Ozon и Яндекс.Маркет - MP Manager"
+    ],
+    "h1": [
+      "SEO-оптимизация карточек для Wildberries - продвижение в органической выдаче"
+    ],
+    "canonical": "https://mpmgr.ru/features/product-trackers"
+  },
+  {
+    "source_page_id": "CP-005",
+    "archive_timestamp": "20260813052837",
+    "url": "https://mpmgr.ru/features/booster",
+    "status": 404,
+    "final": "https://mpmgr.ru/features/booster",
+    "error": "HTTP_ERROR",
+    "retrieved_utc": "2026-12-09T02:35:18.196173+00:00",
+    "status_assessment": "HTTP_NOT_FOUND",
+    "title": [],
+    "h1": [],
+    "canonical": null
+  }
+]
