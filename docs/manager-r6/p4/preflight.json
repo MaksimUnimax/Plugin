@@ -1,0 +1,26 @@
+{
+  "id": "MGR-P4-01",
+  "utc": "2026-12-09T08:53:46.282925+00:00",
+  "checkout": "b812d6bbb2b4eee261e292644a3f180c3df73c97",
+  "status": "PASS",
+  "adminHttp": 200,
+  "auditId": 84,
+  "stored": {
+    "source": "deepseek-api",
+    "model": "deepseek-flash",
+    "effort": "",
+    "enabled": 0,
+    "daily_limit": 10,
+    "actor_daily_limit": 10,
+    "parallel_limit": 1,
+    "max_provider_percent": 50,
+    "api_budget_usd": "1.00",
+    "api_attempt_reserve_usd": "0.10",
+    "max_output_tokens": 4096,
+    "revision": 4
+  },
+  "configurationConfirmed": true,
+  "keyPresent": false,
+  "managerAvailable": false,
+  "providerAttempts": 0
+}

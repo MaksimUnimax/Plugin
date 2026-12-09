@@ -1,0 +1,11 @@
+{
+  "id": "MGR-P4-02",
+  "utc": "2026-12-09T08:55:38.785361+00:00",
+  "checkout": "b812d6bbb2b4eee261e292644a3f180c3df73c97",
+  "status": "PASS",
+  "registrationActivated": true,
+  "ordinaryMember": true,
+  "memberStateHttp": 200,
+  "adminHttp": 404,
+  "providerAttempts": 0
+}
