@@ -1,13 +1,15 @@
 import json
+import time
 from uuid import UUID
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db import close_old_connections
 
 from seller_plugin import scheduled_scripts, work_scripts, workspace
 
 
 class Command(BaseCommand):
-    help = "Enqueue, cancel, or process one approved calculation on saved workspace data."
+    help = "Enqueue, cancel, or process scheduled calculations on saved workspace data."
 
     def add_arguments(self, parser):
         actions = parser.add_subparsers(dest="action", required=True)
@@ -23,9 +25,14 @@ class Command(BaseCommand):
         cancel.add_argument("owner_id", type=int)
         cancel.add_argument("run_id", type=UUID)
         actions.add_parser("work")
+        serve = actions.add_parser("serve")
+        serve.add_argument("--poll-interval", type=int, default=2)
 
     def handle(self, *args, **options):
         action = options["action"]
+        if action == "serve":
+            self._serve(options["poll_interval"])
+            return
         try:
             if action == "enqueue":
                 run = scheduled_scripts.enqueue(
@@ -41,6 +48,23 @@ class Command(BaseCommand):
                 run = scheduled_scripts.run_once()
         except (ValueError, work_scripts.ScriptProblem, workspace.WorkspaceProblem) as error:
             raise CommandError(getattr(error, "code", str(error))) from None
+        self._write_run(run)
+
+    def _serve(self, interval):
+        if interval <= 0:
+            raise CommandError("Poll interval must be positive.")
+        self.stdout.write(json.dumps({"status": "ready"}))
+        self.stdout.flush()
+        while True:
+            close_old_connections()
+            if scheduled_scripts.has_ready_work():
+                run = scheduled_scripts.run_once()
+                if run is not None:
+                    self._write_run(run)
+                    self.stdout.flush()
+            time.sleep(interval)
+
+    def _write_run(self, run):
         if run is None:
             self.stdout.write(json.dumps({"status": "idle"}))
         else:

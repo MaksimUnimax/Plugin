@@ -143,12 +143,16 @@ def stop_script(owner_id, script_id, active_number):
     _backup_active(script)
 
 
-def run_active(owner_id, script_id, number, data):
+def calculate_active(owner_id, script_id, number, data):
     script = get_script(owner_id, script_id)
     active = _require_version(script, ScriptVersion.State.ACTIVE, number)
     problem, output, status = run_calculation(owner_id, active.source, data)
     if problem:
         raise ScriptProblem(problem, status)
+    return output
+
+
+def save_active_result(owner_id, script_id, number, output):
     with _account_storage(owner_id):
         script = get_script(owner_id, script_id, lock=True)
         _require_version(script, ScriptVersion.State.ACTIVE, number)
@@ -156,4 +160,9 @@ def run_active(owner_id, script_id, number, data):
         script.last_run_result = output
         script.last_run_at = timezone.now()
         script.save(update_fields=["last_run_version", "last_run_result", "last_run_at"])
+
+
+def run_active(owner_id, script_id, number, data):
+    output = calculate_active(owner_id, script_id, number, data)
+    save_active_result(owner_id, script_id, number, output)
     return output

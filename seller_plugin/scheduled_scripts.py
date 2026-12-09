@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
@@ -131,6 +132,7 @@ def _publish(run, owner_id, result):
     _require_owner(owner_id)
     script = work_scripts.get_script(owner_id, run.script_id, lock=True)
     _require_active_version(script, run.version)
+    work_scripts.save_active_result(owner_id, run.script_id, run.version, result)
     name = f"scheduled-report-{run.id}.json"
     document = {
         "run_id": str(run.id),
@@ -149,6 +151,14 @@ def _publish(run, owner_id, result):
     current.save(update_fields=["result_file_id", "status", "finished_at"])
 
 
+def has_ready_work():
+    now = timezone.now()
+    return ScheduledScriptRun.objects.filter(
+        Q(status=Status.PENDING, scheduled_at__lte=now)
+        | Q(status=Status.RUNNING, started_at__lte=now - RUN_TIMEOUT),
+    ).exists()
+
+
 def run_once(*, script_id=None, version=None):
     run = _claim(script_id, version)
     if run is None:
@@ -157,7 +167,7 @@ def run_once(*, script_id=None, version=None):
     try:
         _require_owner(owner_id)
         data = _load_input(run, owner_id)
-        output = work_scripts.run_active(owner_id, run.script_id, run.version, data)
+        output = work_scripts.calculate_active(owner_id, run.script_id, run.version, data)
         _publish(run, owner_id, output)
     except (work_scripts.ScriptProblem, workspace.WorkspaceProblem) as error:
         ScheduledScriptRun.objects.filter(pk=run.pk, status=Status.RUNNING).update(
