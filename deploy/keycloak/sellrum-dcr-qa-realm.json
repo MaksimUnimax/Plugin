@@ -1,0 +1,96 @@
+{
+  "realm": "sellrum-dcr-qa",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "clientPolicies": {
+    "policies": [
+      {
+        "name": "sellrum-oauth",
+        "enabled": true,
+        "profiles": [
+          "sellrum-oauth"
+        ],
+        "conditions": [
+          {
+            "condition": "any-client",
+            "configuration": {}
+          }
+        ]
+      }
+    ]
+  },
+  "clientProfiles": {
+    "profiles": [
+      {
+        "name": "sellrum-oauth",
+        "executors": [
+          {
+            "executor": "secure-redirect-uris-enforcer",
+            "configuration": {
+              "allow-http-scheme": false,
+              "allow-ipv4-loopback-address": false,
+              "allow-ipv6-loopback-address": false,
+              "allow-private-use-uri-scheme": false,
+              "oauth-2-0-compliant": false,
+              "oauth-2-1-compliant": false,
+              "allow-open-redirect": false,
+              "allow-wildcard-context-path": false,
+              "allow-permitted-domains": [
+                "chatgpt.com"
+              ]
+            }
+          },
+          {
+            "executor": "pkce-enforcer",
+            "configuration": {
+              "auto-configure": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "components": {
+    "org.keycloak.services.clientregistration.policy.ClientRegistrationPolicy": [
+      {
+        "name": "trusted-hosts",
+        "providerId": "trusted-hosts",
+        "subType": "anonymous",
+        "config": {
+          "trusted-hosts": [
+            "chatgpt.com"
+          ],
+          "client-uris-must-match": [
+            "true"
+          ],
+          "host-sending-registration-request-must-match": [
+            "false"
+          ]
+        }
+      },
+      {
+        "name": "scope",
+        "providerId": "scope",
+        "subType": "anonymous",
+        "config": {}
+      },
+      {
+        "name": "consent-required",
+        "providerId": "consent-required",
+        "subType": "anonymous",
+        "config": {}
+      },
+      {
+        "name": "max-clients",
+        "providerId": "max-clients",
+        "subType": "anonymous",
+        "config": {
+          "max-clients": [
+            "20"
+          ]
+        }
+      }
+    ]
+  }
+}
