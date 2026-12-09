@@ -1,0 +1,41 @@
+{
+  "id": "MGR-P15-01",
+  "candidate": "6a14e75ca1a82b4c01cc4e8e46fc3c977054c093",
+  "timeUtc": "2026-12-09T14:02:42.376591+00:00",
+  "environment": "Easyscript isolated HTTP Stage",
+  "fixture": "One real local refusal returned to the pre-response ledger state, followed by an application restart",
+  "results": [
+    {
+      "case": "Interrupted attempt after process restart",
+      "expected": "old request closes without retry, queue accepts a new request, receipts remain unconfirmed",
+      "observed": {
+        "replayHttp": 200,
+        "replayStatus": "unconfirmed",
+        "newHttp": 200,
+        "newError": "invalid_broker_path",
+        "pendingRow": [
+          "unconfirmed",
+          "unconfirmed",
+          "provider_unconfirmed",
+          null,
+          null
+        ],
+        "attempts": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "Two unattended starts",
+      "expected": "recovery finishes before login, next restart leaves the ledger unchanged",
+      "observed": {
+        "firstRecovered": 1,
+        "secondRecovered": 0,
+        "reserve": 0.1,
+        "providerReceipts": 0,
+        "storedAttempts": 2,
+        "loginReadyAfterRecovery": true
+      },
+      "status": "PASS"
+    }
+  ]
+}

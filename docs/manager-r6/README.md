@@ -1,5 +1,16 @@
 # SELLRUM-MGR-001 — partial manager integration, 9 December 2026
 
+## Текущее состояние
+
+Исходный реестр сохраняет 40 критериев. На кандидате `6a14e75ca1a82b4c01cc4e8e46fc3c977054c093` подтверждены 11, заблокированы 3, остаются непроверенными 26. [Матрица](../acceptance/manager-r6-p14-results.tsv) · [Проверка](p15/gate-full.txt)
+
+- [30-минутная нагрузка и состояние соседних стендов](P12-LOAD-QA.md)
+- [Права администратора, квоты и отказ источника](P13-ADMIN-OUTAGE-QA.md)
+- [Восстановление прерванной попытки и точная регрессия](P14-ATTEMPT-RECOVERY-QA.md)
+- [Восстановление при автоматическом запуске изолированной копии](P15-STARTUP-RECOVERY-QA.md)
+
+## Исходный этап интеграции
+
 Base: d1b3913af19f25aa99df86ad7c3751cf066ab40c. Isolated checkout: /opt/sellrum-manager-core-r6-20261209 (Easyscript). The original 40-criterion register remains unchanged; this is a partial engineering checkpoint, not final acceptance, deployment, or provider authorization.
 
 Implemented: shared public/member panel and isolated provider engine; independent Codex broker adapted from Harness, DeepSeek and OpenRouter adapters; source configuration, sealed credential storage, conversation ownership/adoption, attempt and usage accounting, support tickets, admin view, existing-workspace quota management, typed action proposals with separate confirmation. No customer credentials or merchant API calls are sent to the manager model. The generation flags default to disabled.
