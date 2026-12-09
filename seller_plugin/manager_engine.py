@@ -134,9 +134,18 @@ def member_context(a):
     for provider, verified in StoreKey.objects.filter(owner_id=owner).values_list("provider","verified_at"):
         item=stores.setdefault(provider,{"connected":0,"verified":0})
         item["connected"]+=1;item["verified"]+=int(verified is not None)
+    identity = None
+    if settings.STAGE_LINK_ENABLED:
+        identity = StageIdentity.objects.filter(
+            owner_id=owner, issuer=settings.STAGE_OIDC_ISSUER,
+        ).only("last_mcp_call_at").first()
+    stage_status = identity.connection_status if identity is not None else "unlinked"
+    connected = stage_status == "linked" or ChatConnection.objects.filter(
+        owner_id=owner, active=True, expires_at__gt=timezone.now(),
+    ).exists()
     return {"stores":stores,
-            "chatgptConnection":StageIdentity.objects.filter(owner_id=owner).exists() or
-                                ChatConnection.objects.filter(owner_id=owner,active=True,expires_at__gt=timezone.now()).exists(),
+            "chatgptConnection":connected,
+            "stageChatgptConnectionStatus":stage_status,
             "workspaceQuota":quota(owner),
             "sellrumAccess":"Первый выпуск бесплатный; условия будущих тарифов не утверждены."}
 
@@ -146,7 +155,14 @@ def request_payload(c, a, cfg, text):
     facts=[{k:p[k] for k in ("label","url","lead","sections","example","claims") if k in p} for p in PAGES]
     system=SYSTEM+"\nПубличные сведения:\n"+json.dumps(facts,ensure_ascii=False,separators=(",",":"))
     if a["owner_id"]:
-        system+="\nРазрешённое текущее состояние клиента (только чтение):\n"+json.dumps(member_context(a),ensure_ascii=False)
+        system += "\nРазрешённое текущее состояние клиента (только чтение):\n"
+        system += json.dumps(member_context(a), ensure_ascii=False)
+        system += (
+            "\nСтатус MCP Hub Stage указан в stageChatgptConnectionStatus. "
+            "linked означает успешный вызов MCP, pending — ожидание первого успешного вызова, "
+            "unlinked — отсутствие действующей привязки. "
+            "chatgptConnection также учитывает отдельные подключения вне MCP Hub Stage."
+        )
     system+=manager_actions.instructions(a)
     if len(system.encode())>48000:
         raise ManagerProblem("knowledge_too_large",503)

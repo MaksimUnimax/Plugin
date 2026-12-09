@@ -78,6 +78,10 @@ class StageIdentity(models.Model):
     last_mcp_call_at = models.DateTimeField(null=True, blank=True)
     scope_revision = models.PositiveIntegerField(default=0)
 
+    @property
+    def connection_status(self):
+        return "linked" if self.last_mcp_call_at is not None else "pending"
+
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=("issuer", "subject"), name="unique_stage_oidc_identity"),

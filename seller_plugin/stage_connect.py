@@ -108,9 +108,7 @@ def _page(request, error=None, status=200):
     identity = StageIdentity.objects.filter(
         owner_id=request.user.pk, issuer=settings.STAGE_OIDC_ISSUER,
     ).only("last_mcp_call_at", "scope_revision").first()
-    state = "unlinked"
-    if identity is not None:
-        state = "linked" if identity.last_mcp_call_at else "pending"
+    state = identity.connection_status if identity is not None else "unlinked"
     selected = {grant.key_id: grant for grant in identity.store_grants.all()} if identity else {}
     stores = []
     for key in StoreKey.objects.filter(owner_id=request.user.pk).defer("sealed").order_by("provider", "label", "pk"):
