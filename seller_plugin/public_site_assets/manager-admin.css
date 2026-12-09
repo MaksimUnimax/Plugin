@@ -101,6 +101,7 @@ p,output { margin:0; } output:empty { display:none; } output { color:#226345; } 
 .service-integrations-grid { display:grid; gap:12px; margin-top:14px; }
 .service-integration { padding:14px; border:1px solid var(--octo-line); border-radius:12px; min-width:0; }
 .service-integration h3 { margin:0 0 6px; font-size:16px; }
+#customers .service-integration h3 { overflow-wrap:anywhere; }
 .service-integration form { margin:10px 0; }
 .service-integration [data-service-integration] output { overflow-wrap:anywhere; }
 #balance-telegram-status,#telegram-message:not(:empty),#integration-status:not(:empty) { margin-top:10px; }
