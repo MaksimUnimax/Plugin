@@ -299,7 +299,7 @@ def finish(t,attempt,result,payload,a,key,duration):
                 else:
                     try:
                         if raw.lstrip().startswith("{"):
-                            t.answer=manager_actions.create(t,a,raw)
+                            t.answer=manager_actions.resolve_reply(t,a,raw)
                         else:
                             t.answer=redact(manager_contract.conversational_text(raw))
                     except ValueError:

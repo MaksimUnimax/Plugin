@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .accounts import set_language
-from .models import ManagerAction
+from .models import ManagerAction, Provider
 
 PUBLIC = {"about":"/about/","install":"/about/install","support":"/manager/support/",
           "login":"/login/","register":"/register/"}
@@ -29,11 +29,21 @@ def navigation(a):
 def instructions(a):
     routes=", ".join(navigation(a))
     actions='{"action":"navigate","section":"<один разрешённый раздел>"} или {"action":"support_draft","text":"<текст обращения>"}'
-    if a["owner_id"]:actions+=' или {"action":"set_language","language":"ru"} (или "kk")'
+    status_rule = ""
+    if a["owner_id"]:
+        actions+=' или {"action":"set_language","language":"ru"} (или "kk")'
+        status_rule = (
+            '\nДля вопроса о текущем подключении ChatGPT, в том числе сразу после проверки, '
+            'верни только {"action":"read_account_state","section":"connection","language":"ru"}. '
+            'Для вопроса о собственных магазинах, текущей квоте или условиях доступа '
+            'верни такой же объект с section "overview". Для казахского языка укажи "kk". '
+            'Сервер прочитает актуальное состояние. Прошлое состояние в переписке описывает момент предыдущего ответа. '
+            'Общий вопрос о порядке подключения или о том, где посмотреть квоту, требует текстового ответа.'
+        )
     return ("\nЕсли пользователь явно просит подготовить разрешённое действие, вместо обычного текста верни только один JSON-объект строго одного из форматов: "
             +actions+". Разделы: "+routes+". Не добавляй поля, URL, ID аккаунта или код. "
             "Это только предложение для подтверждения пользователем, не выполненная операция. "
-            "Для вопросов и объяснений возвращай обычный текст. Не подменяй консультацию действием.")
+            "Для обычных вопросов и объяснений возвращай текст. Не подменяй консультацию действием." + status_rule)
 
 
 def parse(value,a):
@@ -44,6 +54,9 @@ def parse(value,a):
     except (ValueError,TypeError):raise ValueError("invalid_action") from None
     if not isinstance(v,dict):raise ValueError("invalid_action")
     kind=v.get("action")
+    if (kind == "read_account_state" and a["owner_id"] and set(v) == {"action", "section", "language"}
+            and v["section"] in ("connection", "overview") and v["language"] in ("ru", "kk")):
+        return kind, {"section": v["section"], "language": v["language"]}, ""
     if kind=="navigate" and set(v)=={"action","section"} and isinstance(v["section"],str) and v["section"] in navigation(a):
         return kind,{"section":v["section"]},"Подготовлен переход в раздел. Подтвердите открытие."
     if kind=="set_language" and set(v)=={"action","language"} and a["owner_id"] and v["language"] in ("ru","kk"):
@@ -56,8 +69,42 @@ def parse(value,a):
     raise ValueError("action_denied")
 
 
-def create(turn,a,value):
+def render_account_state(state, section, language):
+    russian = language == "ru"
+    connected = state["chatgptConnection"]
+    stage = state["stageChatgptConnectionStatus"]
+    if russian:
+        chatgpt = "ChatGPT подключён." if connected else "Подключение ChatGPT пока не подтверждено."
+        statuses = {"linked": "MCP Hub Stage — привязан, проверочный вызов успешен.",
+                    "pending": "MCP Hub Stage — ожидает первого успешного вызова.",
+                    "unlinked": "MCP Hub Stage — привязки нет."}
+    else:
+        chatgpt = "ChatGPT қосылған." if connected else "ChatGPT қосылымы әлі расталған жоқ."
+        statuses = {"linked": "MCP Hub Stage байланыстырылған. Тексеру сұрауы сәтті орындалды.",
+                    "pending": "MCP Hub Stage бірінші сәтті сұрауды күтуде.",
+                    "unlinked": "MCP Hub Stage байланыстырылмаған."}
+    lines = [chatgpt, statuses[stage]]
+    if section == "connection":
+        return "\n".join(lines)
+    stores = ", ".join(f"{label} ({state['stores'][provider]['connected']})"
+                       for provider, label in Provider.choices if provider in state["stores"])
+    numbers = state["workspaceQuota"]
+    used, total, left = (f"{numbers[k]:,}".replace(",", " ") for k in ("used_bytes", "limit_bytes", "remaining_bytes"))
+    if russian:
+        lines.extend([f"Магазины: {stores}." if stores else "Магазины не подключены.",
+                      f"Хранилище: занято {used} байт из {total}, свободно {left} байт.", state["sellrumAccess"]])
+    else:
+        lines.extend([f"Дүкендер: {stores}." if stores else "Дүкендер қосылмаған.",
+                      f"Қойма: {total} байттың {used} байты пайдаланылған, {left} байт бос.",
+                      "Sellrum қызметінің алғашқы шығарылымы тегін. Келешек тарифтердің шарттары бекітілген жоқ."])
+    return "\n".join(lines)
+
+
+def resolve_reply(turn,a,value):
     kind,params,notice=parse(value,a)
+    if kind == "read_account_state":
+        from .manager_engine import member_context
+        return render_account_state(member_context(a), **params)
     ManagerAction.objects.create(conversation_id=turn.conversation_id,turn=turn,actor_digest=a["digest"],
         kind=kind,params=params,expires_at=timezone.now()+timedelta(minutes=15))
     return notice
