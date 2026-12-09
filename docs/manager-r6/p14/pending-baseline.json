@@ -1,0 +1,28 @@
+{
+  "id": "MGR-P14-01",
+  "candidate": "fe3262e4942f125fbc6d6db5e438fe7aa0c8b1b5",
+  "timeUtc": "2026-12-09T13:52:25.051936+00:00",
+  "environment": "Easyscript isolated HTTP Stage",
+  "fixture": "One real local refusal returned to the pre-response ledger state, followed by an application restart",
+  "results": [
+    {
+      "case": "Interrupted attempt after process restart",
+      "expected": "old request read back as unconfirmed, one slot available, no replay charge",
+      "observed": {
+        "replayHttp": 200,
+        "replayStatus": "pending",
+        "newHttp": 429,
+        "newError": "parallel_limit",
+        "pendingRow": [
+          "pending",
+          "pending",
+          "",
+          null,
+          null
+        ],
+        "attempts": 1
+      },
+      "status": "FAIL"
+    }
+  ]
+}

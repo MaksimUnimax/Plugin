@@ -1,0 +1,53 @@
+{
+  "id": "MGR-P14-02",
+  "candidate": "6a14e75ca1a82b4c01cc4e8e46fc3c977054c093",
+  "timeUtc": "2026-12-09T13:56:12.450062+00:00",
+  "environment": "Easyscript isolated HTTP Stage",
+  "fixture": "One real local refusal returned to the pre-response ledger state, followed by an application restart",
+  "results": [
+    {
+      "case": "Active completion guard",
+      "expected": "refusal preserves the pending row",
+      "observed": {
+        "refused": true,
+        "ledger": [
+          "pending",
+          "pending",
+          "",
+          null,
+          null
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "Recovery is idempotent and keeps the reserve",
+      "expected": "one recovered, then zero, reservation kept",
+      "observed": {
+        "first": "Recovered interrupted manager attempts: 1",
+        "second": "Recovered interrupted manager attempts: 0",
+        "reserve": 0.1
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "Interrupted attempt after process restart",
+      "expected": "old request closes without retry, queue accepts a new request, receipts remain unconfirmed",
+      "observed": {
+        "replayHttp": 200,
+        "replayStatus": "unconfirmed",
+        "newHttp": 200,
+        "newError": "invalid_broker_path",
+        "pendingRow": [
+          "unconfirmed",
+          "unconfirmed",
+          "provider_unconfirmed",
+          null,
+          null
+        ],
+        "attempts": 2
+      },
+      "status": "PASS"
+    }
+  ]
+}

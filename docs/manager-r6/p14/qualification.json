@@ -1,0 +1,219 @@
+{
+  "id": "MGR-P14-04",
+  "candidate": "6a14e75ca1a82b4c01cc4e8e46fc3c977054c093",
+  "timeUtc": "2026-12-09T14:01:00.924874+00:00",
+  "status": "PASS",
+  "checks": {
+    "adoption.json": {
+      "rawReceipt": "requalification/adoption/adoption.json",
+      "sha256": "85eb06a4a004c638b6d2723bec98c1a20126ed9142fddfc067cd7e8c0580ceba",
+      "timeUtc": "2026-12-09T13:57:31.628953+00:00",
+      "checked": 9,
+      "status": "PASS"
+    },
+    "adoption-mutation.json": {
+      "rawReceipt": "requalification/adoption-mutation.json",
+      "sha256": "cdec5ffcf047797abc7e587b5636adbff5d0920a1ff664568958e903953da34e",
+      "timeUtc": "2026-12-09T13:59:04.488532+00:00",
+      "checked": 1,
+      "status": "PASS"
+    },
+    "locale-acceptance.json": {
+      "rawReceipt": "requalification/locale/acceptance.json",
+      "sha256": "caf97cd8fce5d4a04a6a25792686a5784634677f3dce0da65b4fa63fa59e0aba",
+      "timeUtc": "2026-12-09T13:57:32.491157+00:00",
+      "checked": 122,
+      "status": "PASS"
+    },
+    "locale-mutations.json": {
+      "rawReceipt": "requalification/locale/mutations.json",
+      "sha256": "7b7fef62e840b72501795810bdad397e4f0fb537413930ea86ff0dfd43871ad6",
+      "timeUtc": "2026-12-09T13:58:11.488225+00:00",
+      "checked": 3,
+      "status": "PASS"
+    },
+    "help-outage.json": {
+      "rawReceipt": "requalification/help/help-outage.json",
+      "sha256": "947aa82881b79fd5fcd091a52a8eaff1e7a0424a0cd7f0037ff3a89ef375d361",
+      "timeUtc": "2026-12-09T13:58:24.726395+00:00",
+      "checked": 9,
+      "status": "PASS"
+    },
+    "support.json": {
+      "rawReceipt": "requalification/support/support.json",
+      "sha256": "258255534463837ff3f90118ae851d560808b93ae1f748e9c16465931cf4c2f6",
+      "timeUtc": "2026-12-09T13:58:33.466603+00:00",
+      "checked": 3,
+      "status": "PASS"
+    },
+    "claims.http.json": {
+      "rawReceipt": "requalification/claims/claim-acceptance.json",
+      "sha256": "4d959e1ae1bf25466f9211f1d9c660d4035cb41dad90ab76298da053b8cd30b3",
+      "timeUtc": "2026-12-09T13:58:33.713862+00:00",
+      "checked": 16,
+      "status": "PASS"
+    },
+    "claims.mutations.json": {
+      "rawReceipt": "requalification/claims.mutations.json",
+      "sha256": "1cc8ab2a4f185dd77d243c0d4529ffc9ffc5d277fedf27332f01b996a46ab517",
+      "timeUtc": "2026-12-09T13:59:04.489186+00:00",
+      "checked": 2,
+      "status": "PASS"
+    },
+    "additional-mutations.json": {
+      "rawReceipt": "requalification/additional-mutations.json",
+      "sha256": "c01999b6f2e445516facbc8d72d88a651ac7878c0ef20079659bf9bcc705aa98",
+      "timeUtc": "2026-12-09T13:59:04.488820+00:00",
+      "checked": 2,
+      "status": "PASS"
+    },
+    "reference.json": {
+      "rawReceipt": "requalification/reference/reference.json",
+      "sha256": "df8c9fc0d71f88f08f6991d1e4e4d3de11303fe0a8d1921a7e42496bad04bb0d",
+      "timeUtc": "2026-12-09T13:59:36.542856+00:00",
+      "checked": 25,
+      "status": "PASS"
+    },
+    "member-shell.json": {
+      "rawReceipt": "requalification/member-shell/member-shell.json",
+      "sha256": "96b95b21a64472ff8a69350649034f8e04d08f1f02a2b9a56b85beedf52d6ee1",
+      "timeUtc": "2026-12-09T14:00:07.289802+00:00",
+      "checked": 7,
+      "status": "PASS"
+    },
+    "reference-mutation.json": {
+      "rawReceipt": "requalification/reference-mutation/reference.json",
+      "sha256": "ad348f0ca756f9f199730bfac5a877d81d743700cc3e67f7870fd80a4531b8ac",
+      "timeUtc": "2026-12-09T14:00:13.172450+00:00",
+      "matchedExpectedFailure": {
+        "id": "MGR-P10-01",
+        "case": "Chromium 1440 preserves transcript on /about/seller-analytics",
+        "expected": "same message nodes remain during navigation",
+        "observed": {
+          "sameNodes": false,
+          "expectedTurns": 2,
+          "visibleDOMTurns": 0
+        },
+        "status": "FAIL"
+      }
+    },
+    "recovery.json": {
+      "rawReceipt": "requalification/recovery/recovery.json",
+      "sha256": "74c9061a40b0b419ef40a918c9e40a802fb8e468c3d58989b535a8dc348f7c07",
+      "timeUtc": "2026-12-09T14:00:25.506489+00:00",
+      "checked": 5,
+      "status": "PASS"
+    },
+    "recovery-mutation.json": {
+      "rawReceipt": "requalification/recovery-mutation/recovery.json",
+      "sha256": "3678e8ee90c12a4760b0a7d2218b9b522d13761ff55493208f5459e573187a03",
+      "timeUtc": "2026-12-09T14:00:34.358818+00:00",
+      "matchedExpectedFailure": {
+        "id": "MGR-P11-01",
+        "case": "Detect wrong point-in-time snapshot",
+        "expected": "preserve original support ticket after restore",
+        "observed": {
+          "expectedTickets": 1,
+          "restoredTickets": 0,
+          "workspaceMatches": true,
+          "integrity": "ok"
+        },
+        "status": "FAIL"
+      }
+    },
+    "registry.json": {
+      "rawReceipt": "requalification/registry/registry.json",
+      "sha256": "d890740f04e2ce2ed10fe17d6acb5b6b36e98fc375ae69367bfe528e94fcacbb",
+      "timeUtc": "2026-12-09T14:00:34.881793+00:00",
+      "checked": 0,
+      "status": "PASS",
+      "profiles": {
+        "member": {
+          "navigation": [
+            "about",
+            "access",
+            "cabinet",
+            "files",
+            "install",
+            "scripts",
+            "support"
+          ],
+          "allowedKinds": [
+            "navigate",
+            "set_language",
+            "support_draft"
+          ]
+        },
+        "admin": {
+          "navigation": [
+            "about",
+            "access",
+            "cabinet",
+            "files",
+            "install",
+            "scripts",
+            "support"
+          ],
+          "allowedKinds": [
+            "navigate",
+            "set_language",
+            "support_draft"
+          ]
+        }
+      }
+    },
+    "outage-mutation.json": {
+      "rawReceipt": "requalification/outage-mutation/admin-outage.json",
+      "sha256": "37658e55b4e819dd3a46d185d28f6f31984fe3b97c54f9a1fcdf069714c21747",
+      "timeUtc": "2026-12-09T14:00:41.586593+00:00",
+      "matchedExpectedFailure": {
+        "id": "MGR-P13-01",
+        "case": "Configuration and failed activation",
+        "expected": "two source saves, revision protection, missing socket prevents activation",
+        "observed": {
+          "saves": [
+            200,
+            200
+          ],
+          "stale": 409,
+          "activation": 409,
+          "persisted": [
+            "codex-subscription",
+            0,
+            4,
+            1,
+            3
+          ]
+        },
+        "status": "FAIL"
+      }
+    },
+    "admin-outage.json": {
+      "rawReceipt": "admin/admin-outage.json",
+      "sha256": "1ac1b32a51386362c3736d0a711750d25f477461e1bdde113a53dc30aafdbe8f",
+      "timeUtc": "2026-12-09T13:56:23.657370+00:00",
+      "checked": 5,
+      "status": "PASS"
+    },
+    "regression.json": {
+      "checked": 94,
+      "status": "PASS",
+      "suite": {
+        "core": {
+          "runId": "core",
+          "observations": 58,
+          "rawReceipt": "core/receipt.json",
+          "sha256": "303f7396a1903628c1a6357303367514b0ff2edc0294c5283ce1ab23d022ac48"
+        },
+        "shell": {
+          "runId": "shell",
+          "observations": 36,
+          "rawReceipt": "shell/receipt.json",
+          "sha256": "44d9f7aac30955890458d65e944bbfde2d9dab8da8c2e6b8b3c73f618bab67c3"
+        }
+      },
+      "timeUtc": "2026-12-09T13:56:56.651594+00:00"
+    }
+  },
+  "rawReceiptArchive": "sellrum-p14-pending-recovery-evidence.zip"
+}

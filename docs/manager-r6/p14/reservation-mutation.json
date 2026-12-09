@@ -1,0 +1,17 @@
+{
+  "id": "MGR-P14-03",
+  "candidate": "6a14e75ca1a82b4c01cc4e8e46fc3c977054c093",
+  "timeUtc": "2026-12-09T13:56:17.603217+00:00",
+  "status": "PASS",
+  "mutation": "discard a retained reserve only on the isolated copy",
+  "detected": {
+    "case": "Recovery is idempotent and keeps the reserve",
+    "expected": "one recovered, then zero, reservation kept",
+    "observed": {
+      "first": "Recovered interrupted manager attempts: 1",
+      "second": "Recovered interrupted manager attempts: 0",
+      "reserve": 0
+    },
+    "status": "FAIL"
+  }
+}
