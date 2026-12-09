@@ -1,0 +1,10 @@
+{
+  "queries": 93,
+  "positions": 930,
+  "new": 61,
+  "reused": 32,
+  "retry429": 22,
+  "pairwise": 4278,
+  "cross_cluster_four_or_more": 26,
+  "same_cluster_four_or_more": 29
+}
