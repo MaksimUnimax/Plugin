@@ -1,0 +1,23 @@
+{
+  "ref": "581361b5d7a659b4b3701464f91589acdbd56311",
+  "checks": {
+    "source_core": true,
+    "unique_owner": true,
+    "unique_urls": true,
+    "page_counts": true,
+    "head_membership": true,
+    "sample": true,
+    "positions": true,
+    "pair_recompute": true,
+    "sample_decisions": true,
+    "cross_conflicts": true,
+    "raw_manifest": true,
+    "status_counts": true,
+    "evidence_scope": true,
+    "claims_boundary": true
+  },
+  "pass": 14,
+  "total": 14,
+  "recomputed_pairs": 4278,
+  "scope": "Structural readback, not production acceptance."
+}
