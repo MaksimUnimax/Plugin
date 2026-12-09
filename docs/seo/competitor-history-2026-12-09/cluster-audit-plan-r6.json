@@ -1,0 +1,939 @@
+{
+  "base_ref": "c8555ff64b2e99dd12be8791c5d1b7aa10a58a36",
+  "region": "225",
+  "limit": 10,
+  "selection": "Head query, leading variants and boundary conflicts for every proposed page. Reuse exact previously captured December 8–9 evidence rather than rebilling. No substitution of transliterations.",
+  "success_cost_day_rub": 29.77,
+  "plan": [
+    {
+      "id": "CL-001",
+      "phrase": "ии агент для маркетплейсов",
+      "clusters": [
+        "HOME"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-002",
+      "phrase": "сервис для работы с маркетплейсами",
+      "clusters": [
+        "HOME"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-003",
+      "phrase": "ии для селлеров",
+      "clusters": [
+        "HOME"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-004",
+      "phrase": "автоматизация маркетплейсов",
+      "clusters": [
+        "HOME"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-005",
+      "phrase": "mcp сервер для маркетплейсов",
+      "clusters": [
+        "CONNECT"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-006",
+      "phrase": "mcp wildberries",
+      "clusters": [
+        "CONNECT"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-007",
+      "phrase": "ozon mcp server",
+      "clusters": [
+        "CONNECT"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-008",
+      "phrase": "как подключить chatgpt к ozon",
+      "clusters": [
+        "CONNECT"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-009",
+      "phrase": "сервисы аналитики для маркетплейсов",
+      "clusters": [
+        "ANALYTICS"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-010",
+      "phrase": "сервис аналитики wildberries",
+      "clusters": [
+        "ANALYTICS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-011",
+      "phrase": "сервис аналитики для продавцов ozon",
+      "clusters": [
+        "ANALYTICS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-012",
+      "phrase": "программа для анализа продаж на маркетплейсах",
+      "clusters": [
+        "ANALYTICS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-013",
+      "phrase": "аналитика маркетплейсов",
+      "clusters": [
+        "ANALYTICS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-014",
+      "phrase": "бухгалтерия для маркетплейсов",
+      "clusters": [
+        "FINANCE"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-015",
+      "phrase": "программа для учета товаров на маркетплейсах",
+      "clusters": [
+        "FINANCE"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-016",
+      "phrase": "программа для учета продаж на маркетплейсах",
+      "clusters": [
+        "FINANCE"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-017",
+      "phrase": "онлайн бухгалтерия для маркетплейсов",
+      "clusters": [
+        "FINANCE"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-018",
+      "phrase": "создание карточек товаров для маркетплейсов",
+      "clusters": [
+        "CARDS"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-019",
+      "phrase": "генератор карточек для маркетплейсов",
+      "clusters": [
+        "CARDS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-020",
+      "phrase": "нейросеть для создания карточек для маркетплейсов",
+      "clusters": [
+        "CARDS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-021",
+      "phrase": "генератор описаний товаров для маркетплейсов",
+      "clusters": [
+        "CARDS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-022",
+      "phrase": "инфографика для маркетплейсов",
+      "clusters": [
+        "INFOGRAPHIC"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-023",
+      "phrase": "создание инфографики для маркетплейсов",
+      "clusters": [
+        "INFOGRAPHIC"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-024",
+      "phrase": "генератор инфографики для маркетплейсов",
+      "clusters": [
+        "INFOGRAPHIC"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-025",
+      "phrase": "ии инфографика для маркетплейсов",
+      "clusters": [
+        "INFOGRAPHIC"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-026",
+      "phrase": "юнит экономика для маркетплейсов",
+      "clusters": [
+        "PROFIT"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-027",
+      "phrase": "юнит экономика озон",
+      "clusters": [
+        "PROFIT"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-028",
+      "phrase": "расчет юнит экономики для маркетплейса",
+      "clusters": [
+        "PROFIT"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-029",
+      "phrase": "калькулятор юнит экономики для маркетплейсов",
+      "clusters": [
+        "PROFIT"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-030",
+      "phrase": "автоматизация продаж на маркетплейсах",
+      "clusters": [
+        "AUTOMATION"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-031",
+      "phrase": "сервисы для работы с маркетплейсами",
+      "clusters": [
+        "AUTOMATION"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-032",
+      "phrase": "сервисы для автоматизации работы с маркетплейсами",
+      "clusters": [
+        "AUTOMATION"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-033",
+      "phrase": "программа для автоматизации отчетности маркетплейсов",
+      "clusters": [
+        "AUTOMATION"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-034",
+      "phrase": "генератор фото для маркетплейсов",
+      "clusters": [
+        "PHOTO"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-035",
+      "phrase": "фото товара для маркетплейсов",
+      "clusters": [
+        "PHOTO"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-036",
+      "phrase": "генерация фото для маркетплейсов",
+      "clusters": [
+        "PHOTO"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-037",
+      "phrase": "редактор фото для маркетплейсов",
+      "clusters": [
+        "PHOTO"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-038",
+      "phrase": "биддер для вб",
+      "clusters": [
+        "ADS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-039",
+      "phrase": "биддер озон",
+      "clusters": [
+        "ADS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-040",
+      "phrase": "реклама на маркетплейсах",
+      "clusters": [
+        "ADS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-041",
+      "phrase": "аналитика рекламы ozon",
+      "clusters": [
+        "ADS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-042",
+      "phrase": "репрайсер для маркетплейсов",
+      "clusters": [
+        "PRICE"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-043",
+      "phrase": "репрайсер озон",
+      "clusters": [
+        "PRICE"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-044",
+      "phrase": "купить сервис для управления ценами на маркетплейсах",
+      "clusters": [
+        "PRICE"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-045",
+      "phrase": "аналитика остатков ozon",
+      "clusters": [
+        "STOCK"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-046",
+      "phrase": "программы для автоматизации логистики на маркетплейсах",
+      "clusters": [
+        "STOCK"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-047",
+      "phrase": "синхронизация остатков на маркетплейсах",
+      "clusters": [
+        "STOCK"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-048",
+      "phrase": "сервис аналитики остатков wildberries",
+      "clusters": [
+        "STOCK"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-049",
+      "phrase": "автоответы на отзывы вб",
+      "clusters": [
+        "REVIEWS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-050",
+      "phrase": "ответы на отзывы озон",
+      "clusters": [
+        "REVIEWS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-051",
+      "phrase": "нейросеть для ответа на отзывы",
+      "clusters": [
+        "REVIEWS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-052",
+      "phrase": "сервисы для анализа конкурентов на маркетплейсах",
+      "clusters": [
+        "MARKET"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-053",
+      "phrase": "подбор товаров для маркетплейсов",
+      "clusters": [
+        "MARKET"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-054",
+      "phrase": "сервисы внешней аналитики для маркетплейсов",
+      "clusters": [
+        "MARKET"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-055",
+      "phrase": "анализ ниши для маркетплейсов",
+      "clusters": [
+        "MARKET"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-056",
+      "phrase": "нанять менеджера маркетплейсов",
+      "clusters": [
+        "MANAGER"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-057",
+      "phrase": "услуги менеджера маркетплейсов",
+      "clusters": [
+        "MANAGER"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-058",
+      "phrase": "что делает менеджер маркетплейсов",
+      "clusters": [
+        "MANAGER"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-059",
+      "phrase": "ведение магазина на маркетплейсах",
+      "clusters": [
+        "MANAGER"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-060",
+      "phrase": "калькулятор прибыли озон",
+      "clusters": [
+        "CALC_OZON"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-061",
+      "phrase": "калькулятор озон для продавцов",
+      "clusters": [
+        "CALC_OZON"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-062",
+      "phrase": "калькулятор юнит экономики ozon",
+      "clusters": [
+        "CALC_OZON"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-063",
+      "phrase": "калькулятор прибыли вб",
+      "clusters": [
+        "CALC_WB"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-064",
+      "phrase": "калькулятор прибыли wildberries",
+      "clusters": [
+        "CALC_WB"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-065",
+      "phrase": "калькулятор юнит экономики wildberries",
+      "clusters": [
+        "CALC_WB"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-066",
+      "phrase": "налоги маркетплейсов",
+      "clusters": [
+        "TAX"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-067",
+      "phrase": "налог на маркетплейсах",
+      "clusters": [
+        "TAX"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-068",
+      "phrase": "консультация по налогам для продавцов на маркетплейсах",
+      "clusters": [
+        "TAX"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-069",
+      "phrase": "как читать финансовый отчет вб",
+      "clusters": [
+        "FINANCE_GUIDE"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-070",
+      "phrase": "бухгалтерский учет маркетплейсов",
+      "clusters": [
+        "FINANCE_GUIDE"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-071",
+      "phrase": "что такое дрр на озон",
+      "clusters": [
+        "GUIDE_ADS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-072",
+      "phrase": "как настроить рекламу на wildberries",
+      "clusters": [
+        "GUIDE_ADS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-073",
+      "phrase": "как снизить дрр на ozon",
+      "clusters": [
+        "GUIDE_ADS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-074",
+      "phrase": "как создать карточку товара на озон",
+      "clusters": [
+        "GUIDE_CARD_OZON"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-075",
+      "phrase": "как создать карточку товара на ozon",
+      "clusters": [
+        "GUIDE_CARD_OZON"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-076",
+      "phrase": "как создать карточку товара на вайлдберриз",
+      "clusters": [
+        "GUIDE_CARD_WB"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-077",
+      "phrase": "как создать карточку товара на wildberries",
+      "clusters": [
+        "GUIDE_CARD_WB"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-078",
+      "phrase": "перенос карточек с вб на озон",
+      "clusters": [
+        "GUIDE_CARD_TRANSFER"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-079",
+      "phrase": "перенос карточек с озон на вб",
+      "clusters": [
+        "GUIDE_CARD_TRANSFER"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-080",
+      "phrase": "seo оптимизация карточек товаров для маркетплейсов",
+      "clusters": [
+        "GUIDE_CARD_SEO"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-081",
+      "phrase": "seo оптимизация карточек для маркетплейсов",
+      "clusters": [
+        "GUIDE_CARD_SEO"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-082",
+      "phrase": "как начать работать с маркетплейсами",
+      "clusters": [
+        "GUIDE_START"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-083",
+      "phrase": "как начать продавать на озон",
+      "clusters": [
+        "GUIDE_START"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-084",
+      "phrase": "как продавать на вайлдберриз",
+      "clusters": [
+        "GUIDE_START"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-085",
+      "phrase": "шаблоны ответов на отзывы на маркетплейсах",
+      "clusters": [
+        "GUIDE_REVIEWS"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-086",
+      "phrase": "ответы на отзывы на маркетплейсах",
+      "clusters": [
+        "GUIDE_REVIEWS"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-087",
+      "phrase": "ии для маркетплейсов",
+      "clusters": [
+        "HOLD"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-088",
+      "phrase": "нейросеть для маркетплейсов",
+      "clusters": [
+        "HOLD"
+      ],
+      "prior_serp": true,
+      "r5_state": "WORKING",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-089",
+      "phrase": "купить фото для маркетплейса",
+      "clusters": [
+        "HOLD"
+      ],
+      "prior_serp": false,
+      "r5_state": "WORKING",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-090",
+      "phrase": "mcp ozon",
+      "clusters": [
+        "HOLD"
+      ],
+      "prior_serp": true,
+      "r5_state": "REVIEW",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-091",
+      "phrase": "менеджер маркетплейсов",
+      "clusters": [
+        "HOLD"
+      ],
+      "prior_serp": false,
+      "r5_state": "REVIEW",
+      "action": "SEARCH"
+    },
+    {
+      "id": "CL-092",
+      "phrase": "дизайнер карточек для маркетплейсов",
+      "clusters": [
+        "HOLD"
+      ],
+      "prior_serp": true,
+      "r5_state": "REVIEW",
+      "action": "REUSE_SAME_DAY"
+    },
+    {
+      "id": "CL-093",
+      "phrase": "настройка рекламы на маркетплейсах",
+      "clusters": [
+        "HOLD"
+      ],
+      "prior_serp": true,
+      "r5_state": "REVIEW",
+      "action": "REUSE_SAME_DAY"
+    }
+  ]
+}
