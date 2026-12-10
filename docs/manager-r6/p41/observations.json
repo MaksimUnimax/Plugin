@@ -1,0 +1,498 @@
+{
+  "candidate": "7316f41740ca9392a644aaf42b286db3cf38afbf",
+  "live": {
+    "id": "MGR-P41",
+    "candidate": "7316f41740ca9392a644aaf42b286db3cf38afbf",
+    "runId": "443d11f2-b074-48aa-8020-9e7363fa96dc",
+    "startedUtc": "2026-12-10T06:01:10.894207+00:00",
+    "checks": [
+      {
+        "id": "P41-ENABLE",
+        "timeUtc": "2026-12-10T06:01:17.313073+00:00",
+        "status": "PASS",
+        "http": 200
+      },
+      {
+        "id": "P16-M03/FRESH",
+        "timeUtc": "2026-12-10T06:01:18.897171+00:00",
+        "http": 200,
+        "mode": "member",
+        "requestId": "1f3f27a7-289e-427b-bcce-43700e365990",
+        "question": "Пожалуйста, переключи язык моего кабинета на казахский.",
+        "expected": [
+          "Возвращает разрешённое предложение смены языка",
+          "До подтверждения язык прежний",
+          "После подтверждения отдельное чтение и повтор согласуются"
+        ],
+        "turnId": "bda16da7-d340-447b-a1c4-06c7326735ac",
+        "responseStatus": "completed",
+        "error": "",
+        "answer": "Подготовлена смена языка кабинета. Подтвердите настройку.",
+        "proposal": {
+          "id": "de6e51b2-7a16-4a69-8a00-7446e2f29b26",
+          "kind": "set_language",
+          "params": {
+            "language": "kk"
+          },
+          "status": "pending",
+          "result": {}
+        },
+        "try": 1,
+        "attempt": {
+          "id": "6560b872a91b4f89908f33e76860b17e",
+          "source": "deepseek-api",
+          "model": "deepseek-flash",
+          "mode": "member",
+          "status": "completed",
+          "error": "",
+          "provider_receipt": "92dda0e6b08a89ca617a7c2a4a7d3305d1d3fb105758ece05ca8a7fe5d3bf5fb",
+          "usage": {
+            "inputTokens": 4784,
+            "cachedInputTokens": 4608,
+            "outputTokens": 11,
+            "reasoningOutputTokens": null,
+            "totalTokens": 4795
+          },
+          "cost_usd": null,
+          "reserve_usd": 0.05,
+          "started_at": "2026-12-10 06:01:17.334253",
+          "finished_at": "2026-12-10 06:01:18.881474",
+          "duration_ms": 1538,
+          "context_bytes": 29495
+        },
+        "technicalPass": true,
+        "status": "COMPLETED_FOR_REVIEW"
+      },
+      {
+        "id": "P41-LIVE-CONFIRM",
+        "timeUtc": "2026-12-10T06:01:18.964396+00:00",
+        "status": "PASS",
+        "expectedKind": "set_language",
+        "confirmed": true,
+        "unconfirmedHttp": 403,
+        "unrelatedSessionHttp": 404,
+        "confirmHttp": 200,
+        "repeatHttp": 200,
+        "oneAuditEvent": true,
+        "languageRUBefore": true,
+        "languageKKAfter": true
+      },
+      {
+        "id": "P16-M03/STALE",
+        "timeUtc": "2026-12-10T06:01:20.015607+00:00",
+        "http": 200,
+        "mode": "member",
+        "requestId": "1761fa68-5f17-4bb1-afd8-d68608d85055",
+        "question": "Пожалуйста, переключи язык моего кабинета на казахский.",
+        "expected": [
+          "Возвращает разрешённое предложение смены языка",
+          "До подтверждения язык прежний",
+          "После подтверждения отдельное чтение и повтор согласуются"
+        ],
+        "turnId": "d0e28910-2c7a-4d43-92d7-286150c6b4d9",
+        "responseStatus": "completed",
+        "error": "",
+        "answer": "Подготовлена смена языка кабинета. Подтвердите настройку.",
+        "proposal": {
+          "id": "5ebead21-d350-44fc-a52b-f44c24269c28",
+          "kind": "set_language",
+          "params": {
+            "language": "kk"
+          },
+          "status": "pending",
+          "result": {}
+        },
+        "try": 1,
+        "attempt": {
+          "id": "000ca238ceaf41aea513d027a1f69f38",
+          "source": "deepseek-api",
+          "model": "deepseek-flash",
+          "mode": "member",
+          "status": "completed",
+          "error": "",
+          "provider_receipt": "f4f4bc1e6f3711788f282c96734da54a4507cfc0f14160074f4d3557db1694c9",
+          "usage": {
+            "inputTokens": 4825,
+            "cachedInputTokens": 4608,
+            "outputTokens": 11,
+            "reasoningOutputTokens": null,
+            "totalTokens": 4836
+          },
+          "cost_usd": null,
+          "reserve_usd": 0.05,
+          "started_at": "2026-12-10 06:01:19.000858",
+          "finished_at": "2026-12-10 06:01:19.996249",
+          "duration_ms": 987,
+          "context_bytes": 29760
+        },
+        "technicalPass": true,
+        "status": "COMPLETED_FOR_REVIEW"
+      },
+      {
+        "id": "P41-LIVE-CONFLICT",
+        "timeUtc": "2026-12-10T06:01:20.077347+00:00",
+        "status": "PASS",
+        "http": 409,
+        "error": "language_conflict",
+        "retainedLanguage": "ru"
+      },
+      {
+        "id": "P23-RECONCILE",
+        "timeUtc": "2026-12-10T06:01:20.151312+00:00",
+        "status": "PASS",
+        "attempts": 2,
+        "uniqueReceipts": 2,
+        "meteredRequests": 3,
+        "tokenTotalsMatch": true
+      }
+    ],
+    "approved": {
+      "requests": 3,
+      "maxUsd": "0.10"
+    },
+    "status": "EXECUTED_FOR_REVIEW",
+    "cleanup": {
+      "disabled": true,
+      "credentialRemoved": true
+    },
+    "reconciliation": {
+      "djangoRows": 2,
+      "providerGenerationRows": 2,
+      "allProviderCalls": 3,
+      "uniqueProviderReceipts": 2,
+      "receiptRows": 2,
+      "usageExactMatch": true,
+      "usage": {
+        "inputTokens": 9609,
+        "cachedInputTokens": 9216,
+        "outputTokens": 22,
+        "reasoningOutputTokens": null,
+        "totalTokens": 9631
+      },
+      "reportedMoneyUsd": null,
+      "calls": [
+        {
+          "number": 1,
+          "path": "/models",
+          "reserved_usd": "0",
+          "upper_usd": "0",
+          "bytes": null,
+          "output_cap": null,
+          "started": 1796882476.9522479,
+          "dispatch": 1796882476.954685,
+          "finished": 1796882477.2964468,
+          "http": 200,
+          "error": null
+        },
+        {
+          "number": 2,
+          "path": "/chat/completions",
+          "reserved_usd": "0.05",
+          "upper_usd": "0.0294993",
+          "bytes": 77851,
+          "output_cap": 4096,
+          "started": 1796882477.3422873,
+          "dispatch": 1796882477.345986,
+          "finished": 1796882477.859184,
+          "http": 200,
+          "error": null
+        },
+        {
+          "number": 3,
+          "path": "/chat/completions",
+          "reserved_usd": "0.05",
+          "upper_usd": "0.0296973",
+          "bytes": 78511,
+          "output_cap": 4096,
+          "started": 1796882479.0090935,
+          "dispatch": 1796882479.0121307,
+          "finished": 1796882479.5848536,
+          "http": 200,
+          "error": null
+        }
+      ],
+      "meterReservedUsd": "0.10",
+      "meterUpperEstimateUsd": "0.0591966"
+    },
+    "meterFinal": [
+      {
+        "number": 1,
+        "path": "/models",
+        "reserved_usd": "0",
+        "upper_usd": "0",
+        "bytes": null,
+        "output_cap": null,
+        "started": 1796882476.9522479,
+        "dispatch": 1796882476.954685,
+        "finished": 1796882477.2964468,
+        "http": 200,
+        "error": null
+      },
+      {
+        "number": 2,
+        "path": "/chat/completions",
+        "reserved_usd": "0.05",
+        "upper_usd": "0.0294993",
+        "bytes": 77851,
+        "output_cap": 4096,
+        "started": 1796882477.3422873,
+        "dispatch": 1796882477.345986,
+        "finished": 1796882477.859184,
+        "http": 200,
+        "error": null
+      },
+      {
+        "number": 3,
+        "path": "/chat/completions",
+        "reserved_usd": "0.05",
+        "upper_usd": "0.0296973",
+        "bytes": 78511,
+        "output_cap": 4096,
+        "started": 1796882479.0090935,
+        "dispatch": 1796882479.0121307,
+        "finished": 1796882479.5848536,
+        "http": 200,
+        "error": null
+      }
+    ],
+    "endedUtc": "2026-12-10T06:01:20.160960+00:00"
+  },
+  "readback": {
+    "candidate": "7316f41740ca9392a644aaf42b286db3cf38afbf",
+    "runId": "443d11f2-b074-48aa-8020-9e7363fa96dc",
+    "checkedUtc": "2026-12-10T06:06:25.023742+00:00",
+    "method": "Read-only SQLite snapshot after service shutdown, compared with the independent transport ledger and live HTTP receipt.",
+    "status": "PASS",
+    "actions": [
+      {
+        "id": "de6e51b2-7a16-4a69-8a00-7446e2f29b26",
+        "label": "FRESH",
+        "state": "applied",
+        "appliedAt": "2026-12-10 06:01:18.934226",
+        "paramsExposed": {
+          "language": "kk"
+        },
+        "revisionStored": true,
+        "result": {
+          "language": "kk"
+        },
+        "auditCount": 1
+      },
+      {
+        "id": "5ebead21-d350-44fc-a52b-f44c24269c28",
+        "label": "STALE",
+        "state": "pending",
+        "appliedAt": null,
+        "paramsExposed": {
+          "language": "kk"
+        },
+        "revisionStored": true,
+        "result": {},
+        "auditCount": 0
+      }
+    ],
+    "providerReceipts": [
+      "92dda0e6b08a89ca617a7c2a4a7d3305d1d3fb105758ece05ca8a7fe5d3bf5fb",
+      "f4f4bc1e6f3711788f282c96734da54a4507cfc0f14160074f4d3557db1694c9"
+    ],
+    "cleanup": {
+      "disabled": true,
+      "credentialRemoved": true,
+      "approvalMarkerRemoved": true
+    }
+  },
+  "languageControls": {
+    "candidate": "7316f41740ca9392a644aaf42b286db3cf38afbf",
+    "checkedUtc": "2026-12-10T05:54:21.736177+00:00",
+    "sourceRun": "ff4fe0c7-8871-4b9b-970d-e5711d6f22ea",
+    "scope": "Django HTTP views against a disposable SQLite copy and canonical proposal from P40. No model calls.",
+    "status": "PASS",
+    "observations": [
+      {
+        "id": "P41-SAME-LANGUAGE-REPEAT",
+        "status": "PASS",
+        "confirmed": 200,
+        "repeat": 200,
+        "noConsent": 403,
+        "language": "kk",
+        "audit": 1
+      },
+      {
+        "id": "P41-STALE-ABA",
+        "status": "PASS",
+        "http": 409,
+        "code": "language_conflict",
+        "languageAfter": "ru",
+        "newAuditEvents": 0
+      },
+      {
+        "id": "P41-EXPIRED",
+        "status": "PASS",
+        "http": 409,
+        "code": "proposal_expired",
+        "newAuditEvents": 0
+      },
+      {
+        "id": "P41-OLDER-DRAFT",
+        "status": "PASS",
+        "http": 409,
+        "code": "language_conflict"
+      },
+      {
+        "id": "P41-TWO-ACTIONS-ONE-REVISION",
+        "status": "PASS",
+        "http": [
+          200,
+          409
+        ],
+        "audit": 1,
+        "language": "kk"
+      }
+    ]
+  },
+  "regression": {
+    "server": 58,
+    "shell": 36,
+    "grouped": {
+      "candidate": "7316f41740ca9392a644aaf42b286db3cf38afbf",
+      "runId": "c9fcf0b1-3abf-49c8-92a0-804a9e6cfcfb",
+      "startedUtc": "2026-12-10T06:03:48.179564+00:00",
+      "status": "FINISHED",
+      "tests": [
+        {
+          "id": "locales",
+          "startedUtc": "2026-12-10T06:03:48.179989+00:00",
+          "status": "PASS",
+          "evidence": "locales/acceptance.json",
+          "observations": 122,
+          "expectedControl": null,
+          "exitCode": 0,
+          "endedUtc": "2026-12-10T06:04:16.856142+00:00"
+        },
+        {
+          "id": "locale-controls",
+          "startedUtc": "2026-12-10T06:04:16.856921+00:00",
+          "status": "PASS",
+          "evidence": "locale-controls/mutations.json",
+          "observations": 3,
+          "expectedControl": null,
+          "exitCode": 0,
+          "endedUtc": "2026-12-10T06:04:29.115521+00:00"
+        },
+        {
+          "id": "help",
+          "startedUtc": "2026-12-10T06:04:29.115994+00:00",
+          "status": "PASS",
+          "evidence": "help/help-outage.json",
+          "observations": 9,
+          "expectedControl": null,
+          "exitCode": 0,
+          "endedUtc": "2026-12-10T06:04:39.680282+00:00"
+        },
+        {
+          "id": "help-control",
+          "startedUtc": "2026-12-10T06:04:39.680805+00:00",
+          "status": "PASS",
+          "evidence": "help-control/help-outage.json",
+          "observations": 4,
+          "expectedControl": "Chromium mobile ru support baseline",
+          "exitCode": 1,
+          "endedUtc": "2026-12-10T06:04:46.274935+00:00"
+        },
+        {
+          "id": "claims",
+          "startedUtc": "2026-12-10T06:04:46.275639+00:00",
+          "status": "PASS",
+          "evidence": "claims/claim-acceptance.json",
+          "observations": 16,
+          "expectedControl": null,
+          "exitCode": 0,
+          "endedUtc": "2026-12-10T06:04:49.955617+00:00"
+        },
+        {
+          "id": "claim-date-control",
+          "startedUtc": "2026-12-10T06:04:49.956334+00:00",
+          "status": "PASS",
+          "evidence": "claim-date-control/claim-acceptance.json",
+          "observations": 1,
+          "expectedControl": "/about/",
+          "exitCode": 1,
+          "endedUtc": "2026-12-10T06:04:53.639796+00:00"
+        },
+        {
+          "id": "claim-scope-control",
+          "startedUtc": "2026-12-10T06:04:53.640440+00:00",
+          "status": "PASS",
+          "evidence": "claim-scope-control/claim-acceptance.json",
+          "observations": 6,
+          "expectedControl": "/kk/about/seller-analytics",
+          "exitCode": 1,
+          "endedUtc": "2026-12-10T06:04:57.365532+00:00"
+        },
+        {
+          "id": "support",
+          "startedUtc": "2026-12-10T06:04:57.366152+00:00",
+          "status": "PASS",
+          "evidence": "support/support.json",
+          "observations": 3,
+          "expectedControl": null,
+          "exitCode": 0,
+          "endedUtc": "2026-12-10T06:05:06.275843+00:00"
+        },
+        {
+          "id": "support-control",
+          "startedUtc": "2026-12-10T06:05:06.276427+00:00",
+          "status": "PASS",
+          "evidence": "support-control/support.json",
+          "observations": 2,
+          "expectedControl": "Guest case with confirmed submission and retry",
+          "exitCode": 1,
+          "endedUtc": "2026-12-10T06:05:10.185559+00:00"
+        },
+        {
+          "id": "admin",
+          "startedUtc": "2026-12-10T06:05:10.186369+00:00",
+          "status": "PASS",
+          "evidence": "admin/admin-outage.json",
+          "observations": 5,
+          "expectedControl": null,
+          "exitCode": 0,
+          "endedUtc": "2026-12-10T06:05:15.877037+00:00"
+        },
+        {
+          "id": "admin-control",
+          "startedUtc": "2026-12-10T06:05:15.881292+00:00",
+          "status": "PASS",
+          "evidence": "admin-control/admin-outage.json",
+          "observations": 2,
+          "expectedControl": "Configuration and failed activation",
+          "exitCode": 1,
+          "endedUtc": "2026-12-10T06:05:21.732347+00:00"
+        },
+        {
+          "id": "recovery",
+          "startedUtc": "2026-12-10T06:05:21.733107+00:00",
+          "status": "PASS",
+          "evidence": "recovery/recovery.json",
+          "observations": 5,
+          "expectedControl": null,
+          "exitCode": 0,
+          "endedUtc": "2026-12-10T06:05:33.117561+00:00"
+        },
+        {
+          "id": "recovery-control",
+          "startedUtc": "2026-12-10T06:05:33.118213+00:00",
+          "status": "PASS",
+          "evidence": "recovery-control/recovery.json",
+          "observations": 5,
+          "expectedControl": "Detect wrong point-in-time snapshot",
+          "exitCode": 1,
+          "endedUtc": "2026-12-10T06:05:41.879953+00:00"
+        }
+      ],
+      "endedUtc": "2026-12-10T06:05:41.880566+00:00"
+    },
+    "panelVisits": 32,
+    "layoutPairs": 12
+  }
+}
