@@ -1,0 +1,16 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if approval %}
+<p>{{ t.scope }}</p>
+<form method="post">
+  {% csrf_token %}
+  {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+  <input type="hidden" name="approval" value="{{ approval }}">
+  <button type="submit" name="allow" value="true">{{ t.approve }}</button>
+  <button type="submit">{{ t.cancel }}</button>
+</form>
+{% else %}
+<p role="alert">{{ t.invalid }}</p>
+{% endif %}
+{% endblock %}

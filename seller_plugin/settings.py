@@ -111,6 +111,36 @@ if CHATGPT_LINK_ENABLED:
     if public_url.hostname not in ALLOWED_HOSTS or public_url.path:
         raise ValueError("Configure PLUGIN_PUBLIC_ORIGIN as the HTTPS cabinet origin")
 
+CHATGPT_OAUTH_ENABLED = CHATGPT_LINK_ENABLED and os.environ.get("PLUGIN_CHATGPT_OAUTH_ENABLED") == "1"
+if CHATGPT_OAUTH_ENABLED:
+    INSTALLED_APPS.append("oauth2_provider")
+    OAUTH2_PROVIDER = {
+        "SCOPES": {"sellrum": "Sellrum connection check"},
+        "DEFAULT_SCOPES": ["sellrum"],
+        "OAUTH2_VALIDATOR_CLASS": "seller_plugin.direct_oauth.SellrumOAuthValidator",
+        "RESOURCE_SERVER_TOKEN_RESOURCE_VALIDATOR": "seller_plugin.direct_oauth.exact_resource",
+        "PKCE_REQUIRED": True,
+        "ALLOWED_REDIRECT_URI_SCHEMES": ["https"],
+        "ACCESS_TOKEN_EXPIRE_SECONDS": 300,
+        "DCR_ENABLED": True,
+        "DCR_REGISTRATION_PERMISSION_CLASSES": ("oauth2_provider.dcr.AllowAllDCRPermission",),
+        "DCR_REGISTRATION_TOKEN_EXPIRE_SECONDS": 900,
+        "OAUTH2_RESPONSE_TYPES_SUPPORTED": ["code"],
+        "OAUTH2_GRANT_TYPES_SUPPORTED": ["authorization_code", "refresh_token"],
+        "OAUTH2_TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED": ["none"],
+        "OAUTH2_PROTECTED_RESOURCE_IDENTIFIER": CHATGPT_MCP_URL,
+        "OAUTH2_PROTECTED_RESOURCE_AUTHORIZATION_SERVERS": [PUBLIC_ORIGIN],
+        "OIDC_ISS_ENDPOINT": PUBLIC_ORIGIN,
+        "COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT": True,
+        "COMPLIANT_BCP_RFC9700_PASSWORD_GRANT": True,
+        "COMPLIANT_BCP_RFC9700_PKCE_METHOD": True,
+        "COMPLIANT_BCP_RFC9700_ACCESS_TOKEN_TRANSPORT": True,
+        "COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS": True,
+        "COMPLIANT_BCP_RFC9700_TOKEN_STORAGE": True,
+        "ROTATE_REFRESH_TOKEN": True,
+        "REFRESH_TOKEN_REUSE_PROTECTION": True,
+    }
+
 EPAY_STAGE_ENABLED = LOCAL_STAGE and os.environ.get("PLUGIN_EPAY_STAGE_ENABLED") == "1"
 if EPAY_STAGE_ENABLED:
     EPAY_STAGE_PLAN = os.environ["PLUGIN_EPAY_STAGE_PLAN"]
@@ -131,6 +161,7 @@ LOGGING = {
     "loggers": {
         "django.server": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
         "django.request": {"filters": ["safe_account_links"]},
+        "seller_plugin.direct_mcp": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
     },
 }
 

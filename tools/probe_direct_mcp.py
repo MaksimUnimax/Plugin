@@ -1,0 +1,208 @@
+"""Run a local HTTPS OAuth and Streamable HTTP MCP smoke test."""
+
+import asyncio
+import base64
+from datetime import datetime, timezone
+import hashlib
+from html.parser import HTMLParser
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+import ssl
+import subprocess
+import tempfile
+from threading import Thread
+import time
+from urllib.parse import parse_qs, urlsplit
+
+import httpx
+import requests
+import uvicorn
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+
+
+class HiddenFields(HTMLParser):
+    def __init__(self, content):
+        super().__init__()
+        self.fields = {}
+        self.feed(content)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "input" and attrs.get("type") == "hidden" and "name" in attrs:
+            self.fields[attrs["name"]] = attrs.get("value", "")
+
+
+async def check_tool(resource, cert, token):
+    context = ssl.create_default_context(cafile=cert)
+    async with httpx.AsyncClient(verify=context, headers={"Authorization": "Bearer " + token},
+                                 trust_env=False, timeout=10) as client:
+        async with streamable_http_client(resource, http_client=client) as (read, write, _):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                tools = await session.list_tools()
+                assert [tool.name for tool in tools.tools] == ["sellrum_onboarding_check"]
+                received = await session.call_tool("sellrum_onboarding_check")
+                assert not received.isError
+                result = received.structuredContent
+                assert result["status"] == "connected" and re.fullmatch("[0-9a-f]{32}", result["request_id"])
+                return result["request_id"]
+
+
+def run(root, listener):
+    from django.core.management import call_command
+
+    origin = f"https://127.0.0.1:{listener.getsockname()[1]}"
+    resource = origin + "/mcp"
+    os.environ.update({
+        "DJANGO_SETTINGS_MODULE": "seller_plugin.settings",
+        "PLUGIN_DJANGO_SECRET": secrets.token_urlsafe(48),
+        "PLUGIN_DB_PATH": str(root / "cabinet.sqlite3"),
+        "PLUGIN_ALLOWED_HOSTS": "127.0.0.1",
+        "PLUGIN_PUBLIC_ORIGIN": origin,
+        "PLUGIN_LOOPBACK_STAGE": "0",
+        "PLUGIN_CUSTOMER_SIGNUP_ENABLED": "0",
+        "PLUGIN_CHATGPT_LINK_ENABLED": "1",
+        "PLUGIN_CHATGPT_OAUTH_ENABLED": "1",
+        "PLUGIN_CHATGPT_MCP_URL": resource,
+    })
+    from seller_plugin.asgi import application
+    from seller_plugin.direct_oauth import CALLBACK
+    from seller_plugin.models import CustomerAccount
+    from django.contrib.auth import get_user_model
+    from oauth2_provider.models import get_access_token_model
+
+    call_command("check", verbosity=0)
+    call_command("migrate", verbosity=0)
+    password = secrets.token_urlsafe(32)
+    account = get_user_model().objects.create_user("oauth-cabinet-test", password=password)
+    CustomerAccount.objects.create(owner=account, email="cabinet-test@example.test")
+    cert = str(root / "cert.pem")
+    server = uvicorn.Server(uvicorn.Config(
+        application, ssl_certfile=cert, ssl_keyfile=str(root / "key.pem"),
+        access_log=False, proxy_headers=False, log_level="warning",
+    ))
+    thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+    thread.start()
+
+    browser = requests.Session()
+    browser.trust_env = False
+    browser.verify = cert
+
+    def request(method, path, **kwargs):
+        url = path if path.startswith("https://") else origin + path
+        assert urlsplit(url).netloc == urlsplit(origin).netloc
+        return browser.request(method, url, timeout=8, allow_redirects=False, **kwargs)
+
+    def no_access(access=None):
+        headers = {"Accept": "application/json, text/event-stream"}
+        if access:
+            headers["Authorization"] = "Bearer " + access
+        response = request("POST", "/mcp", headers=headers, json={
+            "jsonrpc": "2.0", "method": "initialize", "id": 1,
+            "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "probe", "version": "1"}},
+        })
+        assert response.status_code == 401, response.status_code
+        assert f'resource_metadata="{origin}/.well-known/oauth-protected-resource/mcp"' in response.headers["WWW-Authenticate"]
+
+    try:
+        expiry = time.monotonic() + 8
+        while not server.started and thread.is_alive() and time.monotonic() < expiry:
+            time.sleep(0.02)
+        assert server.started
+
+        auth_meta = request("GET", "/.well-known/oauth-authorization-server").json()
+        protected = request("GET", "/.well-known/oauth-protected-resource/mcp").json()
+        assert auth_meta["issuer"] == origin and protected["authorization_servers"] == [origin]
+        assert protected["resource"] == resource and auth_meta["code_challenge_methods_supported"] == ["S256"]
+        assert auth_meta["authorization_response_iss_parameter_supported"] is True
+        no_access()
+        print("discovery AS+MCP 200; unauthenticated MCP 401", flush=True)
+
+        registered = request("POST", auth_meta["registration_endpoint"], json={
+            "redirect_uris": [CALLBACK], "grant_types": ["authorization_code", "refresh_token"],
+            "token_endpoint_auth_method": "none", "response_types": ["code"], "client_name": "Sellrum HTTPS test",
+        })
+        assert registered.status_code == 201, registered.status_code
+        client = registered.json()
+        assert client["redirect_uris"] == [CALLBACK] and "client_secret" not in client
+        print("public DCR 201", flush=True)
+
+        verifier = secrets.token_urlsafe(48)
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+        state = secrets.token_urlsafe(24)
+        auth = auth_meta["authorization_endpoint"]
+        params = {
+            "client_id": client["client_id"], "redirect_uri": CALLBACK, "resource": resource, "scope": "sellrum",
+            "state": state, "response_type": "code", "code_challenge": challenge, "code_challenge_method": "S256",
+        }
+        initial = request("GET", auth, params=params)
+        assert initial.status_code == 302 and urlsplit(initial.headers["Location"]).path == "/login/"
+        login = request("GET", "/login/")
+        logged = request("POST", "/login/", headers={"Origin": origin}, data={
+            "username": account.username, "password": password,
+            "csrfmiddlewaretoken": HiddenFields(login.text).fields["csrfmiddlewaretoken"],
+        })
+        assert logged.status_code == 302 and "sessionid" in browser.cookies
+        page = request("GET", auth, params=params)
+        assert page.status_code == 200 and "Разрешить подключение ChatGPT" in page.text
+        signed_form = HiddenFields(page.text).fields
+        assert signed_form["approval"]
+        callback_response = request("POST", auth, headers={"Origin": origin}, data={**signed_form, "allow": "true"})
+        assert callback_response.status_code == 302, callback_response.status_code
+        callback = urlsplit(callback_response.headers["Location"])
+        assert callback._replace(query="").geturl() == CALLBACK
+        values = parse_qs(callback.query)
+        assert values["state"] == [state] and values["iss"] == [origin]
+        print("existing cabinet session consent 200; callback 302 issuer and state match", flush=True)
+
+        response = request("POST", auth_meta["token_endpoint"], data={
+            "grant_type": "authorization_code", "code": values["code"][0], "code_verifier": verifier,
+            "client_id": client["client_id"], "redirect_uri": CALLBACK, "resource": resource,
+        })
+        assert response.status_code == 200, response.status_code
+        tokens = response.json()
+        assert get_access_token_model().objects.filter(user=account, token="", resource=[resource]).exists()
+        receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"]))
+        print("token 200, MCP returned", receipt, flush=True)
+
+        refreshed = request("POST", auth_meta["token_endpoint"], data={
+            "grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
+            "client_id": client["client_id"], "resource": resource,
+        })
+        assert refreshed.status_code == 200 and refreshed.json()["refresh_token"] != tokens["refresh_token"]
+        current = refreshed.json()["access_token"]
+        receipt = asyncio.run(check_tool(resource, cert, current))
+        print("refresh 200, MCP returned", receipt, flush=True)
+
+        revoked = request("POST", auth_meta["revocation_endpoint"], data={
+            "token": current, "client_id": client["client_id"], "token_type_hint": "access_token",
+        })
+        assert revoked.status_code == 200
+        no_access(current)
+        print("revocation 200, revoked MCP 401", flush=True)
+
+        refused = request("POST", auth, headers={"Origin": origin}, data=signed_form)
+        assert refused.status_code == 302
+        assert parse_qs(urlsplit(refused.headers["Location"]).query)["error"] == ["access_denied"]
+        print("consent denial 302 (access_denied)", flush=True)
+    finally:
+        browser.close()
+        server.should_exit = True
+        thread.join(8)
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="sellrum-direct-mcp-") as directory:
+        root = Path(directory)
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                        "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1",
+                        "-out", str(root / "cert.pem"), "-keyout", str(root / "key.pem")],
+                       check=True, capture_output=True)
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+            listener.bind(("127.0.0.1", 0))
+            print(datetime.now(timezone.utc).isoformat(timespec="seconds"), flush=True)
+            run(root, listener)

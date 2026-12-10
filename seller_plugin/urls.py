@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib.auth.views import LogoutView
-from django.urls import path
+from django.urls import include, path
 
 from . import accounts, billing, sandbox, script_views, views, workspace_views
 
@@ -64,3 +64,11 @@ if settings.STAGE_LINK_ENABLED:
     ]
 elif settings.CHATGPT_LINK_ENABLED:
     urlpatterns += [path("chat/connect/", views.chatgpt_connection, name="chatgpt_connection")]
+
+if settings.CHATGPT_OAUTH_ENABLED:
+    from .direct_oauth import metadata_routes, oauth_routes
+
+    urlpatterns += [
+        *metadata_routes,
+        path("oauth/", include((oauth_routes, "oauth2_provider"))),
+    ]
