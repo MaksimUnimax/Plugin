@@ -1,0 +1,103 @@
+{
+  "id": "MGR-12/MGR-13-P31",
+  "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+  "runId": "ca824bf3-6c7a-4889-aafc-641ffb6b72bf",
+  "results": {
+    "live-p23": {
+      "originCandidate": "44763e7a8c253e02eafda85be4d5a3d77789d451",
+      "sourceRunId": "74751bef-cfab-43f0-8436-9ee27135e257",
+      "status": "PASS",
+      "providerRequests": 0,
+      "allReceiptsUnique": true,
+      "perMode": {
+        "all": {
+          "attempts": 14,
+          "usage": {
+            "inputTokens": 64076,
+            "cachedInputTokens": 56320,
+            "outputTokens": 3044,
+            "reasoningOutputTokens": null,
+            "totalTokens": 67120
+          },
+          "apiCostUnknown": 14
+        },
+        "guest": {
+          "attempts": 9,
+          "usage": {
+            "inputTokens": 39774,
+            "cachedInputTokens": 33792,
+            "outputTokens": 2667,
+            "reasoningOutputTokens": null,
+            "totalTokens": 42441
+          },
+          "apiCostUnknown": 9
+        },
+        "member": {
+          "attempts": 5,
+          "usage": {
+            "inputTokens": 24302,
+            "cachedInputTokens": 22528,
+            "outputTokens": 377,
+            "reasoningOutputTokens": null,
+            "totalTokens": 24679
+          },
+          "apiCostUnknown": 5
+        }
+      },
+      "aggregateClean": true,
+      "sourceHistoryUnchanged": true,
+      "copyHistoryCountBefore": 14,
+      "copyHistoryCountAfter": 0,
+      "ledgerUnchangedAfterCopyCleanup": true
+    },
+    "live-p29": {
+      "originCandidate": "f4ab4bd237809b93be1fc20ed73cd16cffc19cc3",
+      "sourceRunId": "86941756-7d92-4860-aec8-675308d35b64",
+      "status": "PASS",
+      "providerRequests": 0,
+      "allReceiptsUnique": true,
+      "perMode": {
+        "all": {
+          "attempts": 8,
+          "usage": {
+            "inputTokens": 41035,
+            "cachedInputTokens": 38272,
+            "outputTokens": 2658,
+            "reasoningOutputTokens": null,
+            "totalTokens": 43693
+          },
+          "apiCostUnknown": 8
+        },
+        "guest": {
+          "attempts": 8,
+          "usage": {
+            "inputTokens": 41035,
+            "cachedInputTokens": 38272,
+            "outputTokens": 2658,
+            "reasoningOutputTokens": null,
+            "totalTokens": 43693
+          },
+          "apiCostUnknown": 8
+        },
+        "member": {
+          "attempts": 0,
+          "usage": {
+            "inputTokens": null,
+            "cachedInputTokens": null,
+            "outputTokens": null,
+            "reasoningOutputTokens": null,
+            "totalTokens": null
+          },
+          "apiCostUnknown": 0
+        }
+      },
+      "aggregateClean": true,
+      "sourceHistoryUnchanged": true,
+      "copyHistoryCountBefore": 8,
+      "copyHistoryCountAfter": 0,
+      "ledgerUnchangedAfterCopyCleanup": true
+    }
+  },
+  "status": "PASS",
+  "endedUtc": "2026-12-10T03:19:23.396921+00:00"
+}

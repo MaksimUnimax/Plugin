@@ -1,0 +1,27 @@
+{
+  "id": "GUEST-08-QUALIFICATION-PREFLIGHT",
+  "candidate": "c41294c7eedbc42055844359bae13691c0871002",
+  "timeUtc": "2026-12-10T03:19:39.449128+00:00",
+  "runId": "bb02f565-d720-4dd0-84ce-1dcaa926de93",
+  "status": "PASS",
+  "observations": [
+    {
+      "id": "disabled-real-http",
+      "http": 503,
+      "status": "PASS"
+    },
+    {
+      "id": "admin-empty-groups",
+      "http": 200,
+      "status": "PASS",
+      "aggregateVerified": true
+    },
+    {
+      "id": "independent-counter",
+      "providerAttempts": 0,
+      "credentials": 0,
+      "status": "PASS"
+    }
+  ],
+  "scope": "Actual HTTP with all model access disabled; live classifications pending"
+}

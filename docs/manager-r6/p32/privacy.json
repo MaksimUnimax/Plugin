@@ -1,0 +1,34 @@
+{
+  "id": "GUEST-12/P31-LOCAL",
+  "candidate": "36113c4635e00ebbf8acb1811ad9cea9a37a8173",
+  "timeUtc": "2026-12-10T03:19:32.739856+00:00",
+  "runId": "e0d7bb74-d010-4b3b-8892-ed688b0cf698",
+  "source": "Unchanged live P23 test transcripts and receipts on a disposable copy, fresh separate QA account, native HTTP",
+  "status": "PASS",
+  "modelRequests": 0,
+  "checks": [
+    {
+      "id": "GUEST-12/owner-export",
+      "status": "PASS",
+      "ownMessages": 5,
+      "secondAccountMessages": 0,
+      "anonymousMessages": 0
+    },
+    {
+      "id": "GUEST-12/no-unconfirmed-deletion",
+      "status": "PASS",
+      "get": 405,
+      "missingCsrf": 403,
+      "unchecked": 403,
+      "historyIntact": 5
+    },
+    {
+      "id": "GUEST-12/confirmed-deletion",
+      "status": "PASS",
+      "oldHistory": 5,
+      "exportAfter": 0,
+      "receiptsRetained": 5,
+      "sourceUnchanged": true
+    }
+  ]
+}

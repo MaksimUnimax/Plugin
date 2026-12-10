@@ -1,0 +1,865 @@
+{
+  "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+  "load": {
+    "elapsedSeconds": 1802.05,
+    "clients": 4,
+    "httpCalls": 7374,
+    "resourceSamples": 358,
+    "tickets": 4,
+    "providerAttempts": 0,
+    "neighborHealthRequests": 716,
+    "minFreeDiskMiB": 44227,
+    "neighborServicesStable": true,
+    "result": "PASS"
+  },
+  "loadStartedUtc": "2026-12-10T02:48:21.382347+00:00",
+  "loadFinishedUtc": "2026-12-10T03:18:23.439802+00:00",
+  "actualSourceSha256": {
+    "load": "1003d88516035bf0de1ec76dc6a68a3ee02de3989cfcebbd1afc588934eed28c",
+    "layout": "ae5830179276e8f12bd5b1e6b3f301c8498f709cf1d3f4d17ed0b3933a0622c0",
+    "inventory": "0030ba19d4c57d083f6233ebc186366119f4bd0726ce520d41108d73d336dc1e",
+    "mobile": "9c105203a87f4a3c78d4198587c825571d5b4b7e060d26e6a3c4cfe1995c8d9b",
+    "mobileControl": "006a06eb5b248848a0906f57949ca2e8728fedb63d8f87e5839deb4282ad6be9"
+  },
+  "reference": {
+    "id": "MGR-P22-01",
+    "runId": "11973a8b200147d881cdbda3a8e5b442",
+    "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+    "timeUtc": "2026-12-10T03:21:56.556884+00:00",
+    "results": [
+      {
+        "browser": "Chromium",
+        "width": 1440,
+        "surface": "public",
+        "reference": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Управление маркетплейсами Ozon и Wildberries · Октопорт",
+          "primaryHeading": "Управление маркетплейсами Ozon и Wildberries",
+          "panes": [
+            [
+              0,
+              41,
+              220,
+              859
+            ],
+            [
+              220,
+              41,
+              670,
+              859
+            ],
+            [
+              890,
+              41,
+              550,
+              859
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            254,
+            812,
+            603,
+            42
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-public-1440-Chromium.png"
+        },
+        "sellrum": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Sellrum — ИИ-сотрудник для Ozon и Wildberries в вашем ChatGPT",
+          "primaryHeading": "Ваш ИИ-сотрудник для маркетплейсов",
+          "panes": [
+            [
+              0,
+              51,
+              275,
+              849
+            ],
+            [
+              275,
+              51,
+              640,
+              849
+            ],
+            [
+              915,
+              51,
+              525,
+              849
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            317,
+            715,
+            557,
+            52
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-public-1440-Chromium.png"
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Chromium",
+        "width": 1440,
+        "surface": "member",
+        "reference": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "octoport",
+          "primaryHeading": null,
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            448,
+            440,
+            758,
+            42
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-member-1440-Chromium.png"
+        },
+        "sellrum": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Подключения магазинов · Sellrum",
+          "primaryHeading": "Подключения магазинов",
+          "panes": [
+            [
+              0,
+              51,
+              275,
+              849
+            ],
+            [
+              275,
+              51,
+              640,
+              849
+            ],
+            [
+              915,
+              51,
+              525,
+              849
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            317,
+            715,
+            557,
+            52
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-member-1440-Chromium.png"
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Chromium",
+        "width": 1440,
+        "surface": "admin",
+        "reference": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Администрирование · octoport",
+          "primaryHeading": "Администрирование",
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": [
+            438,
+            24,
+            563,
+            67
+          ],
+          "adminGuestSection": [
+            459,
+            2355,
+            523,
+            929
+          ],
+          "authoringControl": [
+            469,
+            3109,
+            502,
+            119
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-admin-1440-Chromium.png"
+        },
+        "sellrum": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Администрирование · Sellrum",
+          "primaryHeading": "Администрирование",
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": [
+            158,
+            30,
+            1124,
+            36
+          ],
+          "adminGuestSection": [
+            158,
+            143,
+            1124,
+            1422
+          ],
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-admin-1440-Chromium.png"
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Chromium",
+        "width": 390,
+        "surface": "public",
+        "reference": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Управление маркетплейсами Ozon и Wildberries · Октопорт",
+          "primaryHeading": "Управление маркетплейсами Ozon и Wildberries",
+          "panes": [
+            null,
+            null,
+            [
+              0,
+              35,
+              390,
+              809
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-public-390-Chromium.png",
+          "mobilePaneSwitch": true
+        },
+        "sellrum": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Sellrum — ИИ-сотрудник для Ozon и Wildberries в вашем ChatGPT",
+          "primaryHeading": "Ваш ИИ-сотрудник для маркетплейсов",
+          "panes": [
+            null,
+            null,
+            [
+              0,
+              45,
+              390,
+              799
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-public-390-Chromium.png",
+          "mobilePaneSwitch": true
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Chromium",
+        "width": 390,
+        "surface": "member",
+        "reference": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "octoport",
+          "primaryHeading": null,
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            13,
+            412,
+            356,
+            42
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-member-390-Chromium.png"
+        },
+        "sellrum": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Подключения магазинов · Sellrum",
+          "primaryHeading": "Подключения магазинов",
+          "panes": [
+            null,
+            null,
+            [
+              0,
+              45,
+              390,
+              799
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-member-390-Chromium.png"
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Chromium",
+        "width": 390,
+        "surface": "admin",
+        "reference": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Администрирование · octoport",
+          "primaryHeading": "Администрирование",
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": [
+            14,
+            24,
+            361,
+            67
+          ],
+          "adminGuestSection": [
+            28,
+            2637,
+            334,
+            1433
+          ],
+          "authoringControl": [
+            39,
+            3895,
+            312,
+            119
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-admin-390-Chromium.png"
+        },
+        "sellrum": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Администрирование · Sellrum",
+          "primaryHeading": "Администрирование",
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": [
+            18,
+            30,
+            354,
+            120
+          ],
+          "adminGuestSection": [
+            18,
+            227,
+            354,
+            2236
+          ],
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-admin-390-Chromium.png"
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Opera",
+        "width": 1440,
+        "surface": "public",
+        "reference": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Управление маркетплейсами Ozon и Wildberries · Октопорт",
+          "primaryHeading": "Управление маркетплейсами Ozon и Wildberries",
+          "panes": [
+            [
+              0,
+              41,
+              220,
+              859
+            ],
+            [
+              220,
+              41,
+              670,
+              859
+            ],
+            [
+              890,
+              41,
+              550,
+              859
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            254,
+            812,
+            603,
+            42
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-public-1440-Opera.png"
+        },
+        "sellrum": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Sellrum — ИИ-сотрудник для Ozon и Wildberries в вашем ChatGPT",
+          "primaryHeading": "Ваш ИИ-сотрудник для маркетплейсов",
+          "panes": [
+            [
+              0,
+              51,
+              275,
+              849
+            ],
+            [
+              275,
+              51,
+              640,
+              849
+            ],
+            [
+              915,
+              51,
+              525,
+              849
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            317,
+            715,
+            557,
+            52
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-public-1440-Opera.png"
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Opera",
+        "width": 1440,
+        "surface": "member",
+        "reference": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "octoport",
+          "primaryHeading": null,
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            448,
+            440,
+            758,
+            42
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-member-1440-Opera.png"
+        },
+        "sellrum": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Подключения магазинов · Sellrum",
+          "primaryHeading": "Подключения магазинов",
+          "panes": [
+            [
+              0,
+              51,
+              275,
+              849
+            ],
+            [
+              275,
+              51,
+              640,
+              849
+            ],
+            [
+              915,
+              51,
+              525,
+              849
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            317,
+            715,
+            557,
+            52
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-member-1440-Opera.png"
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Opera",
+        "width": 1440,
+        "surface": "admin",
+        "reference": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Администрирование · octoport",
+          "primaryHeading": "Администрирование",
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": [
+            438,
+            24,
+            563,
+            67
+          ],
+          "adminGuestSection": [
+            459,
+            2370,
+            523,
+            1137
+          ],
+          "authoringControl": [
+            469,
+            3333,
+            502,
+            119
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-admin-1440-Opera.png"
+        },
+        "sellrum": {
+          "viewport": 1440,
+          "documentOverflow": false,
+          "title": "Администрирование · Sellrum",
+          "primaryHeading": "Администрирование",
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": [
+            158,
+            30,
+            1124,
+            36
+          ],
+          "adminGuestSection": [
+            158,
+            143,
+            1124,
+            1422
+          ],
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-admin-1440-Opera.png"
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Opera",
+        "width": 390,
+        "surface": "public",
+        "reference": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Управление маркетплейсами Ozon и Wildberries · Октопорт",
+          "primaryHeading": "Управление маркетплейсами Ozon и Wildberries",
+          "panes": [
+            null,
+            null,
+            [
+              0,
+              35,
+              390,
+              809
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-public-390-Opera.png",
+          "mobilePaneSwitch": true
+        },
+        "sellrum": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Sellrum — ИИ-сотрудник для Ozon и Wildberries в вашем ChatGPT",
+          "primaryHeading": "Ваш ИИ-сотрудник для маркетплейсов",
+          "panes": [
+            null,
+            null,
+            [
+              0,
+              45,
+              390,
+              799
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-public-390-Opera.png",
+          "mobilePaneSwitch": true
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Opera",
+        "width": 390,
+        "surface": "member",
+        "reference": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "octoport",
+          "primaryHeading": null,
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": [
+            13,
+            412,
+            356,
+            42
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-member-390-Opera.png"
+        },
+        "sellrum": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Подключения магазинов · Sellrum",
+          "primaryHeading": "Подключения магазинов",
+          "panes": [
+            null,
+            null,
+            [
+              0,
+              45,
+              390,
+              799
+            ]
+          ],
+          "adminSide": null,
+          "adminGuestSection": null,
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-member-390-Opera.png"
+        },
+        "status": "PASS"
+      },
+      {
+        "browser": "Opera",
+        "width": 390,
+        "surface": "admin",
+        "reference": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Администрирование · octoport",
+          "primaryHeading": "Администрирование",
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": [
+            14,
+            24,
+            361,
+            67
+          ],
+          "adminGuestSection": [
+            28,
+            2637,
+            334,
+            1433
+          ],
+          "authoringControl": [
+            39,
+            3895,
+            312,
+            119
+          ],
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "reference-admin-390-Opera.png"
+        },
+        "sellrum": {
+          "viewport": 390,
+          "documentOverflow": false,
+          "title": "Администрирование · Sellrum",
+          "primaryHeading": "Администрирование",
+          "panes": [
+            null,
+            null,
+            null
+          ],
+          "adminSide": [
+            18,
+            30,
+            354,
+            120
+          ],
+          "adminGuestSection": [
+            18,
+            227,
+            354,
+            2236
+          ],
+          "authoringControl": null,
+          "http": 200,
+          "criticalAssetFailures": [],
+          "screenshot": "sellrum-admin-390-Opera.png"
+        },
+        "status": "PASS"
+      }
+    ],
+    "environment": "Original Harness application loaded from Easyscript installed source; two fresh databases; isolated loopback-only network namespace.",
+    "purpose": "Matched physical Chromium/Opera capture to compare UI geometry; no guest replies were requested."
+  },
+  "inventory": {
+    "id": "MGR-P17-01",
+    "status": "PASS",
+    "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+    "timeUtc": "2026-12-10T03:18:26.563433+00:00",
+    "cssMatches": [
+      {
+        "sourceFile": "public-info/guest-layout.css",
+        "sourceSha256": "e2baa04d83c8a4500327ef4db04255b135bdab85e1ba6cb553d056e98317a0ef",
+        "targetFile": "seller_plugin/public_site_assets/layout.css",
+        "targetSha256": "fe09d1a0e4905d657a7e2b0e46265206d89c6204e94adcd5af8d0131dc66249d",
+        "identicalRules": 85,
+        "representativeRules": [
+          ".octo-guest-layout",
+          "body[data-public-nav=closed]#public-menu",
+          "body[data-public-surface=chat]#public-info-pane"
+        ]
+      },
+      {
+        "sourceFile": "native/web/admin.css",
+        "sourceSha256": "132271d4179dff7615dc8820dad8aada56a0fe8148cf8e3ce227aa646132108a",
+        "targetFile": "seller_plugin/public_site_assets/manager-admin.css",
+        "targetSha256": "1e0d186f4cd02c38c1171c3ec2a0a1d6d6f59a7b31a50afa95c83c1e2c5daa57",
+        "identicalRules": 159,
+        "representativeRules": [
+          "section",
+          ".ga-settings",
+          ".guest-period",
+          ".stats-table"
+        ]
+      }
+    ],
+    "behavior": {
+      "public": "Harness three-panel markup and state selectors; localized public links and Sellrum content",
+      "cabinet": "Same three-panel styles, controller and manager template; existing Django cabinet form handlers",
+      "administration": "Shared admin form, metrics and table CSS primitives; Django form actions and role enforcement"
+    },
+    "referenceFiles": {
+      "public-info/guest-layout.html": "4c743e044d036a7cabfccaf547a16d7ae0f9d91565c12539648725dd98c6a8fd",
+      "public-info/guest-layout.js": "5113e9e1377a772760253405befacb73430f23b17c269f50cdffed0c85205fb2",
+      "native/web/index.html": "41bc5cdf10ffd85b32aea6dd9a045193f4de1f3d0dd835ffbb6c62d9c3ee414a",
+      "native/web/appearance.css": "822d9c532d811f1ad679a8a62b7e26b34cb0ff1afc5df6216690326e2630008a",
+      "native/web/admin.html": "5cdeeaee4512720d17a7b0539d24cbfc50212717d5724b51c3b5c02e76f08773",
+      "native/web/admin.js": "3e0c8a4bd167631bc0dd85df68a446975ea1de53dc616de0e9b1f0d5a33d7fd3"
+    },
+    "sellrumFiles": {
+      "seller_plugin/templates/seller_plugin/public_site.html": "c853234b4b5b317a20892522498f52714ae5be80a533bcf76c7d35b08bbc4d73",
+      "seller_plugin/templates/seller_plugin/cabinet.html": "9bd6b63171095d03f52e33b5b82dc76a08fb1bfbb4be2b71e87074fccaca0e56",
+      "seller_plugin/templates/seller_plugin/cabinet_content.html": "1b1a4780bb1a631bf571ac0691465eb4b147231de4bcfcf23ed950665208db97",
+      "seller_plugin/templates/seller_plugin/manager_panel.html": "b33253c6639ee09434319c44658475d5f84eb5f58fbf21364ae9ee3c9d802da7",
+      "seller_plugin/templates/seller_plugin/manager_admin.html": "9279d8fb634126f6c6a98a69db3c3bfff7aa8ba4f393516857f8544ec93f1985",
+      "seller_plugin/public_site_assets/layout.js": "30905a61081215ba507fbf25fd3bd4de39d5461c2f136ae500a4f6e2d6ff41d8",
+      "seller_plugin/public_site_assets/manager-admin.js": "bb5a0f2528099af7c843bc332783a8cc6a66fd9f51f94dd070eacd40c8a2adc6",
+      "seller_plugin/public_site_assets/cabinet.css": "c0178e21282ef9ff49cc0a5ccce0fa055d2cd04e95d069f340a894d9baffb0af"
+    }
+  },
+  "mobileWidth": [
+    {
+      "browser": "Chromium",
+      "width": 390
+    },
+    {
+      "browser": "Opera",
+      "width": 390
+    }
+  ],
+  "mutationWidth": [
+    {
+      "browser": "Chromium",
+      "width": 849
+    },
+    {
+      "browser": "Opera",
+      "width": 849
+    }
+  ],
+  "scope": "4 HTTP clients without generation; model history and background business jobs not exercised in the load test."
+}

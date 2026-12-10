@@ -1,0 +1,90 @@
+{
+  "id": "GUEST-02/P31-UI",
+  "runId": "d8f2bc02-fbb3-46ee-97bc-1b7ab02748af",
+  "timeUtc": "2026-12-10T03:20:46.406689+00:00",
+  "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+  "status": "PASS",
+  "cases": [
+    {
+      "browser": "Chromium",
+      "width": 1440,
+      "status": "PASS",
+      "ticketIds": [
+        "86f43bcb-85c4-4e99-b77e-4cc8778486b0",
+        "48c7618d-d58c-4eba-ba5f-9d42a5f5f7b5"
+      ],
+      "historyCounts": [
+        0,
+        0
+      ],
+      "distinctSessions": true,
+      "independentConversations": true,
+      "repeatReceipts": true,
+      "guestStatusHTTP": [
+        403,
+        403
+      ]
+    },
+    {
+      "browser": "Chromium",
+      "width": 390,
+      "status": "PASS",
+      "ticketIds": [
+        "90427df8-c856-443a-a851-7ae4cdbad637",
+        "1864508c-f851-4b23-ad3b-79c9357fe1df"
+      ],
+      "historyCounts": [
+        0,
+        0
+      ],
+      "distinctSessions": true,
+      "independentConversations": true,
+      "repeatReceipts": true,
+      "guestStatusHTTP": [
+        403,
+        403
+      ]
+    },
+    {
+      "browser": "Opera",
+      "width": 1440,
+      "status": "PASS",
+      "ticketIds": [
+        "ec48aed7-d51e-4a52-bbf8-408df13c8723",
+        "22c1f5e4-4202-4103-bb3f-137d7ec47609"
+      ],
+      "historyCounts": [
+        0,
+        0
+      ],
+      "distinctSessions": true,
+      "independentConversations": true,
+      "repeatReceipts": true,
+      "guestStatusHTTP": [
+        403,
+        403
+      ]
+    },
+    {
+      "browser": "Opera",
+      "width": 390,
+      "status": "PASS",
+      "ticketIds": [
+        "b66e5be4-0b34-4a80-8e9e-ad76fea3e7b6",
+        "621293a0-419b-46d3-a016-a39198bd1658"
+      ],
+      "historyCounts": [
+        0,
+        0
+      ],
+      "distinctSessions": true,
+      "independentConversations": true,
+      "repeatReceipts": true,
+      "guestStatusHTTP": [
+        403,
+        403
+      ]
+    }
+  ],
+  "modelRequests": 0
+}
