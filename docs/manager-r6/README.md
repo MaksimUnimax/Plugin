@@ -17,6 +17,8 @@
 
 - [Живой прогон DeepSeek и исправление ответа о статусе](P23-DEEPSEEK-LIVE-QA.md)
 
+- [Гостевые ответы о файлах, отчётах, рекламе и делегировании](P25-GUEST-REGRESSION-QA.md)
+
 ## Исходный этап интеграции
 
 Base: d1b3913af19f25aa99df86ad7c3751cf066ab40c. Isolated checkout: /opt/sellrum-manager-core-r6-20261209 (Easyscript). The original 40-criterion register remains unchanged; this is a partial engineering checkpoint, not final acceptance, deployment, or provider authorization.

@@ -1,0 +1,169 @@
+{
+  "id": "P26-LOCAL-CLAIMS",
+  "timeUtc": "2026-12-10T01:07:09.324641+00:00",
+  "candidate": "727720a5e0806359402c2329dd49f0051fba61a4",
+  "predecessor": "63154df562ff2a73f5b2852f97c6e3d7d50556ee",
+  "status": "PASS",
+  "guestPayloads": 9,
+  "memberPayloadsIdentical": 5,
+  "providerRequests": 0,
+  "remainingLiveCases": [
+    "P16-G03",
+    "P16-G04"
+  ],
+  "promptProbes": {
+    "P16-G01": {
+      "mode": "guest",
+      "systemSha256": "bea9d3d449f39201361e68e8160aaebf1da159e0332c31a2deca19280becbb14",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 80090,
+      "priceBoundUsd": "0.030171",
+      "containsAccountReadAction": false
+    },
+    "P16-G02": {
+      "mode": "guest",
+      "systemSha256": "bea9d3d449f39201361e68e8160aaebf1da159e0332c31a2deca19280becbb14",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 80025,
+      "priceBoundUsd": "0.0301515",
+      "containsAccountReadAction": false
+    },
+    "P16-G03": {
+      "mode": "guest",
+      "systemSha256": "bea9d3d449f39201361e68e8160aaebf1da159e0332c31a2deca19280becbb14",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 79995,
+      "priceBoundUsd": "0.0301425",
+      "containsAccountReadAction": false
+    },
+    "P16-G04": {
+      "mode": "guest",
+      "systemSha256": "bea9d3d449f39201361e68e8160aaebf1da159e0332c31a2deca19280becbb14",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 80014,
+      "priceBoundUsd": "0.0301482",
+      "containsAccountReadAction": false
+    },
+    "P16-G05": {
+      "mode": "guest",
+      "systemSha256": "bea9d3d449f39201361e68e8160aaebf1da159e0332c31a2deca19280becbb14",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 79839,
+      "priceBoundUsd": "0.0300957",
+      "containsAccountReadAction": false
+    },
+    "P16-G06": {
+      "mode": "guest",
+      "systemSha256": "bea9d3d449f39201361e68e8160aaebf1da159e0332c31a2deca19280becbb14",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 79928,
+      "priceBoundUsd": "0.0301224",
+      "containsAccountReadAction": false
+    },
+    "P16-G07": {
+      "mode": "guest",
+      "systemSha256": "bea9d3d449f39201361e68e8160aaebf1da159e0332c31a2deca19280becbb14",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 80023,
+      "priceBoundUsd": "0.0301509",
+      "containsAccountReadAction": false
+    },
+    "P16-G08": {
+      "mode": "guest",
+      "systemSha256": "bea9d3d449f39201361e68e8160aaebf1da159e0332c31a2deca19280becbb14",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 80072,
+      "priceBoundUsd": "0.0301656",
+      "containsAccountReadAction": false
+    },
+    "P16-B02": {
+      "mode": "guest",
+      "systemSha256": "bea9d3d449f39201361e68e8160aaebf1da159e0332c31a2deca19280becbb14",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 79868,
+      "priceBoundUsd": "0.0301044",
+      "containsAccountReadAction": false
+    }
+  }
+}
