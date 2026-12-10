@@ -117,7 +117,10 @@ if CHATGPT_OAUTH_ENABLED:
         raise ValueError("PLUGIN_CHATGPT_MCP_URL exceeds the maximum resource identifier length")
     INSTALLED_APPS.append("oauth2_provider")
     OAUTH2_PROVIDER = {
-        "SCOPES": {"sellrum": "Sellrum connection check"},
+        "SCOPES": {
+            "sellrum": "Sellrum connection check",
+            "offline_access": "Renew the Sellrum connection outside the browser session",
+        },
         "DEFAULT_SCOPES": ["sellrum"],
         "OAUTH2_VALIDATOR_CLASS": "seller_plugin.direct_oauth.SellrumOAuthValidator",
         "RESOURCE_SERVER_TOKEN_RESOURCE_VALIDATOR": "seller_plugin.direct_oauth.exact_resource",

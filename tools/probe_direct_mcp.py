@@ -177,6 +177,7 @@ def run(root, listener):
         assert auth_meta["issuer"] == origin and protected["authorization_servers"] == [origin]
         assert protected["resource"] == resource and auth_meta["code_challenge_methods_supported"] == ["S256"]
         assert auth_meta["authorization_response_iss_parameter_supported"] is True
+        assert "offline_access" in auth_meta.get("scopes_supported", []), "OAuth discovery omits offline access"
         no_access()
         print("discovery AS+MCP 200; unauthenticated MCP 401", flush=True)
 
@@ -194,7 +195,8 @@ def run(root, listener):
         state = secrets.token_urlsafe(24)
         auth = auth_meta["authorization_endpoint"]
         params = {
-            "client_id": client["client_id"], "redirect_uri": CALLBACK, "resource": resource, "scope": "sellrum",
+            "client_id": client["client_id"], "redirect_uri": CALLBACK, "resource": resource,
+            "scope": "sellrum offline_access",
             "state": state, "response_type": "code", "code_challenge": challenge, "code_challenge_method": "S256",
         }
         initial = request("GET", auth, params=params)
@@ -206,8 +208,15 @@ def run(root, listener):
         })
         assert logged.status_code == 302 and "sessionid" in browser.cookies
         cabinet("unlinked")
+        offline_only = request("GET", auth, params={**params, "scope": "offline_access"})
+        assert offline_only.status_code == 400 and offline_only.json() == {"error": "invalid_scope"}
         page = request("GET", auth, params=params)
         assert page.status_code == 200 and "Разрешить подключение ChatGPT" in page.text
+        assert "ChatGPT сможет обновлять подключение после завершения сеанса Sellrum." in page.text
+        localized_consent = request("GET", auth, params={**params, "lang": "kk"})
+        assert localized_consent.status_code == 200
+        assert "Sellrum сеансы аяқталғаннан кейін ChatGPT қосылымды жаңарта алады." in localized_consent.text
+        assert request("GET", auth, params={**params, "lang": "ru"}).status_code == 200
         signed_form = HiddenFields(page.text).fields
         assert signed_form["approval"]
         selection = {}
@@ -241,6 +250,7 @@ def run(root, listener):
         })
         assert response.status_code == 200, response.status_code
         tokens = response.json()
+        assert set(tokens["scope"].split()) == {"sellrum", "offline_access"}
         assert get_access_token_model().objects.filter(user=account, token="", resource=[resource]).exists()
         pending = cabinet("pending")
         assert 'data-state="connected"' not in pending
@@ -257,12 +267,18 @@ def run(root, listener):
         assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt
         print("token 200, cabinet pending to verified, MCP returned", receipt, flush=True)
 
-        refreshed = request("POST", auth_meta["token_endpoint"], data={
-            "grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
-            "client_id": client["client_id"], "resource": resource,
-        })
+        with requests.Session() as oauth_client:
+            oauth_client.trust_env = False
+            assert not oauth_client.cookies
+            refreshed = oauth_client.post(auth_meta["token_endpoint"], verify=cert, timeout=8, data={
+                "grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
+                "client_id": client["client_id"], "resource": resource,
+            })
+            assert "Cookie" not in refreshed.request.headers
         assert refreshed.status_code == 200 and refreshed.json()["refresh_token"] != tokens["refresh_token"]
+        assert set(refreshed.json()["scope"].split()) == {"sellrum", "offline_access"}
         current = refreshed.json()["access_token"]
+        print("offline access advertised and consented in ru and kk; refresh without browser cookies", flush=True)
         cabinet("connected", receipt)
         receipt = asyncio.run(check_tool(resource, cert, current, expected_reads))
         localized = cabinet("connected", receipt, "kk")
@@ -305,10 +321,11 @@ def run(root, listener):
         assert refused.status_code == 302
         assert parse_qs(urlsplit(refused.headers["Location"]).query)["error"] == ["access_denied"]
         print("consent denial 302 (access_denied)", flush=True)
-        def authorize_again():
-            params["state"] = secrets.token_urlsafe(24)
+        def authorize_again(scope="sellrum"):
+            params.update(state=secrets.token_urlsafe(24), scope=scope)
             page = request("GET", auth, params=params)
             assert page.status_code == 200 and HiddenFields(page.text).fields["approval"]
+            assert ("ChatGPT сможет обновлять подключение" in page.text) == ("offline_access" in scope)
             allowed = request("POST", auth, headers={"Origin": origin},
                               data={**HiddenFields(page.text).fields, "allow": "true"})
             assert allowed.status_code == 302
@@ -321,7 +338,7 @@ def run(root, listener):
             return renewed.json()
 
         count_before = DirectMCPReceipt.objects.filter(owner=account).count()
-        new_link = authorize_again()
+        new_link = authorize_again("sellrum offline_access")
         reauthorized = cabinet("pending")
         assert receipt not in reauthorized
         check_scope(reauthorized, has_selection=False)
@@ -341,6 +358,12 @@ def run(root, listener):
                                      data={"csrfmiddlewaretoken": csrf})
         assert revoked_in_cabinet.status_code == 302
         no_access(new_link["access_token"])
+        denied_refresh = request("POST", auth_meta["token_endpoint"], data={
+            "grant_type": "refresh_token", "refresh_token": new_link["refresh_token"],
+            "client_id": client["client_id"], "resource": resource,
+        })
+        assert denied_refresh.status_code == 400 and denied_refresh.json()["error"] == "invalid_grant"
+        print("revoked offline refresh rejected; selected access token received 401", flush=True)
         remaining = cabinet("pending")
         survivor = asyncio.run(check_tool(resource, cert, sibling["access_token"]))
         assert new_receipt not in remaining

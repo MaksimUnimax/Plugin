@@ -37,6 +37,7 @@ from .store_scope import store_scope_choices
 
 CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect"
 SCOPE = "sellrum"
+OFFLINE_SCOPE = "offline_access"
 REVOCATION_NOTICE = "sellrum_chatgpt_access_revoked"
 APPROVAL_SALT = "seller_plugin.direct_oauth.approval"
 APPROVAL_MAX_AGE = 300
@@ -48,6 +49,7 @@ WORDS = {
     "ru": {
         "title": "Разрешить подключение ChatGPT",
         "scope": "Разрешить ChatGPT проверить подключение и читать выбранные магазины.",
+        "offline_access": "ChatGPT сможет обновлять подключение после завершения сеанса Sellrum.",
         "stores": "Магазины для чтения",
         "no_stores": "В ЛК пока нет подключённых магазинов.",
         "approve": "Разрешить", "cancel": "Отклонить",
@@ -56,6 +58,7 @@ WORDS = {
     "kk": {
         "title": "ChatGPT қосылымына рұқсат беру",
         "scope": "ChatGPT-ге қосылымды тексеруге және таңдалған дүкендерді оқуға рұқсат беріңіз.",
+        "offline_access": "Sellrum сеансы аяқталғаннан кейін ChatGPT қосылымды жаңарта алады.",
         "stores": "Оқуға рұқсат берілетін дүкендер",
         "no_stores": "Жеке кабинетте қосылған дүкендер әзірге жоқ.",
         "approve": "Рұқсат беру", "cancel": "Бас тарту",
@@ -218,6 +221,9 @@ class CabinetAuthorization(AuthorizationView):
                 or params.get("prompt", "consent") != "consent"
                 or any(len(params.getlist(field)) > 1 for field in APPROVAL_FIELDS)):
             return _error("invalid_request")
+        requested_scopes = params.get("scope", "").split()
+        if requested_scopes and SCOPE not in requested_scopes:
+            return _error("invalid_scope")
         application = get_application_model()
         if not application.objects.filter(
             client_id=params.get("client_id", ""), registration_source=application.RegistrationSource.DCR,
@@ -239,7 +245,9 @@ class CabinetAuthorization(AuthorizationView):
         words = WORDS[language]
         context.update(lang=language, title=words["title"], t=words)
         if self.request.method == "GET" and self.oauth2_data:
-            context["approval"] = signing.dumps(self._approval_data(context["form"].initial), salt=APPROVAL_SALT)
+            initial = context["form"].initial
+            context["approval"] = signing.dumps(self._approval_data(initial), salt=APPROVAL_SALT)
+            context["offline_access"] = OFFLINE_SCOPE in initial["scope"].split()
             context["stores"] = StoreKey.objects.filter(owner_id=self.request.user.pk).defer("sealed").order_by(
                 "provider", "label", "pk",
             )

@@ -4,6 +4,9 @@
 <style>.store-scope input[type="checkbox"]{display:inline;width:auto;margin-right:6px}</style>
 {% if approval %}
 <p>{{ t.scope }}</p>
+{% if offline_access %}
+<p>{{ t.offline_access }}</p>
+{% endif %}
 <form method="post">
   {% csrf_token %}
   {% for field in form.hidden_fields %}{{ field }}{% endfor %}
