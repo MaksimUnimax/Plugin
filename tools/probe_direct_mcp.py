@@ -212,9 +212,11 @@ def run(root, listener):
         assert offline_only.status_code == 400 and offline_only.json() == {"error": "invalid_scope"}
         page = request("GET", auth, params=params)
         assert page.status_code == 200 and "Разрешить подключение ChatGPT" in page.text
+        assert page.headers["Referrer-Policy"] == "same-origin"
         assert "ChatGPT сможет обновлять подключение после завершения сеанса Sellrum." in page.text
         localized_consent = request("GET", auth, params={**params, "lang": "kk"})
         assert localized_consent.status_code == 200
+        assert localized_consent.headers["Referrer-Policy"] == "same-origin"
         assert "Sellrum сеансы аяқталғаннан кейін ChatGPT қосылымды жаңарта алады." in localized_consent.text
         assert request("GET", auth, params={**params, "lang": "ru"}).status_code == 200
         signed_form = HiddenFields(page.text).fields
@@ -238,6 +240,7 @@ def run(root, listener):
         callback_response = request("POST", auth, headers={"Origin": origin},
                                     data={**signed_form, **selection, "allow": "true"})
         assert callback_response.status_code == 302, callback_response.status_code
+        assert callback_response.headers["Referrer-Policy"] == "no-referrer"
         callback = urlsplit(callback_response.headers["Location"])
         assert callback._replace(query="").geturl() == CALLBACK
         values = parse_qs(callback.query)

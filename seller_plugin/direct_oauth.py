@@ -206,7 +206,9 @@ class CabinetAuthorization(AuthorizationView):
         if request.user.is_authenticated and not _verified_user(request.user):
             return _error("access_denied", 403)
         response = super().dispatch(request, *args, **kwargs)
-        response["Referrer-Policy"] = "no-referrer"
+        consent_page = request.method == "GET" and response.status_code == 200
+        # Keep the origin on the browser's same-origin form submission.
+        response["Referrer-Policy"] = "same-origin" if consent_page else "no-referrer"
         return response
 
     def get(self, request, *args, **kwargs):
