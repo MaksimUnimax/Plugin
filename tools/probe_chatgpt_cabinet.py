@@ -111,8 +111,22 @@ def serve(mode, scratch, mcp_url, issuer):
                     if mode == "https-enabled":
                         assert "<dd>Sellrum</dd>" in page and "<dd>OAuth</dd>" in page
                         assert 'id="stage-store-scope"' not in page
+                        guide = re.search(r'<ol id="sellrum-onboarding-steps">(.+?)</ol>', page, re.DOTALL)
+                        assert guide, f"Missing Sellrum onboarding guide in {language}"
+                        assert guide[1].count("<li>") == 4
+                        expected = {
+                            "ru": ("Добавить пользовательский MCP-сервер", "OAuth", "Выберите магазины", "новый обычный чат"),
+                            "kk": ("Пайдаланушы MCP серверін қосу", "OAuth", "Дүкендерді таңдаңыз", "жаңа кәдімгі чат"),
+                        }
+                        steps = re.findall(r"<li>(.*?)</li>", guide[1], re.DOTALL)
+                        assert all(
+                            expected_text.casefold() in step.casefold()
+                            for step, expected_text in zip(steps, expected[language], strict=True)
+                        ), f"Unexpected Sellrum onboarding guide in {language}"
+                        print(mode, "localized onboarding guide", language, flush=True)
                     else:
                         assert 'id="stage-store-scope"' in page and "MCP Hub Stage" in page
+                        assert 'id="sellrum-onboarding-steps"' not in page
             if mode == "https-enabled":
                 for path in ("/chat/connect/return/", "/internal/stage/access/"):
                     code, _, _ = request("GET", path)

@@ -1,7 +1,11 @@
 {% extends "seller_plugin/auth_shell.html" %}
 {% block content %}
 <h1>{{ title }}</h1>
-<p>{{ t.setup }}</p>
+<ol id="sellrum-onboarding-steps">
+  {% for step in t.setup_steps %}
+  <li>{{ step }}</li>
+  {% endfor %}
+</ol>
 <dl>
   <dt>{{ t.name }}</dt><dd>Sellrum</dd>
   <dt>{{ t.auth }}</dt><dd>OAuth</dd>
