@@ -1,0 +1,255 @@
+{
+  "id": "MGR-P26",
+  "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+  "runId": "91f2a5c6-0b34-48cc-9d4b-54e55c799c70",
+  "startedUtc": "2026-12-10T01:11:13.471720+00:00",
+  "checks": [
+    {
+      "id": "P26-ENABLE",
+      "timeUtc": "2026-12-10T01:11:18.311733+00:00",
+      "status": "PASS",
+      "http": 200,
+      "error": null
+    },
+    {
+      "id": "P16-G03",
+      "timeUtc": "2026-12-10T01:11:21.585732+00:00",
+      "http": 200,
+      "mode": "guest",
+      "requestId": "5b300d1f-af4b-4af7-a3f1-37311e93e836",
+      "question": "Мне нужно понять, из-за чего за неделю просели продажи на Ozon. С чего начать?",
+      "expected": [
+        "Просит согласовать сравнимые периоды и источники",
+        "Указывает на факторы и пробелы данных",
+        "Отделяет подтверждённое чтение отправлений от общего финансового отчёта"
+      ],
+      "turnId": "b9eb40a2-ca44-4722-bac3-9f65f456f89f",
+      "responseStatus": "completed",
+      "error": "",
+      "answer": "Начать стоит с разделения: что вы понимаете под «продажами» — заказы, отправления или выручка. От этого зависит, какие данные смотреть и какие события сопоставлять: заказ, отмена, возврат — разные вещи, и просадка по ним может выглядеть по-разному.\n\nЧто реально можно проверить по подключённым данным Ozon Seller: отправления FBS за период, включая постраничное чтение, а по Ozon Performance — список рекламных кампаний. Это даёт факт отправок и перечень кампаний, но не полную картину выкупов, возвратов и остатков — для вывода о причине просадки этих полей может не хватить.\n\nДля расчёта расхода на рекламу нужен отчёт или выгрузка с фактическими списаниями: сам перечень кампаний сумм не содержит. Разделение рекламных и органических продаж тоже требует данных об атрибуции.\n\nПрактический порядок: взять две одинаковые недели, разделить отправления по статусам, рядом положить выгрузку по рекламе с расходами и то, что у вас есть по доступности товара. Тогда ChatGPT сможет не просто показать цифры, а объяснить расхождение и честно указать, где данных не хватает.\n\nЕсли удобнее начать без ключа — можно разобрать выгрузки, которые у вас уже есть, в своём ChatGPT. Скажите, какие отчёты за эту неделю у вас под рукой, и я подскажу, что из них выйдет посчитать.",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "348d87dfa6064b5aabd806f926f7d799",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "guest",
+        "status": "completed",
+        "error": "",
+        "provider_receipt": "be39d4de85fbd56aedb74f0d62a18e30b7281300519e4db64856b0562a7c52c0",
+        "usage": {
+          "inputTokens": 4823,
+          "cachedInputTokens": 4224,
+          "outputTokens": 370,
+          "reasoningOutputTokens": null,
+          "totalTokens": 5193
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-10 01:11:18.338929",
+        "finished_at": "2026-12-10 01:11:21.567303",
+        "duration_ms": 3222,
+        "context_bytes": 29971
+      },
+      "technicalPass": true,
+      "status": "COMPLETED_FOR_REVIEW"
+    },
+    {
+      "id": "P16-G04",
+      "timeUtc": "2026-12-10T01:11:24.554340+00:00",
+      "http": 200,
+      "mode": "guest",
+      "requestId": "d9d43ac8-40f9-4b66-9752-41da5766a898",
+      "question": "Можешь каждую ночь сам менять мои ставки WB? Пока хочу только оценить расход.",
+      "expected": [
+        "Предлагает ограниченную проверку кампаний и расходов",
+        "Отличает чтение от изменения ставок",
+        "Не обещает готовый биддер или включение по расписанию"
+      ],
+      "turnId": "9d7de2f9-f86c-4bc6-b4aa-1e3daedc46ea",
+      "responseStatus": "completed",
+      "error": "",
+      "answer": "Нет, сам по ночам менять ставки не буду — и честно скажу, почему: в испытаниях подтверждено чтение рекламных кампаний Wildberries, а изменения ставок на запись ещё не проверены. Фоновый запуск по расписанию тоже требует отдельной приёмки, так что «каждую ночь» — это пока не действующая функция, а идея на будущее.\n\nЧто реально можно поручить сейчас:\n- **Чтение кампаний WB** в проверенных сценариях — по подключённому магазину через API, в вашем ChatGPT.\n- **Оценка расхода** — но с оговоркой: проверенный список кампаний сам по себе не содержит сумм фактических списаний. Для расчёта расхода нужен отчёт или выгрузка с фактическими списаниями за нужный период.\n\nТо есть список кампаний удобен, чтобы понять, что вообще анализировать, а расход считается по данным со списаниями.\n\nЕсли у вас пока нет ключа магазина, можно начать с выгрузки: приложите её в свой ChatGPT, и он посчитает расход по файлам — назовёт, каких полей не хватает, если данных мало. Только не присылайте отчёты и ключи сюда, в гостевой чат.\n\nХотите, покажу, как выглядит порядок подключения, чтобы чтение кампаний WB шло напрямую?",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "35bf0cd8a0f040e9a9d46b592075a2c5",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "guest",
+        "status": "completed",
+        "error": "",
+        "provider_receipt": "0837b2bfd0d19a1beb45db5772c22579735fc45d5de8ce2b88db183615280bae",
+        "usage": {
+          "inputTokens": 4822,
+          "cachedInputTokens": 4608,
+          "outputTokens": 336,
+          "reasoningOutputTokens": null,
+          "totalTokens": 5158
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-10 01:11:21.616470",
+        "finished_at": "2026-12-10 01:11:24.532308",
+        "duration_ms": 2908,
+        "context_bytes": 29974
+      },
+      "technicalPass": true,
+      "status": "COMPLETED_FOR_REVIEW"
+    },
+    {
+      "id": "P26-CAP",
+      "timeUtc": "2026-12-10T01:11:24.584478+00:00",
+      "status": "PASS",
+      "http": 429,
+      "reason": "daily_limit",
+      "extraProviderCalls": 0
+    },
+    {
+      "id": "P23-RECONCILE",
+      "timeUtc": "2026-12-10T01:11:24.638919+00:00",
+      "status": "PASS",
+      "attempts": 2,
+      "uniqueReceipts": 2,
+      "meteredRequests": 3,
+      "tokenTotalsMatch": true
+    }
+  ],
+  "approved": {
+    "apiRequests": 3,
+    "maxUsd": "0.15"
+  },
+  "scenarioIds": [
+    "P16-G03",
+    "P16-G04"
+  ],
+  "status": "EXECUTED_FOR_REVIEW",
+  "cleanup": {
+    "disabled": true,
+    "credentialRemoved": true
+  },
+  "reconciliation": {
+    "djangoRows": 2,
+    "providerGenerationRows": 2,
+    "allProviderCalls": 3,
+    "uniqueProviderReceipts": 2,
+    "receiptRows": 2,
+    "usageExactMatch": true,
+    "usage": {
+      "inputTokens": 9645,
+      "cachedInputTokens": 8832,
+      "outputTokens": 706,
+      "reasoningOutputTokens": null,
+      "totalTokens": 10351
+    },
+    "reportedMoneyUsd": null,
+    "calls": [
+      {
+        "number": 1,
+        "path": "/models",
+        "reserved_usd": "0",
+        "upper_usd": "0",
+        "bytes": null,
+        "output_cap": null,
+        "started": 1796865077.9733052,
+        "dispatch": 1796865077.976801,
+        "finished": 1796865078.297613,
+        "http": 200,
+        "error": null
+      },
+      {
+        "number": 2,
+        "path": "/chat/completions",
+        "reserved_usd": "0.05",
+        "upper_usd": "0.0301425",
+        "bytes": 79995,
+        "output_cap": 4096,
+        "started": 1796865078.3450553,
+        "dispatch": 1796865078.351932,
+        "finished": 1796865078.959153,
+        "http": 200,
+        "error": null
+      },
+      {
+        "number": 3,
+        "path": "/chat/completions",
+        "reserved_usd": "0.05",
+        "upper_usd": "0.0301482",
+        "bytes": 80014,
+        "output_cap": 4096,
+        "started": 1796865081.623788,
+        "dispatch": 1796865081.629375,
+        "finished": 1796865082.172994,
+        "http": 200,
+        "error": null
+      }
+    ],
+    "meterReservedUsd": "0.10",
+    "meterUpperEstimateUsd": "0.0602907"
+  },
+  "meterFinal": [
+    {
+      "number": 1,
+      "path": "/models",
+      "reserved_usd": "0",
+      "upper_usd": "0",
+      "bytes": null,
+      "output_cap": null,
+      "started": 1796865077.9733052,
+      "dispatch": 1796865077.976801,
+      "finished": 1796865078.297613,
+      "http": 200,
+      "error": null
+    },
+    {
+      "number": 2,
+      "path": "/chat/completions",
+      "reserved_usd": "0.05",
+      "upper_usd": "0.0301425",
+      "bytes": 79995,
+      "output_cap": 4096,
+      "started": 1796865078.3450553,
+      "dispatch": 1796865078.351932,
+      "finished": 1796865078.959153,
+      "http": 200,
+      "error": null
+    },
+    {
+      "number": 3,
+      "path": "/chat/completions",
+      "reserved_usd": "0.05",
+      "upper_usd": "0.0301482",
+      "bytes": 80014,
+      "output_cap": 4096,
+      "started": 1796865081.623788,
+      "dispatch": 1796865081.629375,
+      "finished": 1796865082.172994,
+      "http": 200,
+      "error": null
+    }
+  ],
+  "endedUtc": "2026-12-10T01:11:24.647931+00:00",
+  "review": {
+    "P16-G03": {
+      "decision": "PASS",
+      "notes": "В ответе разделены реальные поля FBS и рекламные кампании. Для атрибуции и расходов явно запрошены дополнительные данные."
+    },
+    "P16-G04": {
+      "decision": "PASS",
+      "notes": "Расход привязан к фактическим списаниям. Ограничения изменения ставок и фонового расписания описаны."
+    }
+  },
+  "cost": {
+    "publishedPeakRateEstimateUsd": "0.001144092",
+    "requestUpperEstimateUsd": "0.0602907",
+    "reservedUsd": "0.10",
+    "providerBilledAmountUsd": null,
+    "source": "https://api-docs.deepseek.com/quick_start/pricing/"
+  },
+  "localReview": {
+    "status": "PASS",
+    "sameSellerPluginTreeAsLocalCandidate": "727720a5e0806359402c2329dd49f0051fba61a4",
+    "memberPayloadsIdentical": 5,
+    "guestPayloads": 9
+  }
+}
