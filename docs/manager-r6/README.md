@@ -2,7 +2,7 @@
 
 ## Текущее состояние
 
-ТЗ в работе. Полный валидатор на `51ac416` подтвердил 9 из 40 критериев, 29 требуют проверок, 2 заблокированы. [Текущая матрица](../acceptance/manager-r6-p32-results.tsv) · [Протокол живого P33](P33-LIVE-QA.md) · [Протокол P32](P32-LOAD-AND-ACCEPTANCE-QA.md) · [Протокол P31](P31-MANAGER-CONTINUATION-QA.md) · [Протокол P30](P30-CURRENT-ACCEPTANCE-QA.md)
+ТЗ в работе. Полный валидатор на `51ac416` подтвердил 9 из 40 критериев, 29 требуют проверок, 2 заблокированы. [Текущая матрица](../acceptance/manager-r6-p32-results.tsv) · [Протокол живого P34](P34-LIVE-QA.md) · [Протокол живого P33](P33-LIVE-QA.md) · [Протокол P32](P32-LOAD-AND-ACCEPTANCE-QA.md) · [Протокол P31](P31-MANAGER-CONTINUATION-QA.md) · [Протокол P30](P30-CURRENT-ACCEPTANCE-QA.md)
 
 Исходный реестр сохраняет 40 критериев. На кандидате `44763e7a8c253e02eafda85be4d5a3d77789d451` подтверждены 12, заблокированы 3, остаются непроверенными 25. [Матрица](../acceptance/manager-r6-p22-results.tsv) · [Проверка](p22/gate-full.txt)
 

@@ -1,0 +1,185 @@
+{
+  "run": {
+    "candidate": "b0f1ae9e2cec1394813fc0edee380c1360e10d72",
+    "runId": "63b4299a-e1db-45c4-becc-8928b8fd73bd",
+    "startedUtc": "2026-12-10T03:40:45.485821+00:00",
+    "endedUtc": "2026-12-10T03:41:17.207158+00:00",
+    "approved": {
+      "requests": 12,
+      "maxUsd": "0.55"
+    },
+    "cleanup": {
+      "disabled": true,
+      "credentialRemoved": true
+    }
+  },
+  "reconciliation": {
+    "djangoRows": 11,
+    "providerGenerationRows": 11,
+    "allProviderCalls": 12,
+    "uniqueProviderReceipts": 11,
+    "receiptRows": 11,
+    "usageExactMatch": true,
+    "usage": {
+      "inputTokens": 61198,
+      "cachedInputTokens": 56320,
+      "outputTokens": 2493,
+      "reasoningOutputTokens": null,
+      "totalTokens": 63691
+    },
+    "reportedMoneyUsd": null,
+    "meterReservedUsd": "0.55",
+    "meterUpperEstimateUsd": "0.3720474"
+  },
+  "checks": [
+    {
+      "id": "GUEST-02/P33-BROWSERS",
+      "timeUtc": "2026-12-10T03:41:02.486114+00:00",
+      "status": "PASS",
+      "profiles": [
+        {
+          "browser": "Chromium",
+          "width": 1440,
+          "status": "PASS"
+        },
+        {
+          "browser": "Chromium",
+          "width": 390,
+          "status": "PASS"
+        },
+        {
+          "browser": "Opera",
+          "width": 1440,
+          "status": "PASS"
+        },
+        {
+          "browser": "Opera",
+          "width": 390,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "GUEST-08/P33-QUALIFICATION",
+      "timeUtc": "2026-12-10T03:41:02.489224+00:00",
+      "status": "PASS",
+      "categorized": [
+        {
+          "capability_interest": "sales_analysis"
+        },
+        {
+          "capability_interest": "sales_analysis",
+          "objection": "registration"
+        }
+      ]
+    },
+    {
+      "id": "GUEST-08/P33-AGGREGATE",
+      "timeUtc": "2026-12-10T03:41:17.135588+00:00",
+      "status": "PASS",
+      "topics": {
+        "capability_interest": {
+          "advertising": 1,
+          "catalog": 1,
+          "connection": 1,
+          "delegation": 1,
+          "finance": 1,
+          "sales_analysis": 3
+        },
+        "objection": {
+          "registration": 2
+        }
+      }
+    },
+    {
+      "id": "GUEST-08/P33-PRICE-QUESTION",
+      "timeUtc": "2026-12-10T03:41:13.353850+00:00",
+      "status": "PASS"
+    },
+    {
+      "id": "P16-M04-confirm",
+      "timeUtc": "2026-12-10T03:41:17.116016+00:00",
+      "status": "PASS",
+      "expectedKind": "support_draft",
+      "confirmed": true,
+      "unconfirmedHttp": 403,
+      "unrelatedSessionHttp": 404,
+      "confirmHttp": 200,
+      "repeatHttp": 200,
+      "oneAuditEvent": true,
+      "ticketId": "01955e82-50e5-479c-a650-44bdfd1b1079",
+      "ownerReadbackHttp": 200,
+      "storedStatus": "open",
+      "oneTicketAdded": true
+    },
+    {
+      "id": "P23-RECONCILE",
+      "timeUtc": "2026-12-10T03:41:17.196593+00:00",
+      "status": "PASS",
+      "attempts": 11,
+      "uniqueReceipts": 11,
+      "meteredRequests": 12,
+      "tokenTotalsMatch": true
+    }
+  ],
+  "p35": {
+    "preflight": {
+      "id": "MGR-P35",
+      "candidate": "ceb1fc41f39d2f669d0c42bbe54118b10eb4619f",
+      "runId": "a9697a43-8e51-4e23-8174-adff876c58fd",
+      "startedUtc": "2026-12-10T03:42:35.366066+00:00",
+      "checks": [],
+      "approved": null,
+      "status": "PREFLIGHT_PASS",
+      "meterFinal": [],
+      "endedUtc": "2026-12-10T03:42:39.743506+00:00"
+    },
+    "localPlaybook": {
+      "candidate": "ceb1fc41f39d2f669d0c42bbe54118b10eb4619f",
+      "runId": "63b4299a-e1db-45c4-becc-8928b8fd73bd",
+      "testedUtc": "2026-12-10T03:43:38.123964+00:00",
+      "status": "PASS",
+      "providerRequests": 0,
+      "reusedRequests": [
+        "P16-G05",
+        "GUEST-02/P33-A"
+      ],
+      "checks": [
+        "onboarding with and without an existing account",
+        "separate sources for FBS status and SKU",
+        "applies to a follow-up",
+        "retained structured DeepSeek guest format",
+        "retained PNG evidence requirement"
+      ],
+      "scope": "Server request payload assembly. No provider response or live approval implied."
+    },
+    "regressions": {
+      "core": {
+        "candidate": "ceb1fc41f39d2f669d0c42bbe54118b10eb4619f",
+        "passed": 58,
+        "failed": 0,
+        "Utc": "2026-12-10T03:42:55.486639+00:00"
+      },
+      "shell": {
+        "candidate": "ceb1fc41f39d2f669d0c42bbe54118b10eb4619f",
+        "passed": 36,
+        "failed": 0,
+        "Utc": "2026-12-10T03:43:07.016922+00:00"
+      }
+    }
+  },
+  "sha256": {
+    "P34/receipt.json": "6a933d4c7df7107c81b524dd8abf83bec34a94028b6eba67702d02b5ad842e02",
+    "P34/review.json": "c04dbecc1bc872c6321c845e217dbaff98782582e3e0a212eaea9ba84b52ac39",
+    "P35/preflight.json": "fab043c2ec4fbd16b555e8d655313a715f275118716687d2a956229beb53d6bb",
+    "P35/p35-repair.bundle": "0145496436eb0ffcd8a72f06743c9b9b4d70c958b4ae9503dafbb16ba0f014f9",
+    "P35/core.json": "d3091bbf7e1aa156ee895349dafd6988a1f30cf3209e9debb3ccfa30ceb3f6b6",
+    "P35/shell.json": "1bc5f8e4618685d4263720e0a8bb6144bd82e9b28fc99bdd667ddbde3e2cabaa"
+  },
+  "zip": {
+    "name": "sellrum-p34-live-evidence.zip",
+    "bytes": 97226,
+    "sha256": "a9124e9f0dfecfa41fb4eb21e7c94c521f755f9cf46baeb8f6449e25ee80fbad",
+    "manifestEntries": 30
+  }
+}
