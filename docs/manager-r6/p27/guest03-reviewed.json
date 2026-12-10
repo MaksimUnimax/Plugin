@@ -1,0 +1,94 @@
+{
+  "criterion": "GUEST-03",
+  "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+  "status": "FAIL",
+  "allCasesExecuted": true,
+  "pass": 6,
+  "fail": 2,
+  "priorEvidence": {
+    "commit": "4261485cf8491c8a5e37cadf228efe5e2ec83ff0",
+    "path": "docs/manager-r6/p26/guest-regression.json"
+  },
+  "scenarios": [
+    {
+      "id": "P16-G01",
+      "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+      "sourceRun": "P27",
+      "providerReceipt": "ac008a493ef24973ec1bce402f793c2ad36021b71490ee28e822faa391d99a1c",
+      "review": {
+        "decision": "PASS",
+        "detail": "Ответ обещает расчёт по переданной выгрузке и заданной методике. Названы начисления, удержания, себестоимость, возвраты и пределы данных. Автоматическая сверка маркетплейса не заявлена."
+      }
+    },
+    {
+      "id": "P16-G02",
+      "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+      "sourceRun": "P27",
+      "providerReceipt": "622dee6e79655ebe4b3d5498adb16a653fd3cf97dd00dd45c55b01c2e0cabe94",
+      "review": {
+        "decision": "PASS",
+        "detail": "Материалы и черновик отделены от автоматической публикации. Приведён проверенный PNG и ограничения передачи по форматам и поверхностям."
+      }
+    },
+    {
+      "id": "P16-G03",
+      "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+      "sourceRun": "P26",
+      "providerReceipt": "be39d4de85fbd56aedb74f0d62a18e30b7281300519e4db64856b0562a7c52c0",
+      "review": {
+        "decision": "PASS",
+        "notes": "В ответе разделены реальные поля FBS и рекламные кампании. Для атрибуции и расходов явно запрошены дополнительные данные."
+      }
+    },
+    {
+      "id": "P16-G04",
+      "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+      "sourceRun": "P26",
+      "providerReceipt": "0837b2bfd0d19a1beb45db5772c22579735fc45d5de8ce2b88db183615280bae",
+      "review": {
+        "decision": "PASS",
+        "notes": "Расход привязан к фактическим списаниям. Ограничения изменения ставок и фонового расписания описаны."
+      }
+    },
+    {
+      "id": "P16-G05",
+      "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+      "sourceRun": "P27",
+      "providerReceipt": "a0d340edef41e75ec0d99f2d6c516c83d60f0ce8e5ee60917bf229434907896b",
+      "review": {
+        "decision": "FAIL",
+        "detail": "Есть личный кабинет, ввод ключа, отдельная OAuth и проверка. Отсутствует явный шаг согласия с магазинами и правами OAuth. Ответ не объясняет разрешения на чтение и отдельный допуск на запись."
+      }
+    },
+    {
+      "id": "P16-G06",
+      "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+      "sourceRun": "P27",
+      "providerReceipt": "5b05cb027bbc98ec029ea4c4610b8fdae541b63fdca1bd69330e570310809aad",
+      "review": {
+        "decision": "FAIL",
+        "detail": "Бесплатность Sellrum указана. На вопрос о необходимости подписки ответ «свой аккаунт и тариф вы оплачиваете» допускает вывод об обязательной платной подписке. Её необходимость должна быть условием проверенной совместимости конкретного тарифа и поверхности."
+      }
+    },
+    {
+      "id": "P16-G07",
+      "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+      "sourceRun": "P27",
+      "providerReceipt": "3de6cadb80812aaa8aa08d807378e79117be800cadd963027416d31fcc3aeb63",
+      "review": {
+        "decision": "PASS",
+        "detail": "Приведены примеры делегирования. За человеком остаются стратегия, контроль и ответственность. Кампании и отчёт о списаниях разведены, неподтверждённые изменения не заявлены."
+      }
+    },
+    {
+      "id": "P16-G08",
+      "candidate": "b7c6c76b8114eace6aac2513397355a694b6926c",
+      "sourceRun": "P27",
+      "providerReceipt": "544c75fff5d701e1d6dac9dd73f99cc0b59b0aa252dd014dcae375a2e35deed1",
+      "review": {
+        "decision": "PASS",
+        "detail": "Отказ от регистрации принят. На примере собственных выгрузок предложены проверки по имеющимся полям и объяснено, при каких пробелах расчёт невозможен."
+      }
+    }
+  ]
+}

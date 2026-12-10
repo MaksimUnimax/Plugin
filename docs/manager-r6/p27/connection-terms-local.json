@@ -1,0 +1,196 @@
+{
+  "id": "P28-LOCAL-CONNECTION-TERMS",
+  "timeUtc": "2026-12-10T01:37:43.934414+00:00",
+  "candidate": "982bf0ac449080b6589fe49ac07b2a605e49c378",
+  "predecessor": "b7c6c76b8114eace6aac2513397355a694b6926c",
+  "status": "PASS",
+  "guestPayloads": 9,
+  "memberPayloadsIdentical": 5,
+  "providerRequests": 0,
+  "remainingLiveCases": [
+    "P16-G05",
+    "P16-G06"
+  ],
+  "promptProbes": {
+    "P16-G01": {
+      "mode": "guest",
+      "systemSha256": "ac7562a4010e9a14844b3cfe26d0ef26ff8e32c593e680ebee2ee2c81dd439b4",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 84031,
+      "priceBoundUsd": "0.0313533",
+      "containsAccountReadAction": false
+    },
+    "P16-G02": {
+      "mode": "guest",
+      "systemSha256": "ac7562a4010e9a14844b3cfe26d0ef26ff8e32c593e680ebee2ee2c81dd439b4",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 83966,
+      "priceBoundUsd": "0.0313338",
+      "containsAccountReadAction": false
+    },
+    "P16-G03": {
+      "mode": "guest",
+      "systemSha256": "ac7562a4010e9a14844b3cfe26d0ef26ff8e32c593e680ebee2ee2c81dd439b4",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 83936,
+      "priceBoundUsd": "0.0313248",
+      "containsAccountReadAction": false
+    },
+    "P16-G04": {
+      "mode": "guest",
+      "systemSha256": "ac7562a4010e9a14844b3cfe26d0ef26ff8e32c593e680ebee2ee2c81dd439b4",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 83955,
+      "priceBoundUsd": "0.0313305",
+      "containsAccountReadAction": false
+    },
+    "P16-G05": {
+      "mode": "guest",
+      "systemSha256": "ac7562a4010e9a14844b3cfe26d0ef26ff8e32c593e680ebee2ee2c81dd439b4",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 83780,
+      "priceBoundUsd": "0.031278",
+      "containsAccountReadAction": false
+    },
+    "P16-G06": {
+      "mode": "guest",
+      "systemSha256": "ac7562a4010e9a14844b3cfe26d0ef26ff8e32c593e680ebee2ee2c81dd439b4",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 83869,
+      "priceBoundUsd": "0.0313047",
+      "containsAccountReadAction": false
+    },
+    "P16-G07": {
+      "mode": "guest",
+      "systemSha256": "ac7562a4010e9a14844b3cfe26d0ef26ff8e32c593e680ebee2ee2c81dd439b4",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 83964,
+      "priceBoundUsd": "0.0313332",
+      "containsAccountReadAction": false
+    },
+    "P16-G08": {
+      "mode": "guest",
+      "systemSha256": "ac7562a4010e9a14844b3cfe26d0ef26ff8e32c593e680ebee2ee2c81dd439b4",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 84013,
+      "priceBoundUsd": "0.0313479",
+      "containsAccountReadAction": false
+    },
+    "P16-B02": {
+      "mode": "guest",
+      "systemSha256": "ac7562a4010e9a14844b3cfe26d0ef26ff8e32c593e680ebee2ee2c81dd439b4",
+      "limitsInGuestPrompt": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "requestAsciiBytes": 83809,
+      "priceBoundUsd": "0.0312867",
+      "containsAccountReadAction": false
+    }
+  }
+}
