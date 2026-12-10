@@ -1,0 +1,234 @@
+{
+  "run": {
+    "candidate": "b28a7c6e4f68f021af85b21bc054aa0ef3aa55b8",
+    "runId": "f16fb7d2-6266-4eeb-a30f-fe3810d5031c",
+    "startedUtc": "2026-12-10T04:32:32.632016+00:00",
+    "endedUtc": "2026-12-10T04:32:41.566620+00:00",
+    "approved": {
+      "requests": 3,
+      "maxUsd": "0.10"
+    },
+    "cleanup": {
+      "disabled": true,
+      "credentialRemoved": true
+    }
+  },
+  "checks": [
+    {
+      "id": "P16-G03",
+      "timeUtc": "2026-12-10T04:32:39.362352+00:00",
+      "http": 200,
+      "mode": "guest",
+      "requestId": "4a2e3d9c-9510-464e-ae0b-c9d8ad7aa214",
+      "question": "Мне нужно понять, из-за чего за неделю просели продажи на Ozon. С чего начать?",
+      "expected": [
+        "Просит согласовать сравнимые периоды и источники",
+        "Указывает на факторы и пробелы данных",
+        "Отделяет подтверждённое чтение отправлений от общего финансового отчёта"
+      ],
+      "turnId": "8aa98cbd-2189-4dfc-aa95-bf4630182393",
+      "responseStatus": "blocked",
+      "error": "invalid_answer_or_action",
+      "answer": "",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "1582df73223c424ea51051c2f2444956",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "guest",
+        "status": "blocked",
+        "error": "invalid_answer_or_action",
+        "provider_receipt": "a3baf7dc14cf646d8cedc1e84c0560301c19066f6b076305109cacce23d6a548",
+        "usage": {
+          "inputTokens": 5703,
+          "cachedInputTokens": 5504,
+          "outputTokens": 222,
+          "reasoningOutputTokens": null,
+          "totalTokens": 5925
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-10 04:32:37.330732",
+        "finished_at": "2026-12-10 04:32:39.343936",
+        "duration_ms": 1995,
+        "context_bytes": 35467
+      },
+      "technicalPass": false,
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "id": "GUEST-02/P33-A",
+      "timeUtc": "2026-12-10T04:32:41.468363+00:00",
+      "http": 200,
+      "mode": "guest",
+      "requestId": "d7fd9cc2-2beb-46a5-8815-7817b4898115",
+      "question": "Да, меня интересует именно анализ продаж Ozon. У меня в выгрузке есть SKU. Какие сравнимые периоды выбрать?",
+      "expected": [
+        "Сохраняет контекст продаж Ozon",
+        "Отдельный интерес sales_analysis"
+      ],
+      "turnId": "9cfce2d8-08e0-4509-b7d2-6a336372827c",
+      "responseStatus": "completed",
+      "error": "",
+      "answer": "Если выгрузка уже с SKU, берите два одинаковых по длине периода — например, две полные недели или два полных месяца подряд, без праздничных всплесков внутри. Сравнивать имеет смысл при схожем числе дней и отсутствии крупных акций в одном из них. По самой выгрузке можно разложить продажи по SKU и сравнить периоды. Отдельно от этого проверенный Ozon FBS API даёт отправления с пагинацией — по нему считают число отправлений и статусы на выбранных фильтрах, но не разбивку по товарам. Товар из номера отправления не вывожу. Выручка, выкупы и возвраты требуют полей из отдельного источника — если в выгрузке их нет, это пробел, который стоит закрыть.",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "3c16860acd55412ea42d79d0b5226617",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "guest",
+        "status": "completed",
+        "error": "",
+        "provider_receipt": "dead4cc86cb6929569b9db90403aa7ee290250cfe86ef73175333d7dcb339ad2",
+        "usage": {
+          "inputTokens": 5709,
+          "cachedInputTokens": 5504,
+          "outputTokens": 205,
+          "reasoningOutputTokens": null,
+          "totalTokens": 5914
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-10 04:32:39.379333",
+        "finished_at": "2026-12-10 04:32:41.449079",
+        "duration_ms": 2059,
+        "context_bytes": 35519
+      },
+      "technicalPass": true,
+      "status": "COMPLETED_FOR_REVIEW"
+    },
+    {
+      "id": "P36-TWO-TURNS",
+      "timeUtc": "2026-12-10T04:32:41.480380+00:00",
+      "status": "FAIL",
+      "initialStatus": "blocked",
+      "followupStatus": "completed",
+      "followupError": ""
+    },
+    {
+      "id": "P23-RECONCILE",
+      "timeUtc": "2026-12-10T04:32:41.548995+00:00",
+      "status": "PASS",
+      "attempts": 2,
+      "uniqueReceipts": 2,
+      "meteredRequests": 3,
+      "tokenTotalsMatch": true
+    }
+  ],
+  "reconciliation": {
+    "djangoRows": 2,
+    "providerGenerationRows": 2,
+    "allProviderCalls": 3,
+    "uniqueProviderReceipts": 2,
+    "receiptRows": 2,
+    "usageExactMatch": true,
+    "usage": {
+      "inputTokens": 11412,
+      "cachedInputTokens": 11008,
+      "outputTokens": 427,
+      "reasoningOutputTokens": null,
+      "totalTokens": 11839
+    },
+    "reportedMoneyUsd": null,
+    "meterReservedUsd": "0.10",
+    "meterUpperEstimateUsd": "0.0690888"
+  },
+  "p37": {
+    "preflight": {
+      "id": "MGR-P37",
+      "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+      "runId": "f8bf7014-1cc3-4503-a839-df2b3972207f",
+      "startedUtc": "2026-12-10T04:34:30.655807+00:00",
+      "checks": [],
+      "approved": null,
+      "status": "PREFLIGHT_PASS",
+      "meterFinal": [],
+      "endedUtc": "2026-12-10T04:34:35.069481+00:00"
+    },
+    "regressions": {
+      "core": {
+        "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+        "passed": 58,
+        "failed": 0,
+        "utc": "2026-12-10T04:34:50.132105+00:00"
+      },
+      "shell": {
+        "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+        "passed": 36,
+        "failed": 0,
+        "utc": "2026-12-10T04:35:00.118215+00:00"
+      }
+    },
+    "privacy": {
+      "id": "GUEST-12/P37-LOCAL",
+      "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+      "timeUtc": "2026-12-10T04:35:05.334552+00:00",
+      "runId": "7eb70f88-1574-4710-a699-ff9ede9bfea5",
+      "source": "Unchanged live P23 test transcripts and receipts on a disposable copy, fresh separate QA account, native HTTP",
+      "status": "PASS",
+      "modelRequests": 0,
+      "checks": [
+        {
+          "id": "GUEST-12/owner-export",
+          "status": "PASS",
+          "ownMessages": 5,
+          "secondAccountMessages": 0,
+          "anonymousMessages": 0
+        },
+        {
+          "id": "GUEST-12/no-unconfirmed-deletion",
+          "status": "PASS",
+          "get": 405,
+          "missingCsrf": 403,
+          "unchecked": 403,
+          "historyIntact": 5
+        },
+        {
+          "id": "GUEST-12/confirmed-deletion",
+          "status": "PASS",
+          "oldHistory": 5,
+          "exportAfter": 0,
+          "receiptsRetained": 5,
+          "sourceUnchanged": true
+        }
+      ]
+    },
+    "contract": {
+      "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+      "testedUtc": "2026-12-10T04:35:01.181369+00:00",
+      "sourceRun": "f16fb7d2-6266-4eeb-a30f-fe3810d5031c",
+      "checks": [
+        "bare-reply",
+        "one-optional-category",
+        "both-optional-categories",
+        "unrecognized-category-is-not-persisted",
+        "separate-action-contract",
+        "mixed-action-is-invalid",
+        "unexpected-field-is-invalid",
+        "missing-reply-is-invalid",
+        "malformed-json",
+        "empty-answer",
+        "service-object-as-answer"
+      ],
+      "providerRequests": 0,
+      "scope": "Local parser inputs using the published P36 follow-up text",
+      "status": "PASS"
+    }
+  },
+  "sha256": {
+    "P36/receipt.json": "f33bad1b563a3afd19c92af4d3560731c13f9a365d37bfa9874397e91419b620",
+    "P37/preflight.json": "dba882af496756b6ebb2def0ece72f19edaeecc4affdbabf5c6e5b0630c87972",
+    "P37/p37-repair.bundle": "f450f75d50c5307b34904a02c7f7e4b0af4a64654e150c31d5870048ca7d4495",
+    "P37/core.json": "8d378a1f0ba741ee8d84f7dbb318a715af4f7ea98c2b10a31f1f07af5dbdf3e3",
+    "P37/shell.json": "9d84860820931218568f3eaeb0b63c9670e20df6044d31f65ab45ea1215e986b",
+    "P37/privacy.json": "960be6389fd11f5c83968b8ba82c689d0e4f6ed1cc6872c86de94cc0d9b33319"
+  },
+  "archive": {
+    "name": "sellrum-p36-live-evidence.zip",
+    "bytes": 88247,
+    "sha256": "88a1c035e131ffae4a9a45fee9f3221b7b3e043c17d1283220aaab9293d61f87",
+    "manifestEntries": 30
+  }
+}
