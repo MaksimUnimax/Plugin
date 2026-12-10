@@ -1,0 +1,286 @@
+{
+  "id": "ONBOARD-03-FRESH",
+  "status": "PASS",
+  "scope": "isolated QA",
+  "endpointPath": "/mcp-onboard-qa",
+  "date": "2026-12-10",
+  "browserObservation": {
+    "source": "Dot",
+    "finishedUtc": "2026-12-10T02:15:49+00:00",
+    "browser": "Cloud Chrome",
+    "mode": "new custom MCP app",
+    "app": "Sellrum DCR QA Fresh",
+    "appId": "plugin_asdk_app_6b1a0b0481748191aa73d60a47d6f5ca",
+    "oauth": "Primary / OAuth",
+    "consent": "Sellrum QA connection check",
+    "manualLoginPassword": false,
+    "manualClientIdSecret": false,
+    "priorAppUpdated": false
+  },
+  "mcp": {
+    "source": "Sellrum DCR QA Fresh connector",
+    "tool": "sellrum_onboarding_check",
+    "status": "connected",
+    "environment": "sellrum-onboard-qa",
+    "request_id": "e4ceef9e0f124166a4dca03a8afb31d9",
+    "timeUtc": "2026-12-10T02:21:14.248361+00:00",
+    "toolCalls": 1,
+    "serverVerified": {
+      "service": "sellrum-onboard-qa-mcp.service",
+      "status": "ok",
+      "http": 200
+    }
+  },
+  "serverConfig": {
+    "bridgeSha256": "c500e79fd1d202eddd7f62238bd70a7c9a7712bcb59f1d90aa7f9a5dbdadeea0"
+  },
+  "gatewayEvents": [
+    {
+      "timeUtc": "2026-12-10T02:08:05+00:00",
+      "stage": "one-time entry",
+      "method": "GET",
+      "http": 302
+    },
+    {
+      "timeUtc": "2026-12-10T02:08:07+00:00",
+      "stage": "authorize",
+      "method": "GET",
+      "http": 400
+    },
+    {
+      "timeUtc": "2026-12-10T02:11:09+00:00",
+      "stage": "authorize",
+      "method": "GET",
+      "http": 400
+    },
+    {
+      "timeUtc": "2026-12-10T02:13:47+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 401
+    },
+    {
+      "timeUtc": "2026-12-10T02:14:28+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 401
+    },
+    {
+      "timeUtc": "2026-12-10T02:14:29+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 401
+    },
+    {
+      "timeUtc": "2026-12-10T02:14:30+00:00",
+      "stage": "dcr",
+      "method": "POST",
+      "http": 201
+    },
+    {
+      "timeUtc": "2026-12-10T02:14:43+00:00",
+      "stage": "authorize",
+      "method": "GET",
+      "http": 302
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:08+00:00",
+      "stage": "consent",
+      "method": "POST",
+      "http": 302
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:13+00:00",
+      "stage": "token-exchange",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:14+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 401
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:14+00:00",
+      "stage": "token-exchange",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:15+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:15+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 400
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:15+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:15+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:15+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:15+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 202
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:15+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:15+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:18+00:00",
+      "stage": "token-exchange",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:20+00:00",
+      "stage": "token-exchange",
+      "method": "POST",
+      "http": 400
+    },
+    {
+      "timeUtc": "2026-12-10T02:15:20+00:00",
+      "stage": "token-exchange",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:19:00+00:00",
+      "stage": "token-exchange",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:19:01+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:19:01+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 400
+    },
+    {
+      "timeUtc": "2026-12-10T02:19:01+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:19:01+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:19:01+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:19:01+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 202
+    },
+    {
+      "timeUtc": "2026-12-10T02:19:01+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:19:01+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:21:12+00:00",
+      "stage": "token-exchange",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:21:13+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:21:13+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 400
+    },
+    {
+      "timeUtc": "2026-12-10T02:21:13+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:21:13+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:21:13+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:21:13+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 202
+    },
+    {
+      "timeUtc": "2026-12-10T02:21:14+00:00",
+      "stage": "introspect",
+      "method": "POST",
+      "http": 200
+    },
+    {
+      "timeUtc": "2026-12-10T02:21:14+00:00",
+      "stage": "mcp",
+      "method": "POST",
+      "http": 200
+    }
+  ],
+  "acceptanceScope": "Fresh registration, OAuth consent and read-only diagnostic invocation"
+}
