@@ -1,0 +1,17 @@
+{
+  "candidate": "b0f1ae9e2cec1394813fc0edee380c1360e10d72",
+  "testedUtc": "2026-12-10T03:34:43.580952+00:00",
+  "realInputReceipt": "67216cf4-eb48-4b79-8583-2cfae145bf29",
+  "result": "PASS",
+  "providerRequests": 0,
+  "checks": {
+    "supportPreservesSource": true,
+    "supportCanStillDraft": true,
+    "supportKk": true,
+    "deepSeekGuestJsonBody": true,
+    "othersUnchangedFormatSelection": true,
+    "localGuardAbortedNetwork": true,
+    "cardExchangeEvidenceInPrompt": true
+  },
+  "scope": "Contract check with actual P33 support draft and request-body inspection before network dispatch."
+}

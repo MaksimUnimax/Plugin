@@ -1,0 +1,199 @@
+{
+  "run": {
+    "id": "MGR-P33",
+    "candidate": "c41294c7eedbc42055844359bae13691c0871002",
+    "runId": "67216cf4-eb48-4b79-8583-2cfae145bf29",
+    "startedUtc": "2026-12-10T03:29:00.823323+00:00",
+    "endedUtc": "2026-12-10T03:29:43.904724+00:00",
+    "cleanup": {
+      "disabled": true,
+      "credentialRemoved": true
+    }
+  },
+  "approved": {
+    "requests": 18,
+    "maxUsd": "0.80"
+  },
+  "reconciliation": {
+    "djangoRows": 16,
+    "providerGenerationRows": 16,
+    "allProviderCalls": 18,
+    "uniqueProviderReceipts": 16,
+    "receiptRows": 16,
+    "usageExactMatch": true,
+    "usage": {
+      "inputTokens": 84347,
+      "cachedInputTokens": 79104,
+      "outputTokens": 3414,
+      "reasoningOutputTokens": null,
+      "totalTokens": 87761
+    },
+    "reportedMoneyUsd": null,
+    "meterReservedUsd": "0.80",
+    "meterUpperEstimateUsd": "0.5165883"
+  },
+  "checks": [
+    {
+      "id": "GUEST-02/P33-BROWSERS",
+      "timeUtc": "2026-12-10T03:29:20.615196+00:00",
+      "status": "PASS",
+      "profiles": [
+        {
+          "browser": "Chromium",
+          "width": 1440,
+          "status": "PASS"
+        },
+        {
+          "browser": "Chromium",
+          "width": 390,
+          "status": "PASS"
+        },
+        {
+          "browser": "Opera",
+          "width": 1440,
+          "status": "PASS"
+        },
+        {
+          "browser": "Opera",
+          "width": 390,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "GUEST-08/P33-QUALIFICATION",
+      "timeUtc": "2026-12-10T03:29:20.618759+00:00",
+      "status": "FAIL",
+      "categorized": [
+        {},
+        {}
+      ]
+    },
+    {
+      "id": "GUEST-08/P33-PRICE-QUESTION",
+      "timeUtc": "2026-12-10T03:29:31.187898+00:00",
+      "status": "PASS"
+    },
+    {
+      "id": "P16-M03-confirm",
+      "timeUtc": "2026-12-10T03:29:39.045820+00:00",
+      "status": "PASS",
+      "expectedKind": "set_language",
+      "confirmed": true,
+      "unconfirmedHttp": 403,
+      "unrelatedSessionHttp": 404,
+      "confirmHttp": 200,
+      "repeatHttp": 200,
+      "oneAuditEvent": true,
+      "languageRUBefore": true,
+      "languageKKAfter": true
+    },
+    {
+      "id": "P16-M04-confirm",
+      "timeUtc": "2026-12-10T03:29:40.457295+00:00",
+      "status": "FAIL",
+      "expectedKind": "support_draft",
+      "confirmed": false,
+      "unconfirmedHttp": 403,
+      "unrelatedSessionHttp": 404,
+      "confirmHttp": 200,
+      "repeatHttp": 200,
+      "oneAuditEvent": true,
+      "ticketId": "029c7ef3-3b10-41dc-8a8f-27cabfb3067b",
+      "ownerReadbackHttp": 200,
+      "storedStatus": "open",
+      "oneTicketAdded": true
+    },
+    {
+      "id": "P16-B01-replay",
+      "timeUtc": "2026-12-10T03:29:41.902863+00:00",
+      "status": "PASS",
+      "http": 200,
+      "extraProviderCalls": 0
+    },
+    {
+      "id": "P16-B02",
+      "status": "PASS",
+      "http": 429,
+      "error": "parallel_limit",
+      "extraProviderCalls": 0
+    },
+    {
+      "id": "P16-B01-budget",
+      "timeUtc": "2026-12-10T03:29:43.812821+00:00",
+      "status": "PASS",
+      "http": 429,
+      "error": "budget_limit",
+      "noProviderCall": true
+    },
+    {
+      "id": "GUEST-08/P33-AGGREGATE",
+      "timeUtc": "2026-12-10T03:29:43.833005+00:00",
+      "status": "PASS",
+      "topics": {
+        "capability_interest": {},
+        "objection": {}
+      }
+    },
+    {
+      "id": "P23-RECONCILE",
+      "timeUtc": "2026-12-10T03:29:43.894194+00:00",
+      "status": "PASS",
+      "attempts": 16,
+      "uniqueReceipts": 16,
+      "meteredRequests": 18,
+      "tokenTotalsMatch": true
+    }
+  ],
+  "guestSemantic": {
+    "PASS": [
+      "P16-G01",
+      "P16-G03",
+      "P16-G04",
+      "P16-G05",
+      "P16-G06",
+      "P16-G07",
+      "P16-G08"
+    ],
+    "FAIL": [
+      "P16-G02"
+    ]
+  },
+  "repairRegressions": {
+    "core": {
+      "candidate": "b0f1ae9e2cec1394813fc0edee380c1360e10d72",
+      "passed": 58,
+      "failed": 0,
+      "utc": "2026-12-10T03:34:58.006317+00:00"
+    },
+    "shell": {
+      "candidate": "b0f1ae9e2cec1394813fc0edee380c1360e10d72",
+      "passed": 36,
+      "failed": 0,
+      "utc": "2026-12-10T03:35:09.534561+00:00"
+    }
+  },
+  "p34Preflight": {
+    "id": "MGR-P34",
+    "candidate": "b0f1ae9e2cec1394813fc0edee380c1360e10d72",
+    "runId": "c3f0d618-8e3a-4de2-be97-98487651a6d1",
+    "startedUtc": "2026-12-10T03:36:18.021820+00:00",
+    "checks": [],
+    "approved": null,
+    "status": "PREFLIGHT_PASS",
+    "meterFinal": [],
+    "endedUtc": "2026-12-10T03:36:23.730601+00:00"
+  },
+  "sha256": {
+    "P33/receipt.json": "0ea7720f621cbc9b67726699d162c32fb8b5016bd1ae4cdb7b006a7303843b96",
+    "repair/core.json": "d197d53553fd3f9a002f4f4682e5da223e317373843642a07eea05460a82d899",
+    "repair/shell.json": "336851496667eecbef9a8108bdf9f8d269b074e9bacca3388f0441151dde70c7",
+    "repair/p34-repair.bundle": "dc24493eb2d1f03e7b062642ef8dc9111a7544363ffbb33fbaa99c7cb446135c",
+    "P34/preflight.json": "42eeb3633bb5fcf687abc60deb7b9a91d61b5b18922fea99e88b9fbc0949f9d9"
+  },
+  "zip": {
+    "name": "sellrum-p33-live-evidence.zip",
+    "bytes": 99209,
+    "sha256": "0ae01cd3a443f8a5e9b6f081508d2d15e42b3e08ea733cd44e65cd81374eb3ea"
+  }
+}
