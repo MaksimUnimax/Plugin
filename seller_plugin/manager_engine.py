@@ -155,6 +155,8 @@ def request_payload(c, a, cfg, text):
     # Same public catalog as SSR pages; Stage examples and caveats preserved.
     facts=[{k:p[k] for k in ("label","url","lead","sections","example","claims") if k in p} for p in PAGES]
     system=SYSTEM+"\nПубличные сведения:\n"+json.dumps(facts,ensure_ascii=False,separators=(",",":"))
+    if not a["owner_id"]:
+        system += "\n" + manager_playbook.GUEST_STAGE_SCOPE
     if a["owner_id"]:
         system += "\nРазрешённое текущее состояние клиента (только чтение):\n"
         system += json.dumps(member_context(a), ensure_ascii=False)
