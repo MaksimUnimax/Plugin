@@ -1,5 +1,6 @@
 """Serve the direct Sellrum MCP from the optional OAuth-enabled cabinet."""
 
+from datetime import datetime
 from hashlib import sha256
 import logging
 from urllib.parse import urlsplit
@@ -17,13 +18,17 @@ from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from oauth2_provider.models import get_access_token_model, get_application_model
-from pydantic import AnyHttpUrl
+from pydantic import AnyHttpUrl, Field
 from starlette.responses import PlainTextResponse
 
 from . import permissions
 from .direct_oauth import SCOPE
+from .market_access import VerificationError
+from .market_mcp import ERRORS, OzonFbsPage
 from .mcp_permission_types import ScopedPermissionsReport
 from .models import DirectMCPReceipt, StageIdentity
+from .ozon_seller import SellerAPIError
+from .stage_market_reads import provider_read_error, read_ozon_fbs_page
 
 
 LOG = logging.getLogger(__name__)
@@ -68,6 +73,13 @@ class CabinetTokenVerifier:
         )
 
 
+async def _record_receipt(access: CabinetAccessToken, request_id: UUID):
+    await DirectMCPReceipt.objects.aupdate_or_create(
+        owner_id=access.subject, resource=settings.CHATGPT_MCP_URL, token_family=access.token_family,
+        defaults={"client_id": access.client_id, "request_id": request_id, "called_at": timezone.now},
+    )
+
+
 def mount_mcp(cabinet):
     resource = urlsplit(settings.CHATGPT_MCP_URL)
     mcp_path = resource.path or "/"
@@ -97,10 +109,7 @@ def mount_mcp(cabinet):
         if not isinstance(access, CabinetAccessToken) or access.subject is None:
             raise ToolError("Sellrum authorization is required.")
         request_id = uuid4()
-        await DirectMCPReceipt.objects.aupdate_or_create(
-            owner_id=access.subject, resource=settings.CHATGPT_MCP_URL, token_family=access.token_family,
-            defaults={"client_id": access.client_id, "request_id": request_id, "called_at": timezone.now},
-        )
+        await _record_receipt(access, request_id)
         LOG.info("request_id=%s tool=sellrum_onboarding_check status=connected", request_id.hex)
         return {"status": "connected", "request_id": request_id.hex}
 
@@ -117,6 +126,44 @@ def mount_mcp(cabinet):
         request_id = uuid4().hex
         LOG.info("request_id=%s tool=get_plugin_permissions status=ok store_count=%s", request_id, len(stores))
         return ScopedPermissionsReport.model_validate({"connections": stores, "request_id": request_id})
+
+    @server.tool(
+        annotations=ToolAnnotations(readOnlyHint=True, idempotentHint=True, openWorldHint=True),
+        structured_output=True,
+    )
+    async def read_ozon_fbs_postings(
+        key_id: UUID,
+        since: datetime = Field(description="Start of the Ozon list filter with timezone"),
+        to: datetime = Field(description="End of the Ozon list filter with timezone, within 31 days"),
+        limit: int = Field(default=50, ge=1, le=100, strict=True),
+        cursor: str = Field(default="", max_length=2048),
+    ) -> OzonFbsPage:
+        """Read a page of FBS posting identifiers and statuses for a selected Ozon Seller store.
+
+        Resolve the selected store key with get_plugin_permissions. Continue with
+        next_cursor and the same Ozon list filter.
+        """
+        access = get_access_token()
+        if not isinstance(access, CabinetAccessToken) or access.subject is None:
+            raise ToolError("Sellrum authorization is required.")
+        request_id = uuid4()
+        values = {"since": since.isoformat(), "to": to.isoformat(), "limit": limit, "cursor": cursor}
+        try:
+            data = await sync_to_async(read_ozon_fbs_page)(access.subject, access.identity_id, key_id, values)
+        except permissions.AccessDenied as error:
+            code = error.code
+        except (ValueError, OverflowError):
+            code = "invalid_request"
+        except (VerificationError, SellerAPIError) as error:
+            code, _ = provider_read_error(error)
+        else:
+            report = OzonFbsPage.model_validate({**data, "request_id": request_id.hex})
+            await _record_receipt(access, request_id)
+            LOG.info("request_id=%s tool=read_ozon_fbs_postings status=ok rows=%s", request_id.hex, len(report.postings))
+            return report
+        LOG.info("request_id=%s tool=read_ozon_fbs_postings status=%s", request_id.hex, code)
+        message = ERRORS.get(code, "Plugin marketplace read unavailable.")
+        raise ToolError(f"{message} Request ID {request_id.hex}.")
 
     mcp_app = server.streamable_http_app()
 

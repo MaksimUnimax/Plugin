@@ -46,7 +46,9 @@ async def check_tool(resource, cert, token, expected_reads=None):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 tools = await session.list_tools()
-                assert {tool.name for tool in tools.tools} == {"sellrum_onboarding_check", "get_plugin_permissions"}
+                assert {tool.name for tool in tools.tools} == {
+                    "sellrum_onboarding_check", "get_plugin_permissions", "read_ozon_fbs_postings",
+                }
                 permissions = await session.call_tool("get_plugin_permissions")
                 assert not permissions.isError
                 store_report = permissions.structuredContent

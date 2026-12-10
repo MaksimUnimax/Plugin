@@ -93,6 +93,28 @@ def _credentials(key):
     return values
 
 
+def read_ozon_fbs_page(owner_id, identity_id, key_id, values):
+    since, to = _time(values["since"]), _time(values["to"])
+    if not timedelta(0) <= to - since <= timedelta(days=31):
+        raise ValueError
+    limit, cursor = _page(values, 100)
+    access = (owner_id, identity_id, key_id, OZON_FBS)
+    key = permissions.stage_read_key(*access)
+    credential = _credentials(key)
+    client = OzonSellerClient(credential["client_id"], credential["secret"])
+    postings, next_cursor = client.list_fbs_page(since, to, limit, cursor)
+    permissions.stage_read_key(*access, revision=key.revision)
+    return {"postings": [asdict(posting) for posting in postings], "next_cursor": next_cursor}
+
+
+def provider_read_error(error):
+    if error.status == 429:
+        return "provider_rate_limited", 429
+    if error.status in (401, 403):
+        return "provider_denied", 403
+    return "provider_read_failed", 502
+
+
 @csrf_exempt  # Authenticated only by the local Stage service.
 @never_cache
 @require_POST
@@ -103,16 +125,8 @@ def read(request, key_id, operation):
         access = (owner_id, request._stage_identity_id, key_id, operation)
         if operation == OZON_FBS:
             values = read_calculation_fields(request, {"since", "to", "limit", "cursor"})
-            since, to = _time(values["since"]), _time(values["to"])
-            if not timedelta(0) <= to - since <= timedelta(days=31):
-                raise ValueError
-            limit, cursor = _page(values, 100)
-            key = permissions.stage_read_key(*access)
-            credential = _credentials(key)
-            client = OzonSellerClient(credential["client_id"], credential["secret"])
-            postings, next_cursor = client.list_fbs_page(since, to, limit, cursor)
-            result = {"postings": [asdict(posting) for posting in postings], "next_cursor": next_cursor}
-        elif operation == WB_CAMPAIGN_LIST:
+            return JsonResponse(read_ozon_fbs_page(owner_id, request._stage_identity_id, key_id, values))
+        if operation == WB_CAMPAIGN_LIST:
             limit, cursor = _page(read_calculation_fields(request, {"limit", "cursor"}), 50)
             key = permissions.stage_read_key(*access)
             result = _wb_page(_credentials(key)["secret"], limit, cursor)
@@ -130,9 +144,6 @@ def read(request, key_id, operation):
         return JsonResponse({"error": "invalid_request"}, status=400)
     except (VerificationError, SellerAPIError) as error:
         # Surface failure instead of returning an empty list or provider error text.
-        if error.status == 429:
-            return JsonResponse({"error": "provider_rate_limited"}, status=429)
-        if error.status in (401, 403):
-            return JsonResponse({"error": "provider_denied"}, status=403)
-        return JsonResponse({"error": "provider_read_failed"}, status=502)
+        code, status = provider_read_error(error)
+        return JsonResponse({"error": code}, status=status)
     return JsonResponse(result)
