@@ -107,6 +107,17 @@ def read_ozon_fbs_page(owner_id, identity_id, key_id, values):
     return {"postings": [asdict(posting) for posting in postings], "next_cursor": next_cursor}
 
 
+def read_ozon_performance_campaigns(owner_id, identity_id, key_id):
+    access = (owner_id, identity_id, key_id, OZON_CAMPAIGNS)
+    key = permissions.stage_read_key(*access)
+    credential = _credentials(key)
+    token = ozon_performance_token(credential["client_id"], credential["secret"])
+    permissions.stage_read_key(*access, revision=key.revision)
+    result = _performance_list(token)
+    permissions.stage_read_key(*access, revision=key.revision)
+    return result
+
+
 def provider_read_error(error):
     if error.status == 429:
         return "provider_rate_limited", 429
@@ -126,17 +137,12 @@ def read(request, key_id, operation):
         if operation == OZON_FBS:
             values = read_calculation_fields(request, {"since", "to", "limit", "cursor"})
             return JsonResponse(read_ozon_fbs_page(owner_id, request._stage_identity_id, key_id, values))
-        if operation == WB_CAMPAIGN_LIST:
-            limit, cursor = _page(read_calculation_fields(request, {"limit", "cursor"}), 50)
-            key = permissions.stage_read_key(*access)
-            result = _wb_page(_credentials(key)["secret"], limit, cursor)
-        else:  # The URL configuration maps this route to OZON_CAMPAIGNS.
+        if operation == OZON_CAMPAIGNS:
             read_calculation_fields(request, set())
-            key = permissions.stage_read_key(*access)
-            credential = _credentials(key)
-            token = ozon_performance_token(credential["client_id"], credential["secret"])
-            permissions.stage_read_key(*access, revision=key.revision)
-            result = _performance_list(token)
+            return JsonResponse(read_ozon_performance_campaigns(owner_id, request._stage_identity_id, key_id))
+        limit, cursor = _page(read_calculation_fields(request, {"limit", "cursor"}), 50)
+        key = permissions.stage_read_key(*access)
+        result = _wb_page(_credentials(key)["secret"], limit, cursor)
         permissions.stage_read_key(*access, revision=key.revision)
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)

@@ -3,6 +3,7 @@
 from datetime import datetime
 from hashlib import sha256
 import logging
+from typing import NoReturn
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
@@ -24,11 +25,11 @@ from starlette.responses import PlainTextResponse
 from . import permissions
 from .direct_oauth import SCOPE
 from .market_access import VerificationError
-from .market_mcp import ERRORS, OzonFbsPage
+from .market_mcp import ERRORS, OzonCampaignReport, OzonFbsPage
 from .mcp_permission_types import ScopedPermissionsReport
 from .models import DirectMCPReceipt, StageIdentity
 from .ozon_seller import SellerAPIError
-from .stage_market_reads import provider_read_error, read_ozon_fbs_page
+from .stage_market_reads import provider_read_error, read_ozon_fbs_page, read_ozon_performance_campaigns
 
 
 LOG = logging.getLogger(__name__)
@@ -78,6 +79,12 @@ async def _record_receipt(access: CabinetAccessToken, request_id: UUID):
         owner_id=access.subject, resource=settings.CHATGPT_MCP_URL, token_family=access.token_family,
         defaults={"client_id": access.client_id, "request_id": request_id, "called_at": timezone.now},
     )
+
+
+def _raise_market_error(tool_name: str, request_id: UUID, code: str) -> NoReturn:
+    LOG.info("request_id=%s tool=%s status=%s", request_id.hex, tool_name, code)
+    message = ERRORS.get(code, "Plugin marketplace read unavailable.")
+    raise ToolError(f"{message} Request ID {request_id.hex}.")
 
 
 def mount_mcp(cabinet):
@@ -161,9 +168,37 @@ def mount_mcp(cabinet):
             await _record_receipt(access, request_id)
             LOG.info("request_id=%s tool=read_ozon_fbs_postings status=ok rows=%s", request_id.hex, len(report.postings))
             return report
-        LOG.info("request_id=%s tool=read_ozon_fbs_postings status=%s", request_id.hex, code)
-        message = ERRORS.get(code, "Plugin marketplace read unavailable.")
-        raise ToolError(f"{message} Request ID {request_id.hex}.")
+        _raise_market_error("read_ozon_fbs_postings", request_id, code)
+
+    @server.tool(
+        annotations=ToolAnnotations(readOnlyHint=True, idempotentHint=True, openWorldHint=True),
+        structured_output=True,
+    )
+    async def list_ozon_performance_campaigns(key_id: UUID) -> OzonCampaignReport:
+        """Read campaign IDs, states and titles for a selected Ozon Performance connection.
+
+        Resolve an Ozon Performance key with get_plugin_permissions. An Ozon Seller
+        key for postings does not grant access to campaigns.
+        """
+        access = get_access_token()
+        if not isinstance(access, CabinetAccessToken) or access.subject is None:
+            raise ToolError("Sellrum authorization is required.")
+        request_id = uuid4()
+        try:
+            data = await sync_to_async(read_ozon_performance_campaigns)(access.subject, access.identity_id, key_id)
+        except permissions.AccessDenied as error:
+            code = error.code
+        except VerificationError as error:
+            code, _ = provider_read_error(error)
+        else:
+            report = OzonCampaignReport.model_validate({**data, "request_id": request_id.hex})
+            await _record_receipt(access, request_id)
+            LOG.info(
+                "request_id=%s tool=list_ozon_performance_campaigns status=ok rows=%s",
+                request_id.hex, len(report.campaigns),
+            )
+            return report
+        _raise_market_error("list_ozon_performance_campaigns", request_id, code)
 
     mcp_app = server.streamable_http_app()
 
