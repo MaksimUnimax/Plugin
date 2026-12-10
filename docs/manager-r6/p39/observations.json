@@ -1,0 +1,210 @@
+{
+  "run": {
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "runId": "759a5796-6797-4484-8fcd-7efff44f1d63",
+    "startedUtc": "2026-12-10T05:38:41.492928+00:00",
+    "endedUtc": "2026-12-10T05:38:58.922237+00:00",
+    "approved": {
+      "requests": 5,
+      "maxUsd": "0.20"
+    },
+    "cleanup": {
+      "disabled": true,
+      "credentialRemoved": true
+    }
+  },
+  "readback": {
+    "id": "P39-READBACK",
+    "status": "PASS",
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "verifiedUtc": "2026-12-10T05:42:33.415876+00:00",
+    "runId": "759a5796-6797-4484-8fcd-7efff44f1d63",
+    "overlapMs": 2525,
+    "historyIds": [
+      [
+        "945dcfae-4aac-4092-a16f-810e01737c2a",
+        "2387f45e-ce2e-4822-a436-bc0a10d4b7aa"
+      ],
+      [
+        "ff2f3f4e-439b-4773-8471-11d88a9af13e",
+        "4d343f55-f69a-4f4b-81d3-dfaf9208129e"
+      ]
+    ],
+    "distinctConversations": 2,
+    "checkedModelReceipts": 4,
+    "topics": [
+      {
+        "id": "capability_interest:2387f45e-ce2e-4822-a436-bc0a10d4b7aa",
+        "kind": "capability_interest",
+        "category": "sales_analysis",
+        "origin": "test"
+      },
+      {
+        "id": "capability_interest:945dcfae-4aac-4092-a16f-810e01737c2a",
+        "kind": "capability_interest",
+        "category": "sales_analysis",
+        "origin": "test"
+      },
+      {
+        "id": "objection:4d343f55-f69a-4f4b-81d3-dfaf9208129e",
+        "kind": "objection",
+        "category": "registration",
+        "origin": "test"
+      }
+    ],
+    "priceQuestionHasNoObjection": true,
+    "salesMilestonesFromGuestTopics": 0,
+    "remainingProviderKeys": 0,
+    "evidenceMethod": "Read-only SQLite after completed run, checked against native HTTP receipt"
+  },
+  "reconciliation": {
+    "djangoRows": 4,
+    "providerGenerationRows": 4,
+    "allProviderCalls": 5,
+    "uniqueProviderReceipts": 4,
+    "receiptRows": 4,
+    "usageExactMatch": true,
+    "usage": {
+      "inputTokens": 23529,
+      "cachedInputTokens": 22272,
+      "outputTokens": 1307,
+      "reasoningOutputTokens": null,
+      "totalTokens": 24836
+    },
+    "reportedMoneyUsd": null,
+    "meterReservedUsd": "0.20",
+    "meterUpperEstimateUsd": "0.1416783"
+  },
+  "p40Preflight": {
+    "id": "MGR-P40",
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "runId": "4946b807-0910-4038-9873-e79b3f31d541",
+    "startedUtc": "2026-12-10T05:41:56.656233+00:00",
+    "checks": [
+      {
+        "id": "P40-LOCAL-MCP",
+        "timeUtc": "2026-12-10T05:42:03.659302+00:00",
+        "status": "PASS",
+        "pending": "pending",
+        "linked": "linked",
+        "independentMcpProof": {
+          "protocolVersion": "2025-11-25",
+          "tools": [
+            "get_plugin_permissions",
+            "download_workspace_file"
+          ],
+          "permissionReceipt": "c655c7df58ea4d0ba338492d39a82c2c",
+          "downloadReceipt": "4a73ab354034475ea90516b20a62fdde",
+          "sha256": "34ed257a6eee344a26f365895cbd748eda17c1afbc3671a1ec8c87df1da741cb",
+          "fileBytes": 28651,
+          "resourceMime": "text/plain",
+          "connections": 0,
+          "authorityRequests": {
+            "jwks": 1,
+            "introspection": 5
+          }
+        }
+      }
+    ],
+    "approved": null,
+    "status": "PREFLIGHT_PASS",
+    "meterFinal": [],
+    "endedUtc": "2026-12-10T05:42:03.687799+00:00"
+  },
+  "acceptance": {
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "updatedUtc": "2026-12-10T05:43:45.560166+00:00",
+    "counts": {
+      "PASS": 17,
+      "NOT_RUN": 21,
+      "BLOCKED": 2
+    },
+    "newCriteria": [
+      "GUEST-02",
+      "GUEST-08"
+    ],
+    "criteria": [
+      {
+        "id": "GUEST-01",
+        "observed": "32 перехода по восьми страницам в четырёх профилях, Back и reload, доступные формы и панели. Подмена потери истории обнаружена."
+      },
+      {
+        "id": "GUEST-02",
+        "observed": "Две одновременные модели, 4 отдельные реплики, 4 браузерных профиля. Чужая история закрыта до и после входа."
+      },
+      {
+        "id": "GUEST-03",
+        "observed": "8/8 исходных вопросов на одном SHA, плюс проверенное уточнение G03. Три подмены утверждений обнаружены."
+      },
+      {
+        "id": "GUEST-08",
+        "observed": "Сверены серверные события, категории, повтор регистрации, Ozon и MCP, первое сохранённое задание и независимый отчёт."
+      },
+      {
+        "id": "GUEST-09",
+        "observed": "10 HTTP и браузерных проверок. Обнаружена контрольная потеря кнопки переноса."
+      },
+      {
+        "id": "GUEST-10",
+        "observed": "122 HTTP и браузерных наблюдения. Обнаружена потеря noindex."
+      },
+      {
+        "id": "SEO-SITE-01",
+        "observed": "16 локализованных страниц сверены в HTTP и HTTPS. Проверка обнаружила дублированный title."
+      },
+      {
+        "id": "SEO-SITE-02",
+        "observed": "9 сценариев нативной справки. Потеря ссылки в мобильном меню выявлена."
+      },
+      {
+        "id": "SEO-SITE-03",
+        "observed": "122 наблюдения на HTTP/HTTPS, обнаружены потери hreflang и noindex."
+      },
+      {
+        "id": "SEO-SITE-04",
+        "observed": "16 серверных примеров сверены. Обе контрольные подмены обнаружены."
+      },
+      {
+        "id": "SEO-SITE-05",
+        "observed": "Основные три панели согласованы с референсом, 32 прохода страниц и штатные регистрация, вход и история."
+      },
+      {
+        "id": "MGR-01",
+        "observed": "7 браузерных проверок и 94 проверки ядра и оболочки. Контрольный разрыв переноса обнаружен."
+      },
+      {
+        "id": "MGR-05",
+        "observed": "Пройдены три группы поддержки. В контрольной версии обнаружена подмена квитанции."
+      },
+      {
+        "id": "MGR-06",
+        "observed": "Пять групп проверок отказа источника и ролей. Обнаружена контрольная порча лимита."
+      },
+      {
+        "id": "INT-01",
+        "observed": "12 сравнений в Chromium и Opera. Без правила переноса админка переполняется."
+      },
+      {
+        "id": "INT-02",
+        "observed": "Пять проверок миграции и восстановления. Неверный снимок обнаружен."
+      },
+      {
+        "id": "INT-04",
+        "observed": "Роли, квоты, изменения обращения и журнал подтверждены. Оплата вернула HTTP 404 и не создала запись."
+      }
+    ]
+  },
+  "sha256": {
+    "p39/validation/raw/p39-live-receipt.json": "e983e124f7b5f95eab50d814f63fa0f36ecf36104145d47364c5d88d15200b55",
+    "p39/manager-r6-p39-results.tsv": "f304f25ab9d21c5454d1f6d56682782267af71af434338c464a3149be513621d",
+    "p39/gate-full.txt": "139a6b9f02ad1b019adbc492d78c583cce8dce810ec951772fd956fe264db728",
+    "p39/5111fd2-source.bundle": "f450f75d50c5307b34904a02c7f7e4b0af4a64654e150c31d5870048ca7d4495",
+    "P40/preflight.json": "57804ff58cfc407a2caf43fdf142683ac448c73b779c383f5f85b62e0f99ea7e"
+  },
+  "archive": {
+    "name": "sellrum-p39-live-acceptance.zip",
+    "bytes": 174108,
+    "sha256": "883fb494c7e6d6ed9801e1cbf0bae1463509bfdb01dcd305bc0e78aed36e00b3",
+    "manifestEntries": 81
+  }
+}
