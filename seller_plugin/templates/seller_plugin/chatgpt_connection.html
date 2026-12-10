@@ -7,5 +7,32 @@
   <dt>{{ t.auth }}</dt><dd>OAuth</dd>
 </dl>
 {% include "seller_plugin/mcp_connection_address.html" %}
+{% if connections_enabled %}
+<section aria-labelledby="chatgpt-connections">
+  <h2 id="chatgpt-connections">{{ t.connections }}</h2>
+  {% if connections %}
+  <ul>
+    {% for connection in connections %}
+    <li data-state="{% if connection.receipt %}connected{% else %}pending{% endif %}">
+      <strong>{{ connection.name }}</strong>
+      {% if connection.receipt %}
+      <span>{{ t.connected }}</span>
+      <time datetime="{{ connection.receipt.called_at|date:'c' }}">{{ connection.receipt.called_at|date:'d.m.Y H:i:s T' }}</time>
+      <span>{{ t.receipt }} <code>{{ connection.receipt.request_id.hex }}</code></span>
+      {% else %}
+      <span>{{ t.pending }}</span>
+      {% endif %}
+      <form method="post" action="{% url 'chatgpt_revoke' connection.family %}">
+        {% csrf_token %}
+        <button type="submit">{{ t.revoke }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p data-state="unlinked">{{ t.unlinked }}</p>
+  {% endif %}
+</section>
+{% endif %}
 <nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>
 {% endblock %}

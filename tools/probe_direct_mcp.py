@@ -71,7 +71,7 @@ def run(root, listener):
     })
     from seller_plugin.asgi import application
     from seller_plugin.direct_oauth import CALLBACK
-    from seller_plugin.models import CustomerAccount
+    from seller_plugin.models import CustomerAccount, DirectMCPReceipt
     from django.contrib.auth import get_user_model
     from oauth2_provider.models import get_access_token_model
 
@@ -80,6 +80,8 @@ def run(root, listener):
     password = secrets.token_urlsafe(32)
     account = get_user_model().objects.create_user("oauth-cabinet-test", password=password)
     CustomerAccount.objects.create(owner=account, email="cabinet-test@example.test")
+    second = get_user_model().objects.create_user("second-cabinet-test", password=password)
+    CustomerAccount.objects.create(owner=second, email="second-cabinet-test@example.test")
     cert = str(root / "cert.pem")
     server = uvicorn.Server(uvicorn.Config(
         application, ssl_certfile=cert, ssl_keyfile=str(root / "key.pem"),
@@ -96,6 +98,13 @@ def run(root, listener):
         url = path if path.startswith("https://") else origin + path
         assert urlsplit(url).netloc == urlsplit(origin).netloc
         return browser.request(method, url, timeout=8, allow_redirects=False, **kwargs)
+
+    def cabinet(expected, receipt=None, language="ru"):
+        response = request("GET", f"/chat/connect/?lang={language}")
+        assert response.status_code == 200 and f'data-state="{expected}"' in response.text
+        if receipt:
+            assert f"<code>{receipt}</code>" in response.text and "<time datetime=" in response.text
+        return response.text
 
     def no_access(access=None):
         headers = {"Accept": "application/json, text/event-stream"}
@@ -147,6 +156,7 @@ def run(root, listener):
             "csrfmiddlewaretoken": HiddenFields(login.text).fields["csrfmiddlewaretoken"],
         })
         assert logged.status_code == 302 and "sessionid" in browser.cookies
+        cabinet("unlinked")
         page = request("GET", auth, params=params)
         assert page.status_code == 200 and "Разрешить подключение ChatGPT" in page.text
         signed_form = HiddenFields(page.text).fields
@@ -166,8 +176,14 @@ def run(root, listener):
         assert response.status_code == 200, response.status_code
         tokens = response.json()
         assert get_access_token_model().objects.filter(user=account, token="", resource=[resource]).exists()
+        pending = cabinet("pending")
+        assert 'data-state="connected"' not in pending
         receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"]))
-        print("token 200, MCP returned", receipt, flush=True)
+        verified = cabinet("connected", receipt)
+        assert tokens["access_token"] not in verified
+        assert tokens["refresh_token"] not in verified
+        assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt
+        print("token 200, cabinet pending to verified, MCP returned", receipt, flush=True)
 
         refreshed = request("POST", auth_meta["token_endpoint"], data={
             "grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
@@ -175,20 +191,73 @@ def run(root, listener):
         })
         assert refreshed.status_code == 200 and refreshed.json()["refresh_token"] != tokens["refresh_token"]
         current = refreshed.json()["access_token"]
+        cabinet("connected", receipt)
         receipt = asyncio.run(check_tool(resource, cert, current))
-        print("refresh 200, MCP returned", receipt, flush=True)
+        cabinet("connected", receipt, "kk")
+        assert DirectMCPReceipt.objects.filter(owner=account).count() == 1
+        assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt
+        with requests.Session() as another:
+            another.trust_env = False
+            another.verify = cert
+            html = another.get(origin + "/login/", timeout=8)
+            user_login = another.post(origin + "/login/", headers={"Origin": origin}, data={
+                "username": second.username, "password": password,
+                "csrfmiddlewaretoken": HiddenFields(html.text).fields["csrfmiddlewaretoken"],
+            }, allow_redirects=False, timeout=8)
+            assert user_login.status_code == 302
+            view = another.get(origin + "/chat/connect/", timeout=8)
+            assert view.status_code == 200 and 'data-state="unlinked"' in view.text and receipt not in view.text
+        print("refresh 200, cabinet updated in kk, second cabinet isolated, MCP returned", receipt, flush=True)
 
         revoked = request("POST", auth_meta["revocation_endpoint"], data={
             "token": current, "client_id": client["client_id"], "token_type_hint": "access_token",
         })
         assert revoked.status_code == 200
         no_access(current)
-        print("revocation 200, revoked MCP 401", flush=True)
+        after_revoke = cabinet("unlinked")
+        assert receipt not in after_revoke
+        print("revocation 200, revoked MCP 401, cabinet unlinked", flush=True)
 
         refused = request("POST", auth, headers={"Origin": origin}, data=signed_form)
         assert refused.status_code == 302
         assert parse_qs(urlsplit(refused.headers["Location"]).query)["error"] == ["access_denied"]
         print("consent denial 302 (access_denied)", flush=True)
+        def authorize_again():
+            params["state"] = secrets.token_urlsafe(24)
+            page = request("GET", auth, params=params)
+            assert page.status_code == 200 and HiddenFields(page.text).fields["approval"]
+            allowed = request("POST", auth, headers={"Origin": origin},
+                              data={**HiddenFields(page.text).fields, "allow": "true"})
+            assert allowed.status_code == 302
+            renewed_code = parse_qs(urlsplit(allowed.headers["Location"]).query)["code"][0]
+            renewed = request("POST", auth_meta["token_endpoint"], data={
+                "grant_type": "authorization_code", "code": renewed_code, "code_verifier": verifier,
+                "client_id": client["client_id"], "redirect_uri": CALLBACK, "resource": resource,
+            })
+            assert renewed.status_code == 200
+            return renewed.json()
+
+        count_before = DirectMCPReceipt.objects.filter(owner=account).count()
+        new_link = authorize_again()
+        assert receipt not in cabinet("pending")
+        print("same client reauthorized, previous receipt hidden pending a new call", flush=True)
+        new_receipt = asyncio.run(check_tool(resource, cert, new_link["access_token"]))
+        verified = cabinet("connected", new_receipt)
+        assert DirectMCPReceipt.objects.filter(owner=account).count() == count_before + 1
+        row = DirectMCPReceipt.objects.get(owner=account, request_id=new_receipt)
+        revoke_path = f"/chat/connect/{row.token_family}/revoke/"
+        assert f'action="{revoke_path}"' in verified
+        sibling = authorize_again()
+        assert request("GET", revoke_path).status_code == 405
+        csrf = browser.cookies["csrftoken"]
+        revoked_in_cabinet = request("POST", revoke_path, headers={"Origin": origin},
+                                     data={"csrfmiddlewaretoken": csrf})
+        assert revoked_in_cabinet.status_code == 302
+        no_access(new_link["access_token"])
+        assert new_receipt not in cabinet("pending")
+        survivor = asyncio.run(check_tool(resource, cert, sibling["access_token"]))
+        cabinet("connected", survivor)
+        print("cabinet revoked only the selected grant; second grant returned", survivor, flush=True)
     finally:
         browser.close()
         server.should_exit = True

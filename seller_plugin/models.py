@@ -97,6 +97,20 @@ class StageStoreGrant(models.Model):
         ]
 
 
+class DirectMCPReceipt(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    client_id = models.CharField(max_length=100)
+    resource = models.CharField(max_length=512)
+    token_family = models.UUIDField()
+    request_id = models.UUIDField()
+    called_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=("owner", "resource", "token_family"), name="unique_direct_mcp_receipt",
+        )]
+
+
 class WorkspaceQuota(models.Model):
     owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     limit_bytes = models.PositiveBigIntegerField()

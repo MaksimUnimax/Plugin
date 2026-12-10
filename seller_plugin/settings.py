@@ -113,6 +113,8 @@ if CHATGPT_LINK_ENABLED:
 
 CHATGPT_OAUTH_ENABLED = CHATGPT_LINK_ENABLED and os.environ.get("PLUGIN_CHATGPT_OAUTH_ENABLED") == "1"
 if CHATGPT_OAUTH_ENABLED:
+    if len(CHATGPT_MCP_URL) > 512:
+        raise ValueError("PLUGIN_CHATGPT_MCP_URL exceeds the maximum resource identifier length")
     INSTALLED_APPS.append("oauth2_provider")
     OAUTH2_PROVIDER = {
         "SCOPES": {"sellrum": "Sellrum connection check"},

@@ -3,10 +3,11 @@
 from hashlib import sha256
 import logging
 from urllib.parse import urlsplit
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from django.conf import settings
 from django.urls import Resolver404, resolve
+from django.utils import timezone
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
 from mcp.server.auth.settings import AuthSettings
@@ -19,9 +20,14 @@ from pydantic import AnyHttpUrl
 from starlette.responses import PlainTextResponse
 
 from .direct_oauth import SCOPE
+from .models import DirectMCPReceipt
 
 
 LOG = logging.getLogger(__name__)
+
+
+class CabinetAccessToken(AccessToken):
+    token_family: UUID
 
 
 class CabinetTokenVerifier:
@@ -31,16 +37,20 @@ class CabinetTokenVerifier:
 
         model = get_access_token_model()
         registration_source = get_application_model().RegistrationSource.DCR
-        access = await model.objects.select_related("application").filter(
+        access = await model.objects.select_related("application", "refresh_token").filter(
             token_checksum=sha256(token.encode()).hexdigest(),
             user__is_active=True,
             user__customer_account__isnull=False,
             application__registration_source=registration_source,
+            refresh_token__resource=[settings.CHATGPT_MCP_URL],
+            refresh_token__revoked__isnull=True,
+            refresh_token__token_family__isnull=False,
         ).afirst()
         if not access or access.resource != [settings.CHATGPT_MCP_URL] or not access.is_valid([SCOPE]):
             return None
 
-        return AccessToken(
+        return CabinetAccessToken(
+            token_family=access.refresh_token.token_family,
             token=token, client_id=access.application.client_id, subject=str(access.user_id),
             scopes=list(access.scopes), expires_at=int(access.expires.timestamp()),
             resource=access.resource[0],
@@ -70,13 +80,18 @@ def mount_mcp(cabinet):
     )
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False), structured_output=True)
-    def sellrum_onboarding_check() -> dict[str, str]:
+    async def sellrum_onboarding_check() -> dict[str, str]:
         """Verify a Sellrum connection and return its request ID."""
-        if get_access_token() is None:
+        access = get_access_token()
+        if not isinstance(access, CabinetAccessToken) or access.subject is None:
             raise ToolError("Sellrum authorization is required.")
-        request_id = uuid4().hex
-        LOG.info("request_id=%s tool=sellrum_onboarding_check status=connected", request_id)
-        return {"status": "connected", "request_id": request_id}
+        request_id = uuid4()
+        await DirectMCPReceipt.objects.aupdate_or_create(
+            owner_id=access.subject, resource=settings.CHATGPT_MCP_URL, token_family=access.token_family,
+            defaults={"client_id": access.client_id, "request_id": request_id, "called_at": timezone.now},
+        )
+        LOG.info("request_id=%s tool=sellrum_onboarding_check status=connected", request_id.hex)
+        return {"status": "connected", "request_id": request_id.hex}
 
     mcp_app = server.streamable_http_app()
 

@@ -66,9 +66,10 @@ elif settings.CHATGPT_LINK_ENABLED:
     urlpatterns += [path("chat/connect/", views.chatgpt_connection, name="chatgpt_connection")]
 
 if settings.CHATGPT_OAUTH_ENABLED:
-    from .direct_oauth import metadata_routes, oauth_routes
+    from .direct_oauth import metadata_routes, oauth_routes, revoke_cabinet_connection
 
     urlpatterns += [
         *metadata_routes,
+        path("chat/connect/<uuid:family>/revoke/", revoke_cabinet_connection, name="chatgpt_revoke"),
         path("oauth/", include((oauth_routes, "oauth2_provider"))),
     ]

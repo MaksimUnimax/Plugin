@@ -144,6 +144,9 @@ _CHATGPT_WORDS = {
         "copy": "Скопировать", "copied": "Адрес скопирован",
         "copy_hint": "Адрес выделен. Скопируйте его через меню браузера.",
         "open_plugins": "Открыть плагины ChatGPT",
+        "connections": "Подключения", "unlinked": "Активных подключений пока нет.",
+        "pending": "Ожидает первого вызова", "connected": "Подключение проверено",
+        "receipt": "ID проверки", "revoke": "Отозвать доступ",
     },
     "kk": {
         "title": "ChatGPT қосылымы", "back": "Жеке кабинет", "name": "Атауы",
@@ -152,6 +155,9 @@ _CHATGPT_WORDS = {
         "copy": "Көшіру", "copied": "Мекенжай көшірілді",
         "copy_hint": "Мекенжай белгіленді. Оны браузер мәзірінен көшіріңіз.",
         "open_plugins": "ChatGPT плагиндерін ашу",
+        "connections": "Қосылымдар", "unlinked": "Белсенді қосылымдар әлі жоқ.",
+        "pending": "Алғашқы сұрау күтілуде", "connected": "Қосылым тексерілді",
+        "receipt": "Тексеру ID", "revoke": "Рұқсатты қайтарып алу",
     },
 }
 
@@ -162,8 +168,14 @@ _CHATGPT_WORDS = {
 def chatgpt_connection(request):
     language = _language(request)
     words = _CHATGPT_WORDS[language]
+    connections = []
+    if settings.CHATGPT_OAUTH_ENABLED:
+        from .direct_oauth import cabinet_connections
+
+        connections = cabinet_connections(request.user.pk)
     return render(request, "seller_plugin/chatgpt_connection.html", {
         "title": words["title"], "t": words, "lang": language, "mcp_url": settings.CHATGPT_MCP_URL,
+        "connections_enabled": settings.CHATGPT_OAUTH_ENABLED, "connections": connections,
     })
 
 

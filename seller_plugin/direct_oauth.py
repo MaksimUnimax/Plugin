@@ -5,12 +5,16 @@ import re
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.core import signing
-from django.http import JsonResponse
+from django.db import transaction
+from django.http import Http404, JsonResponse
+from django.shortcuts import redirect
 from django.urls import path
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
-from oauth2_provider.models import get_application_model
+from django.views.decorators.http import require_POST
+from oauth2_provider.models import get_application_model, get_refresh_token_model
 from oauth2_provider.oauth2_validators import OAuth2Validator
 from oauth2_provider.views import (
     AuthorizationView,
@@ -23,7 +27,7 @@ from oauth2_provider.views import (
 )
 
 from .accounts import consume_request_budget, language_for
-from .models import CustomerAccount
+from .models import CustomerAccount, DirectMCPReceipt
 
 
 CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect"
@@ -70,6 +74,41 @@ class SellrumOAuthValidator(OAuth2Validator):
 
 def exact_resource(request_uri, audiences):
     return request_uri == settings.CHATGPT_MCP_URL and audiences == [settings.CHATGPT_MCP_URL]
+
+
+def _active_grants(owner_id):
+    return get_refresh_token_model().objects.filter(
+        user_id=owner_id, user__is_active=True, user__customer_account__isnull=False,
+        resource=[settings.CHATGPT_MCP_URL], application__registration_source=get_application_model().RegistrationSource.DCR,
+        revoked__isnull=True, token_family__isnull=False, access_token__isnull=False,
+    )
+
+
+def cabinet_connections(owner_id):
+    active = _active_grants(owner_id).order_by("application__name", "created", "id")
+    names = dict(active.values_list("token_family", "application__name"))
+    receipts = {
+        receipt.token_family: receipt
+        for receipt in DirectMCPReceipt.objects.filter(
+            owner_id=owner_id, resource=settings.CHATGPT_MCP_URL, token_family__in=names,
+        )
+    }
+    return [
+        {"name": name or "Sellrum", "family": family, "receipt": receipts.get(family)}
+        for family, name in names.items()
+    ]
+
+
+@login_required
+@never_cache
+@require_POST
+def revoke_cabinet_connection(request, family):
+    with transaction.atomic():
+        active = _active_grants(request.user.pk).select_for_update()
+        if not active.filter(token_family=family).exists():
+            raise Http404
+        get_refresh_token_model().revoke_family(family)
+    return redirect("chatgpt_connection")
 
 
 @method_decorator(never_cache, name="dispatch")
