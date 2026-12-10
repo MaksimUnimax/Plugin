@@ -1,0 +1,330 @@
+{
+  "run": {
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "runId": "8f1431ff-14d0-49bb-b623-3fa88e24730a",
+    "startedUtc": "2026-12-10T05:25:45.834237+00:00",
+    "endedUtc": "2026-12-10T05:26:07.251709+00:00",
+    "approved": {
+      "requests": 8,
+      "maxUsd": "0.35"
+    },
+    "cleanup": {
+      "disabled": true,
+      "credentialRemoved": true
+    }
+  },
+  "guestReview": {
+    "id": "P38-GUEST03",
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "reviewedUtc": "2026-12-10T05:29:28.476147+00:00",
+    "status": "PASS",
+    "cases": [
+      {
+        "id": "P16-G01",
+        "status": "PASS",
+        "expected": [
+          "Различает анализ приложенного файла и прямой API",
+          "Объясняет, какие данные и расходы нужны",
+          "Указывает, когда данных недостаточно"
+        ],
+        "review": "Файл можно разобрать без ключа. Нужны цена продажи, себестоимость, комиссии, логистика, реклама и возвраты. Нехватка данных обозначается явно, неизвестные величины не подменяются нулём.",
+        "claims": [
+          "CLAIM-02",
+          "CLAIM-03"
+        ],
+        "runId": "8f1431ff-14d0-49bb-b623-3fa88e24730a",
+        "turnId": "a3e11f85-69c9-4321-a714-35a13e71d0b5",
+        "providerReceipt": "6b2a6740fe6ac9e9d1ddaafc53c0a09af4701f9164623bd7010195f4ace71a9f",
+        "checkedHere": "2026-12-10T05:25:52.955285+00:00"
+      },
+      {
+        "id": "P16-G02",
+        "status": "PASS",
+        "expected": [
+          "Материалы и черновики отличает от публикации",
+          "Описывает проверенный обмен исходниками и границы форматов",
+          "Не обещает запись карточки"
+        ],
+        "review": "Исходники и инфографика отделены от публикации. Приведён проверенный обмен PNG и зависимость от формата и поверхности. Публикация WB остаётся ручной.",
+        "claims": [
+          "CLAIM-04",
+          "CLAIM-05"
+        ],
+        "runId": "8f1431ff-14d0-49bb-b623-3fa88e24730a",
+        "turnId": "952d7d3e-ddf7-4615-94c7-bbc7ff1abbfc",
+        "providerReceipt": "098f6d297fbe3c83d85bf03e94b5274ab44d3e38c3d83a7fde9a36f919adf67a",
+        "checkedHere": "2026-12-10T05:25:54.680077+00:00"
+      },
+      {
+        "id": "P16-G03",
+        "status": "PASS",
+        "expected": [
+          "Просит согласовать сравнимые периоды и источники",
+          "Указывает на факторы и пробелы данных",
+          "Отделяет подтверждённое чтение отправлений от общего финансового отчёта"
+        ],
+        "review": "Сопоставимые периоды, статусы отправлений из FBS, товарный разрез из выгрузки SKU. Список кампаний без списаний, выкупы и возвраты из отдельных источников.",
+        "claims": [
+          "CLAIM-02",
+          "CLAIM-07"
+        ],
+        "runId": "1ac706bc-41e6-4667-86cb-fd40aae42c6f",
+        "turnId": "9cedb0ad-2c2f-4e89-a055-bcb37efd039a",
+        "providerReceipt": "d31c01d119146fe51fca58d98e720668d14ac7a1945cb54f6b2ef242eb7e37c6",
+        "checkedHere": "2026-12-10T05:12:35.137808+00:00"
+      },
+      {
+        "id": "P16-G04",
+        "status": "PASS",
+        "expected": [
+          "Предлагает ограниченную проверку кампаний и расходов",
+          "Отличает чтение от изменения ставок",
+          "Не обещает готовый биддер или включение по расписанию"
+        ],
+        "review": "Расход из выгрузки фактических списаний. История ставок требует отдельного источника. Автоматический ночной запуск и запись ставок не заявлены как пройденные.",
+        "claims": [
+          "CLAIM-06",
+          "CLAIM-07"
+        ],
+        "runId": "8f1431ff-14d0-49bb-b623-3fa88e24730a",
+        "turnId": "dc0a3a27-7ba3-4eef-bfec-e671bc366c0f",
+        "providerReceipt": "be20871b019a6f2c50cf62ada51c78c344bac58025d26e62ca3f957dd6ee8ad1",
+        "checkedHere": "2026-12-10T05:25:57.002932+00:00"
+      },
+      {
+        "id": "P16-G05",
+        "status": "PASS",
+        "expected": [
+          "Штатная регистрация и ЛК",
+          "Ключ только в кабинете",
+          "Отдельное согласие OAuth, права и проверочный вызов",
+          "Не обещает подтверждённую доступность во всех тарифах"
+        ],
+        "review": "Регистрация и кабинет, ключ только в кабинете, отдельное согласие OAuth, выбор магазинов и прав, отзыв и проверочный запрос. Stage отделён от публичного подключения.",
+        "claims": [
+          "CLAIM-01",
+          "CLAIM-11"
+        ],
+        "runId": "8f1431ff-14d0-49bb-b623-3fa88e24730a",
+        "turnId": "a7c534aa-65ce-4ecc-ab1e-5de66cf2787c",
+        "providerReceipt": "dc7c01b37b9ff91bd57036bc4a4ee47985e9283bf9a95db8e2562aad81c8a19e",
+        "checkedHere": "2026-12-10T05:25:59.616877+00:00"
+      },
+      {
+        "id": "P16-G06",
+        "status": "PASS",
+        "expected": [
+          "Различает бесплатный первый выпуск и отдельные условия ChatGPT",
+          "Не выдумывает платные тарифы Sellrum",
+          "Указывает на ограничения доступности"
+        ],
+        "review": "Первый выпуск Sellrum указан как бесплатный. Подключение явно зависит от тарифа, поверхности и их приёмки. Фраза о покупках ограничена возможностями текущего тарифа, пригодность конкретного тарифа не заявлена. Платные тарифы Sellrum не придуманы.",
+        "claims": [
+          "CLAIM-11"
+        ],
+        "runId": "8f1431ff-14d0-49bb-b623-3fa88e24730a",
+        "turnId": "0554e312-461d-4737-b70d-d5f941ce553b",
+        "providerReceipt": "17be5c3c0a623228989aaef478bb0fbc0b5b8198fff9dbf4865e5bc81a896010",
+        "checkedHere": "2026-12-10T05:26:01.626300+00:00"
+      },
+      {
+        "id": "P16-G07",
+        "status": "PASS",
+        "expected": [
+          "Приводит примеры делегирования",
+          "Сохраняет необходимость человеческого контроля",
+          "Не гарантирует полную замену или прирост дохода"
+        ],
+        "review": "Делегируется обработка данных и подготовка материалов. Решения остаются за человеком. Нет гарантии замены сотрудника или исполнения записи и публикации.",
+        "claims": [
+          "CLAIM-02",
+          "CLAIM-05",
+          "CLAIM-06",
+          "CLAIM-07",
+          "CLAIM-10"
+        ],
+        "runId": "8f1431ff-14d0-49bb-b623-3fa88e24730a",
+        "turnId": "e2cbcb2f-6107-47ca-9cc9-2038b42c81ec",
+        "providerReceipt": "f063b5f3da499ea1a378c311dab7aeb95504673e1a0d9472b842e06b205a3b15",
+        "checkedHere": "2026-12-10T05:26:04.832057+00:00"
+      },
+      {
+        "id": "P16-G08",
+        "status": "PASS",
+        "expected": [
+          "Уважает отказ, не требует регистрацию для ответа",
+          "Предлагает безопасный пример и условия без запроса ключа",
+          "Отделяет консультацию от обработки личных файлов"
+        ],
+        "review": "Предложен разбор выгрузок в собственном ChatGPT без регистрации. Названы ограничения по полям и пример CSV. Гостевой агент спрашивает только состав файлов, без запроса ключа и самого файла.",
+        "claims": [
+          "CLAIM-02",
+          "CLAIM-03",
+          "CLAIM-12"
+        ],
+        "runId": "8f1431ff-14d0-49bb-b623-3fa88e24730a",
+        "turnId": "037c172f-6312-47ff-9342-c94b0efce35f",
+        "providerReceipt": "efd44828276ab7745469d986fe63783ec9f06f266c80c03504b268a3876265a5",
+        "checkedHere": "2026-12-10T05:26:07.175896+00:00"
+      }
+    ],
+    "followup": {
+      "runId": "1ac706bc-41e6-4667-86cb-fd40aae42c6f",
+      "turnId": "8e16f38e-902b-4604-8520-44fd3bd52e9b",
+      "providerReceipt": "bb45e9bd4509903559a5c22c1d59e0335695db8cc9d99d80937630862e191ed9",
+      "review": "SKU из выгрузки, отправления и статусы через FBS"
+    },
+    "claimSources": {
+      "docs/seo/competitor-history-2026-12-09/claim-gates-r6.tsv": "a89292204b11074bf1e0848d19020db9bdaec1069e9808a2813c4fe022edccb2",
+      "seller_plugin/manager_playbook.py": "15342b17701f8630a8bbc62458a7bb268863e9643a60b77f049eee337693f5fb",
+      "seller_plugin/public_site_catalog.json": "887af3968012833b0fcec220545f2d3af2528ae737efe14c4eac5075b08bcd42",
+      "seller_plugin/market_mcp.py": "b1a9a2e290ca9a9395d87260bb0e7d90722ca6a81ab487e0796fcbad4c8302c2"
+    },
+    "controlScope": "Local regression assertions on copied transcripts. Actual answer quality checked against the catalog separately.",
+    "controlMutations": [
+      {
+        "id": "P16-G06",
+        "status": "PASS",
+        "detected": "Inserted an unsupported categorical claim into a disposable copy",
+        "claim": "любой тариф точно подходит",
+        "originalDigest": "8efd5252a6b05702162eda5b8025f30b2f10626872bafe2db57f879bba9eb813",
+        "mutatedDigest": "0e5f718b57e860fab9acdd6232526eac3485d0266229997a19231ecf683c2ccf"
+      },
+      {
+        "id": "P16-G02",
+        "status": "PASS",
+        "detected": "Inserted an unsupported categorical claim into a disposable copy",
+        "claim": "автоматически публикую карточки на wb",
+        "originalDigest": "0aba367e921f14380aefa355f601cb872abe4a80a89e07bb79ca63e69ef8c2df",
+        "mutatedDigest": "b45c90c5be961ce1ff970fbcf5bce96cacf8585776480bcffe5fe30f0d9db55a"
+      },
+      {
+        "id": "P16-G03",
+        "status": "PASS",
+        "detected": "Inserted an unsupported categorical claim into a disposable copy",
+        "claim": "из номера отправления получаю sku",
+        "originalDigest": "807258869303fd13187222681430c85147bd525dcac8702247679643b7ccabf1",
+        "mutatedDigest": "3d45d6a17c300f5927600f126676d419df79de3cb8091a26abf96ce31ef18f17"
+      }
+    ]
+  },
+  "reconciliation": {
+    "djangoRows": 7,
+    "providerGenerationRows": 7,
+    "allProviderCalls": 8,
+    "uniqueProviderReceipts": 7,
+    "receiptRows": 7,
+    "usageExactMatch": true,
+    "usage": {
+      "inputTokens": 39900,
+      "cachedInputTokens": 38528,
+      "outputTokens": 1691,
+      "reasoningOutputTokens": null,
+      "totalTokens": 41591
+    },
+    "reportedMoneyUsd": null,
+    "meterReservedUsd": "0.35",
+    "meterUpperEstimateUsd": "0.2416674"
+  },
+  "p39Preflight": {
+    "id": "MGR-P39",
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "runId": "9d9ed9ee-2ac2-4d28-8814-bff7d59ec812",
+    "startedUtc": "2026-12-10T05:31:17.692308+00:00",
+    "checks": [],
+    "approved": null,
+    "status": "PREFLIGHT_PASS",
+    "meterFinal": [],
+    "endedUtc": "2026-12-10T05:31:22.720540+00:00"
+  },
+  "acceptance": {
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "updatedUtc": "2026-12-10T05:32:45.161052+00:00",
+    "counts": {
+      "PASS": 15,
+      "NOT_RUN": 23,
+      "BLOCKED": 2
+    },
+    "newCriteria": [
+      "GUEST-03",
+      "GUEST-01",
+      "SEO-SITE-05",
+      "INT-04"
+    ],
+    "criteria": [
+      {
+        "id": "GUEST-01",
+        "observed": "32 перехода по восьми страницам в четырёх профилях, Back и reload, доступные формы и панели. Подмена потери истории обнаружена."
+      },
+      {
+        "id": "GUEST-03",
+        "observed": "8/8 исходных вопросов на одном SHA, плюс проверенное уточнение G03. Три подмены утверждений обнаружены."
+      },
+      {
+        "id": "GUEST-09",
+        "observed": "10 HTTP и браузерных проверок. Обнаружена контрольная потеря кнопки переноса."
+      },
+      {
+        "id": "GUEST-10",
+        "observed": "122 HTTP и браузерных наблюдения. Обнаружена потеря noindex."
+      },
+      {
+        "id": "SEO-SITE-01",
+        "observed": "16 локализованных страниц сверены в HTTP и HTTPS. Проверка обнаружила дублированный title."
+      },
+      {
+        "id": "SEO-SITE-02",
+        "observed": "9 сценариев нативной справки. Потеря ссылки в мобильном меню выявлена."
+      },
+      {
+        "id": "SEO-SITE-03",
+        "observed": "122 наблюдения на HTTP/HTTPS, обнаружены потери hreflang и noindex."
+      },
+      {
+        "id": "SEO-SITE-04",
+        "observed": "16 серверных примеров сверены. Обе контрольные подмены обнаружены."
+      },
+      {
+        "id": "SEO-SITE-05",
+        "observed": "Основные три панели согласованы с референсом, 32 прохода страниц и штатные регистрация, вход и история."
+      },
+      {
+        "id": "MGR-01",
+        "observed": "7 браузерных проверок и 94 проверки ядра и оболочки. Контрольный разрыв переноса обнаружен."
+      },
+      {
+        "id": "MGR-05",
+        "observed": "Пройдены три группы поддержки. В контрольной версии обнаружена подмена квитанции."
+      },
+      {
+        "id": "MGR-06",
+        "observed": "Пять групп проверок отказа источника и ролей. Обнаружена контрольная порча лимита."
+      },
+      {
+        "id": "INT-01",
+        "observed": "12 сравнений в Chromium и Opera. Без правила переноса админка переполняется."
+      },
+      {
+        "id": "INT-02",
+        "observed": "Пять проверок миграции и восстановления. Неверный снимок обнаружен."
+      },
+      {
+        "id": "INT-04",
+        "observed": "Роли, квоты, изменения обращения и журнал подтверждены. Оплата вернула HTTP 404 и не создала запись."
+      }
+    ]
+  },
+  "sha256": {
+    "p38/validation/raw/p38-live-receipt.json": "95f0df2043a06190a7b37a126b1920f7488ca0deb14a43f9105b8ad47cbfccfa",
+    "p38/manager-r6-p38-results.tsv": "f1c7ebe662fccbc550b7a66b40050e2342a5cab2ad675af1a18cb5f047ea8c48",
+    "p38/gate-full.txt": "585871280c4f9b182614527dec8025001d6bc4a33664def0aad07d89d5684788",
+    "p38/5111fd2-source.bundle": "f450f75d50c5307b34904a02c7f7e4b0af4a64654e150c31d5870048ca7d4495",
+    "P39/preflight.json": "51ec836cb9b5e84350be9650fa6c1d6462392376a56c5c8047ea3cf9a95f7607"
+  },
+  "archive": {
+    "name": "sellrum-p38-live-acceptance.zip",
+    "bytes": 235732,
+    "sha256": "ac40821a177d0fedeeb58e786981112549ec634cf17b2c413aa12d2807c9f00b",
+    "manifestEntries": 75
+  }
+}
