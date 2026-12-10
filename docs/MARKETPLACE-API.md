@@ -96,6 +96,10 @@
 
 **`DIRECT-WB-DEPLOY-QA` и `DIRECT-WB-PUBLIC-01` — PASS.** `6982e2b5d00b20b787c4e23cd8b2392392d03654` развёрнут 10 декабря 2026 в 17:48:06 UTC+5 по прежнему публичному адресу Direct OAuth QA. До и после переключения сверены существующие права чтения Ozon Seller FBS и Ozon Performance. Подписанная тестовая сессия получила `list_wb_campaigns` в `tools/list`. Вызов без выбранного магазина вернул `key_not_found`, запрос `660d1e8d7d87472c9251f6c66f01792a` совпал с записью MCP. Закрытая квитанция `direct-wb-deploy-6982e2b/post-deploy-qa.json`, SHA-256 `afefb44ed83f7a1dd20364aa37619aa14d12d1f5ae9a30fa5e62b5c134174928`.
 
+**`DIRECT-WB-PUBLIC-CATALOG-01` — PASS.** В 17:56:26 UTC+5 Easyscript зафиксировал обновление каталога. В 17:56:34 после одного Refresh tools Dot подтвердил, что в разделе Read доступны `list_wb_campaigns`, `read_ozon_fbs_postings` и `list_ozon_performance_campaigns`. Действующий Primary остался подключён по OAuth.
+
+**`DIRECT-WB-PUBLIC-CHAT-NEG-01` — PASS.** 10 декабря в 18:00:02 UTC+5 обычный ChatGPT один раз вызвал `list_wb_campaigns` без разрешённого ключа WB. Журнал MCP подтвердил `key_not_found` с тем же ID `a75cf15cf10844a6b09be5169c300bb9`. ChatGPT показал `INVALID_ARGUMENT` с сообщением `Marketplace connection unavailable for this account.`. Сервер отклонил запрос до обращения к WB. Повторов и запроса на переподключение не было. OAuth-права на чтение Ozon Seller FBS и Ozon Performance сохранены. Квитанция `direct-wb-deploy-6982e2b/chat-wb-expected-denial.json`, SHA-256 `054b04e71ba8cae0c1f68bb4ec5d09591c5850980bfd93bfc88d09441ac0a6f8`.
+
 Положительный прогон WB в обычном ChatGPT открыт. В разрешённых QA-контурах единственный подтверждённый сохранённый токен для кампаний — персональный, проверенный на закрытом Stage. Для публичного QA требуется базовый токен с доступом к кампаниям. При планировании прогона учитывать, что лимит обычного базового токена на `GET /api/advert/v3/adverts` — один запрос в час, в том числе запрос проверки доступа при подключении. [Лимиты метода WB](https://dev.wildberries.ru/en/docs/openapi/promotion#tag/Campaigns/paths/~1api~1advert~1v3~1adverts/get)
 
 ### Закрытая проверка на Easyscript
