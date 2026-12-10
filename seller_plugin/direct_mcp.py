@@ -5,6 +5,7 @@ import logging
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
+from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.urls import Resolver404, resolve
 from django.utils import timezone
@@ -19,8 +20,10 @@ from oauth2_provider.models import get_access_token_model, get_application_model
 from pydantic import AnyHttpUrl
 from starlette.responses import PlainTextResponse
 
+from . import permissions
 from .direct_oauth import SCOPE
-from .models import DirectMCPReceipt
+from .mcp_permission_types import ScopedPermissionsReport
+from .models import DirectMCPReceipt, StageIdentity
 
 
 LOG = logging.getLogger(__name__)
@@ -28,6 +31,7 @@ LOG = logging.getLogger(__name__)
 
 class CabinetAccessToken(AccessToken):
     token_family: UUID
+    identity_id: int
 
 
 class CabinetTokenVerifier:
@@ -49,8 +53,15 @@ class CabinetTokenVerifier:
         if not access or access.resource != [settings.CHATGPT_MCP_URL] or not access.is_valid([SCOPE]):
             return None
 
+        identity = await StageIdentity.objects.filter(
+            owner_id=access.user_id, issuer=settings.PUBLIC_ORIGIN, subject=str(access.refresh_token.token_family),
+            channel=StageIdentity.Channel.DIRECT,
+        ).only("pk").afirst()
+        if identity is None:
+            return None
+
         return CabinetAccessToken(
-            token_family=access.refresh_token.token_family,
+            token_family=access.refresh_token.token_family, identity_id=identity.pk,
             token=token, client_id=access.application.client_id, subject=str(access.user_id),
             scopes=list(access.scopes), expires_at=int(access.expires.timestamp()),
             resource=access.resource[0],
@@ -92,6 +103,20 @@ def mount_mcp(cabinet):
         )
         LOG.info("request_id=%s tool=sellrum_onboarding_check status=connected", request_id.hex)
         return {"status": "connected", "request_id": request_id.hex}
+
+    @server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False), structured_output=True)
+    async def get_plugin_permissions() -> ScopedPermissionsReport:
+        """Read permissions for only the stores chosen for this Sellrum connection."""
+        access = get_access_token()
+        if not isinstance(access, CabinetAccessToken) or access.subject is None:
+            raise ToolError("Sellrum authorization is required.")
+        try:
+            stores = await sync_to_async(permissions.list_stage_permissions)(access.subject, access.identity_id)
+        except permissions.AccessDenied as error:
+            raise ToolError(error.code) from None
+        request_id = uuid4().hex
+        LOG.info("request_id=%s tool=get_plugin_permissions status=ok store_count=%s", request_id, len(stores))
+        return ScopedPermissionsReport.model_validate({"connections": stores, "request_id": request_id})
 
     mcp_app = server.streamable_http_app()
 

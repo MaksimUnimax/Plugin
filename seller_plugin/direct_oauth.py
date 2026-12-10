@@ -1,8 +1,9 @@
 """OAuth for the direct Sellrum MCP, using the existing cabinet session."""
 
+from hashlib import sha256
 import json
 import re
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
@@ -11,10 +12,12 @@ from django.db import transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect
 from django.urls import path
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
-from oauth2_provider.models import get_application_model, get_refresh_token_model
+from oauth2_provider.models import get_application_model, get_grant_model, get_refresh_token_model
+from oauthlib.oauth2 import InvalidGrantError
 from oauth2_provider.oauth2_validators import OAuth2Validator
 from oauth2_provider.views import (
     AuthorizationView,
@@ -26,8 +29,10 @@ from oauth2_provider.views import (
     TokenView,
 )
 
+from . import permissions
 from .accounts import consume_request_budget, language_for
-from .models import CustomerAccount, DirectMCPReceipt
+from .models import CustomerAccount, DirectMCPReceipt, DirectOAuthSelection, StageIdentity, StoreKey
+from .store_scope import store_scope_choices
 
 
 CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect"
@@ -41,13 +46,17 @@ APPROVAL_FIELDS = (
 WORDS = {
     "ru": {
         "title": "Разрешить подключение ChatGPT",
-        "scope": "Разрешить ChatGPT проверить подключение к вашему аккаунту Sellrum.",
+        "scope": "Разрешить ChatGPT проверить подключение и читать выбранные магазины.",
+        "stores": "Магазины для чтения",
+        "no_stores": "В ЛК пока нет подключённых магазинов.",
         "approve": "Разрешить", "cancel": "Отклонить",
         "invalid": "Запрос подтверждения истёк. Начните подключение заново из ChatGPT.",
     },
     "kk": {
         "title": "ChatGPT қосылымына рұқсат беру",
-        "scope": "ChatGPT-ге Sellrum аккаунтыңыздың қосылымын тексеруге рұқсат беріңіз.",
+        "scope": "ChatGPT-ге қосылымды тексеруге және таңдалған дүкендерді оқуға рұқсат беріңіз.",
+        "stores": "Оқуға рұқсат берілетін дүкендер",
+        "no_stores": "Жеке кабинетте қосылған дүкендер әзірге жоқ.",
         "approve": "Рұқсат беру", "cancel": "Бас тарту",
         "invalid": "Растау мерзімі өтті. Қосуды ChatGPT ішінен қайта бастаңыз.",
     },
@@ -70,6 +79,33 @@ class SellrumOAuthValidator(OAuth2Validator):
     def validate_refresh_token(self, refresh_token, client, request, *args, **kwargs):
         return (super().validate_refresh_token(refresh_token, client, request, *args, **kwargs)
                 and _verified_user(request.user))
+
+
+    @transaction.atomic
+    def save_bearer_token(self, token, request, *args, **kwargs):
+        if request.grant_type != "authorization_code":
+            return super().save_bearer_token(token, request, *args, **kwargs)
+        selection = DirectOAuthSelection.objects.select_for_update().filter(
+            code_digest=sha256(request.code.encode()).hexdigest(), owner_id=request.user.pk,
+            client_id=request.client.client_id, resource=settings.CHATGPT_MCP_URL, expires_at__gt=timezone.now(),
+        ).first()
+        if selection is None:
+            raise InvalidGrantError(request=request)
+
+        super().save_bearer_token(token, request, *args, **kwargs)
+        refresh = get_refresh_token_model().objects.get(
+            token_checksum=sha256(token["refresh_token"].encode()).hexdigest(), user=request.user,
+            application=request.client, revoked__isnull=True,
+        )
+        identity = StageIdentity.objects.create(
+            owner=request.user, issuer=settings.PUBLIC_ORIGIN, subject=str(refresh.token_family),
+            channel=StageIdentity.Channel.DIRECT,
+        )
+        try:
+            permissions.set_stage_store_scope(request.user.pk, identity.pk, 0, selection.stores)
+        except permissions.AccessDenied:
+            raise InvalidGrantError(request=request) from None
+        selection.delete()
 
 
 def exact_resource(request_uri, audiences):
@@ -108,6 +144,12 @@ def revoke_cabinet_connection(request, family):
         if not active.filter(token_family=family).exists():
             raise Http404
         get_refresh_token_model().revoke_family(family)
+        identity = StageIdentity.objects.filter(
+            owner_id=request.user.pk, issuer=settings.PUBLIC_ORIGIN, subject=str(family),
+            channel=StageIdentity.Channel.DIRECT,
+        ).first()
+        if identity:
+            permissions.revoke_stage_connection(request.user.pk, identity.pk)
     return redirect("chatgpt_connection")
 
 
@@ -188,8 +230,12 @@ class CabinetAuthorization(AuthorizationView):
         context.update(lang=language, title=words["title"], t=words)
         if self.request.method == "GET" and self.oauth2_data:
             context["approval"] = signing.dumps(self._approval_data(context["form"].initial), salt=APPROVAL_SALT)
+            context["stores"] = StoreKey.objects.filter(owner_id=self.request.user.pk).defer("sealed").order_by(
+                "provider", "label", "pk",
+            )
         return context
 
+    @transaction.atomic
     def form_valid(self, form):
         try:
             approval = signing.loads(self.request.POST.get("approval", ""), salt=APPROVAL_SALT,
@@ -198,7 +244,36 @@ class CabinetAuthorization(AuthorizationView):
             approval = None
         if approval != self._approval_data(form.cleaned_data):
             return _error("invalid_request")
-        return super().form_valid(form)
+        if not form.cleaned_data["allow"]:
+            return super().form_valid(form)
+        if self.request.POST.getlist("edit_store"):
+            return _error("invalid_scope")
+        try:
+            choices = store_scope_choices(self.request.POST)
+        except permissions.AccessDenied:
+            return _error("invalid_scope")
+        versions = dict(StoreKey.objects.filter(
+            owner_id=self.request.user.pk, pk__in=choices,
+        ).values_list("pk", "revision"))
+        if {str(key): version for key, version in versions.items()} != {
+            key: choice["revision"] for key, choice in choices.items()
+        }:
+            return _error("invalid_scope")
+
+        response = super().form_valid(form)
+        if response.status_code == 302:
+            code = parse_qs(urlsplit(response["Location"]).query).get("code")
+            if code:
+                grant = get_grant_model().objects.get(
+                    code=code[0], user_id=self.request.user.pk, application__client_id=form.cleaned_data["client_id"],
+                )
+                DirectOAuthSelection.objects.filter(expires_at__lte=timezone.now()).delete()
+                DirectOAuthSelection.objects.create(
+                    code_digest=sha256(code[0].encode()).hexdigest(),
+                    owner_id=self.request.user.pk, client_id=form.cleaned_data["client_id"],
+                    resource=settings.CHATGPT_MCP_URL, expires_at=grant.expires, stores=choices,
+                )
+        return response
 
     def form_invalid(self, form):
         return _error("invalid_request")

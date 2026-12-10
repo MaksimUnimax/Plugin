@@ -4,7 +4,6 @@ from hmac import compare_digest
 import logging
 import secrets
 import time
-from uuid import UUID
 
 from authlib.common.errors import AuthlibBaseError
 from authlib.integrations.django_client import OAuth
@@ -22,6 +21,7 @@ from . import permissions
 from .accounts import language_for
 from .market_access import name_for
 from .models import CustomerAccount, StageIdentity, StoreKey
+from .store_scope import number_from_form, store_scope_choices
 
 
 LOG = logging.getLogger(__name__)
@@ -106,7 +106,7 @@ def _page(request, error=None, status=200):
     lang = language_for(request)
     t = WORDS[lang]
     identity = StageIdentity.objects.filter(
-        owner_id=request.user.pk, issuer=settings.STAGE_OIDC_ISSUER,
+        owner_id=request.user.pk, issuer=settings.STAGE_OIDC_ISSUER, channel=StageIdentity.Channel.STAGE,
     ).only("last_mcp_call_at", "scope_revision").first()
     state = "unlinked"
     if identity is not None:
@@ -133,34 +133,6 @@ def _verified_cabinet(request):
     return CustomerAccount.objects.filter(owner_id=request.user.pk).exists()
 
 
-def _number(form, field, minimum):
-    value = form.get(field, "")
-    if not value.isascii() or not value.isdecimal() or len(value) > 10:
-        raise permissions.AccessDenied("invalid_stage_scope", 422)
-    number = int(value)
-    if not minimum <= number <= 2147483647:
-        raise permissions.AccessDenied("invalid_stage_scope", 422)
-    return number
-
-
-def _scope_choices(form):
-    selected, editing = form.getlist("store"), form.getlist("edit_store")
-    if len(selected) > 50 or len(editing) > 50:
-        raise permissions.AccessDenied("invalid_stage_scope", 422)
-    if len(set(selected)) != len(selected) or not set(editing).issubset(selected):
-        raise permissions.AccessDenied("invalid_stage_scope", 422)
-    for key_id in selected:
-        try:
-            if str(UUID(key_id)) != key_id:
-                raise ValueError
-        except ValueError:
-            raise permissions.AccessDenied("invalid_stage_scope", 422) from None
-    return {
-        key_id: {"revision": _number(form, "key_revision_" + key_id, 1), "write": key_id in editing}
-        for key_id in selected
-    }
-
-
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -171,7 +143,9 @@ def connection(request):
         return _page(request, "verify_email", 403)
     action = request.POST.get("action")
     owner_id = request.user.pk
-    identity = StageIdentity.objects.filter(owner_id=owner_id, issuer=settings.STAGE_OIDC_ISSUER).first()
+    identity = StageIdentity.objects.filter(
+        owner_id=owner_id, issuer=settings.STAGE_OIDC_ISSUER, channel=StageIdentity.Channel.STAGE,
+    ).first()
     try:
         if action == "revoke":
             request.session.pop(PENDING, None)
@@ -179,14 +153,14 @@ def connection(request):
                 permissions.revoke_stage_connection(owner_id, identity.pk)
             return redirect("stage_connection")
         if action == "scope" and identity:
-            permissions.set_stage_store_scope(owner_id, identity.pk, _number(request.POST, "scope_revision", 0),
-                                              _scope_choices(request.POST))
+            permissions.set_stage_store_scope(owner_id, identity.pk, number_from_form(request.POST, "scope_revision", 0),
+                                              store_scope_choices(request.POST))
             return redirect("stage_connection")
         if action != "connect":
             return _page(request, "invalid", 400)
         if identity:
             return redirect("stage_connection")
-        choices = _scope_choices(request.POST)
+        choices = store_scope_choices(request.POST)
     except permissions.AccessDenied as error:
         return _page(request, error.code, error.http_status)
 
@@ -227,7 +201,8 @@ def oauth_return(request):
     try:
         with transaction.atomic():
             current, created = StageIdentity.objects.get_or_create(
-                owner_id=request.user.pk, defaults={"issuer": settings.STAGE_OIDC_ISSUER, "subject": subject},
+                owner_id=request.user.pk, channel=StageIdentity.Channel.STAGE,
+                defaults={"issuer": settings.STAGE_OIDC_ISSUER, "subject": subject},
             )
             if current.issuer != settings.STAGE_OIDC_ISSUER or current.subject != subject:
                 return _reply(request, "conflict", 409)

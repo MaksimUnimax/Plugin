@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import secrets
 import socket
+import sqlite3
 import ssl
 import subprocess
 import tempfile
@@ -36,7 +37,7 @@ class HiddenFields(HTMLParser):
             self.fields[attrs["name"]] = attrs.get("value", "")
 
 
-async def check_tool(resource, cert, token):
+async def check_tool(resource, cert, token, expected_ids=()):
     context = ssl.create_default_context(cafile=cert)
     async with httpx.AsyncClient(verify=context, headers={"Authorization": "Bearer " + token},
                                  trust_env=False, timeout=10) as client:
@@ -44,7 +45,14 @@ async def check_tool(resource, cert, token):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 tools = await session.list_tools()
-                assert [tool.name for tool in tools.tools] == ["sellrum_onboarding_check"]
+                assert {tool.name for tool in tools.tools} == {"sellrum_onboarding_check", "get_plugin_permissions"}
+                permissions = await session.call_tool("get_plugin_permissions")
+                assert not permissions.isError
+                store_report = permissions.structuredContent
+                assert {key["key_id"] for key in store_report["connections"]} == set(expected_ids)
+                assert all(not key["edit"] for key in store_report["connections"])
+                assert re.fullmatch("[0-9a-f]{32}", store_report["request_id"])
+                print("MCP store permissions", len(expected_ids), "request", store_report["request_id"], flush=True)
                 received = await session.call_tool("sellrum_onboarding_check")
                 assert not received.isError
                 result = received.structuredContent
@@ -71,15 +79,36 @@ def run(root, listener):
     })
     from seller_plugin.asgi import application
     from seller_plugin.direct_oauth import CALLBACK
-    from seller_plugin.models import CustomerAccount, DirectMCPReceipt
+    from seller_plugin.models import CustomerAccount, DirectMCPReceipt, DirectOAuthSelection, StageIdentity, StoreKey
     from django.contrib.auth import get_user_model
     from oauth2_provider.models import get_access_token_model
 
+    donor = os.environ.get("SELLRUM_SCOPE_TEST_DB")
+    if donor:
+        with sqlite3.connect(Path(donor).resolve().as_uri() + "?mode=ro", uri=True) as source:
+            with sqlite3.connect(root / "cabinet.sqlite3") as clone:
+                source.backup(clone)
+                stage_count = clone.execute("SELECT COUNT(*) FROM seller_plugin_stageidentity").fetchone()[0]
     call_command("check", verbosity=0)
     call_command("migrate", verbosity=0)
     password = secrets.token_urlsafe(32)
-    account = get_user_model().objects.create_user("oauth-cabinet-test", password=password)
-    CustomerAccount.objects.create(owner=account, email="cabinet-test@example.test")
+    selected = None
+    if donor:
+        from django.db.models import Count
+
+        assert StageIdentity.objects.filter(channel=StageIdentity.Channel.STAGE).count() == stage_count
+        owner = StoreKey.objects.filter(owner__is_active=True, owner__customer_account__isnull=False).values(
+            "owner_id",
+        ).annotate(count=Count("id")).filter(count__gte=2).order_by("owner_id").first()
+        assert owner, "The QA database must contain a verified owner with two real shop connections"
+        account = get_user_model().objects.get(pk=owner["owner_id"])
+        account.set_password(password)
+        account.save(update_fields=["password"])
+        selected = StoreKey.objects.filter(owner=account).defer("sealed").order_by("provider", "pk").first()
+        assert selected is not None
+    else:
+        account = get_user_model().objects.create_user("oauth-cabinet-test", password=password)
+        CustomerAccount.objects.create(owner=account, email="cabinet-test@example.test")
     second = get_user_model().objects.create_user("second-cabinet-test", password=password)
     CustomerAccount.objects.create(owner=second, email="second-cabinet-test@example.test")
     cert = str(root / "cert.pem")
@@ -161,7 +190,24 @@ def run(root, listener):
         assert page.status_code == 200 and "Разрешить подключение ChatGPT" in page.text
         signed_form = HiddenFields(page.text).fields
         assert signed_form["approval"]
-        callback_response = request("POST", auth, headers={"Origin": origin}, data={**signed_form, "allow": "true"})
+        selection = {}
+        if selected:
+            assert f'name="store" value="{selected.pk}"' in page.text
+            assert signed_form[f"key_revision_{selected.pk}"] == str(selected.revision)
+            selection = {"store": str(selected.pk)}
+            foreign = StoreKey.objects.exclude(owner=account).defer("sealed").order_by("pk").first()
+            if foreign is not None:
+                assert str(foreign.pk) not in page.text
+                before_selection = DirectOAuthSelection.objects.count()
+                denied = request("POST", auth, headers={"Origin": origin}, data={
+                    **signed_form, "allow": "true", "store": str(foreign.pk),
+                    f"key_revision_{foreign.pk}": str(foreign.revision),
+                })
+                assert denied.status_code == 400 and denied.json() == {"error": "invalid_scope"}
+                assert DirectOAuthSelection.objects.count() == before_selection
+                print("other owner's store rejected before token issuance", flush=True)
+        callback_response = request("POST", auth, headers={"Origin": origin},
+                                    data={**signed_form, **selection, "allow": "true"})
         assert callback_response.status_code == 302, callback_response.status_code
         callback = urlsplit(callback_response.headers["Location"])
         assert callback._replace(query="").geturl() == CALLBACK
@@ -178,7 +224,8 @@ def run(root, listener):
         assert get_access_token_model().objects.filter(user=account, token="", resource=[resource]).exists()
         pending = cabinet("pending")
         assert 'data-state="connected"' not in pending
-        receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"]))
+        expected_ids = [str(selected.pk)] if selected else []
+        receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_ids))
         verified = cabinet("connected", receipt)
         assert tokens["access_token"] not in verified
         assert tokens["refresh_token"] not in verified
@@ -192,7 +239,7 @@ def run(root, listener):
         assert refreshed.status_code == 200 and refreshed.json()["refresh_token"] != tokens["refresh_token"]
         current = refreshed.json()["access_token"]
         cabinet("connected", receipt)
-        receipt = asyncio.run(check_tool(resource, cert, current))
+        receipt = asyncio.run(check_tool(resource, cert, current, expected_ids))
         cabinet("connected", receipt, "kk")
         assert DirectMCPReceipt.objects.filter(owner=account).count() == 1
         assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt

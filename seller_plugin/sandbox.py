@@ -190,7 +190,7 @@ def authenticate_stage(request):
     if not 1 <= len(subject) <= 255 or not subject.isascii() or not subject.isprintable():
         raise permissions.AccessDenied("invalid_request", 400)
     identity = StageIdentity.objects.filter(
-        issuer=settings.STAGE_OIDC_ISSUER, subject=subject,
+        issuer=settings.STAGE_OIDC_ISSUER, subject=subject, channel=StageIdentity.Channel.STAGE,
         owner__is_active=True, owner__customer_account__isnull=False,
     ).values_list("pk", "owner_id").first()
     if identity is None:

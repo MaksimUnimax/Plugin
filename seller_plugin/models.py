@@ -71,7 +71,12 @@ class CustomerAccount(models.Model):
 
 
 class StageIdentity(models.Model):
-    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    class Channel(models.TextChoices):
+        STAGE = "stage"
+        DIRECT = "direct"
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mcp_identities")
+    channel = models.CharField(max_length=6, choices=Channel.choices, default=Channel.STAGE)
     issuer = models.URLField(max_length=255)
     subject = models.CharField(max_length=255)
     linked_at = models.DateTimeField(auto_now_add=True)
@@ -81,6 +86,7 @@ class StageIdentity(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=("issuer", "subject"), name="unique_stage_oidc_identity"),
+            models.UniqueConstraint(fields=("owner",), condition=Q(channel="stage"), name="one_stage_identity_per_owner"),
         ]
 
 
@@ -95,6 +101,15 @@ class StageStoreGrant(models.Model):
         constraints = [
             models.UniqueConstraint(fields=("identity", "key"), name="unique_stage_store_grant"),
         ]
+
+
+class DirectOAuthSelection(models.Model):
+    code_digest = models.CharField(max_length=64, primary_key=True)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    client_id = models.CharField(max_length=100)
+    resource = models.CharField(max_length=512)
+    expires_at = models.DateTimeField(db_index=True)
+    stores = models.JSONField(default=dict)
 
 
 class DirectMCPReceipt(models.Model):

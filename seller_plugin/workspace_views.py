@@ -204,7 +204,7 @@ def _export_link(owner, identity, selection):
 def _export_link_current(owner, identity):
     if not settings.STAGE_LINK_ENABLED or not StageIdentity.objects.filter(
         pk=identity, owner_id=owner, owner__is_active=True, owner__customer_account__isnull=False,
-        issuer=settings.STAGE_OIDC_ISSUER,
+        issuer=settings.STAGE_OIDC_ISSUER, channel=StageIdentity.Channel.STAGE,
     ).exists():
         raise store.WorkspaceProblem("export_unavailable", 404)
 
