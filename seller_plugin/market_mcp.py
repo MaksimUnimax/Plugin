@@ -49,6 +49,7 @@ ERRORS = {
     "key_not_found": "Marketplace connection unavailable for this account.",
     "stage_link_required": "Connect ChatGPT in your Plugin cabinet and select stores.",
     "unverified_read": "This store key has no verified permission for this operation.",
+    "wb_base_required": "Connect a base WB token in your Sellrum cabinet to read campaigns here.",
     "changed_key": "The store key changed during the request. Read again with the current permissions.",
     "credential_unavailable": "This store key is unavailable. Check it in your Plugin cabinet.",
     "provider_rate_limited": "The marketplace rate limit was reached. Retry later.",

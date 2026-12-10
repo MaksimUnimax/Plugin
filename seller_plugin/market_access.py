@@ -93,10 +93,15 @@ def _wb_claims(token):
     return claims
 
 
-def verify_wb(token, *, owner_stage):
+def wb_token_claims(token, *, owner_stage):
     claims = _wb_claims(token)
     if claims.get("acc") != 1 and not (owner_stage and claims.get("acc") == 3):
         raise VerificationError("wb_base_required")
+    return claims
+
+
+def verify_wb(token, *, owner_stage):
+    claims = wb_token_claims(token, owner_stage=owner_stage)
     headers = {"Authorization": token, "Accept": "application/json"}
     _request("common-api.wildberries.ru", "GET", "/api/v1/seller-info", headers)
     seller = claims.get("sid")

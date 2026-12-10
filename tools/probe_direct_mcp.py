@@ -48,7 +48,7 @@ async def check_tool(resource, cert, token, expected_reads=None):
                 tools = await session.list_tools()
                 assert {tool.name for tool in tools.tools} == {
                     "sellrum_onboarding_check", "get_plugin_permissions",
-                    "read_ozon_fbs_postings", "list_ozon_performance_campaigns",
+                    "read_ozon_fbs_postings", "list_ozon_performance_campaigns", "list_wb_campaigns",
                 }
                 permissions = await session.call_tool("get_plugin_permissions")
                 assert not permissions.isError

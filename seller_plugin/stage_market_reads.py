@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 from . import permissions
 from .market_access import (
     OZON_CAMPAIGNS, OZON_FBS, WB_CAMPAIGN_LIST, VerificationError,
-    _request, ozon_performance_campaigns, ozon_performance_token,
+    _request, ozon_performance_campaigns, ozon_performance_token, wb_token_claims,
 )
 from .models import Provider
 from .ozon_seller import OzonSellerClient, SellerAPIError
@@ -118,7 +118,20 @@ def read_ozon_performance_campaigns(owner_id, identity_id, key_id):
     return result
 
 
+def read_wb_campaign_page(owner_id, identity_id, key_id, values, *, owner_stage=False):
+    limit, cursor = _page(values, 50)
+    access = (owner_id, identity_id, key_id, WB_CAMPAIGN_LIST)
+    key = permissions.stage_read_key(*access)
+    token = _credentials(key)["secret"]
+    wb_token_claims(token, owner_stage=owner_stage)
+    result = _wb_page(token, limit, cursor)
+    permissions.stage_read_key(*access, revision=key.revision)
+    return result
+
+
 def provider_read_error(error):
+    if isinstance(error, VerificationError) and error.code == "wb_base_required":
+        return "wb_base_required", 403
     if error.status == 429:
         return "provider_rate_limited", 429
     if error.status in (401, 403):
@@ -133,17 +146,16 @@ def provider_read_error(error):
 def read(request, key_id, operation):
     try:
         owner_id = authenticate_stage(request)
-        access = (owner_id, request._stage_identity_id, key_id, operation)
         if operation == OZON_FBS:
             values = read_calculation_fields(request, {"since", "to", "limit", "cursor"})
             return JsonResponse(read_ozon_fbs_page(owner_id, request._stage_identity_id, key_id, values))
         if operation == OZON_CAMPAIGNS:
             read_calculation_fields(request, set())
             return JsonResponse(read_ozon_performance_campaigns(owner_id, request._stage_identity_id, key_id))
-        limit, cursor = _page(read_calculation_fields(request, {"limit", "cursor"}), 50)
-        key = permissions.stage_read_key(*access)
-        result = _wb_page(_credentials(key)["secret"], limit, cursor)
-        permissions.stage_read_key(*access, revision=key.revision)
+        if operation == WB_CAMPAIGN_LIST:
+            values = read_calculation_fields(request, {"limit", "cursor"})
+            return JsonResponse(read_wb_campaign_page(owner_id, request._stage_identity_id, key_id, values, owner_stage=True))
+        raise ValueError
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
     except (ValueError, OverflowError):
@@ -152,4 +164,3 @@ def read(request, key_id, operation):
         # Surface failure instead of returning an empty list or provider error text.
         code, status = provider_read_error(error)
         return JsonResponse({"error": code}, status=status)
-    return JsonResponse(result)
