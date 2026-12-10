@@ -1,0 +1,20 @@
+<label for="mcp-address">{{ t.mcp_address }}</label>
+<input id="mcp-address" type="url" value="{{ mcp_url }}" readonly>
+<button id="copy-mcp-address" type="button" data-copied="{{ t.copied }}" data-hint="{{ t.copy_hint }}">{{ t.copy }}</button>
+<span id="mcp-copy-status" role="status"></span>
+<p><a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">{{ t.open_plugins }}</a></p>
+<script>
+const copyButton = document.getElementById("copy-mcp-address");
+copyButton.addEventListener("click", async () => {
+  const input = document.getElementById("mcp-address");
+  const status = document.getElementById("mcp-copy-status");
+  try {
+    await navigator.clipboard.writeText(input.value);
+    status.textContent = copyButton.dataset.copied;
+  } catch {
+    input.focus();
+    input.select();
+    status.textContent = copyButton.dataset.hint;
+  }
+});
+</script>

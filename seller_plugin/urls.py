@@ -62,3 +62,5 @@ if settings.STAGE_LINK_ENABLED:
         path("internal/stage/scripts/<uuid:script_id>/restore/", script_views.stage_draft, {"action": "restore"}),
         path("internal/stage/scripts/<uuid:script_id>/run/", script_views.stage_run_script),
     ]
+elif settings.CHATGPT_LINK_ENABLED:
+    urlpatterns += [path("chat/connect/", views.chatgpt_connection, name="chatgpt_connection")]

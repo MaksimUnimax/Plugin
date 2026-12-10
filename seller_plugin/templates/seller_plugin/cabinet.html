@@ -45,7 +45,7 @@ details form{margin-top:10px}
 <a href="{% url 'scripts' %}">{{ t.scripts }}</a>
 <a href="{% url 'workspace' %}">{% if lang == "kk" %}Менің файлдарым{% else %}Мои файлы{% endif %}</a>
 <a href="{% url 'billing' %}">{{ t.billing }}</a>
-{% if stage_link_enabled %}<a href="{% url 'stage_connection' %}">{{ t.stage_connection }}</a>{% endif %}
+{% if chatgpt_link %}<a href="{{ chatgpt_link }}">{{ t.stage_connection }}</a>{% endif %}
 <a href="?lang=ru{% if chat %}&amp;chat={{ chat.id }}{% endif %}" {% if lang == "ru" %}aria-current="page"{% endif %} lang="ru">Русский</a>
 <a href="?lang=kk{% if chat %}&amp;chat={{ chat.id }}{% endif %}" {% if lang == "kk" %}aria-current="page"{% endif %} lang="kk">Қазақша</a>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary" type="submit">{{ t.logout }}</button></form>

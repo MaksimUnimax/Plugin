@@ -93,6 +93,24 @@ if STAGE_LINK_ENABLED:
         raise ValueError("Configure the loopback cabinet origin")
     if not STAGE_CALC_SERVICE_TOKEN.isascii() or len(STAGE_CALC_SERVICE_TOKEN) < 43:
         raise ValueError("Configure a dedicated Stage calculation service token")
+CHATGPT_LINK_ENABLED = not LOCAL_STAGE and os.environ.get("PLUGIN_CHATGPT_LINK_ENABLED") == "1"
+if CHATGPT_LINK_ENABLED:
+    CHATGPT_MCP_URL = os.environ.get("PLUGIN_CHATGPT_MCP_URL", "")
+    public_url = urlsplit(PUBLIC_ORIGIN)
+    mcp_url = urlsplit(CHATGPT_MCP_URL)
+    for raw, parsed, label in (
+        (PUBLIC_ORIGIN, public_url, "PLUGIN_PUBLIC_ORIGIN"),
+        (CHATGPT_MCP_URL, mcp_url, "PLUGIN_CHATGPT_MCP_URL"),
+    ):
+        if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
+                or parsed.password is not None or any(char in raw for char in "?#\\")
+                or any(ord(char) <= 32 or ord(char) == 127 for char in raw)):
+            raise ValueError(f"Configure an HTTPS URL for {label} without credentials, query or fragment")
+        if parsed.port == 0:
+            raise ValueError(f"Configure a valid port for {label}")
+    if public_url.hostname not in ALLOWED_HOSTS or public_url.path:
+        raise ValueError("Configure PLUGIN_PUBLIC_ORIGIN as the HTTPS cabinet origin")
+
 EPAY_STAGE_ENABLED = LOCAL_STAGE and os.environ.get("PLUGIN_EPAY_STAGE_ENABLED") == "1"
 if EPAY_STAGE_ENABLED:
     EPAY_STAGE_PLAN = os.environ["PLUGIN_EPAY_STAGE_PLAN"]

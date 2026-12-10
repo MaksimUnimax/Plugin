@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone, translation
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
@@ -130,8 +131,40 @@ def _display(request, error=None, status=200):
         "t": _WORDS[language], "lang": language, "cards": cards,
         "providers": Provider.choices, "connections": connections, "chat": current,
         "error": _WORDS[language].get(error) if error else None,
-        "stage_link_enabled": settings.STAGE_LINK_ENABLED,
+        "chatgpt_link": reverse("stage_connection" if settings.STAGE_LINK_ENABLED else "chatgpt_connection")
+        if settings.STAGE_LINK_ENABLED or settings.CHATGPT_LINK_ENABLED else "",
     }, status=status)
+
+
+_CHATGPT_WORDS = {
+    "ru": {
+        "title": "Подключение ChatGPT", "back": "Личный кабинет", "name": "Название",
+        "setup": "Добавьте пользовательский MCP-сервер в ChatGPT. После авторизации выберите магазины и права.",
+        "auth": "Авторизация", "mcp_address": "Адрес MCP-сервера",
+        "copy": "Скопировать", "copied": "Адрес скопирован",
+        "copy_hint": "Адрес выделен. Скопируйте его через меню браузера.",
+        "open_plugins": "Открыть плагины ChatGPT",
+    },
+    "kk": {
+        "title": "ChatGPT қосылымы", "back": "Жеке кабинет", "name": "Атауы",
+        "setup": "ChatGPT ішінде MCP серверін қосыңыз. Кіргеннен кейін дүкендер мен рұқсаттарды таңдаңыз.",
+        "auth": "Авторизация", "mcp_address": "MCP серверінің мекенжайы",
+        "copy": "Көшіру", "copied": "Мекенжай көшірілді",
+        "copy_hint": "Мекенжай белгіленді. Оны браузер мәзірінен көшіріңіз.",
+        "open_plugins": "ChatGPT плагиндерін ашу",
+    },
+}
+
+
+@login_required
+@never_cache
+@require_GET
+def chatgpt_connection(request):
+    language = _language(request)
+    words = _CHATGPT_WORDS[language]
+    return render(request, "seller_plugin/chatgpt_connection.html", {
+        "title": words["title"], "t": words, "lang": language, "mcp_url": settings.CHATGPT_MCP_URL,
+    })
 
 
 def _values(form, provider):

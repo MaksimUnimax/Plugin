@@ -1,0 +1,11 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ t.setup }}</p>
+<dl>
+  <dt>{{ t.name }}</dt><dd>Sellrum</dd>
+  <dt>{{ t.auth }}</dt><dd>OAuth</dd>
+</dl>
+{% include "seller_plugin/mcp_connection_address.html" %}
+<nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>
+{% endblock %}
