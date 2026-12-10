@@ -96,6 +96,8 @@ class CabinetLogin(LoginView):
 
 
 def _verification_failure(request, error):
+    if error.code == "wb_base_required":
+        return _display(request, "wb", 422)
     if error.status == 429:
         return _display(request, "rate_limit", 429)
     if error.code == "provider_unavailable":
