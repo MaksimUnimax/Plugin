@@ -1,0 +1,1001 @@
+{
+  "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+  "runId": "1b3efbba-d84b-4a51-a5b5-ca078b96d16a",
+  "startedUtc": "2026-12-10T02:44:13.953100+00:00",
+  "endedUtc": "2026-12-10T02:45:42.300140+00:00",
+  "tests": [
+    {
+      "id": "isolation",
+      "startedUtc": "2026-12-10T02:44:13.953100+00:00",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "isolation/guest-isolation.json",
+      "count": 4,
+      "endedUtc": "2026-12-10T02:44:18.792112+00:00"
+    },
+    {
+      "id": "help",
+      "startedUtc": "2026-12-10T02:44:18.792565+00:00",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "help/help-outage.json",
+      "count": 9,
+      "endedUtc": "2026-12-10T02:44:30.077382+00:00"
+    },
+    {
+      "id": "claims",
+      "startedUtc": "2026-12-10T02:44:30.078912+00:00",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "claims/claim-acceptance.json",
+      "count": 16,
+      "endedUtc": "2026-12-10T02:44:33.607401+00:00"
+    },
+    {
+      "id": "recovery",
+      "startedUtc": "2026-12-10T02:44:33.607835+00:00",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "recovery/recovery.json",
+      "count": 5,
+      "endedUtc": "2026-12-10T02:44:44.110442+00:00"
+    },
+    {
+      "id": "recovery-control",
+      "startedUtc": "2026-12-10T02:44:44.110855+00:00",
+      "status": "PASS",
+      "exitCode": 1,
+      "evidence": "recovery-control/recovery.json",
+      "count": 5,
+      "endedUtc": "2026-12-10T02:44:52.051079+00:00"
+    },
+    {
+      "id": "support",
+      "startedUtc": "2026-12-10T02:44:52.051440+00:00",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "support/support.json",
+      "count": 3,
+      "endedUtc": "2026-12-10T02:44:59.892866+00:00"
+    },
+    {
+      "id": "operator",
+      "startedUtc": "2026-12-10T02:44:59.893366+00:00",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "operator/operator.json",
+      "count": 5,
+      "endedUtc": "2026-12-10T02:45:09.606245+00:00"
+    },
+    {
+      "id": "free",
+      "startedUtc": "2026-12-10T02:45:09.606922+00:00",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "free/free-access.json",
+      "count": 0,
+      "endedUtc": "2026-12-10T02:45:14.398066+00:00"
+    },
+    {
+      "id": "core-mcp",
+      "startedUtc": "2026-12-10T02:45:14.398829+00:00",
+      "status": "FAIL",
+      "exitCode": 1,
+      "evidence": "core-mcp/cabinet-regression.json",
+      "count": 0,
+      "endedUtc": "2026-12-10T02:45:14.465056+00:00"
+    }
+  ],
+  "controls": [
+    {
+      "id": "help-link",
+      "startedUtc": "2026-12-10T02:45:14.680886+00:00",
+      "status": "PASS",
+      "returnCode": 1,
+      "count": 4,
+      "observed": "Chromium mobile ru support baseline",
+      "receipt": "controls/help-link/help-outage.json",
+      "endedUtc": "2026-12-10T02:45:21.609305+00:00"
+    },
+    {
+      "id": "claim-date",
+      "startedUtc": "2026-12-10T02:45:21.609927+00:00",
+      "status": "PASS",
+      "returnCode": 1,
+      "count": 1,
+      "observed": "/about/",
+      "receipt": "controls/claim-date/claim-acceptance.json",
+      "endedUtc": "2026-12-10T02:45:25.308079+00:00"
+    },
+    {
+      "id": "claim-scope",
+      "startedUtc": "2026-12-10T02:45:25.308517+00:00",
+      "status": "PASS",
+      "returnCode": 1,
+      "count": 6,
+      "observed": "/kk/about/seller-analytics",
+      "receipt": "controls/claim-scope/claim-acceptance.json",
+      "endedUtc": "2026-12-10T02:45:28.659553+00:00"
+    },
+    {
+      "id": "support-receipt",
+      "startedUtc": "2026-12-10T02:45:28.660021+00:00",
+      "status": "PASS",
+      "returnCode": 1,
+      "count": 2,
+      "observed": "Guest case with confirmed submission and retry",
+      "receipt": "controls/support-receipt/support.json",
+      "endedUtc": "2026-12-10T02:45:32.165582+00:00"
+    },
+    {
+      "id": "admin-source",
+      "startedUtc": "2026-12-10T02:45:32.166381+00:00",
+      "status": "PASS",
+      "returnCode": 0,
+      "count": 5,
+      "observed": "Disable, independent readback and audited report",
+      "receipt": "controls/admin-source/admin-outage.json",
+      "endedUtc": "2026-12-10T02:45:37.303628+00:00"
+    },
+    {
+      "id": "admin-limit",
+      "startedUtc": "2026-12-10T02:45:37.304413+00:00",
+      "status": "PASS",
+      "returnCode": 1,
+      "count": 2,
+      "observed": "Configuration and failed activation",
+      "receipt": "controls/admin-limit/admin-outage.json",
+      "endedUtc": "2026-12-10T02:45:42.299483+00:00"
+    }
+  ],
+  "sources": {
+    "guestHttp": {
+      "path": "isolation/guest-isolation.json",
+      "sha256": "b0f97be97c335254c97a157dd70ffd5085003cd0fdf19c587bac98b795b3530e"
+    },
+    "supportPage": {
+      "path": "help/help-outage.json",
+      "sha256": "e065cbbcd9a189218e988b075b715089a757ca52985e4ed1c8bce74053dfa8fd"
+    },
+    "publicClaims": {
+      "path": "claims/claim-acceptance.json",
+      "sha256": "c90d05767aedfb4c079cdc2d309516fa0546916c723b8ff6bda25f0e304a49ad"
+    },
+    "databaseRecovery": {
+      "path": "recovery/recovery.json",
+      "sha256": "cc805b3a56c81d071d765f78711d001bca89cf9db43f713b1294a60d9f89cb4e"
+    },
+    "wrongBackupControl": {
+      "path": "recovery-control/recovery.json",
+      "sha256": "fa0464c45123a564ddf0520e64d64969cb3f13a8363a9f3d887f1cd562677521"
+    },
+    "support": {
+      "path": "support/support.json",
+      "sha256": "a6a16c31d9e7f61431350d5f39f5fc2b533a40458a9e15a678343801759d3330"
+    },
+    "operator": {
+      "path": "operator/operator.json",
+      "sha256": "a009b875de21b9bce52bf92832c1cb01099a19e9b7f0decb8dbdb74782ea2001"
+    },
+    "freeAccess": {
+      "path": "free/free-access.json",
+      "sha256": "5907f79ac4fe25cbe32e1cb7a54a0d5f4ae7e773b7d51c14e55eb707d39aed89"
+    },
+    "modelConfiguration": {
+      "path": "controls/admin-source/admin-outage.json",
+      "sha256": "982e5724ac0050f399fa9cffbaf5d9a85a34827f3f72b138d8655ec92fc20796"
+    },
+    "registry": {
+      "path": "registry/registry.json",
+      "sha256": "777643359d69d8e250b28d145ece8ce32cac252258598ea8919a3875220565eb"
+    },
+    "workspaceGateway": {
+      "path": "core-mcp-locale/cabinet-regression.json",
+      "sha256": "75a18fdf40160ae9033812d112e1308ed745fa22f4ec85f2eb516f7836c645f0"
+    }
+  },
+  "publicClaims": {
+    "statuses": {
+      "PASS": 16
+    },
+    "comparedHistoricalClaimCatalog": "44763e7a8c253e02eafda85be4d5a3d77789d451",
+    "catalogAndClaimGateDiff": 0
+  },
+  "records": {
+    "guestHttp": {
+      "id": "GUEST-02/P31-HTTP",
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:44:18.744539+00:00",
+      "results": [
+        {
+          "id": "GUEST-02/P31-HTTP",
+          "case": "Separate writes and retry receipts",
+          "expected": "positive overlap, distinct session cookies and conversations, a stable receipt for each visitor",
+          "observed": {
+            "routes": [
+              "POST /manager/support/send/",
+              "GET /manager/state/"
+            ],
+            "ticketIds": [
+              "172e6cbe-b2f1-413b-a09a-68e07a1dbf72",
+              "9aa6f4f2-25d1-4454-a73b-361de98aeac3"
+            ],
+            "conversationIds": [
+              "c6bec15d-6b71-42f4-8974-5954eaa1d099",
+              "2b2fc2cf-91c0-487f-b336-e9b8acddf0f2"
+            ],
+            "overlapMs": 37.08,
+            "retryOverlapMs": 25.183,
+            "savedTickets": 2,
+            "statusCodes": [
+              200,
+              200,
+              200,
+              200
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "GUEST-02/P31-HTTP",
+          "case": "Parallel states and two independent pages of interest",
+          "expected": "fresh sessions have no transcript, attribution is tied to each page",
+          "observed": {
+            "routes": [
+              "GET /manager/state/",
+              "/about/seller-analytics",
+              "/about/cards",
+              "GET /register/"
+            ],
+            "historyIds": [
+              [],
+              []
+            ],
+            "freshHistory": 0,
+            "visitIds": [
+              "landing:0bc9ad46e6b2456e8a962eeff1baf3a0",
+              "landing:0b8e6c1b11d5412a943f87c1b5ae05dc"
+            ],
+            "topics": [
+              "analytics",
+              "cards"
+            ],
+            "stateOverlapMs": 15.263,
+            "landingOverlapMs": 30.298,
+            "registrationOverlapMs": 31.684
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "GUEST-02/P31-HTTP",
+          "case": "Confirmed contact text and guest support status",
+          "expected": "contact submissions fail before storage, guest ticket listings show no private status, zero model attempts",
+          "observed": {
+            "routes": [
+              "POST /manager/support/send/",
+              "GET /manager/support/<id>/"
+            ],
+            "contactStatus": [
+              400,
+              400
+            ],
+            "lookupStatus": [
+              403,
+              403
+            ],
+            "contactOverlapMs": 7.432,
+            "lookupOverlapMs": 8.871,
+            "attempts": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "GUEST-02/P31-HTTP",
+          "case": "Normal login, separate history preserved",
+          "expected": "choice offered after login, no conversation attached automatically, and activation email confined to the local outbox",
+          "observed": {
+            "routes": [
+              "GET /register/",
+              "POST /register/",
+              "POST /login/",
+              "GET /manager/state/",
+              "GET /manager/support/"
+            ],
+            "authenticatedHistory": 0,
+            "adoptionOffered": true,
+            "neighborHistory": [],
+            "conversationsBeforeConsent": [
+              [
+                null,
+                2
+              ]
+            ],
+            "registrationEvents": 1,
+            "localOutboxMessages": 1,
+            "observedHarnessUnitsUnchanged": true
+          },
+          "status": "PASS"
+        }
+      ]
+    },
+    "supportPage": {
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:44:29.995894+00:00",
+      "results": [
+        {
+          "id": "MGR-P6-07",
+          "case": "Real disabled source",
+          "expected": "state unavailable, request rejected with 503, zero attempts",
+          "observed": {
+            "statusCode": 503,
+            "phase": "manager_unavailable",
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-07",
+          "case": "Chromium desktop ru accessible outage",
+          "expected": "visible help, login and registration; eight valid links; model unavailable",
+          "observed": {
+            "availableSections": 8,
+            "supportLocale": "ru",
+            "registrationPath": "/register/",
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-07",
+          "case": "Chromium desktop kk accessible outage",
+          "expected": "visible help, login and registration; eight valid links; model unavailable",
+          "observed": {
+            "availableSections": 8,
+            "supportLocale": "kk",
+            "registrationPath": "/register/",
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-07",
+          "case": "Chromium mobile ru accessible outage",
+          "expected": "visible help, login and registration; eight valid links; model unavailable",
+          "observed": {
+            "availableSections": 8,
+            "supportLocale": "ru",
+            "registrationPath": "/register/",
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-07",
+          "case": "Chromium mobile kk accessible outage",
+          "expected": "visible help, login and registration; eight valid links; model unavailable",
+          "observed": {
+            "availableSections": 8,
+            "supportLocale": "kk",
+            "registrationPath": "/register/",
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-07",
+          "case": "Opera desktop ru accessible outage",
+          "expected": "visible help, login and registration; eight valid links; model unavailable",
+          "observed": {
+            "availableSections": 8,
+            "supportLocale": "ru",
+            "registrationPath": "/register/",
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-07",
+          "case": "Opera desktop kk accessible outage",
+          "expected": "visible help, login and registration; eight valid links; model unavailable",
+          "observed": {
+            "availableSections": 8,
+            "supportLocale": "kk",
+            "registrationPath": "/register/",
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-07",
+          "case": "Opera mobile ru accessible outage",
+          "expected": "visible help, login and registration; eight valid links; model unavailable",
+          "observed": {
+            "availableSections": 8,
+            "supportLocale": "ru",
+            "registrationPath": "/register/",
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-07",
+          "case": "Opera mobile kk accessible outage",
+          "expected": "visible help, login and registration; eight valid links; model unavailable",
+          "observed": {
+            "availableSections": 8,
+            "supportLocale": "kk",
+            "registrationPath": "/register/",
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        }
+      ]
+    },
+    "databaseRecovery": {
+      "id": "MGR-P11-01",
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:44:44.017377+00:00",
+      "results": [
+        {
+          "id": "MGR-P11-01",
+          "case": "Independent backup from actual browser and Stage data",
+          "expected": "file, owner, SQL integrity and support ticket saved",
+          "observed": {
+            "physicalSnapshotHash": "f707d0d9b440533a7f77becad02f54f6814ce93f66bef160223ba7df20ff7076",
+            "fileId": "13f01739-50fe-41f9-bf2e-956f3cfe2314",
+            "ticketId": "ffd9fa55-f0d4-47ac-9cc9-8c15da350c1f",
+            "independent": {
+              "cabinet": 200,
+              "gateway": 200,
+              "cabinetHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+              "mcpHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+              "mcpReportedHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+              "revision": 1
+            }
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P11-01",
+          "case": "Downgrade Manager schema only",
+          "expected": "0009 retains account, file and connection rows",
+          "observed": {
+            "migration": "0009_stage_store_scope",
+            "workspace": 1,
+            "owners": 2
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P11-01",
+          "case": "Existing cabinet and gateway after reverse",
+          "expected": "ordinary login and identical file bytes, disabled Manager route",
+          "observed": {
+            "manager": 404,
+            "cabinet": 200,
+            "gateway": 200,
+            "cabinetHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+            "mcpHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+            "mcpReportedHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+            "revision": 1
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P11-01",
+          "case": "Reapply forward",
+          "expected": "Manager tables recreated, account and workspace retained",
+          "observed": {
+            "migration": "0011_manager_actions",
+            "coreWorkspace": 1,
+            "accounts": 2
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P11-01",
+          "case": "Restore plus independent account negative",
+          "expected": "same file and ticket, snapshots safe, unrelated account denied",
+          "observed": {
+            "ticket": {
+              "id": "ffd9fa55-f0d4-47ac-9cc9-8c15da350c1f",
+              "status": "open"
+            },
+            "outsideFile": 404,
+            "outsideTicket": 404,
+            "cabinet": 200,
+            "gateway": 200,
+            "cabinetHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+            "mcpHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+            "mcpReportedHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+            "revision": 1
+          },
+          "status": "PASS"
+        }
+      ]
+    },
+    "wrongBackupControl": {
+      "id": "MGR-P11-01",
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:44:51.997460+00:00",
+      "results": [
+        {
+          "id": "MGR-P11-01",
+          "case": "Independent backup from actual browser and Stage data",
+          "expected": "file, owner, SQL integrity and support ticket saved",
+          "observed": {
+            "physicalSnapshotHash": "66467b27875f56fb254033d98fb4f2c30a26aa010b0125c02b16512a239643bc",
+            "fileId": "74a399a0-08fc-4835-853c-3759f436565f",
+            "ticketId": "72872a0b-3d88-49f1-b1a2-47c774f55c89",
+            "independent": {
+              "cabinet": 200,
+              "gateway": 200,
+              "cabinetHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+              "mcpHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+              "mcpReportedHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+              "revision": 1
+            }
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P11-01",
+          "case": "Downgrade Manager schema only",
+          "expected": "0009 retains account, file and connection rows",
+          "observed": {
+            "migration": "0009_stage_store_scope",
+            "workspace": 1,
+            "owners": 2
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P11-01",
+          "case": "Existing cabinet and gateway after reverse",
+          "expected": "ordinary login and identical file bytes, disabled Manager route",
+          "observed": {
+            "manager": 404,
+            "cabinet": 200,
+            "gateway": 200,
+            "cabinetHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+            "mcpHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+            "mcpReportedHash": "cd66ee55a001e81042c0f892d88709778c5ec5eb226cc69ebb4477299175fd7a",
+            "revision": 1
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P11-01",
+          "case": "Reapply forward",
+          "expected": "Manager tables recreated, account and workspace retained",
+          "observed": {
+            "migration": "0011_manager_actions",
+            "coreWorkspace": 1,
+            "accounts": 2
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P11-01",
+          "case": "Detect wrong point-in-time snapshot",
+          "expected": "preserve original support ticket after restore",
+          "observed": {
+            "expectedTickets": 1,
+            "restoredTickets": 0,
+            "workspaceMatches": true,
+            "integrity": "ok"
+          },
+          "status": "FAIL"
+        }
+      ]
+    },
+    "support": {
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:44:59.817911+00:00",
+      "results": [
+        {
+          "id": "MGR-P6-08",
+          "case": "Unconfirmed, sensitive or out of schema",
+          "expected": "support rejects these requests before saving",
+          "observed": {
+            "statusCodes": [
+              403,
+              400,
+              400,
+              403
+            ],
+            "savedTickets": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-08",
+          "case": "Guest case with confirmed submission and retry",
+          "expected": "one ticket, same receipt on retry, no public status",
+          "observed": {
+            "ticketId": "c78d20ce-c792-4c48-9209-fd3db8356f6c",
+            "state": "open",
+            "replayCode": 200,
+            "conflictingRetry": 409,
+            "guestLookup": 403,
+            "savedTickets": 1
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P6-08",
+          "case": "Member ticket, status audit and isolation",
+          "expected": "browser issuance, independent DB and GET agree, foreign access refused, no provider calls",
+          "observed": {
+            "ticketId": "2a21c1a0-d957-4a5b-b2ec-fd864d6dbfb7",
+            "previous": "open",
+            "current": "resolved",
+            "forbidden": [
+              404,
+              404
+            ],
+            "auditId": 2,
+            "eventModes": [
+              "guest",
+              "member"
+            ],
+            "modelAttempts": 0
+          },
+          "status": "PASS"
+        }
+      ]
+    },
+    "operator": {
+      "id": "MGR-P21-02",
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:45:09.513546+00:00",
+      "results": [
+        {
+          "id": "MGR-P21-02",
+          "case": "Support exists, role not assigned",
+          "expected": "ordinary sessions receive 404 and administrator can see the role form",
+          "status": "PASS",
+          "observed": {
+            "guestAndCustomerQueueCodes": [
+              404,
+              404,
+              404
+            ],
+            "adminPage": 200,
+            "ticketId": "4d42234e-4625-4fee-ab0b-d46099e49fdb"
+          }
+        },
+        {
+          "id": "MGR-P21-02",
+          "case": "Grant is visible in an existing session and repeat does not duplicate audit",
+          "expected": "two 302 responses, one role record, operator page and link available, other user denied",
+          "status": "PASS",
+          "observed": {
+            "http": [
+              302,
+              302,
+              200,
+              200,
+              404
+            ],
+            "roleAudit": [
+              [
+                1,
+                "support_role_saved",
+                {
+                  "owner_id": 2,
+                  "enabled": true
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "MGR-P21-02",
+          "case": "Scope, localized page and validated input",
+          "expected": "Kazakh queue loads, administrative functions return 404 and invalid status returns 400",
+          "status": "PASS",
+          "observed": {
+            "adminHTTP": {
+              "admin": 404,
+              "report": 404,
+              "customers": 404,
+              "modelSettings": 404,
+              "quota": 404,
+              "roleAdministration": 404
+            },
+            "invalidStatus": 400,
+            "locale": 200
+          }
+        },
+        {
+          "id": "MGR-P21-02",
+          "case": "Authorized form is shared with support ticket storage",
+          "expected": "HTTP and both browsers save status with the same ticket and the operator's audit identity",
+          "status": "PASS",
+          "observed": {
+            "formHTTP": 302,
+            "testedBrowsers": [
+              [
+                "Chromium",
+                "resolved"
+              ],
+              [
+                "Opera",
+                "open"
+              ]
+            ],
+            "auditUpdates": 4
+          }
+        },
+        {
+          "id": "MGR-P21-02",
+          "case": "Revocation applies to already signed-in operator",
+          "expected": "Queue and update are denied, role removed, ticket preserved, registration and support are separate counts",
+          "status": "PASS",
+          "observed": {
+            "revoke": 302,
+            "revokedWrite": 404,
+            "directPermissions": 0,
+            "ticketStatus": "open",
+            "roleAudit": [
+              [
+                1,
+                "support_role_saved",
+                {
+                  "owner_id": 2,
+                  "enabled": true
+                }
+              ],
+              [
+                1,
+                "support_role_saved",
+                {
+                  "owner_id": 2,
+                  "enabled": false
+                }
+              ]
+            ],
+            "eventCounts": {
+              "register_success": 2,
+              "support_created": 1
+            },
+            "modelAttempts": 0
+          }
+        }
+      ]
+    },
+    "freeAccess": {
+      "id": "MGR-P21-04",
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:45:14.330701+00:00",
+      "checkoutHTTP": 404,
+      "recordsBefore": {
+        "plan": 0,
+        "checkout": 0,
+        "subscription": 0,
+        "managerattempt": 0
+      },
+      "recordsAfter": {
+        "plan": 0,
+        "checkout": 0,
+        "subscription": 0,
+        "managerattempt": 0
+      },
+      "freeAccessCopy": {
+        "ru": true,
+        "kk": true
+      }
+    },
+    "modelConfiguration": {
+      "id": "MGR-P13-01",
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:45:37.231801+00:00",
+      "results": [
+        {
+          "id": "MGR-P13-01",
+          "case": "Role boundaries",
+          "expected": "guest and account cannot read report or edit config",
+          "observed": {
+            "ordinary": 404,
+            "guest": 404,
+            "report": 404,
+            "unchanged": true
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P13-01",
+          "case": "Configuration and failed activation",
+          "expected": "two source saves, revision protection, missing socket prevents activation",
+          "observed": {
+            "saves": [
+              200,
+              200
+            ],
+            "stale": 409,
+            "activation": 409,
+            "persisted": [
+              "codex-subscription",
+              0,
+              2,
+              1,
+              3
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P13-01",
+          "case": "Unconfirmed completion, replay and actor quota",
+          "expected": "one local attempt and 429 on a new request by the same actor",
+          "observed": {
+            "response": 200,
+            "status": "unconfirmed",
+            "error": "broker_unavailable",
+            "replay": 200,
+            "actorQuota": 429,
+            "attempts": 1
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P13-01",
+          "case": "Daily quota and cabinet during outage",
+          "expected": "two local attempts, third actor refused, cabinet and own state available",
+          "observed": {
+            "member": 200,
+            "dailyQuota": 429,
+            "cabinet": 200,
+            "ownState": 200,
+            "ledger": [
+              [
+                "guest",
+                "codex-subscription",
+                "unconfirmed",
+                "broker_unavailable",
+                null,
+                null
+              ],
+              [
+                "member",
+                "codex-subscription",
+                "unconfirmed",
+                "broker_unavailable",
+                null,
+                null
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "MGR-P13-01",
+          "case": "Disable, independent readback and audited report",
+          "expected": "new completion refused, exact replay still works, report agrees with ledger",
+          "observed": {
+            "pause": 200,
+            "newRequest": 503,
+            "storedReplay": 200,
+            "report": 200,
+            "export": 200,
+            "ledgerCount": 2,
+            "audit": {
+              "admin_open": 1,
+              "config_saved": 3,
+              "report_export": 1,
+              "report_read": 1
+            }
+          },
+          "status": "PASS"
+        }
+      ]
+    },
+    "registry": {
+      "id": "MGR-P13-02",
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:47:00.803581+00:00",
+      "profiles": {
+        "member": {
+          "navigation": [
+            "about",
+            "access",
+            "cabinet",
+            "files",
+            "install",
+            "scripts",
+            "support"
+          ],
+          "allowedKinds": [
+            "navigate",
+            "set_language",
+            "support_draft"
+          ]
+        },
+        "admin": {
+          "navigation": [
+            "about",
+            "access",
+            "cabinet",
+            "files",
+            "install",
+            "scripts",
+            "support"
+          ],
+          "allowedKinds": [
+            "navigate",
+            "set_language",
+            "support_draft"
+          ]
+        }
+      }
+    },
+    "workspaceGateway": {
+      "id": "MGR-P20-01",
+      "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+      "timeUtc": "2026-12-10T02:47:00.366719+00:00",
+      "checks": {
+        "manager-on": {
+          "managerState": 200,
+          "fileId": "ae16c522-ed18-4dc7-be7a-52a00355d0eb",
+          "stageReceipt": "dc7561d5912f428dac25d8f212a3ae6f",
+          "verifiedAt": "2026-12-10 02:46:55.971818",
+          "commonOutcome": {
+            "signupActivation": 1,
+            "guestWorkspace": 302,
+            "cabinet": 200,
+            "emptyKeyFormResponse": 400,
+            "localizedWorkspace": 200,
+            "upload": 302,
+            "browserDownload": 200,
+            "stageConnection": 200,
+            "gatewayPermissions": 200,
+            "gatewayFileDownload": 200,
+            "fileHash": "4fa07cdc154ff93a9fffc4afcb173c23357e29ef4d297368f36ef92c6a195509",
+            "fileVersion": 1,
+            "fileBytes": 64,
+            "listed": 200,
+            "loggedOutDownload": 302,
+            "keysSaved": 0,
+            "modelAttempts": 0
+          }
+        },
+        "manager-off": {
+          "managerState": 404,
+          "fileId": "0c212ded-9502-4e19-9d24-59bf523c13fd",
+          "stageReceipt": "b9283b2ce091413eadea17a95ec7f88a",
+          "verifiedAt": "2026-12-10 02:47:00.328327",
+          "commonOutcome": {
+            "signupActivation": 1,
+            "guestWorkspace": 302,
+            "cabinet": 200,
+            "emptyKeyFormResponse": 400,
+            "localizedWorkspace": 200,
+            "upload": 302,
+            "browserDownload": 200,
+            "stageConnection": 200,
+            "gatewayPermissions": 200,
+            "gatewayFileDownload": 200,
+            "fileHash": "4fa07cdc154ff93a9fffc4afcb173c23357e29ef4d297368f36ef92c6a195509",
+            "fileVersion": 1,
+            "fileBytes": 64,
+            "listed": 200,
+            "loggedOutDownload": 302,
+            "keysSaved": 0,
+            "modelAttempts": 0
+          }
+        }
+      }
+    }
+  },
+  "relatedGateEvidence": "../p30/qualification.json",
+  "workspaceGatewayRetry": {
+    "original": "test expected Russian wording after Kazakh selected",
+    "observedBeforeLocaleReset": {
+      "locale": "kk",
+      "http": 200,
+      "status": "pending"
+    },
+    "result": "PASS"
+  }
+}
