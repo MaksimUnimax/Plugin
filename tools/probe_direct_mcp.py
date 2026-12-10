@@ -224,6 +224,11 @@ def run(root, listener):
         assert get_access_token_model().objects.filter(user=account, token="", resource=[resource]).exists()
         pending = cabinet("pending")
         assert 'data-state="connected"' not in pending
+        assert 'id="mcp-self-check-prompt"' in pending and "sellrum_onboarding_check" in pending, (
+            "The cabinet has no self-check prompt after OAuth"
+        )
+        assert "Проверка подключения" in pending and "Политика рабочего пространства и тариф" in pending
+        assert "Срок авторизации истёк или доступ отозван" in pending and "Магазин или права недоступны" in pending
         expected_ids = [str(selected.pk)] if selected else []
         receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_ids))
         verified = cabinet("connected", receipt)
@@ -240,7 +245,12 @@ def run(root, listener):
         current = refreshed.json()["access_token"]
         cabinet("connected", receipt)
         receipt = asyncio.run(check_tool(resource, cert, current, expected_ids))
-        cabinet("connected", receipt, "kk")
+        localized = cabinet("connected", receipt, "kk")
+        assert 'id="mcp-self-check-prompt"' in localized and "sellrum_onboarding_check" in localized
+        assert "Қосылымды тексеру" in localized and "Жұмыс кеңістігінің саясаты және тариф" in localized
+        assert "Авторизация мерзімі өтті немесе рұқсат қайтарылды" in localized
+        assert "Дүкен немесе рұқсаттар қолжетімсіз" in localized
+        print("cabinet self-check prompt and diagnostic guidance present in ru and kk", flush=True)
         assert DirectMCPReceipt.objects.filter(owner=account).count() == 1
         assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt
         with requests.Session() as another:

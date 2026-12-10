@@ -36,6 +36,23 @@
   <p data-state="unlinked">{{ t.unlinked }}</p>
   {% endif %}
 </section>
+<section aria-labelledby="mcp-self-check">
+  <h2 id="mcp-self-check">{{ t.self_check }}</h2>
+  <p id="mcp-self-check-help">{{ t.self_check_help }}</p>
+  <textarea id="mcp-self-check-prompt" rows="3" aria-labelledby="mcp-self-check"
+            aria-describedby="mcp-self-check-help" readonly>{{ t.self_check_prompt }}</textarea>
+  <button type="button" data-copy-input="mcp-self-check-prompt" data-copy-status="mcp-self-check-status"
+          data-copied="{{ t.self_check_copied }}" data-hint="{{ t.self_check_copy_hint }}">{{ t.copy }}</button>
+  <span id="mcp-self-check-status" role="status"></span>
+  <details>
+    <summary>{{ t.troubleshoot }}</summary>
+    <dl>
+      <dt>{{ t.auth_issue }}</dt><dd>{{ t.auth_help }}</dd>
+      <dt>{{ t.scope_issue }}</dt><dd>{{ t.scope_help }}</dd>
+      <dt>{{ t.platform_issue }}</dt><dd>{{ t.platform_help }}</dd>
+    </dl>
+  </details>
+</section>
 {% endif %}
 <nav class="links"><a href="{% url 'cabinet' %}">{{ t.back }}</a></nav>
 {% endblock %}
