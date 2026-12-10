@@ -25,6 +25,8 @@
 
 - [Повтор восьми гостевых сценариев и границы данных FBS](P28-GUEST03-LIVE-QA.md)
 
+- [Приёмка восьми гостевых сценариев GUEST-03](P29-GUEST03-LIVE-QA.md)
+
 ## Исходный этап интеграции
 
 Base: d1b3913af19f25aa99df86ad7c3751cf066ab40c. Isolated checkout: /opt/sellrum-manager-core-r6-20261209 (Easyscript). The original 40-criterion register remains unchanged; this is a partial engineering checkpoint, not final acceptance, deployment, or provider authorization.

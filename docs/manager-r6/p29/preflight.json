@@ -1,0 +1,21 @@
+{
+  "id": "MGR-P29",
+  "candidate": "f4ab4bd237809b93be1fc20ed73cd16cffc19cc3",
+  "runId": "9e97e150-d947-41ef-8a12-313324ee8a09",
+  "startedUtc": "2026-12-10T01:58:46.558642+00:00",
+  "checks": [],
+  "approved": null,
+  "scenarioIds": [
+    "P16-G03",
+    "P16-G01",
+    "P16-G02",
+    "P16-G04",
+    "P16-G05",
+    "P16-G06",
+    "P16-G07",
+    "P16-G08"
+  ],
+  "status": "PREFLIGHT_PASS",
+  "meterFinal": [],
+  "endedUtc": "2026-12-10T01:58:51.020615+00:00"
+}
