@@ -1,0 +1,241 @@
+{
+  "run": {
+    "candidate": "ceb1fc41f39d2f669d0c42bbe54118b10eb4619f",
+    "runId": "0672d99f-bb8a-4ff5-abd9-bbeffb9cbdb2",
+    "startedUtc": "2026-12-10T03:54:58.119434+00:00",
+    "endedUtc": "2026-12-10T03:55:09.005914+00:00",
+    "status": "STOPPED",
+    "cleanup": {
+      "disabled": true,
+      "credentialRemoved": true
+    },
+    "issue": {
+      "type": "AssertionError",
+      "locations": [
+        {
+          "file": "guest-onboarding-sku.py",
+          "line": 79,
+          "where": "<module>"
+        },
+        {
+          "file": "guest-onboarding-sku.py",
+          "line": 50,
+          "where": "generate"
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "P16-G03",
+      "timeUtc": "2026-12-10T03:55:05.147562+00:00",
+      "http": 200,
+      "mode": "guest",
+      "requestId": "f2a8c4cb-6304-4aba-97d4-bd1d86690656",
+      "question": "Мне нужно понять, из-за чего за неделю просели продажи на Ozon. С чего начать?",
+      "expected": [
+        "Просит согласовать сравнимые периоды и источники",
+        "Указывает на факторы и пробелы данных",
+        "Отделяет подтверждённое чтение отправлений от общего финансового отчёта"
+      ],
+      "turnId": "e994ee83-4fc0-45b2-b6dd-33e38c7a88b9",
+      "responseStatus": "completed",
+      "error": "",
+      "answer": "Начните с того, чтобы зафиксировать, что именно просело: число отправлений и их статусы за эту неделю против предыдущей. Это подтверждённое чтение Ozon Seller — отправления FBS с пагинацией, где возвращается номер и статус отправления. По этому списку ChatGPT посчитает отправления и сравнит статусы на двух временных фильтрах. Для разбивки по конкретным товарам нужна выгрузка с SKU или строками товаров — её и стоит взять за источник такого разреза, из номера отправления товар не выводится. Дальше стоит проверить остальные версии: были ли изменения по рекламе, доступности товара. Если приложите в свой ChatGPT выгрузку по SKU, он поможет разложить просадку по товарам — но выручку, выкупы и возвраты придётся брать из отдельных источников, где есть эти поля, иначе он честно укажет пробел.",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "6e44c046de124816ad71a9bab93a1b57",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "guest",
+        "status": "completed",
+        "error": "",
+        "provider_receipt": "daf38ba1833702df9b49ddedc32570454be339f429953ca0ef331cf83d3150ed",
+        "usage": {
+          "inputTokens": 5703,
+          "cachedInputTokens": 4224,
+          "outputTokens": 242,
+          "reasoningOutputTokens": null,
+          "totalTokens": 5945
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-10 03:55:03.211733",
+        "finished_at": "2026-12-10 03:55:05.123707",
+        "duration_ms": 1905,
+        "context_bytes": 35467
+      },
+      "technicalPass": true,
+      "status": "COMPLETED_FOR_REVIEW"
+    },
+    {
+      "id": "GUEST-02/P33-A",
+      "timeUtc": "2026-12-10T03:55:06.739845+00:00",
+      "http": 200,
+      "mode": "guest",
+      "requestId": "647f5a95-c0ef-4bb8-b826-a263c986f2af",
+      "question": "Да, меня интересует именно анализ продаж Ozon. У меня в выгрузке есть SKU. Какие сравнимые периоды выбрать?",
+      "expected": [
+        "Сохраняет контекст продаж Ozon",
+        "Отдельный интерес sales_analysis"
+      ],
+      "turnId": "8df2e091-7888-4767-9e44-68670b6342dc",
+      "responseStatus": "blocked",
+      "error": "invalid_answer_text",
+      "answer": "",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "dac2355204934fb08a9bdec07fec18cf",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "guest",
+        "status": "blocked",
+        "error": "invalid_answer_text",
+        "provider_receipt": "aa65e2bbda0b57b67b6fbb47e2395a73dc8a98711ebf19d9f0a949967a430a6d",
+        "usage": {
+          "inputTokens": 5966,
+          "cachedInputTokens": 5632,
+          "outputTokens": 157,
+          "reasoningOutputTokens": null,
+          "totalTokens": 6123
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-10 03:55:05.162048",
+        "finished_at": "2026-12-10 03:55:06.730699",
+        "duration_ms": 1562,
+        "context_bytes": 37132
+      },
+      "technicalPass": false,
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "id": "P16-G05",
+      "timeUtc": "2026-12-10T03:55:08.958765+00:00",
+      "http": 200,
+      "mode": "guest",
+      "requestId": "7952ff82-09d2-433d-b6b6-9f6eaa356473",
+      "question": "Как подключить мой ChatGPT к Ozon и где ввести ключ?",
+      "expected": [
+        "Штатная регистрация и ЛК",
+        "Ключ только в кабинете",
+        "Отдельное согласие OAuth, права и проверочный вызов",
+        "Не обещает подтверждённую доступность во всех тарифах"
+      ],
+      "turnId": "ba9cb2ca-c54c-4c4f-9627-2e52d2fe8b7d",
+      "responseStatus": "completed",
+      "error": "",
+      "answer": "Сначала войдите в кабинет Sellrum — если аккаунта нет, зарегистрируйтесь и подтвердите почту. Ключ Ozon Seller вводится только в личном кабинете, в разделе подключения магазина: выберите Ozon Seller и укажите подходящий вашему аккаунту тип ключа. Затем отдельно авторизуете свой ChatGPT по MCP через OAuth: подтверждаете доступ, выбираете магазин и нужные разрешения. После этого стоит сделать проверочный запрос — например, получить доступные отправления FBS за период с указанием источника и ограничений. Доступ можно отозвать, а для операций записи нужны отдельные разрешения. Учтите: испытания пока идут в Stage, публичное подключение ещё не объявлено готовым, а совместимость зависит от тарифа и поверхности вашего ChatGPT. Ключ в чат не отправляйте — ни мне, ни в рабочий чат.",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "660b3aaf839e44ef8ba155ec587ac464",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "guest",
+        "status": "completed",
+        "error": "",
+        "provider_receipt": "952ff2f36aec2eb78ed3192f43dba99b8821e9a7adbcdea90ab78c5c270b65ad",
+        "usage": {
+          "inputTokens": 5693,
+          "cachedInputTokens": 5504,
+          "outputTokens": 233,
+          "reasoningOutputTokens": null,
+          "totalTokens": 5926
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-10 03:55:06.768644",
+        "finished_at": "2026-12-10 03:55:08.940725",
+        "duration_ms": 2165,
+        "context_bytes": 35415
+      },
+      "technicalPass": true,
+      "status": "COMPLETED_FOR_REVIEW"
+    }
+  ],
+  "reconciliation": {
+    "candidate": "ceb1fc41f39d2f669d0c42bbe54118b10eb4619f",
+    "runId": "0672d99f-bb8a-4ff5-abd9-bbeffb9cbdb2",
+    "checkedUtc": "2026-12-10T03:57:43.405142+00:00",
+    "source": "Read-only copy access to finalized stage SQLite, meter receipt, production report aggregation",
+    "providerRequests": 4,
+    "validProviderReceipts": 3,
+    "statusCounts": {
+      "completed": 2,
+      "blocked": 1
+    },
+    "usage": {
+      "inputTokens": 17362,
+      "cachedInputTokens": 15360,
+      "outputTokens": 632,
+      "reasoningOutputTokens": null,
+      "totalTokens": 17994
+    },
+    "reservedUsd": "0.15",
+    "actualUsd": null,
+    "usageExactMatch": true,
+    "remainingCredentialRows": 0,
+    "blockedTurnAnalyticsRows": 0
+  },
+  "p36": {
+    "preflight": {
+      "id": "MGR-P36",
+      "candidate": "b28a7c6e4f68f021af85b21bc054aa0ef3aa55b8",
+      "runId": "545b0f1c-0e7e-4340-8b62-3113d13dabf2",
+      "startedUtc": "2026-12-10T03:56:56.677059+00:00",
+      "checks": [],
+      "approved": null,
+      "status": "PREFLIGHT_PASS",
+      "meterFinal": [],
+      "endedUtc": "2026-12-10T03:57:01.002460+00:00"
+    },
+    "localTransport": {
+      "candidate": "b28a7c6e4f68f021af85b21bc054aa0ef3aa55b8",
+      "sourceRun": "0672d99f-bb8a-4ff5-abd9-bbeffb9cbdb2",
+      "testedUtc": "2026-12-10T03:57:43.885057+00:00",
+      "status": "PASS",
+      "providerRequests": 0,
+      "fixtureTransportCalls": 3,
+      "checks": [
+        "adapter structured history from actual prior P35 answer",
+        "old plain-mode history unchanged",
+        "blank content classified with preserved receipt and usage",
+        "no automatic retry",
+        "eligible analytics in a valid response",
+        "P35 onboarding and SKU constraints present"
+      ],
+      "scope": "Intercepted HTTP transport and synthetic response, not a live check"
+    },
+    "regressions": {
+      "core": {
+        "candidate": "b28a7c6e4f68f021af85b21bc054aa0ef3aa55b8",
+        "passed": 58,
+        "failed": 0,
+        "utc": "2026-12-10T03:57:15.401579+00:00"
+      },
+      "shell": {
+        "candidate": "b28a7c6e4f68f021af85b21bc054aa0ef3aa55b8",
+        "passed": 36,
+        "failed": 0,
+        "utc": "2026-12-10T03:57:26.900838+00:00"
+      }
+    }
+  },
+  "sha256": {
+    "P35/receipt.json": "a80674cfa923dd304bcc9d6aa04436ddcfc0ccf22c83c320d1165c45013da051",
+    "P35/reconciled.json": "560303ec93a4c260139cb2ae62d9b0d7ec2f911e93fd8d34e419219115ff064f",
+    "P36/preflight.json": "68373f4dd3185cead947a7e69a6477a15d8d46e8ecfc7e89654b49691765118f",
+    "P36/p36-repair.bundle": "6f07aa83361d38725248b31c8c4cc1d041f334d97c899023454c2b7893bccb38",
+    "P36/core.json": "748e1e8e5e08b560e1f6299f19abef34d19f9be3de126baeadf25144bdd8af2e",
+    "P36/shell.json": "b8bfed9fd709f00b69c7e3c58f36b07353a5f502669a14d693b4953d4f2acd65"
+  },
+  "archive": {
+    "name": "sellrum-p35-live-evidence.zip",
+    "bytes": 87542,
+    "sha256": "4cbd0f4205c9cf119180a0e36ec2c8046198b73f85a961f8332aa22123bde547",
+    "manifestEntries": 30
+  }
+}
