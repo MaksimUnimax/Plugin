@@ -130,10 +130,18 @@ def cabinet_connections(owner_id):
             owner_id=owner_id, resource=settings.CHATGPT_MCP_URL, token_family__in=names,
         )
     }
-    return [
-        {"name": name or "Sellrum", "family": family, "receipt": receipts.get(family)}
-        for family, name in names.items()
-    ]
+    identities = dict(StageIdentity.objects.filter(
+        owner_id=owner_id, issuer=settings.PUBLIC_ORIGIN, channel=StageIdentity.Channel.DIRECT,
+        subject__in=[str(family) for family in names],
+    ).values_list("subject", "pk"))
+    connections = []
+    for family, name in names.items():
+        identity_id = identities.get(str(family))
+        stores = permissions.list_stage_permissions(owner_id, identity_id) if identity_id else []
+        connections.append({
+            "name": name or "Sellrum", "family": family, "receipt": receipts.get(family), "stores": stores,
+        })
+    return connections
 
 
 @login_required

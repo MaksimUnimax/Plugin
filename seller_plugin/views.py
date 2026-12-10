@@ -148,6 +148,10 @@ _CHATGPT_WORDS = {
         "pending": "Ожидает первого вызова", "connected": "Подключение проверено",
         "receipt": "ID проверки", "revoke": "Отозвать доступ",
         "revoked": "Доступ ChatGPT отозван.",
+        "store_rights": "Магазины и права",
+        "no_stores": "Подключению не предоставлен доступ к магазинам.",
+        "read_operations": "Доступные операции чтения",
+        "no_read_operations": "Доступных операций чтения нет.",
         "self_check": "Проверка подключения",
         "self_check_help": "Вставьте запрос в обычный чат с подключённым Sellrum. После ответа обновите страницу и сравните ID проверки с request_id из чата.",
         "self_check_prompt": "Один раз вызови sellrum_onboarding_check через Sellrum. Верни фактические status и request_id. При ошибке верни её точный текст.",
@@ -172,6 +176,10 @@ _CHATGPT_WORDS = {
         "pending": "Алғашқы сұрау күтілуде", "connected": "Қосылым тексерілді",
         "receipt": "Тексеру ID", "revoke": "Рұқсатты қайтарып алу",
         "revoked": "ChatGPT рұқсаты қайтарып алынды.",
+        "store_rights": "Дүкендер мен рұқсаттар",
+        "no_stores": "Бұл қосылымға дүкендерге кіру рұқсаты берілмеген.",
+        "read_operations": "Қолжетімді оқу операциялары",
+        "no_read_operations": "Қолжетімді оқу операциялары жоқ.",
         "self_check": "Қосылымды тексеру",
         "self_check_help": "Сұрауды Sellrum қосылған кәдімгі чатқа енгізіңіз. Жауап келген соң бетті жаңартып, тексеру ID мәнін чаттағы request_id мәнімен салыстырыңыз.",
         "self_check_prompt": "Sellrum арқылы sellrum_onboarding_check құралын бір рет шақыр. Нақты status пен request_id мәндерін қайтар. Қате болса, оның дәл мәтінін қайтар.",
@@ -200,6 +208,10 @@ def chatgpt_connection(request):
         from .direct_oauth import REVOCATION_NOTICE, cabinet_connections
 
         connections = cabinet_connections(request.user.pk)
+        for connection in connections:
+            for store in connection["stores"]:
+                store["provider_name"] = Provider(store["provider"]).label
+                store["read_names"] = [name_for(action, language) for action in store["read"]]
         revoked = request.session.pop(REVOCATION_NOTICE, False)
     return render(request, "seller_plugin/chatgpt_connection.html", {
         "title": words["title"], "t": words, "lang": language, "mcp_url": settings.CHATGPT_MCP_URL,

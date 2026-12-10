@@ -4,6 +4,7 @@ import asyncio
 import base64
 from datetime import datetime, timezone
 import hashlib
+from html import escape
 from html.parser import HTMLParser
 import os
 from pathlib import Path
@@ -37,7 +38,7 @@ class HiddenFields(HTMLParser):
             self.fields[attrs["name"]] = attrs.get("value", "")
 
 
-async def check_tool(resource, cert, token, expected_ids=()):
+async def check_tool(resource, cert, token, expected_reads=None):
     context = ssl.create_default_context(cafile=cert)
     async with httpx.AsyncClient(verify=context, headers={"Authorization": "Bearer " + token},
                                  trust_env=False, timeout=10) as client:
@@ -49,10 +50,11 @@ async def check_tool(resource, cert, token, expected_ids=()):
                 permissions = await session.call_tool("get_plugin_permissions")
                 assert not permissions.isError
                 store_report = permissions.structuredContent
-                assert {key["key_id"] for key in store_report["connections"]} == set(expected_ids)
+                expected_reads = expected_reads or {}
+                assert {key["key_id"]: key["read"] for key in store_report["connections"]} == expected_reads
                 assert all(not key["edit"] for key in store_report["connections"])
                 assert re.fullmatch("[0-9a-f]{32}", store_report["request_id"])
-                print("MCP store permissions", len(expected_ids), "request", store_report["request_id"], flush=True)
+                print("MCP store permissions", len(expected_reads), "request", store_report["request_id"], flush=True)
                 received = await session.call_tool("sellrum_onboarding_check")
                 assert not received.isError
                 result = received.structuredContent
@@ -79,6 +81,7 @@ def run(root, listener):
     })
     from seller_plugin.asgi import application
     from seller_plugin.direct_oauth import CALLBACK
+    from seller_plugin.market_access import name_for
     from seller_plugin.models import CustomerAccount, DirectMCPReceipt, DirectOAuthSelection, StageIdentity, StoreKey
     from django.contrib.auth import get_user_model
     from oauth2_provider.models import get_access_token_model
@@ -109,6 +112,10 @@ def run(root, listener):
     else:
         account = get_user_model().objects.create_user("oauth-cabinet-test", password=password)
         CustomerAccount.objects.create(owner=account, email="cabinet-test@example.test")
+    expected_reads = {str(selected.pk): selected.capabilities["reads"]} if selected else {}
+    excluded = (
+        list(StoreKey.objects.exclude(pk=selected.pk).values_list("label", flat=True)) if selected else []
+    )
     second = get_user_model().objects.create_user("second-cabinet-test", password=password)
     CustomerAccount.objects.create(owner=second, email="second-cabinet-test@example.test")
     cert = str(root / "cert.pem")
@@ -134,6 +141,19 @@ def run(root, listener):
         if receipt:
             assert f"<code>{receipt}</code>" in response.text and "<time datetime=" in response.text
         return response.text
+
+    def check_scope(html, language="ru", has_selection=True):
+        if not selected or not has_selection:
+            expected = "Подключению не предоставлен доступ к магазинам." if language == "ru" else (
+                "Бұл қосылымға дүкендерге кіру рұқсаты берілмеген."
+            )
+            assert expected in html, "The cabinet does not explain an empty store selection"
+            return
+        assert escape(selected.label) in html, "The cabinet did not display the OAuth-selected store"
+        assert selected.get_provider_display() in html
+        assert all(escape(label) not in html for label in excluded)
+        assert all(escape(name_for(action, language)) in html for action in selected.capabilities["reads"])
+        assert all(escape(name_for(action, language)) not in html for action in selected.capabilities["writes"])
 
     def no_access(access=None):
         headers = {"Accept": "application/json, text/event-stream"}
@@ -229,8 +249,8 @@ def run(root, listener):
         )
         assert "Проверка подключения" in pending and "Политика рабочего пространства и тариф" in pending
         assert "Срок авторизации истёк или доступ отозван" in pending and "Магазин или права недоступны" in pending
-        expected_ids = [str(selected.pk)] if selected else []
-        receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_ids))
+        receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_reads))
+        check_scope(pending)
         verified = cabinet("connected", receipt)
         assert tokens["access_token"] not in verified
         assert tokens["refresh_token"] not in verified
@@ -244,8 +264,10 @@ def run(root, listener):
         assert refreshed.status_code == 200 and refreshed.json()["refresh_token"] != tokens["refresh_token"]
         current = refreshed.json()["access_token"]
         cabinet("connected", receipt)
-        receipt = asyncio.run(check_tool(resource, cert, current, expected_ids))
+        receipt = asyncio.run(check_tool(resource, cert, current, expected_reads))
         localized = cabinet("connected", receipt, "kk")
+        check_scope(localized, "kk")
+        print("cabinet and MCP agree on the selected store and read operations in ru and kk", flush=True)
         assert 'id="mcp-self-check-prompt"' in localized and "sellrum_onboarding_check" in localized
         assert "Қосылымды тексеру" in localized and "Жұмыс кеңістігінің саясаты және тариф" in localized
         assert "Авторизация мерзімі өтті немесе рұқсат қайтарылды" in localized
@@ -264,6 +286,8 @@ def run(root, listener):
             assert user_login.status_code == 302
             view = another.get(origin + "/chat/connect/", timeout=8)
             assert view.status_code == 200 and 'data-state="unlinked"' in view.text and receipt not in view.text
+            if selected:
+                assert escape(selected.label) not in view.text
         print("refresh 200, cabinet updated in kk, second cabinet isolated, MCP returned", receipt, flush=True)
 
         revoked = request("POST", auth_meta["revocation_endpoint"], data={
@@ -273,6 +297,8 @@ def run(root, listener):
         no_access(current)
         after_revoke = cabinet("unlinked")
         assert receipt not in after_revoke
+        if selected:
+            assert escape(selected.label) not in after_revoke
         print("revocation 200, revoked MCP 401, cabinet unlinked", flush=True)
 
         refused = request("POST", auth, headers={"Origin": origin}, data=signed_form)
@@ -296,7 +322,9 @@ def run(root, listener):
 
         count_before = DirectMCPReceipt.objects.filter(owner=account).count()
         new_link = authorize_again()
-        assert receipt not in cabinet("pending")
+        reauthorized = cabinet("pending")
+        assert receipt not in reauthorized
+        check_scope(reauthorized, has_selection=False)
         print("same client reauthorized, previous receipt hidden pending a new call", flush=True)
         new_receipt = asyncio.run(check_tool(resource, cert, new_link["access_token"]))
         verified = cabinet("connected", new_receipt)

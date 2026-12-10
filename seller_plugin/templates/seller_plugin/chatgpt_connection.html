@@ -25,6 +25,30 @@
       {% else %}
       <span>{{ t.pending }}</span>
       {% endif %}
+      <details>
+        <summary>{{ t.store_rights }}</summary>
+        {% if connection.stores %}
+        <dl>
+          {% for store in connection.stores %}
+          <dt>{{ store.label }} · {{ store.provider_name }}</dt>
+          <dd>
+            {% if store.read_names %}
+            {{ t.read_operations }}
+            <ul>
+              {% for operation in store.read_names %}
+              <li>{{ operation }}</li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            {{ t.no_read_operations }}
+            {% endif %}
+          </dd>
+          {% endfor %}
+        </dl>
+        {% else %}
+        <p>{{ t.no_stores }}</p>
+        {% endif %}
+      </details>
       <form method="post" action="{% url 'chatgpt_revoke' connection.family %}">
         {% csrf_token %}
         <button type="submit">{{ t.revoke }}</button>
