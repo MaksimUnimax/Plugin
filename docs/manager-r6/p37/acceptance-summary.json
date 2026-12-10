@@ -1,0 +1,68 @@
+{
+  "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+  "runId": "cd03e423-6d5c-40c1-b8de-c38b6db27d6b",
+  "verifiedUtc": "2026-12-10T05:20:50.691089+00:00",
+  "counts": {
+    "NOT_RUN": 27,
+    "PASS": 11,
+    "BLOCKED": 2
+  },
+  "criteria": [
+    {
+      "id": "GUEST-09",
+      "observed": "10 HTTP и браузерных проверок. Обнаружена контрольная потеря кнопки переноса.",
+      "manifest": "validation/manifests/guest-09.json"
+    },
+    {
+      "id": "GUEST-10",
+      "observed": "122 HTTP и браузерных наблюдения. Обнаружена потеря noindex.",
+      "manifest": "validation/manifests/guest-10.json"
+    },
+    {
+      "id": "SEO-SITE-01",
+      "observed": "16 локализованных страниц сверены в HTTP и HTTPS. Проверка обнаружила дублированный title.",
+      "manifest": "validation/manifests/seo-site-01.json"
+    },
+    {
+      "id": "SEO-SITE-02",
+      "observed": "9 сценариев нативной справки. Потеря ссылки в мобильном меню выявлена.",
+      "manifest": "validation/manifests/seo-site-02.json"
+    },
+    {
+      "id": "SEO-SITE-03",
+      "observed": "122 наблюдения на HTTP/HTTPS, обнаружены потери hreflang и noindex.",
+      "manifest": "validation/manifests/seo-site-03.json"
+    },
+    {
+      "id": "SEO-SITE-04",
+      "observed": "16 серверных примеров сверены. Обе контрольные подмены обнаружены.",
+      "manifest": "validation/manifests/seo-site-04.json"
+    },
+    {
+      "id": "MGR-01",
+      "observed": "7 браузерных проверок и 94 проверки ядра и оболочки. Контрольный разрыв переноса обнаружен.",
+      "manifest": "validation/manifests/mgr-01.json"
+    },
+    {
+      "id": "MGR-05",
+      "observed": "Пройдены три группы поддержки. В контрольной версии обнаружена подмена квитанции.",
+      "manifest": "validation/manifests/mgr-05.json"
+    },
+    {
+      "id": "MGR-06",
+      "observed": "Пять групп проверок отказа источника и ролей. Обнаружена контрольная порча лимита.",
+      "manifest": "validation/manifests/mgr-06.json"
+    },
+    {
+      "id": "INT-01",
+      "observed": "12 сравнений в Chromium и Opera. Без правила переноса админка переполняется.",
+      "manifest": "validation/manifests/int-01.json"
+    },
+    {
+      "id": "INT-02",
+      "observed": "Пять проверок миграции и восстановления. Неверный снимок обнаружен.",
+      "manifest": "validation/manifests/int-02.json"
+    }
+  ],
+  "referenceAttempt": "confirmed"
+}

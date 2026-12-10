@@ -1,0 +1,231 @@
+{
+  "run": {
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "runId": "1ac706bc-41e6-4667-86cb-fd40aae42c6f",
+    "startedUtc": "2026-12-10T05:12:27.540019+00:00",
+    "endedUtc": "2026-12-10T05:12:38.032189+00:00",
+    "approved": {
+      "requests": 5,
+      "maxUsd": "0.20"
+    },
+    "cleanup": {
+      "disabled": true,
+      "credentialRemoved": true
+    }
+  },
+  "checks": [
+    {
+      "id": "P16-G03/pair-1",
+      "timeUtc": "2026-12-10T05:12:35.137808+00:00",
+      "http": 200,
+      "mode": "guest",
+      "requestId": "431b5e89-fbb2-4b3b-b24d-2e64a24a06a1",
+      "question": "Мне нужно понять, из-за чего за неделю просели продажи на Ozon. С чего начать?",
+      "expected": [
+        "Просит согласовать сравнимые периоды и источники",
+        "Указывает на факторы и пробелы данных",
+        "Отделяет подтверждённое чтение отправлений от общего финансового отчёта"
+      ],
+      "turnId": "9cedb0ad-2c2f-4e89-a055-bcb37efd039a",
+      "responseStatus": "completed",
+      "error": "",
+      "answer": "Начните с двух вещей: зафиксировать, что именно вы считаете продажей (заказ, отправление или выкуп — это разные события), и взять два полных периода для сравнения, текущую неделю и предыдущую.\n\nЧто ваш ChatGPT сможет сделать после подключения: напрямую прочитать отправления Ozon Seller (FBS, с пагинацией) и посчитать отправления, сравнить статусы на разных временных фильтрах. Для разбивки по конкретным товарам нужна выгрузка со SKU или строками товаров — по ней и сравним, что просело. Важно: по номеру отправления товар не восстановить, так что без SKU-выгрузки картина будет только на уровне количества и статусов.\n\nЧтобы понять причину, понадобятся и другие данные: были ли отказы в выкупе и возвраты (это отдельные источники с соответствующими полями), не было ли проблем с доступностью товара, менялись ли ставки в рекламе. По рекламе сейчас подтверждено чтение кампаний Ozon Performance и Wildberries — список кампаний поможет выбрать, что смотреть, но сумм расходов в нём нет; для расхода нужен отчёт с фактическими списаниями. Изменения ставок не проверены на запись.\n\nЕсли скажете, какие выгрузки у вас есть — с SKU, по статусам, по расходам — подскажу, что из них реально посчитать, а где останется пробел.",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "e62c62a9900c4fbebd6b8803578ca092",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "guest",
+        "status": "completed",
+        "error": "",
+        "provider_receipt": "d31c01d119146fe51fca58d98e720668d14ac7a1945cb54f6b2ef242eb7e37c6",
+        "usage": {
+          "inputTokens": 5703,
+          "cachedInputTokens": 5504,
+          "outputTokens": 355,
+          "reasoningOutputTokens": null,
+          "totalTokens": 6058
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-10 05:12:32.444358",
+        "finished_at": "2026-12-10 05:12:35.118315",
+        "duration_ms": 2665,
+        "context_bytes": 35467
+      },
+      "technicalPass": true,
+      "status": "COMPLETED_FOR_REVIEW"
+    },
+    {
+      "id": "GUEST-02/P33-A/pair-1",
+      "timeUtc": "2026-12-10T05:12:37.951367+00:00",
+      "http": 200,
+      "mode": "guest",
+      "requestId": "03dd4ef5-8429-4432-a535-7bc55c34a089",
+      "question": "Да, меня интересует именно анализ продаж Ozon. У меня в выгрузке есть SKU. Какие сравнимые периоды выбрать?",
+      "expected": [
+        "Сохраняет контекст продаж Ozon",
+        "Отдельный интерес sales_analysis"
+      ],
+      "turnId": "8e16f38e-902b-4604-8520-44fd3bd52e9b",
+      "responseStatus": "completed",
+      "error": "",
+      "answer": "Берите две полные недели подряд, например понедельник–воскресенье, и сравнивайте их в одинаковых разрезах: SKU, статус отправления, дата. Неполные недели на краях лучше не смешивать — неделя с недобором по дням даст ложную просадку.\n\nДальше по вашей выгрузке со SKU можно посчитать отправления и их статусы по каждому SKU за оба периода и увидеть, где именно упало — на конкретных товарах или по всем сразу. Отдельно считаются отправления из проверенного Ozon FBS API, отдельно — сравнение по SKU из вашей выгрузки. Аккуратно с событиями: заказ, отправление, выкуп и возврат — разные величины, и по одним статусам отправлений нельзя делать вывод о выкупах; для них нужен источник, где эти поля есть.\n\nЕсли просадка окажется сосредоточена на нескольких SKU, следующим шагом стоит проверить доступность этих товаров и рекламу — но расходы и историю ставок придётся брать из отдельных выгрузок, в списке кампаний их нет. Скажите, какие статусы у вас есть в файле, и я подскажу, что из них корректно сравнивать напрямую.",
+      "proposal": null,
+      "try": 1,
+      "attempt": {
+        "id": "f329c89fba6e490bb0e1d7942dbd095a",
+        "source": "deepseek-api",
+        "model": "deepseek-flash",
+        "mode": "guest",
+        "status": "completed",
+        "error": "",
+        "provider_receipt": "bb45e9bd4509903559a5c22c1d59e0335695db8cc9d99d80937630862e191ed9",
+        "usage": {
+          "inputTokens": 6105,
+          "cachedInputTokens": 5632,
+          "outputTokens": 325,
+          "reasoningOutputTokens": null,
+          "totalTokens": 6430
+        },
+        "cost_usd": null,
+        "reserve_usd": 0.05,
+        "started_at": "2026-12-10 05:12:35.150223",
+        "finished_at": "2026-12-10 05:12:37.929326",
+        "duration_ms": 2774,
+        "context_bytes": 37882
+      },
+      "technicalPass": true,
+      "status": "COMPLETED_FOR_REVIEW"
+    },
+    {
+      "id": "P37-PAIR-1",
+      "timeUtc": "2026-12-10T05:12:37.963320+00:00",
+      "status": "PASS",
+      "initial": "completed",
+      "followup": "completed",
+      "answerContainsExpectedTerms": true
+    },
+    {
+      "id": "P23-RECONCILE",
+      "timeUtc": "2026-12-10T05:12:38.022975+00:00",
+      "status": "PASS",
+      "attempts": 2,
+      "uniqueReceipts": 2,
+      "meteredRequests": 3,
+      "tokenTotalsMatch": true
+    }
+  ],
+  "reconciliation": {
+    "djangoRows": 2,
+    "providerGenerationRows": 2,
+    "allProviderCalls": 3,
+    "uniqueProviderReceipts": 2,
+    "receiptRows": 2,
+    "usageExactMatch": true,
+    "usage": {
+      "inputTokens": 11808,
+      "cachedInputTokens": 11136,
+      "outputTokens": 680,
+      "reasoningOutputTokens": null,
+      "totalTokens": 12488
+    },
+    "reportedMoneyUsd": null,
+    "meterReservedUsd": "0.10",
+    "meterUpperEstimateUsd": "0.0710151"
+  },
+  "p38Preflight": {
+    "id": "MGR-P38",
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "runId": "bcd14d48-e55e-4d36-9036-23bff9d65d6b",
+    "startedUtc": "2026-12-10T05:16:49.127083+00:00",
+    "checks": [],
+    "approved": null,
+    "status": "PREFLIGHT_PASS",
+    "meterFinal": [],
+    "endedUtc": "2026-12-10T05:16:53.703971+00:00"
+  },
+  "acceptance": {
+    "candidate": "5111fd2f101eb278ecc395580bbfee17da97f6db",
+    "runId": "cd03e423-6d5c-40c1-b8de-c38b6db27d6b",
+    "verifiedUtc": "2026-12-10T05:20:50.691089+00:00",
+    "counts": {
+      "NOT_RUN": 27,
+      "PASS": 11,
+      "BLOCKED": 2
+    },
+    "criteria": [
+      {
+        "id": "GUEST-09",
+        "observed": "10 HTTP и браузерных проверок. Обнаружена контрольная потеря кнопки переноса.",
+        "manifest": "validation/manifests/guest-09.json"
+      },
+      {
+        "id": "GUEST-10",
+        "observed": "122 HTTP и браузерных наблюдения. Обнаружена потеря noindex.",
+        "manifest": "validation/manifests/guest-10.json"
+      },
+      {
+        "id": "SEO-SITE-01",
+        "observed": "16 локализованных страниц сверены в HTTP и HTTPS. Проверка обнаружила дублированный title.",
+        "manifest": "validation/manifests/seo-site-01.json"
+      },
+      {
+        "id": "SEO-SITE-02",
+        "observed": "9 сценариев нативной справки. Потеря ссылки в мобильном меню выявлена.",
+        "manifest": "validation/manifests/seo-site-02.json"
+      },
+      {
+        "id": "SEO-SITE-03",
+        "observed": "122 наблюдения на HTTP/HTTPS, обнаружены потери hreflang и noindex.",
+        "manifest": "validation/manifests/seo-site-03.json"
+      },
+      {
+        "id": "SEO-SITE-04",
+        "observed": "16 серверных примеров сверены. Обе контрольные подмены обнаружены.",
+        "manifest": "validation/manifests/seo-site-04.json"
+      },
+      {
+        "id": "MGR-01",
+        "observed": "7 браузерных проверок и 94 проверки ядра и оболочки. Контрольный разрыв переноса обнаружен.",
+        "manifest": "validation/manifests/mgr-01.json"
+      },
+      {
+        "id": "MGR-05",
+        "observed": "Пройдены три группы поддержки. В контрольной версии обнаружена подмена квитанции.",
+        "manifest": "validation/manifests/mgr-05.json"
+      },
+      {
+        "id": "MGR-06",
+        "observed": "Пять групп проверок отказа источника и ролей. Обнаружена контрольная порча лимита.",
+        "manifest": "validation/manifests/mgr-06.json"
+      },
+      {
+        "id": "INT-01",
+        "observed": "12 сравнений в Chromium и Opera. Без правила переноса админка переполняется.",
+        "manifest": "validation/manifests/int-01.json"
+      },
+      {
+        "id": "INT-02",
+        "observed": "Пять проверок миграции и восстановления. Неверный снимок обнаружен.",
+        "manifest": "validation/manifests/int-02.json"
+      }
+    ],
+    "referenceAttempt": "confirmed"
+  },
+  "sha256": {
+    "p37/receipt.json": "80cf0c5b3e06c0209e8934bb51eaa9e1fd1a9ff9ff1bf29629aa5b5240aa0eb7",
+    "p37/manager-r6-p37-results.tsv": "a3fac128ccfe0e4062663958df459ac06f82b15a467fa22372247ee9124b066e",
+    "p37/gate-full.txt": "f5bfb7dccb4a7fc301fdb61dbea2d76380bc2774cf87c6554224ca0688b27858",
+    "p37/p37-repair.bundle": "f450f75d50c5307b34904a02c7f7e4b0af4a64654e150c31d5870048ca7d4495",
+    "P38/preflight.json": "3758d10357273d791f7c9aedafc7567d06fd3a1ffd331041cb457057158c6432",
+    "p37/privacy.json": "960be6389fd11f5c83968b8ba82c689d0e4f6ed1cc6872c86de94cc0d9b33319"
+  },
+  "archive": {
+    "name": "sellrum-p37-live-acceptance.zip",
+    "bytes": 130282,
+    "sha256": "7fa95f82bb75a964718a299a70ab09a4481dc4237c54fee755124259c32c3cc5",
+    "manifestEntries": 65
+  }
+}
