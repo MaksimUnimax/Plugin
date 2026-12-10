@@ -147,6 +147,7 @@ _CHATGPT_WORDS = {
         "connections": "Подключения", "unlinked": "Активных подключений пока нет.",
         "pending": "Ожидает первого вызова", "connected": "Подключение проверено",
         "receipt": "ID проверки", "revoke": "Отозвать доступ",
+        "revoked": "Доступ ChatGPT отозван.",
     },
     "kk": {
         "title": "ChatGPT қосылымы", "back": "Жеке кабинет", "name": "Атауы",
@@ -158,6 +159,7 @@ _CHATGPT_WORDS = {
         "connections": "Қосылымдар", "unlinked": "Белсенді қосылымдар әлі жоқ.",
         "pending": "Алғашқы сұрау күтілуде", "connected": "Қосылым тексерілді",
         "receipt": "Тексеру ID", "revoke": "Рұқсатты қайтарып алу",
+        "revoked": "ChatGPT рұқсаты қайтарып алынды.",
     },
 }
 
@@ -169,13 +171,15 @@ def chatgpt_connection(request):
     language = _language(request)
     words = _CHATGPT_WORDS[language]
     connections = []
+    revoked = False
     if settings.CHATGPT_OAUTH_ENABLED:
-        from .direct_oauth import cabinet_connections
+        from .direct_oauth import REVOCATION_NOTICE, cabinet_connections
 
         connections = cabinet_connections(request.user.pk)
+        revoked = request.session.pop(REVOCATION_NOTICE, False)
     return render(request, "seller_plugin/chatgpt_connection.html", {
         "title": words["title"], "t": words, "lang": language, "mcp_url": settings.CHATGPT_MCP_URL,
-        "connections_enabled": settings.CHATGPT_OAUTH_ENABLED, "connections": connections,
+        "connections_enabled": settings.CHATGPT_OAUTH_ENABLED, "connections": connections, "revoked": revoked,
     })
 
 

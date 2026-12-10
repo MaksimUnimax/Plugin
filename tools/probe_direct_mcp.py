@@ -296,15 +296,32 @@ def run(root, listener):
         assert f'action="{revoke_path}"' in verified
         sibling = authorize_again()
         assert request("GET", revoke_path).status_code == 405
+        forged = request("GET", "/chat/connect/?revoked=1")
+        assert forged.status_code == 200 and 'data-notice="revoked"' not in forged.text
         csrf = browser.cookies["csrftoken"]
         revoked_in_cabinet = request("POST", revoke_path, headers={"Origin": origin},
                                      data={"csrfmiddlewaretoken": csrf})
         assert revoked_in_cabinet.status_code == 302
         no_access(new_link["access_token"])
-        assert new_receipt not in cabinet("pending")
+        remaining = cabinet("pending")
         survivor = asyncio.run(check_tool(resource, cert, sibling["access_token"]))
-        cabinet("connected", survivor)
+        assert new_receipt not in remaining
+        assert 'data-notice="revoked"' in remaining and "Доступ ChatGPT отозван." in remaining, (
+            "The cabinet did not confirm the successful revocation"
+        )
+        survivor_page = cabinet("connected", survivor)
+        assert 'data-notice="revoked"' not in survivor_page
+        survivor_family = DirectMCPReceipt.objects.get(owner=account, request_id=survivor).token_family
+        revoked_in_kk = request("POST", f"/chat/connect/{survivor_family}/revoke/", headers={"Origin": origin},
+                                data={"csrfmiddlewaretoken": browser.cookies["csrftoken"]})
+        assert revoked_in_kk.status_code == 302
+        no_access(sibling["access_token"])
+        current = cabinet("unlinked", language="kk")
+        assert 'data-notice="revoked"' in current and "ChatGPT рұқсаты қайтарып алынды." in current
+        assert 'data-notice="revoked"' not in cabinet("unlinked", language="kk")
+        assert tokens["refresh_token"] not in remaining and new_link["access_token"] not in remaining
         print("cabinet revoked only the selected grant; second grant returned", survivor, flush=True)
+        print("one-time cabinet confirmation displayed in ru and kk", flush=True)
     finally:
         browser.close()
         server.should_exit = True

@@ -37,6 +37,7 @@ from .store_scope import store_scope_choices
 
 CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect"
 SCOPE = "sellrum"
+REVOCATION_NOTICE = "sellrum_chatgpt_access_revoked"
 APPROVAL_SALT = "seller_plugin.direct_oauth.approval"
 APPROVAL_MAX_AGE = 300
 APPROVAL_FIELDS = (
@@ -150,6 +151,7 @@ def revoke_cabinet_connection(request, family):
         ).first()
         if identity:
             permissions.revoke_stage_connection(request.user.pk, identity.pk)
+    request.session[REVOCATION_NOTICE] = True
     return redirect("chatgpt_connection")
 
 

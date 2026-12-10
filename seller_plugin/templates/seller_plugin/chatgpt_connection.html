@@ -10,6 +10,9 @@
 {% if connections_enabled %}
 <section aria-labelledby="chatgpt-connections">
   <h2 id="chatgpt-connections">{{ t.connections }}</h2>
+  {% if revoked %}
+  <p role="status" data-notice="revoked">{{ t.revoked }}</p>
+  {% endif %}
   {% if connections %}
   <ul>
     {% for connection in connections %}
