@@ -1,0 +1,776 @@
+{
+  "run_id": "8b3c00f8-a2e5-481d-b2da-3e2415d09592",
+  "candidate": "51ac4163856a99239bb77b63c2c8204d5069ba1a",
+  "status": "PASS",
+  "reproduce": {
+    "environment": "Изолированный Easyscript; loopback Django/SQLite; Chromium и Opera",
+    "run_scripts": [
+      "verify-locales.py",
+      "verify-mutations.py",
+      "tools/test_manager_core.py",
+      "tools/test_manager_shell.py"
+    ],
+    "local_executable_sha256": {
+      "verify-locales.py": "d44454f437b168138e799ffeb460c1cc565eb4d36e780e9f620ca8eab203a933",
+      "verify-mutations.py": "1b2b7423c54d7bee7b88d5f851744aa27fef8d3698eca256b704ab52a6d65223"
+    }
+  },
+  "observed": {
+    "locales": {
+      "timeUtc": "2026-12-10T02:27:03.608814+00:00",
+      "runId": null,
+      "count": 122,
+      "sourceSha256": "c52bae1f77992fcce8182d4f532ed760193b17dfade3ae0f2fb0e1b4e318161d"
+    },
+    "mutation": {
+      "timeUtc": "2026-12-10T02:27:57.185005+00:00",
+      "runId": null,
+      "count": 3,
+      "sourceSha256": "b810c390567145f0dd7e73c50955319aef9e7ea35c87eadbeec12f755d71f90c"
+    },
+    "core": {
+      "timeUtc": "2026-12-10T02:28:14.528876+00:00",
+      "runId": "core",
+      "count": 58,
+      "sourceSha256": "956d377ee6601971464a2110dbf98ef09639a4bd3e473adcdec01907e95a4c55"
+    },
+    "shell": {
+      "timeUtc": "2026-12-10T02:28:25.465977+00:00",
+      "runId": "shell",
+      "count": 36,
+      "sourceSha256": "36a7f4fc75cb6a803af432b30f6ca867e9ebc229ca5c91ee150b9df443cc0d1a"
+    }
+  },
+  "qualification": {
+    "http": [
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage ru /about/",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/about/"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/",
+          "kk": "http://127.0.0.1:18769/kk/about/"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage kk /about/",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/kk/about/"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/",
+          "kk": "http://127.0.0.1:18769/kk/about/"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage ru /about/install",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/about/install"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/install",
+          "kk": "http://127.0.0.1:18769/kk/about/install"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage kk /about/install",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/kk/about/install"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/install",
+          "kk": "http://127.0.0.1:18769/kk/about/install"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage ru /about/seller-analytics",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/about/seller-analytics"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/seller-analytics",
+          "kk": "http://127.0.0.1:18769/kk/about/seller-analytics"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage kk /about/seller-analytics",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/kk/about/seller-analytics"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/seller-analytics",
+          "kk": "http://127.0.0.1:18769/kk/about/seller-analytics"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage ru /about/accounting",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/about/accounting"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/accounting",
+          "kk": "http://127.0.0.1:18769/kk/about/accounting"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage kk /about/accounting",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/kk/about/accounting"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/accounting",
+          "kk": "http://127.0.0.1:18769/kk/about/accounting"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage ru /about/cards",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/about/cards"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/cards",
+          "kk": "http://127.0.0.1:18769/kk/about/cards"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage kk /about/cards",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/kk/about/cards"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/cards",
+          "kk": "http://127.0.0.1:18769/kk/about/cards"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage ru /about/infographics",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/about/infographics"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/infographics",
+          "kk": "http://127.0.0.1:18769/kk/about/infographics"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage kk /about/infographics",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/kk/about/infographics"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/infographics",
+          "kk": "http://127.0.0.1:18769/kk/about/infographics"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage ru /about/profit",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/about/profit"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/profit",
+          "kk": "http://127.0.0.1:18769/kk/about/profit"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage kk /about/profit",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/kk/about/profit"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/profit",
+          "kk": "http://127.0.0.1:18769/kk/about/profit"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage ru /about/capabilities",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/about/capabilities"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/capabilities",
+          "kk": "http://127.0.0.1:18769/kk/about/capabilities"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Stage kk /about/capabilities",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "http://127.0.0.1:18769/kk/about/capabilities"
+        ],
+        "alternates": {
+          "ru": "http://127.0.0.1:18769/about/capabilities",
+          "kk": "http://127.0.0.1:18769/kk/about/capabilities"
+        },
+        "indexing": "noindex, nofollow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Anonymous sitemap scope",
+        "status": "PASS",
+        "indexable": false,
+        "locations": 0
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "robots mode",
+        "status": "PASS",
+        "indexable": false
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Localized chat alias /about/ask",
+        "status": "PASS",
+        "location": "/?panel=chat"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Localized chat alias /kk/about/ask",
+        "status": "PASS",
+        "location": "/kk/about/?panel=chat"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /",
+        "status": "PASS",
+        "indexable": false,
+        "statusCode": 200
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /login/",
+        "status": "PASS",
+        "indexable": false,
+        "statusCode": 200
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /register/",
+        "status": "PASS",
+        "indexable": false,
+        "statusCode": 200
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /manager/support/",
+        "status": "PASS",
+        "indexable": false,
+        "statusCode": 200
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /manager/state/",
+        "status": "PASS",
+        "indexable": false,
+        "statusCode": 200
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /workspace/",
+        "status": "PASS",
+        "indexable": false,
+        "statusCode": 302
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Authenticated page uses separate response headers",
+        "status": "PASS",
+        "indexable": false
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS ru /about/",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/about/"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/",
+          "kk": "https://127.0.0.1:18770/kk/about/"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS kk /about/",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/kk/about/"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/",
+          "kk": "https://127.0.0.1:18770/kk/about/"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS ru /about/install",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/about/install"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/install",
+          "kk": "https://127.0.0.1:18770/kk/about/install"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS kk /about/install",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/kk/about/install"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/install",
+          "kk": "https://127.0.0.1:18770/kk/about/install"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS ru /about/seller-analytics",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/about/seller-analytics"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/seller-analytics",
+          "kk": "https://127.0.0.1:18770/kk/about/seller-analytics"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS kk /about/seller-analytics",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/kk/about/seller-analytics"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/seller-analytics",
+          "kk": "https://127.0.0.1:18770/kk/about/seller-analytics"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS ru /about/accounting",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/about/accounting"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/accounting",
+          "kk": "https://127.0.0.1:18770/kk/about/accounting"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS kk /about/accounting",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/kk/about/accounting"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/accounting",
+          "kk": "https://127.0.0.1:18770/kk/about/accounting"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS ru /about/cards",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/about/cards"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/cards",
+          "kk": "https://127.0.0.1:18770/kk/about/cards"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS kk /about/cards",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/kk/about/cards"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/cards",
+          "kk": "https://127.0.0.1:18770/kk/about/cards"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS ru /about/infographics",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/about/infographics"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/infographics",
+          "kk": "https://127.0.0.1:18770/kk/about/infographics"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS kk /about/infographics",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/kk/about/infographics"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/infographics",
+          "kk": "https://127.0.0.1:18770/kk/about/infographics"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS ru /about/profit",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/about/profit"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/profit",
+          "kk": "https://127.0.0.1:18770/kk/about/profit"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS kk /about/profit",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/kk/about/profit"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/profit",
+          "kk": "https://127.0.0.1:18770/kk/about/profit"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS ru /about/capabilities",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "ru",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/about/capabilities"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/capabilities",
+          "kk": "https://127.0.0.1:18770/kk/about/capabilities"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "HTTPS kk /about/capabilities",
+        "status": "PASS",
+        "statusCode": 200,
+        "lang": "kk",
+        "headingCount": 1,
+        "canonical": [
+          "https://127.0.0.1:18770/kk/about/capabilities"
+        ],
+        "alternates": {
+          "ru": "https://127.0.0.1:18770/about/capabilities",
+          "kk": "https://127.0.0.1:18770/kk/about/capabilities"
+        },
+        "indexing": "index, follow"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Anonymous sitemap scope",
+        "status": "PASS",
+        "indexable": true,
+        "locations": 16
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "robots mode",
+        "status": "PASS",
+        "indexable": true
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Localized chat alias /about/ask",
+        "status": "PASS",
+        "location": "/?panel=chat"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Localized chat alias /kk/about/ask",
+        "status": "PASS",
+        "location": "/kk/about/?panel=chat"
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /",
+        "status": "PASS",
+        "indexable": true,
+        "statusCode": 200
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /login/",
+        "status": "PASS",
+        "indexable": true,
+        "statusCode": 200
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /register/",
+        "status": "PASS",
+        "indexable": true,
+        "statusCode": 404
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /manager/support/",
+        "status": "PASS",
+        "indexable": true,
+        "statusCode": 200
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /manager/state/",
+        "status": "PASS",
+        "indexable": true,
+        "statusCode": 200
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Private or service page /workspace/",
+        "status": "PASS",
+        "indexable": true,
+        "statusCode": 302
+      },
+      {
+        "id": "MGR-P5-02",
+        "case": "Authenticated page uses separate response headers",
+        "status": "PASS",
+        "indexable": true
+      }
+    ],
+    "browserNoJs": 64,
+    "browserNavigation": [
+      {
+        "id": "MGR-P5-04",
+        "case": "Chromium desktop dynamic navigation and language switch",
+        "status": "PASS",
+        "build": "Google Chrome for Testing 151.0.7922.34"
+      },
+      {
+        "id": "MGR-P5-04",
+        "case": "Chromium mobile dynamic navigation and language switch",
+        "status": "PASS",
+        "build": "Google Chrome for Testing 151.0.7922.34"
+      },
+      {
+        "id": "MGR-P5-04",
+        "case": "Opera desktop dynamic navigation and language switch",
+        "status": "PASS",
+        "build": "136.0.6008.22"
+      },
+      {
+        "id": "MGR-P5-04",
+        "case": "Opera mobile dynamic navigation and language switch",
+        "status": "PASS",
+        "build": "136.0.6008.22"
+      }
+    ],
+    "mutation": [
+      {
+        "case": "missing-hreflang",
+        "path": "seller_plugin/templates/seller_plugin/public_site.html",
+        "status": "PASS",
+        "detectedAt": "Stage ru /about/",
+        "observedRealHttp": {
+          "http": 200,
+          "indexingHeader": "noindex, nofollow",
+          "title": "Sellrum — ИИ-сотрудник для Ozon и Wildberries в вашем ChatGPT",
+          "hreflang": {}
+        }
+      },
+      {
+        "case": "duplicate-title",
+        "path": "seller_plugin/public_site_catalog_kk.json",
+        "status": "PASS",
+        "detectedAt": "Stage kk /about/install",
+        "observedRealHttp": {
+          "http": 200,
+          "indexingHeader": "noindex, nofollow",
+          "title": "Sellrum — Ozon және Wildberries үшін ChatGPT жұмыс кеңістігі",
+          "hreflang": {
+            "ru": "http://127.0.0.1:18772/about/install",
+            "kk": "http://127.0.0.1:18772/kk/about/install"
+          }
+        }
+      },
+      {
+        "case": "missing-private-noindex",
+        "path": "seller_plugin/settings.py",
+        "status": "PASS",
+        "detectedAt": "Localized chat alias /about/ask",
+        "observedRealHttp": {
+          "http": 200,
+          "indexingHeader": null,
+          "title": "Войти · Plugin",
+          "hreflang": {}
+        }
+      }
+    ],
+    "core": 58,
+    "shell": 36
+  }
+}
