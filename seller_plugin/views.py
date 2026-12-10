@@ -17,7 +17,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from . import permissions
 from .accounts import ACCOUNT_WORDS, CabinetAuthenticationForm, allow_login, language_for
-from .market_access import VerificationError, name_for
+from .market_access import WB_TOKEN_ERRORS, VerificationError, name_for
 from .models import ChatConnection, Consent, Provider, StoreKey
 
 
@@ -36,7 +36,10 @@ _WORDS = {
         "scripts": "Мои скрипты",
         "unavailable": "API площадки не ответил. Текущий ключ и согласие сохранены.",
         "rate_limit": "Площадка ограничила частоту запросов. Повторите проверку позже.",
-        "wb": "Для Wildberries используйте базовый токен.",
+        "wb_personal_owner_only": "Персональный токен доступен в собственной установке владельца.",
+        "wb_service_unconfigured": "Для сервисного токена администратор должен настроить ID и секрет сервиса WB.",
+        "wb_service_mismatch": "Этот сервисный токен выдан для другого сервиса WB.",
+        "wb_promotion_sandbox_unavailable": "WB отключил песочницу продвижения. Тестовый токен не читает реальные кампании.",
         "other_key": "Для другого магазина создайте отдельное подключение.",
         "failed": "Права не подтверждены. Проверьте ключ и повторите попытку.",
         "bad_form": "Проверьте поля формы и обновите страницу.",
@@ -56,7 +59,10 @@ _WORDS = {
         "scripts": "Менің скрипттерім",
         "unavailable": "Платформа API жауап бермеді. Ағымдағы кілт пен келісім сақталды.",
         "rate_limit": "Платформа сұрау жиілігін шектеді. Тексеруді кейін қайталаңыз.",
-        "wb": "Wildberries үшін базалық токенді пайдаланыңыз.",
+        "wb_personal_owner_only": "Жеке токен иесінің жеке орнатылымында қолжетімді.",
+        "wb_service_unconfigured": "Сервистік токен үшін әкімші WB сервисінің ID және құпиясын баптауы керек.",
+        "wb_service_mismatch": "Бұл сервистік токен басқа WB сервисіне берілген.",
+        "wb_promotion_sandbox_unavailable": "WB жарнаманың сынақ ортасын өшірді. Сынақ токені нақты науқандарды оқи алмайды.",
         "other_key": "Басқа дүкен үшін бөлек қосылым жасаңыз.",
         "failed": "Құқықтар расталмады. Кілтті тексеріп, қайта көріңіз.",
         "bad_form": "Өрістерді тексеріп, бетті жаңартыңыз.",
@@ -96,8 +102,8 @@ class CabinetLogin(LoginView):
 
 
 def _verification_failure(request, error):
-    if error.code == "wb_base_required":
-        return _display(request, "wb", 422)
+    if error.code in WB_TOKEN_ERRORS:
+        return _display(request, error.code, 422)
     if error.status == 429:
         return _display(request, "rate_limit", 429)
     if error.code == "provider_unavailable":

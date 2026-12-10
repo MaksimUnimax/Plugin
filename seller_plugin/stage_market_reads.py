@@ -12,8 +12,8 @@ from django.views.decorators.http import require_POST
 
 from . import permissions
 from .market_access import (
-    OZON_CAMPAIGNS, OZON_FBS, WB_CAMPAIGN_LIST, VerificationError,
-    _request, ozon_performance_campaigns, ozon_performance_token, wb_token_claims,
+    OZON_CAMPAIGNS, OZON_FBS, WB_CAMPAIGN_LIST, WB_TOKEN_ERRORS, VerificationError,
+    _request, ozon_performance_campaigns, ozon_performance_token, wb_authorization,
 )
 from .models import Provider
 from .ozon_seller import OzonSellerClient, SellerAPIError
@@ -46,13 +46,13 @@ def _objects(body, key):
     return rows
 
 
-def _wb_page(token, limit, cursor):
+def _wb_page(headers, limit, cursor):
     query = {"limit": limit}
     if cursor:
         query["next"] = cursor
     body = _request(
         "advert-api.wildberries.ru", "GET", "/api/advert/v3/adverts?" + urlencode(query),
-        {"Authorization": token, "Accept": "application/json"},
+        headers,
     )
     next_cursor = body.get("next")
     if not isinstance(next_cursor, str) or (next_cursor and next_cursor == cursor):
@@ -118,20 +118,20 @@ def read_ozon_performance_campaigns(owner_id, identity_id, key_id):
     return result
 
 
-def read_wb_campaign_page(owner_id, identity_id, key_id, values, *, owner_stage=False):
+def read_wb_campaign_page(owner_id, identity_id, key_id, values):
     limit, cursor = _page(values, 50)
     access = (owner_id, identity_id, key_id, WB_CAMPAIGN_LIST)
     key = permissions.stage_read_key(*access)
     token = _credentials(key)["secret"]
-    wb_token_claims(token, owner_stage=owner_stage)
-    result = _wb_page(token, limit, cursor)
+    _, headers = wb_authorization(token, owner_id=owner_id)
+    result = _wb_page(headers, limit, cursor)
     permissions.stage_read_key(*access, revision=key.revision)
     return result
 
 
 def provider_read_error(error):
-    if isinstance(error, VerificationError) and error.code == "wb_base_required":
-        return "wb_base_required", 403
+    if isinstance(error, VerificationError) and error.code in WB_TOKEN_ERRORS:
+        return error.code, 403
     if error.status == 429:
         return "provider_rate_limited", 429
     if error.status in (401, 403):
@@ -154,7 +154,7 @@ def read(request, key_id, operation):
             return JsonResponse(read_ozon_performance_campaigns(owner_id, request._stage_identity_id, key_id))
         if operation == WB_CAMPAIGN_LIST:
             values = read_calculation_fields(request, {"limit", "cursor"})
-            return JsonResponse(read_wb_campaign_page(owner_id, request._stage_identity_id, key_id, values, owner_stage=True))
+            return JsonResponse(read_wb_campaign_page(owner_id, request._stage_identity_id, key_id, values))
         raise ValueError
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)

@@ -69,13 +69,12 @@ def _connection(owner_id, connection_id, *, lock=False):
     return connection
 
 
-def _inspect(provider, credentials):
-    from django.conf import settings
-    return discover(provider, credentials, owner_stage=settings.LOCAL_STAGE)
+def _inspect(owner_id, provider, credentials):
+    return discover(provider, credentials, owner_id=owner_id)
 
 
 def create_key(owner_id, provider, label, credentials):
-    access = _inspect(provider, credentials)
+    access = _inspect(owner_id, provider, credentials)
     key = StoreKey(
         owner_id=owner_id, provider=provider, label=label, identity=access.identity,
         capabilities=access.as_dict(), verified_at=timezone.now(),
@@ -91,7 +90,7 @@ def refresh_key(owner_id, key_id, expected_revision, credentials=None):
     old = _key(owner_id, key_id)
     if old.revision != expected_revision:
         raise AccessDenied("changed_key", 409)
-    access = _inspect(old.provider, _open(old) if credentials is None else credentials)
+    access = _inspect(owner_id, old.provider, _open(old) if credentials is None else credentials)
     with transaction.atomic():
         key = _key(owner_id, key_id, lock=True)
         if key.revision != expected_revision:
