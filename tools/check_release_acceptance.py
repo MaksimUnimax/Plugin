@@ -14,9 +14,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN_REGISTERS = {
-    # The registers frozen in 654e933 and b0b4d60 respectively.
+    # Original baseline (654e933) and owner revision 1.5 of the release criteria.
     "baseline.tsv": "c3d8fbeb8952326fbefc833195fa3ed79eff9880ed771512b4f482df7f6cf8c9",
-    "release.tsv": "fe07ec975c7db8d4d760bc1ed5b76115e293f205c9b78d0da6856f29bf643dda",
+    "release.tsv": "c1a43c7b0c2d0f3f298a76bbc3d876c124cab369fff8f389c3aa4082796860cf",
 }
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
