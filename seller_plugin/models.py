@@ -91,6 +91,13 @@ class StageIdentity(models.Model):
         ]
 
 
+class DirectAccessOverlap(models.Model):
+    """Checksum of a still unexpired access token superseded by a routine refresh."""
+    checksum = models.CharField(max_length=64, primary_key=True, editable=False)
+    identity = models.ForeignKey(StageIdentity, on_delete=models.CASCADE)
+    expires_at = models.DateTimeField(db_index=True)
+
+
 class StageStoreGrant(models.Model):
     identity = models.ForeignKey(StageIdentity, on_delete=models.CASCADE, related_name="store_grants")
     key = models.ForeignKey(StoreKey, on_delete=models.CASCADE)

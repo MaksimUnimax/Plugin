@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.db.models import F
 from django.urls import Resolver404, resolve
 from django.utils import timezone
 from mcp.server.auth.middleware.auth_context import get_access_token
@@ -28,7 +29,7 @@ from .direct_oauth import SCOPE
 from .market_access import VerificationError
 from .market_mcp import ERRORS, OzonCampaignReport, OzonFbsPage, WbCampaignPage
 from .mcp_permission_types import ScopedPermissionsReport
-from .models import DirectMCPReceipt, StageIdentity
+from .models import DirectAccessOverlap, DirectMCPReceipt, StageIdentity
 from .ozon_seller import SellerAPIError
 from .stage_market_reads import (
     provider_read_error, read_ozon_fbs_page, read_ozon_performance_campaigns, read_wb_campaign_page,
@@ -50,15 +51,34 @@ class CabinetTokenVerifier:
 
         model = get_access_token_model()
         registration_source = get_application_model().RegistrationSource.DCR
-        access = await model.objects.select_related("application", "refresh_token").filter(
-            token_checksum=sha256(token.encode()).hexdigest(),
+        checksum = sha256(token.encode()).hexdigest()
+        eligible = model.objects.select_related("application", "refresh_token").filter(
+            refresh_token__application_id=F("application_id"),
+            refresh_token__user_id=F("user_id"),
             user__is_active=True,
             user__customer_account__isnull=False,
             application__registration_source=registration_source,
             refresh_token__resource=[settings.CHATGPT_MCP_URL],
             refresh_token__revoked__isnull=True,
             refresh_token__token_family__isnull=False,
-        ).afirst()
+        )
+        access = await eligible.filter(token_checksum=checksum).afirst()
+        # The OAuth client can refresh again between initialize and tools/call.
+        # Only a routine rotation creates an overlap. Resolve the *live* grant on
+        # every request so revocation and a scope reduction take immediate effect.
+        deadline = None
+        if access is None:
+            previous = await DirectAccessOverlap.objects.select_related("identity").filter(
+                checksum=checksum, expires_at__gt=timezone.now(),
+                identity__channel=StageIdentity.Channel.DIRECT, identity__issuer=settings.PUBLIC_ORIGIN,
+            ).afirst()
+            if not previous:
+                return None
+            deadline = previous.expires_at
+            access = await eligible.filter(
+                user_id=previous.identity.owner_id,
+                refresh_token__token_family=previous.identity.subject,
+            ).afirst()
         if not access or access.resource != [settings.CHATGPT_MCP_URL] or not access.is_valid([SCOPE]):
             return None
 
@@ -66,13 +86,13 @@ class CabinetTokenVerifier:
             owner_id=access.user_id, issuer=settings.PUBLIC_ORIGIN, subject=str(access.refresh_token.token_family),
             channel=StageIdentity.Channel.DIRECT,
         ).only("pk").afirst()
-        if identity is None:
+        if identity is None or (deadline is not None and timezone.now() >= deadline):
             return None
 
         return CabinetAccessToken(
             token_family=access.refresh_token.token_family, identity_id=identity.pk,
             token=token, client_id=access.application.client_id, subject=str(access.user_id),
-            scopes=list(access.scopes), expires_at=int(access.expires.timestamp()),
+            scopes=list(access.scopes), expires_at=int(min(access.expires, deadline or access.expires).timestamp()),
             resource=access.resource[0],
         )
 

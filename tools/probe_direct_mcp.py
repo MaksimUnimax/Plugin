@@ -988,6 +988,88 @@ def run(root, listener):
             flush=True,
         )
         print("one-time cabinet confirmation displayed in ru and kk", flush=True)
+        cabinet("unlinked", language="ru")
+        # Reproduce the cloud client's interleaving: each session initializes with a fresh
+        # token, then sends tools/call after a sibling has rotated the same grant again.
+        def rotate(pair, expected=200):
+            reply = request("POST", auth_meta["token_endpoint"], data={
+                "grant_type": "refresh_token", "refresh_token": pair["refresh_token"],
+                "client_id": client["client_id"], "resource": resource,
+            })
+            assert reply.status_code == expected, reply.status_code
+            if expected == 200:
+                assert reply.json()["refresh_token"] != pair["refresh_token"]
+                return reply.json()
+            assert reply.json()["error"] == "invalid_grant"
+
+        def post_mcp(pair, method, args=None):
+            with requests.Session() as http:
+                http.trust_env = False
+                return http.post(resource, verify=cert, timeout=8, headers={
+                    "Accept": "application/json, text/event-stream",
+                    "Authorization": "Bearer " + pair["access_token"],
+                }, json={"jsonrpc": "2.0", "id": 7, "method": method, "params": args or {}})
+
+        def read_after_rotation(pair, tool):
+            reply = post_mcp(pair, "tools/call", {"name": tool, "arguments": {}})
+            print("AUTH-02 overlap", tool, reply.status_code, flush=True)
+            if reply.status_code != 200:
+                return None
+            result = reply.json()["result"]
+            assert not result.get("isError")
+            data = result["structuredContent"]
+            assert not data.get("connections") and not data.get("subscriptions")
+            return data["request_id"]
+
+        def revoke_pair(pair):
+            revoked = request("POST", auth_meta["revocation_endpoint"], data={
+                "token": pair["access_token"], "client_id": client["client_id"],
+                "token_type_hint": "access_token",
+            })
+            assert revoked.status_code == 200
+
+        from concurrent.futures import ThreadPoolExecutor
+        chain = [authorize_again("sellrum offline_access")]
+        for _ in range(2):
+            initialized = post_mcp(chain[-1], "initialize", {
+                "protocolVersion": "2025-11-25", "capabilities": {},
+                "clientInfo": {"name": "Sellrum OAuth regression", "version": "1"},
+            })
+            assert initialized.status_code == 200
+            chain.append(rotate(chain[-1]))
+        names = ["list_workspace_files", "get_cloud_event_status", "get_plugin_permissions"]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            receipts = list(pool.map(read_after_rotation, chain, names))
+        assert all(receipts) and len(set(receipts)) == 3, "overlapping requests were rejected"
+        print("AUTH-02 joined receipts", *receipts, flush=True)
+        revoke_pair(chain[-1])
+        for pair in chain:
+            no_access(pair["access_token"])
+        print("AUTH-02 revoke latest blocked all 3 access tokens", flush=True)
+
+        first = authorize_again("sellrum offline_access")
+        second_pair = rotate(first)
+        revoke_pair(first)
+        no_access(first["access_token"])
+        no_access(second_pair["access_token"])
+        print("AUTH-02 revoke previous blocked both", flush=True)
+        original = authorize_again("sellrum offline_access")
+        successor = rotate(original)
+        rotate(original, 400)
+        no_access(original["access_token"])
+        no_access(successor["access_token"])
+        print("AUTH-02 refresh replay rejected immediately, family blocked", flush=True)
+        previous = authorize_again("sellrum offline_access")
+        newest = rotate(previous)
+        assert read_after_rotation(previous, "get_plugin_permissions")
+        from seller_plugin.direct_oauth import PARALLEL_ACCESS_SECONDS
+        time.sleep(PARALLEL_ACCESS_SECONDS + 0.2)
+        no_access(previous["access_token"])
+        assert read_after_rotation(newest, "get_cloud_event_status")
+        revoke_pair(newest)
+        no_access(newest["access_token"])
+        print("AUTH-02 expired overlap rejected, live grant unaffected", flush=True)
+
     finally:
         browser.close()
         server.should_exit = True

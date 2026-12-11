@@ -1,5 +1,6 @@
 """OAuth for the direct Sellrum MCP, using the existing cabinet session."""
 
+from datetime import timedelta
 from hashlib import sha256
 import json
 import re
@@ -31,7 +32,9 @@ from oauth2_provider.views import (
 
 from . import permissions
 from .accounts import consume_request_budget, language_for
-from .models import CustomerAccount, DirectMCPReceipt, DirectOAuthSelection, StageIdentity, StoreKey
+from .models import (
+    CustomerAccount, DirectAccessOverlap, DirectMCPReceipt, DirectOAuthSelection, StageIdentity, StoreKey,
+)
 from .store_scope import store_scope_choices
 
 
@@ -41,6 +44,7 @@ OFFLINE_SCOPE = "offline_access"
 REVOCATION_NOTICE = "sellrum_chatgpt_access_revoked"
 APPROVAL_SALT = "seller_plugin.direct_oauth.approval"
 APPROVAL_MAX_AGE = 300
+PARALLEL_ACCESS_SECONDS = 8
 APPROVAL_FIELDS = (
     "client_id", "redirect_uri", "response_type", "scope", "state",
     "code_challenge", "code_challenge_method", "resource", "nonce", "claims",
@@ -90,7 +94,55 @@ class SellrumOAuthValidator(OAuth2Validator):
 
 
     @transaction.atomic
+    def revoke_token(self, token, token_type_hint, request, *args, **kwargs):
+        # Explicit revocation of any still usable bearer ends its grant immediately.
+        if getattr(request.client, "pk", None) and token:
+            row = DirectAccessOverlap.objects.select_related("identity").filter(
+                checksum=sha256(token.encode()).hexdigest(), expires_at__gt=timezone.now(),
+                identity__channel=StageIdentity.Channel.DIRECT, identity__issuer=settings.PUBLIC_ORIGIN,
+            ).first()
+            if row:
+                grant = _active_grants(row.identity.owner_id).select_for_update().filter(
+                    token_family=row.identity.subject, application_id=request.client.pk,
+                ).first()
+                if grant:
+                    get_refresh_token_model().revoke_family(grant.token_family)
+                    DirectAccessOverlap.objects.filter(identity_id=row.identity_id).delete()
+        return super().revoke_token(token, token_type_hint, request, *args, **kwargs)
+
+    @transaction.atomic
     def save_bearer_token(self, token, request, *args, **kwargs):
+        if request.grant_type == "refresh_token":
+            # Lock and revalidate the parent. Never retry or accept a spent refresh token.
+            parent = getattr(request, "refresh_token_instance", None)
+            if not parent:
+                raise InvalidGrantError(request=request)
+            grant = _active_grants(request.user.pk).select_for_update().filter(
+                pk=parent.pk, application=request.client,
+            ).first()
+            if not grant:
+                raise InvalidGrantError(request=request)
+            old = grant.access_token
+            now = timezone.now()
+            DirectAccessOverlap.objects.filter(expires_at__lte=now).delete()
+            identity = StageIdentity.objects.filter(
+                owner=request.user, issuer=settings.PUBLIC_ORIGIN, subject=str(grant.token_family),
+                channel=StageIdentity.Channel.DIRECT,
+            ).first()
+            if not identity:
+                raise InvalidGrantError(request=request)
+            result = super().save_bearer_token(token, request, *args, **kwargs)
+            if set(old.scope.split()) != set(token.get("scope", "").split()):
+                DirectAccessOverlap.objects.filter(identity=identity).delete()
+            elif (
+                old.application_id == request.client.pk and old.user_id == request.user.pk
+                and old.resource == [settings.CHATGPT_MCP_URL] and old.is_valid([SCOPE])
+            ):
+                DirectAccessOverlap.objects.create(
+                    checksum=old.token_checksum, identity=identity,
+                    expires_at=min(old.expires, now + timedelta(seconds=PARALLEL_ACCESS_SECONDS)),
+                )
+            return result
         if request.grant_type != "authorization_code":
             return super().save_bearer_token(token, request, *args, **kwargs)
         selection = DirectOAuthSelection.objects.select_for_update().filter(
