@@ -1,0 +1,136 @@
+{
+  "baseline": "9a81267c99e8dadbad4515b9d8991222add5ff66",
+  "candidate": "c2ecc74b3198367f5d1903f510b1591d12330427",
+  "tree": "4f4e11cc0c0952c0f4e6d636cb3b53674632e2d8",
+  "environment": "Easyscript isolated copy, HTTPS, SDK and Ozon Performance",
+  "prior": [
+    "2026-12-11T05:38:38+00:00",
+    "AUTH-02 overlap list_workspace_files 401",
+    "AUTH-02 overlap get_cloud_event_status 401",
+    "AUTH-02 overlap get_plugin_permissions 200",
+    "CHECK_FAILED"
+  ],
+  "current": [
+    "2026-12-11T05:46:52+00:00",
+    "request_id=2ae7889fb546414fab67826789952221 tool=list_ozon_performance_campaigns status=ok rows=1317",
+    "actual campaigns 1317",
+    "request_id=7841740fc57e4e128a25141d7163ba95 operation=telegram code=telegram_not_linked",
+    "request_id=b7953e3a6ff243e5b3fb8fa44a559c82 operation=schedule status=ok",
+    "request_id=73f2d66b63a3451aa07fe2156999201b operation=schedule code=changed_schedule",
+    "request_id=e6074438fdd440c5889742b7d7c523a1 operation=history status=ok",
+    "request_id=fa5e680de16647d58259f038d17d0f8c operation=script status=ok",
+    "request_id=80882a8ceaff4b229ecfac6598b9488f operation=history status=ok",
+    "request_id=18486260f5134aed9c4573778de9a781 operation=script status=ok",
+    "active changed without new authorization 2",
+    "request_id=0215d8fd19724321b13110dd6b743c36 operation=schedule status=ok",
+    "request_id=7b8e6129763c40d98ac01a9241b7bd15 operation=history status=ok",
+    "request_id=02143ed1b72949a582e2db34c3ba4103 operation=script status=ok",
+    "fresh live API tick {'complete': True, 'observed': 1317}",
+    "request_id=06e6f4e5890243d49cf166649b70b089 operation=history status=ok",
+    "finite run completed once and did not repeat after worker restart",
+    "request_id=58b85a1f8e904625b0f93171fffc84f1 operation=history status=ok",
+    "stop after next deadline confirmed",
+    "request_id=c179dd106abe41cf8c033d8a7a21d0c3 operation=schedule status=ok",
+    "due tick refused after OAuth revocation 9d89aa0b-ee8f-45c1-bcf0-4aa2b570e502 connection_revoked",
+    "request_id=659d893049414e5ca0238b3ce40bd40a operation=schedule status=ok",
+    "new schedule after revoked binding f6366680-0689-4738-ab53-baf8a387658f",
+    "cabinet history retained after disconnect 4",
+    "request_id=266d6d9220664120a172e04e177c984b operation=script status=ok",
+    "request_id=dbb4b70796a1467392ec69e727edce9b operation=history code=schedule_unavailable",
+    "expected refusal read_scheduled_calculation schedule_unavailable",
+    "request_id=18afd7f4bff347bdb31ef9d1e0c4201f operation=delete_script code=changed_version",
+    "expected refusal delete_user_tool changed_version",
+    "request_id=5cd20c83d4cf4b69b6b0e89bfa4ca777 operation=delete_script code=label_mismatch",
+    "expected refusal delete_user_tool label_mismatch",
+    "request_id=b3955533b327403697aba2ffd7b83fb0 operation=schedule status=ok",
+    "request_id=6263e8079f7740ee8333fed91b2f50a0 operation=delete_script status=ok",
+    "request_id=63dd0a7ed90c4751b75f9e219edbaa40 operation=script code=script_missing",
+    "expected refusal read_user_tool script_missing",
+    "request_id=af386ab0e52f485881ce6d14b56a6886 operation=history code=schedule_unavailable",
+    "expected refusal read_scheduled_calculation schedule_unavailable",
+    "request_id=c4e0fb726882437890ce56dfb2d74c19 operation=script status=ok",
+    "MCP history verified, deletion stopped pending job and freed slot",
+    "AUTH-02 overlap get_plugin_permissions 200",
+    "AUTH-02 overlap get_cloud_event_status 200",
+    "AUTH-02 overlap list_workspace_files 200",
+    "AUTH-02 joined receipts ebea21e89ea84b0fb9c326ffbe5d44ae 97c89c1239ce4ca2af06b7d12338a422 9dc5d3ca510c47c8ab1a0acad8cc29b2",
+    "AUTH-02 revoke latest blocked all 3 access tokens",
+    "AUTH-02 revoke previous blocked both",
+    "AUTH-02 refresh replay rejected immediately, family blocked",
+    "AUTH-02 overlap get_plugin_permissions 200",
+    "AUTH-02 overlap get_cloud_event_status 200",
+    "AUTH-02 expired overlap rejected, live grant unaffected",
+    "CHECK_PASSED"
+  ],
+  "migration": [
+    "No changes detected",
+    "DATA-04 0012 to 0014 original columns and references match",
+    "DATA-04 rollback with attached receipts retained all original data"
+  ],
+  "acceptance": [
+    "NOT_ACCEPTED c2ecc74b3198367f5d1903f510b1591d12330427 CLOUD-FOLLOWUP,RELEASE-1,TECH 0/79"
+  ],
+  "archive_sha256": "9f6ad89c26bcd3f45057239394891f21c33f7e83f9fe35dd3ab51ae76b78c8b9",
+  "members": {
+    "baseline.log": {
+      "sha256": "ff342783a0258b765b3b1da3f70f13c2f5e73590edc93faf052d72e51ad8268f",
+      "utc": "2026-12-11T05:38:30.440830+00:00"
+    },
+    "base2.log": {
+      "sha256": "aa5161e0bc899f3687eb2caa21a88c24849cfe17cb482068452df95e4e2474ae",
+      "utc": "2026-12-11T05:38:55.878687+00:00"
+    },
+    "auth1.log": {
+      "sha256": "cea653181e440a872bb9eb77c767a0ac1b9e6320271b3fe36489713de178963b",
+      "utc": "2026-12-11T05:45:01.557636+00:00"
+    },
+    "full.log": {
+      "sha256": "72fd9839182d796594f94dbb3fb6a2ffb4f5ee0708160a0c793a3b0a6f0312c3",
+      "utc": "2026-12-11T05:46:48.065039+00:00"
+    },
+    "final.log": {
+      "sha256": "a0a1d022bf59b9c1659eac2d567d3a77115803a135b8568207a9f9dbdb68af46",
+      "utc": "2026-12-11T05:48:35.510437+00:00"
+    },
+    "upgrade-auth.log": {
+      "sha256": "4412430f8653371505c217488241d4043baa2dca35f3646f8abb32ea38ff8f12",
+      "utc": "2026-12-11T05:45:39.325424+00:00"
+    },
+    "upgrade-auth2.log": {
+      "sha256": "ed2e8c85088215a7c5f3162cda8de81e77c35ee88bd3c3e2f2274618dcf06923",
+      "utc": "2026-12-11T05:45:50.348363+00:00"
+    },
+    "up-final.log": {
+      "sha256": "ed2e8c85088215a7c5f3162cda8de81e77c35ee88bd3c3e2f2274618dcf06923",
+      "utc": "2026-12-11T05:46:51.423020+00:00"
+    },
+    "gate.log": {
+      "sha256": "bef02d3516182bdd8224844d9ce1741bc420611da4199dd0617982c0c1794b4f",
+      "utc": "2026-12-11T05:47:18.472869+00:00"
+    },
+    "browser.log": {
+      "sha256": "bf58deacde74c1b4ba7942b261cbea7807889b4e26b0e0c4d03d13ae540f446d",
+      "utc": "2026-12-11T05:43:23.202188+00:00"
+    },
+    "before.json": {
+      "sha256": "0325666b031ddee92c975d91a0eecf0d41121bb600164893720aeaa9f21ff569",
+      "utc": "2026-12-11T05:36:43.734428+00:00"
+    },
+    "after.json": {
+      "sha256": "de249941b8955d0fffb24a383c298884ea34eef92a8deb64d30cdf8629c99c7f",
+      "utc": "2026-12-11T05:36:58.583345+00:00"
+    },
+    "probe_parallel.sh": {
+      "sha256": "6a445f776424879a2ee03d1fac0bf055e9bdf37a32157d41a063db8514ba63a7",
+      "utc": "2026-12-11T05:45:03.667624+00:00"
+    },
+    "upgrade-auth2.py": {
+      "sha256": "96775f557d36c81426f921a5f64dadfade50c76797279aef5b47bdb7ff32ef84",
+      "utc": "2026-12-11T05:45:49.303369+00:00"
+    },
+    "verify.py": {
+      "sha256": "6e837949dc8ff93308c53bee2117285575fd1eae07dc146ddd4729d41b59a27d",
+      "utc": "2026-12-11T05:36:43.689429+00:00"
+    }
+  }
+}
