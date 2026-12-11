@@ -4,6 +4,7 @@ import asyncio
 import base64
 from datetime import datetime, timezone
 import hashlib
+import json
 from html import escape
 from html.parser import HTMLParser
 import os
@@ -20,6 +21,7 @@ import time
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
+from jsonschema import Draft202012Validator, FormatChecker
 import requests
 import uvicorn
 from mcp import ClientSession
@@ -38,18 +40,50 @@ class HiddenFields(HTMLParser):
             self.fields[attrs["name"]] = attrs.get("value", "")
 
 
+def check_recipes(instructions, tools):
+    """Read the actual wire format. Validate example arguments without sending them."""
+    from seller_plugin.market_access import OZON_CAMPAIGNS, OZON_FBS, WB_CAMPAIGN_LIST
+
+    assert instructions and "Sellrum" in instructions
+    for permission in (OZON_FBS, OZON_CAMPAIGNS, WB_CAMPAIGN_LIST):
+        assert permission in instructions
+    for text in ("Free", "Go", "Plus", "Pro", "Business", "Enterprise", "Edu", "next_cursor"):
+        assert text in instructions
+    fields = {
+        "<key_id>": "6b25472c-37e9-404d-9192-6401ea3b84ea",
+        "<since>": "2026-12-08T00:00:00+05:00",
+        "<to>": "2026-12-10T00:00:00+05:00",
+    }
+    for tool in tools:
+        assert tool.annotations.readOnlyHint is True
+        matches = [row for row in instructions.splitlines() if row.startswith(tool.name + " {")]
+        assert len(matches) == 1 and matches[0] in tool.description, tool.name
+        example = json.loads(matches[0].split(" ", 1)[1])
+        schema = tool.inputSchema
+        assert example.keys() == schema["properties"].keys(), tool.name
+        for param in ("since", "to", "key_id"):
+            if param in example:
+                assert example[param] == f"<{param}>"
+        if "cursor" in example:
+            assert example["cursor"] == ""
+        values = {key: fields.get(value, value) for key, value in example.items()}
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(values)
+    print("SELLRUM-DEFAULT-01", len(tools), "read-only recipes match MCP schemas", flush=True)
+
+
 async def check_tool(resource, cert, token, expected_reads=None):
     context = ssl.create_default_context(cafile=cert)
     async with httpx.AsyncClient(verify=context, headers={"Authorization": "Bearer " + token},
                                  trust_env=False, timeout=10) as client:
         async with streamable_http_client(resource, http_client=client) as (read, write, _):
             async with ClientSession(read, write) as session:
-                await session.initialize()
+                initialized = await session.initialize()
                 tools = await session.list_tools()
                 assert {tool.name for tool in tools.tools} == {
                     "sellrum_onboarding_check", "get_plugin_permissions",
                     "read_ozon_fbs_postings", "list_ozon_performance_campaigns", "list_wb_campaigns",
                 }
+                check_recipes(initialized.instructions, tools.tools)
                 permissions = await session.call_tool("get_plugin_permissions")
                 assert not permissions.isError
                 store_report = permissions.structuredContent
