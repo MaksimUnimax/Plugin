@@ -252,6 +252,8 @@ def deliver():
     job = tick.schedule
     row.due_at = None
     try:
+        if job is None or job.script_id != tick.script_id:
+            raise Invalid("inactive")
         check_link(job.script.owner_id, sub.identity_id)
         if job.store_id:
             from .automation import key_for

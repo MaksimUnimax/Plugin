@@ -259,7 +259,8 @@ class ScriptSchedule(models.Model):
 
 class ScriptTick(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
-    schedule = models.ForeignKey(ScriptSchedule, on_delete=models.CASCADE)
+    script = models.ForeignKey(PersonalScript, related_name="ticks", on_delete=models.CASCADE)
+    schedule = models.ForeignKey(ScriptSchedule, null=True, on_delete=models.SET_NULL)
     revision = models.PositiveIntegerField()
     planned_at = models.DateTimeField()
     started_at = models.DateTimeField(auto_now_add=True)

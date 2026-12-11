@@ -30,6 +30,9 @@ WORDS = {
         "preview_required": "Проверьте черновик перед активацией.",
         "invalid_script": "Проверьте название, исходник и номер версии.",
         "occupied_slot": "Этот слот уже занят.",
+        "history": "Запуски по расписанию", "planned": "План", "actual": "Начало", "status": "Статус",
+        "delete": "Удалить скрипт", "delete_help": "Удалятся код, расписание и история. Для удаления введите название скрипта.",
+        "label_mismatch": "Название не совпало. Скрипт сохранён.",
         "quota_exceeded": "В хранилище недостаточно места.",
     },
     "kk": {
@@ -45,6 +48,9 @@ WORDS = {
         "preview_required": "Іске қосардан бұрын жобаны тексеріңіз.",
         "invalid_script": "Атауды, кодты және нұсқа нөмірін тексеріңіз.",
         "occupied_slot": "Бұл орын бос емес.",
+        "history": "Кесте бойынша іске қосу", "planned": "Жоспар", "actual": "Басталуы", "status": "Күйі",
+        "delete": "Скриптті жою", "delete_help": "Код, кесте және тарих жойылады. Жою үшін скрипт атауын енгізіңіз.",
+        "label_mismatch": "Атауы сәйкес келмейді. Скрипт сақталды.",
         "quota_exceeded": "Қоймада орын жеткіліксіз.",
     },
 }
@@ -104,6 +110,8 @@ def _detail(request, script_id, error=None):
     context["draft_number"] = draft.number if draft else 0
     context["editor_source"] = draft.source if draft else active.source if active else ""
     context["script"] = script
+    from .automation import receipts
+    context["scheduled_runs"] = receipts(script.ticks)
     if draft and draft.checked_at:
         context["preview"] = json.dumps(draft.preview_result, ensure_ascii=False, indent=2)
     if script.last_run_at:
@@ -118,6 +126,10 @@ def script_detail(request, script_id):
     if request.method == "GET":
         return _detail(request, script_id)
     try:
+        if request.POST.get("action") == "delete":
+            work_scripts.delete_script(request.user.pk, script_id, _number(request.POST.get("version")),
+                                       request.POST.get("confirm_label", ""))
+            return redirect("scripts")
         _change(request, script_id)
     except work_scripts.ScriptProblem as error:
         if error.status == 404:

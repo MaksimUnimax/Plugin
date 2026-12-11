@@ -63,5 +63,26 @@ section form+form{margin-top:12px}
 <pre id="last-run-result">{{ last_run }}</pre>
 </section>
 {% endif %}
+{% if scheduled_runs %}
+<section id="script-history">
+<h2>{{ t.history }}</h2>
+<div style="overflow-x:auto">
+<table><thead><tr><th>{{ t.version }}</th><th>{{ t.planned }}</th><th>{{ t.actual }}</th><th>{{ t.status }}</th></tr></thead>
+<tbody>{% for run in scheduled_runs %}
+<tr data-run="{{ run.run_id }}"><td>{{ run.version }}</td><td><time>{{ run.planned_at }}</time></td>
+<td><time>{{ run.started_at }}</time></td><td>{{ run.status }}</td></tr>
+{% endfor %}</tbody></table>
+</div>
+</section>
+{% endif %}
+<section>
+<details><summary>{{ t.delete }}</summary>
+<form method="post" id="delete-script">{% csrf_token %}
+<input type="hidden" name="version" value="{{ script.version_counter }}">
+<p><label>{{ t.delete_help }}<input name="confirm_label" type="text" autocomplete="off" required maxlength="80"></label></p>
+<button type="submit" name="action" value="delete">{{ t.delete }}</button>
+</form>
+</details>
+</section>
 <nav class="links"><a href="{% url 'scripts' %}">{{ t.all_scripts }}</a></nav>
 {% endblock %}

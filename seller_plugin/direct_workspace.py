@@ -55,12 +55,14 @@ def file_action(owner, identity, action, fields, receipt):
 def detail(script, full=False):
     versions = {v.state: v for v in (script.versions.all() if full else script.version_rows)}
     info = _summary(script, versions)
+    info["version_counter"] = script.version_counter
     if full:
         info.update(
             versions={
                 k: {"number": v.number, "source": v.source, "checked": bool(v.checked_at)}
                 for k, v in versions.items()
             },
+            scheduled_runs=jobs.receipts(script.ticks),
             last_run_version=script.last_run_version,
             last_run_result=script.last_run_result,
             last_run_at=script.last_run_at.isoformat() if script.last_run_at else None,
@@ -118,8 +120,19 @@ def install(mcp, token_type, receipt):
 
     @mcp.tool(annotations=READ)
     async def read_user_tool(script_id: UUID) -> dict[str, Any]:
-        """Read the source, versions and most recent result of my script."""
+        """Read the source, versions, latest result and last 20 scheduled run receipts of my script."""
         return await call("script", lambda o, i: detail(scripts.get_script(o, script_id), True))
+
+    @mcp.tool(annotations=CHANGE)
+    async def delete_user_tool(script_id: UUID, expected_version: int, confirm_label: str) -> dict[str, Any]:
+        """On explicit deletion, stop and remove my script and its history. Match version_counter and exact label."""
+
+        def remove(owner, identity):
+            with transaction.atomic():
+                jobs.check_link(owner, identity)
+                return scripts.delete_script(owner, script_id, expected_version, confirm_label)
+
+        return await call("delete_script", remove)
 
     @mcp.tool(annotations=CHANGE)
     async def update_user_tool_draft(script_id: UUID, source: str, expected_draft: int = 0) -> dict[str, Any]:
@@ -243,7 +256,12 @@ def install(mcp, token_type, receipt):
         return await call("telegram", telegram.send, request_key, text, file_id)
 
     # FastMCP normally drops unknown fields. Reject them before resolving a recipient.
-    for name in ("send_telegram_notification", "schedule_saved_calculation", "stop_scheduled_calculation"):
+    for name in (
+        "send_telegram_notification",
+        "schedule_saved_calculation",
+        "stop_scheduled_calculation",
+        "delete_user_tool",
+    ):
         tool = mcp._tool_manager.get_tool(name)
         args = tool.fn_metadata.arg_model
         args.model_config.update(extra="forbid", hide_input_in_errors=True)

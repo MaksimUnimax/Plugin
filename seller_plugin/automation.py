@@ -103,20 +103,25 @@ def describe(job, history=False):
     )
     if history:
         result["inputs"] = job.inputs
-        result["runs"] = [
-            dict(
-                run_id=str(t.pk),
-                revision=t.revision,
-                version=t.version,
-                status=t.status,
-                planned_at=t.planned_at.isoformat(),
-                started_at=t.started_at.isoformat(),
-                delivery=t.delivery,
-                sha256=t.result_hash,
-            )
-            for t in job.scripttick_set.order_by("-started_at")[:20]
-        ]
+        result["runs"] = receipts(job.scripttick_set)
     return result
+
+
+def receipts(query):
+    # Technical history belongs to the script. It conveys no credentials or resumption rights.
+    return [
+        dict(
+            run_id=str(t.pk),
+            revision=t.revision,
+            version=t.version,
+            status=t.status,
+            planned_at=t.planned_at.isoformat(),
+            started_at=t.started_at.isoformat(),
+            delivery=t.delivery,
+            sha256=t.result_hash,
+        )
+        for t in query.order_by("-started_at")[:20]
+    ]
 
 
 def scoped(owner, identity):
@@ -211,7 +216,16 @@ def schedule(
         script = scripts.get_script(owner, script_id, lock=True)
         job = ScriptSchedule.objects.select_for_update().filter(script=script).first()
         if job and job.identity_id != identity:
-            raise Invalid("schedule_unavailable")
+            # An explicit new schedule may replace a revoked binding, never a live one.
+            try:
+                check_link(owner, job.identity_id)
+            except Invalid as exc:
+                if exc.code != "connection_revoked":
+                    raise Invalid("schedule_unavailable") from None
+                job.delete()
+                job = None
+            else:
+                raise Invalid("schedule_unavailable")
         if (job.revision if job else 0) != revision:
             raise Invalid("changed_schedule")
         if notify and not TelegramBinding.objects.filter(owner_id=owner, destination__isnull=False).exists():
@@ -268,14 +282,20 @@ def claim():
         job.remaining -= 1
     job.save(update_fields=["next_at", "remaining"])
     return ScriptTick.objects.create(
-        schedule=job, revision=job.revision, planned_at=planned, version=job.version
+        schedule=job, script_id=job.script_id, revision=job.revision, planned_at=planned, version=job.version
     )
 
 
 def current(tick):
     job = (
         ScriptSchedule.objects.select_related("script")
-        .filter(pk=tick.schedule_id, revision=tick.revision, enabled=True, version=tick.version)
+        .filter(
+            pk=tick.schedule_id,
+            script_id=tick.script_id,
+            revision=tick.revision,
+            enabled=True,
+            version=tick.version,
+        )
         .first()
     )
     if not job:

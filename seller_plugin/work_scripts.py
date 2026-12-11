@@ -58,6 +58,18 @@ def get_script(owner_id, script_id, *, lock=False):
         raise ScriptProblem("script_missing", 404) from None
 
 
+def delete_script(owner_id, script_id, expected_version, confirm_label):
+    with _account_storage(owner_id):
+        script = get_script(owner_id, script_id, lock=True)
+        if script.version_counter != expected_version:
+            raise ScriptProblem("changed_version", 409)
+        if not confirm_label or script.label != confirm_label:
+            raise ScriptProblem("label_mismatch", 422)
+        key = str(script.pk)
+        script.delete()
+    return {"deleted": key}
+
+
 def _version(script, state):
     return script.versions.filter(state=state).first()
 

@@ -291,6 +291,24 @@ async def exercise(client, session, resource, store):
     print("revised schedule pending revocation", revised["schedule_id"], flush=True)
 
 
+async def script_call(resource, cert, token, operation, *, deny=None, **args):
+    context = ssl.create_default_context(cafile=cert)
+    async with httpx.AsyncClient(
+        verify=context, headers={"Authorization": "Bearer " + token}, trust_env=False, timeout=10
+    ) as client:
+        async with streamable_http_client(resource, http_client=client) as (r, w, _):
+            async with ClientSession(r, w) as session:
+                await session.initialize()
+                result = await session.call_tool(operation, args)
+                if deny is not None:
+                    assert result.isError and deny in result.content[0].text
+                    print("expected refusal", operation, deny, flush=True)
+                    return
+                assert not result.isError, operation
+                print("history check", operation, result.structuredContent["request_id"], flush=True)
+                return result.structuredContent
+
+
 async def check_tool(resource, cert, token, expected_reads=None, extended=False):
     context = ssl.create_default_context(cafile=cert)
     async with httpx.AsyncClient(
@@ -311,6 +329,7 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                     "list_plugin_scripts",
                     "create_custom_tool",
                     "read_user_tool",
+                    "delete_user_tool",
                     "update_user_tool_draft",
                     "preview_user_tool",
                     "restore_user_tool_version",
@@ -861,6 +880,21 @@ def run(root, listener):
             "same client reauthorized, previous receipt hidden pending a new call",
             flush=True,
         )
+        if os.getenv("SELLRUM_UNIFIED_PROBE"):
+            sid = str(future.script_id)
+            old_runs = set(future.scripttick_set.values_list("pk", flat=True))
+            assert len(old_runs) == 3
+            resume = asyncio.run(script_call(
+                resource, cert, new_link["access_token"], "schedule_saved_calculation",
+                script_id=sid, version=2, interval_seconds=10, file_id=str(future.file_id),
+            ))
+            assert resume["schedule_id"] != str(future.pk)
+            time.sleep(max(0, datetime.fromisoformat(resume["next_at"]).timestamp() - time.time()) + 0.25)
+            call_command("run_sellrum_jobs", once=True)
+            resumed = ScriptSchedule.objects.get(pk=resume["schedule_id"])
+            completed = resumed.scripttick_set.get(status="ok")
+            expected_ticks = {str(i) for i in old_runs | {completed.pk}}
+            print("new schedule after revoked binding", completed.pk, flush=True)
         new_receipt = asyncio.run(check_tool(resource, cert, new_link["access_token"]))
         verified = cabinet("connected", new_receipt)
         assert DirectMCPReceipt.objects.filter(owner=account).count() == count_before + 1
@@ -896,6 +930,38 @@ def run(root, listener):
             flush=True,
         )
         remaining = cabinet("pending")
+        if os.getenv("SELLRUM_UNIFIED_PROBE"):
+            assert not ScriptSchedule.objects.filter(pk=resumed.pk).exists()
+            page = request("GET", f"/scripts/{sid}/")
+            assert page.status_code == 200
+            assert all(f'data-run="{rid}"' in page.text for rid in expected_ticks)
+            print("cabinet history retained after disconnect", len(expected_ticks), flush=True)
+            def use_sibling(operation, **kwargs):
+                return asyncio.run(script_call(resource, cert, sibling["access_token"], operation, **kwargs))
+
+            history = use_sibling("read_user_tool", script_id=sid)
+            assert {t["run_id"] for t in history["scheduled_runs"]} == expected_ticks
+            assert history["last_run_version"] == 2
+            assert next(t["sha256"] for t in history["scheduled_runs"] if t["run_id"] == str(completed.pk)) == completed.result_hash
+            use_sibling("read_scheduled_calculation", schedule_id=str(resumed.pk), deny="schedule_unavailable")
+            deleting = dict(script_id=sid, expected_version=history["version_counter"], confirm_label=history["label"])
+            use_sibling("delete_user_tool", **{**deleting, "expected_version": 1}, deny="changed_version")
+            use_sibling("delete_user_tool", **{**deleting, "confirm_label": ""}, deny="label_mismatch")
+            active = use_sibling("schedule_saved_calculation", script_id=sid, file_id=str(future.file_id),
+                                 version=2, interval_seconds=10)
+            deleted = use_sibling("delete_user_tool", **deleting)
+            assert deleted["deleted"] == sid
+            assert request("GET", f"/scripts/{sid}/").status_code == 404
+            use_sibling("read_user_tool", script_id=sid, deny="script_missing")
+            use_sibling("read_scheduled_calculation", schedule_id=active["schedule_id"], deny="schedule_unavailable")
+            restored_slot = use_sibling("create_custom_tool", label="Проверка освобождения", slot=history["slot"])
+            assert restored_slot["id"] != sid and not restored_slot["scheduled_runs"]
+            time.sleep(max(0, datetime.fromisoformat(active["next_at"]).timestamp() - time.time()) + 0.25)
+            call_command("run_sellrum_jobs", once=True)
+            assert not ScriptSchedule.objects.filter(pk=active["schedule_id"]).exists()
+            detail = use_sibling("read_user_tool", script_id=restored_slot["id"])
+            assert not detail["scheduled_runs"] and detail["last_run_at"] is None
+            print("MCP history verified, deletion stopped pending job and freed slot", flush=True)
         survivor = asyncio.run(check_tool(resource, cert, sibling["access_token"]))
         assert new_receipt not in remaining
         assert 'data-notice="revoked"' in remaining and "Доступ ChatGPT отозван." in remaining, (
