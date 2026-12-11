@@ -24,7 +24,7 @@ from starlette.responses import JSONResponse, Response
 from .accounts import consume_request_budget
 from .automation import Invalid, check_link
 from .models import EventSubscription, EventDelivery, PersonalScript
-from .permissions import _cipher
+from .permissions import AccessDenied, _cipher
 
 LOG = logging.getLogger("seller_plugin.direct_mcp")
 NAME = "script.completed"
@@ -167,6 +167,14 @@ def handle(owner, identity, method, params):
     delivery = params.get("delivery")
     if not isinstance(delivery, dict) or delivery.get("mode") != "webhook":
         raise ValueError
+    if method == "events/subscribe":
+        raw = delivery.get("secret")
+        if not isinstance(raw, str) or not raw.startswith("whsec_") or len(raw) > 94:
+            raise ValueError
+        secret = raw[6:]
+        decoded = base64.b64decode(secret, validate=True)
+        if not 24 <= len(decoded) <= 64 or base64.b64encode(decoded).decode("ascii") != secret:
+            raise ValueError
     url = delivery.get("url")
     destination(url)
     sub_id = hashlib.sha256(encode([owner, link.subject, NAME, args, url])).hexdigest()
@@ -176,12 +184,6 @@ def handle(owner, identity, method, params):
         return {}
     ttl = params.get("ttlMs")
     if ttl is not None and (type(ttl) is not int or ttl <= 0):
-        raise ValueError
-    raw = delivery.get("secret")
-    if not isinstance(raw, str) or len(raw) > 512:
-        raise ValueError
-    secret = raw.removeprefix("whsec_")
-    if not 16 <= len(base64.b64decode(secret, validate=True)) <= 256:
         raise ValueError
     if not consume_request_budget("event_setup", owner, 30, 60):
         raise Invalid("rate_limited")
@@ -251,6 +253,13 @@ def deliver():
     row.due_at = None
     try:
         check_link(job.script.owner_id, sub.identity_id)
+        if job.store_id:
+            from .automation import key_for
+
+            try:
+                key_for(job.script.owner_id, sub.identity_id, job.store_id, job.store_revision)
+            except AccessDenied:
+                raise Invalid("inactive") from None
         if (
             job.identity_id != sub.identity_id
             or sub.expires <= timezone.now()

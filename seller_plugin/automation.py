@@ -67,24 +67,46 @@ def select(owner, script_id, version, data):
     return script
 
 
+def cloud_status(owner, identity):
+    check_link(owner, identity)
+    subs = EventSubscription.objects.filter(identity_id=identity, identity__owner_id=owner)
+    deliveries = EventDelivery.objects.filter(subscription__in=subs).order_by("-tick__completed_at")
+    return {
+        "event": "script.completed",
+        "subscriptions": [
+            {"script_id": sub.arguments.get("script_id"), "expires_at": sub.expires.isoformat()}
+            for sub in subs.filter(expires__gt=timezone.now())[:50]
+        ],
+        "deliveries": [
+            {"event_id": row.tick_id.hex, "status": row.status, "attempts": row.attempts}
+            for row in deliveries[:20]
+        ],
+    }
+
+
 def describe(job, history=False):
+    # The final run can still deliver its result until explicitly stopped.
+    active = job.enabled and job.remaining != 0
     result = dict(
         schedule_id=str(job.pk),
         script_id=str(job.script_id),
         version=job.version,
         revision=job.revision,
         interval_seconds=job.seconds,
-        active=job.enabled,
-        next_at=job.next_at.isoformat() if job.enabled else None,
+        active=active,
+        remaining=job.remaining,
+        next_at=job.next_at.isoformat() if active else None,
         telegram=job.notify,
         attempts=job.attempts,
         file_id=str(job.file_id) if job.file_id else None,
         key_id=str(job.store_id) if job.store_id else None,
     )
     if history:
+        result["inputs"] = job.inputs
         result["runs"] = [
             dict(
                 run_id=str(t.pk),
+                revision=t.revision,
                 version=t.version,
                 status=t.status,
                 planned_at=t.planned_at.isoformat(),
@@ -163,8 +185,21 @@ def inputs_for(job, owner):
 
 
 def schedule(
-    owner, identity, script_id, version, seconds, inputs, start_at, revision, notify, file_id, key_id
+    owner,
+    identity,
+    script_id,
+    version,
+    seconds,
+    inputs,
+    start_at,
+    revision,
+    notify,
+    file_id,
+    key_id,
+    max_runs=None,
 ):
+    if max_runs is not None and not 1 <= max_runs <= 1000000:
+        raise Invalid("invalid_schedule")
     if not 10 <= seconds <= 366 * 86400 or len(json.dumps(inputs, allow_nan=False).encode()) > 65536:
         raise Invalid("invalid_schedule")
     if start_at is not None and (timezone.is_naive(start_at) or start_at <= timezone.now()):
@@ -185,6 +220,7 @@ def schedule(
             job = ScriptSchedule(script=script, identity_id=identity)
         job.revision, job.enabled, job.version, job.seconds = revision + 1, True, version, seconds
         job.inputs, job.notify, job.state, job.attempts = inputs, notify, None, 0
+        job.remaining = max_runs
         job.file_id, job.store_id = file_id, key_id
         job.store_revision = key_for(owner, identity, key_id).revision if key_id else None
         job.next_at = start_at or timezone.now() + timedelta(seconds=seconds)
@@ -216,6 +252,7 @@ def claim():
     job = (
         ScriptSchedule.objects.select_for_update()
         .filter(enabled=True, next_at__lte=now)
+        .exclude(remaining=0)
         .exclude(scripttick__status="running")
         .order_by("next_at")
         .first()
@@ -227,7 +264,9 @@ def claim():
     steps = int((now - planned).total_seconds() // job.seconds)
     planned += timedelta(seconds=steps * job.seconds)
     job.next_at = planned + timedelta(seconds=job.seconds)
-    job.save(update_fields=["next_at"])
+    if job.remaining is not None:
+        job.remaining -= 1
+    job.save(update_fields=["next_at", "remaining"])
     return ScriptTick.objects.create(
         schedule=job, revision=job.revision, planned_at=planned, version=job.version
     )

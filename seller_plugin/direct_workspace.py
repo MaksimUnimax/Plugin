@@ -184,12 +184,14 @@ def install(mcp, token_type, receipt):
         notify_telegram: bool = False,
         file_id: UUID | None = None,
         key_id: UUID | None = None,
+        max_runs: int | None = Field(default=None, ge=1, le=1000000),
     ) -> dict[str, Any]:
         """Start or replace recurring runs. Use current schedule revision to replace, 0 to create.
         First run after interval or start_at with timezone. Inputs include sequence, previous (result.next),
         scheduled_at, optional live JSON document, optional market (Ozon campaigns, WB or FBS page).
         Set inputs.market_fields to select required columns within the input limit. For FBS include since and to. Check complete. To notify linked Telegram, opt in and set result.telegram.
         Runs continue without the chat. No marketplace writes.
+        Optional max_runs limits attempted runs, including errors. Use 1 for a one-time scheduled run.
         """
         return await call(
             "schedule",
@@ -203,6 +205,7 @@ def install(mcp, token_type, receipt):
             notify_telegram,
             file_id,
             key_id,
+            max_runs,
         )
 
     @mcp.tool(annotations=READ)
@@ -221,6 +224,11 @@ def install(mcp, token_type, receipt):
     async def stop_scheduled_calculation(schedule_id: UUID, revision: int) -> dict[str, Any]:
         """Stop future ticks of this exact schedule revision."""
         return await call("stop", jobs.stop, schedule_id, revision)
+
+    @mcp.tool(annotations=READ)
+    async def get_cloud_event_status() -> dict[str, Any]:
+        """List this connection's live subscriptions and last 20 deliveries. Received means webhook receipt only."""
+        return await call("cloud_status", jobs.cloud_status)
 
     @mcp.tool(annotations=READ)
     async def get_telegram_connection_status() -> dict[str, Any]:

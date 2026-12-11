@@ -41,6 +41,7 @@ class Migration(migrations.Migration):
                 ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
                 ('version', models.PositiveIntegerField()),
                 ('seconds', models.PositiveIntegerField()),
+                ('remaining', models.PositiveIntegerField(null=True)),
                 ('next_at', models.DateTimeField(db_index=True)),
                 ('inputs', models.JSONField()),
                 ('revision', models.PositiveIntegerField(default=1)),

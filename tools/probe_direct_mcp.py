@@ -108,20 +108,39 @@ async def exercise(client, session, resource, store):
     rpc = {"jsonrpc": "2.0", "id": 17, "method": "events/list", "params": {}}
     listed = await client.post(resource, json=rpc)
     assert listed.status_code == 200 and listed.json()["result"]["events"][0]["name"] == "script.completed"
-    bad = await client.post(
-        resource,
-        json={
-            **rpc,
-            "method": "events/subscribe",
-            "params": {
-                "name": "script.completed",
-                "arguments": {},
-                "delivery": {"mode": "webhook", "url": "https://127.0.0.1/"},
+    async def rejected_subscription(secret, url):
+        bad = await client.post(
+            resource,
+            json={
+                **rpc,
+                "method": "events/subscribe",
+                "params": {
+                    "name": "script.completed",
+                    "arguments": {},
+                    "delivery": {"mode": "webhook", "url": url, "secret": secret},
+                },
             },
-        },
-    )
-    assert bad.json()["error"]["data"]["reason"] == "invalid_callback"
-    print("events/list and unsafe callback rejection OK", flush=True)
+        )
+        assert bad.status_code == 200 and "error" in bad.json()
+        return bad.json()["error"]
+
+    def secret_of(length):
+        return "whsec_" + base64.b64encode(secrets.token_bytes(length)).decode("ascii")
+
+    # Never attempt delivery, including in the regression run on the old build.
+    loopback = "https://127.0.0.1/"
+    errors = []
+    for secret in [secret_of(23), secret_of(65), secret_of(32)[6:], "whsec_%%%%", None]:
+        errors.append((await rejected_subscription(secret, loopback))["code"])
+    print("rejected signing key codes", errors, flush=True)
+    assert errors == [-32602] * 5
+    for length in (24, 64):
+        for url in (loopback, "http://chatgpt.com/", "https://chatgpt.com@127.0.0.1/", "https://chatgpt.com.invalid/"):
+            denied_url = await rejected_subscription(secret_of(length), url)
+            assert denied_url["code"] == -32015 and denied_url["data"]["reason"] == "invalid_callback"
+    print("events/list, signing key boundaries and 8 invalid destinations OK", flush=True)
+    cloud = await invoke("get_cloud_event_status")
+    assert cloud["event"] == "script.completed" and not cloud["subscriptions"] and not cloud["deliveries"]
     listing = await invoke("list_workspace_files")
     assert "quota" in listing
     report = await invoke("list_ozon_performance_campaigns", key_id=store)
@@ -224,7 +243,9 @@ async def exercise(client, session, resource, store):
         interval_seconds=10,
         inputs={"market_fields": ["state"]},
         key_id=store,
+        max_runs=1,
     )
+    assert second["remaining"] == 1
     worker = await asyncio.create_subprocess_exec(sys.executable, "-m", "django", "run_sellrum_jobs")
     try:
         await asyncio.sleep(10.3)
@@ -243,6 +264,13 @@ async def exercise(client, session, resource, store):
     check = await invoke("read_user_tool", script_id=other["id"])
     print("fresh live API tick", check["last_run_result"], flush=True)
     assert check["last_run_result"] == {"observed": len(states), "complete": True}
+    assert not second_log["active"] and second_log["remaining"] == 0 and second_log["next_at"] is None
+    assert second_log["inputs"] == {"market_fields": ["state"]}
+    await asyncio.sleep(10.3)
+    await run_worker()
+    final = await invoke("read_scheduled_calculation", schedule_id=second["schedule_id"])
+    assert final["runs"] == second_log["runs"]
+    print("finite run completed once and did not repeat after worker restart", flush=True)
     await invoke(
         "stop_scheduled_calculation",
         schedule_id=second["schedule_id"],
@@ -251,6 +279,16 @@ async def exercise(client, session, resource, store):
     first_log = await invoke("read_scheduled_calculation", schedule_id=job["schedule_id"])
     assert len(first_log["runs"]) == 2 and not first_log["active"]
     print("stop after next deadline confirmed", flush=True)
+    revised = await invoke(
+        "schedule_saved_calculation",
+        script_id=sid,
+        version=new["version"],
+        expected_revision=stopped["revision"],
+        interval_seconds=10,
+        file_id=file_id,
+    )
+    assert revised["active"] and revised["version"] == 2 and revised["revision"] == 3
+    print("revised schedule pending revocation", revised["schedule_id"], flush=True)
 
 
 async def check_tool(resource, cert, token, expected_reads=None, extended=False):
@@ -282,6 +320,7 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                     "list_scheduled_calculations",
                     "read_scheduled_calculation",
                     "stop_scheduled_calculation",
+                    "get_cloud_event_status",
                     "get_telegram_connection_status",
                     "send_telegram_notification",
                     "list_workspace_files",
@@ -750,6 +789,11 @@ def run(root, listener):
             flush=True,
         )
 
+        if os.getenv("SELLRUM_UNIFIED_PROBE"):
+            from seller_plugin.models import ScriptSchedule
+            future = ScriptSchedule.objects.get(script__owner=account, revision=3, enabled=True)
+            before_tick = future.script.last_run_at
+            assert future.next_at.timestamp() > time.time()
         revoked = request(
             "POST",
             auth_meta["revocation_endpoint"],
@@ -766,6 +810,14 @@ def run(root, listener):
         if selected:
             assert escape(selected.label) not in after_revoke
         print("revocation 200, revoked MCP 401, cabinet unlinked", flush=True)
+        if os.getenv("SELLRUM_UNIFIED_PROBE"):
+            time.sleep(max(0, future.next_at.timestamp() - time.time()) + 0.25)
+            call_command("run_sellrum_jobs", once=True)
+            future.refresh_from_db()
+            rejected = future.scripttick_set.get(revision=3)
+            assert rejected.status == "connection_revoked" and not rejected.result_hash
+            assert not future.enabled and future.script.last_run_at == before_tick
+            print("due tick refused after OAuth revocation", rejected.pk, rejected.status, flush=True)
 
         refused = request("POST", auth, headers={"Origin": origin}, data=signed_form)
         assert refused.status_code == 302

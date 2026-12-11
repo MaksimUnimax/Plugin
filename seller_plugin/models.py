@@ -244,6 +244,7 @@ class ScriptSchedule(models.Model):
     script = models.OneToOneField(PersonalScript, on_delete=models.CASCADE)
     version = models.PositiveIntegerField()
     seconds = models.PositiveIntegerField()
+    remaining = models.PositiveIntegerField(null=True)
     next_at = models.DateTimeField(db_index=True)
     inputs = models.JSONField()
     revision = models.PositiveIntegerField(default=1)
