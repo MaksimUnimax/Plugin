@@ -344,6 +344,8 @@ def stage_read_key(owner_id, identity_id, key_id, operation, *, revision=None):
     if grant is None:
         raise AccessDenied("key_not_found", 404)
     key = grant.key
+    if grant.key_revision != key.revision:
+        raise AccessDenied("changed_key", 409)
     if READ_PROVIDER.get(operation) != key.provider or operation not in key.capabilities.get("reads", []):
         raise AccessDenied("unverified_read")
     if revision is not None and key.revision != revision:

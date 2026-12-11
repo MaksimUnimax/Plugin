@@ -48,18 +48,22 @@ APPROVAL_FIELDS = (
 WORDS = {
     "ru": {
         "title": "Разрешить подключение ChatGPT",
-        "scope": "Разрешить ChatGPT проверить подключение и читать выбранные магазины.",
+        "scope": "Подключить к ChatGPT файлы, правила, песочницу, скрипты и расписания Sellrum. Уведомления доступны после привязки Telegram. Режим ключа общий для чата и всех скриптов. На этом стенде вызовы площадок ограничены чтением.",
         "offline_access": "ChatGPT сможет обновлять подключение после завершения сеанса Sellrum.",
-        "stores": "Магазины для чтения",
+        "stores": "Магазины",
+        "readonly": "Только чтение", "edit": "Чтение и редактирование",
+        "unverified": "Права ключа на изменение данных не подтверждены.",
         "no_stores": "В ЛК пока нет подключённых магазинов.",
         "approve": "Разрешить", "cancel": "Отклонить",
         "invalid": "Запрос подтверждения истёк. Начните подключение заново из ChatGPT.",
     },
     "kk": {
         "title": "ChatGPT қосылымына рұқсат беру",
-        "scope": "ChatGPT-ге қосылымды тексеруге және таңдалған дүкендерді оқуға рұқсат беріңіз.",
+        "scope": "ChatGPT-ге Sellrum файлдарын, ережелерін, оқшауланған ортасын, скрипттері мен кестелерін қосыңыз. Хабарландырулар Telegram байланыстырылған соң қолжетімді. Кілт режимі чатқа және барлық скрипттерге ортақ. Сынақ ортасында дүкен деректерін тек оқуға болады.",
         "offline_access": "Sellrum сеансы аяқталғаннан кейін ChatGPT қосылымды жаңарта алады.",
-        "stores": "Оқуға рұқсат берілетін дүкендер",
+        "stores": "Дүкендер",
+        "readonly": "Тек оқу", "edit": "Оқу және өңдеу",
+        "unverified": "Кілттің деректерді өзгерту құқығы расталмаған.",
         "no_stores": "Жеке кабинетте қосылған дүкендер әзірге жоқ.",
         "approve": "Рұқсат беру", "cancel": "Бас тарту",
         "invalid": "Растау мерзімі өтті. Қосуды ChatGPT ішінен қайта бастаңыз.",
@@ -103,7 +107,7 @@ class SellrumOAuthValidator(OAuth2Validator):
         )
         identity = StageIdentity.objects.create(
             owner=request.user, issuer=settings.PUBLIC_ORIGIN, subject=str(refresh.token_family),
-            channel=StageIdentity.Channel.DIRECT,
+            channel=StageIdentity.Channel.DIRECT, workspace_enabled=selection.workspace_enabled,
         )
         try:
             permissions.set_stage_store_scope(request.user.pk, identity.pk, 0, selection.stores)
@@ -238,6 +242,7 @@ class CabinetAuthorization(AuthorizationView):
         return {
             "owner": self.request.user.pk,
             "session": self.request.session.session_key,
+            "workspace_version": 1,
             "fields": {field: values.get(field) or "" for field in APPROVAL_FIELDS},
         }
 
@@ -272,13 +277,19 @@ class CabinetAuthorization(AuthorizationView):
             choices = store_scope_choices(self.request.POST)
         except permissions.AccessDenied:
             return _error("invalid_scope")
-        versions = dict(StoreKey.objects.filter(
-            owner_id=self.request.user.pk, pk__in=choices,
-        ).values_list("pk", "revision"))
-        if {str(key): version for key, version in versions.items()} != {
-            key: choice["revision"] for key, choice in choices.items()
-        }:
-            return _error("invalid_scope")
+        keys = {
+            str(key.pk): key for key in StoreKey.objects.select_for_update().filter(
+                owner_id=self.request.user.pk, pk__in=choices,
+            ).only("revision", "capabilities")
+        }
+        for key_id, choice in choices.items():
+            modes = self.request.POST.getlist("mode_" + key_id) or ["read"]
+            key = keys.get(key_id)
+            if not key or key.revision != choice["revision"] or modes not in (["read"], ["edit"]):
+                return _error("invalid_scope")
+            choice["write"] = modes == ["edit"]
+            if choice["write"] and not key.capabilities.get("writes"):
+                return _error("invalid_scope")
 
         response = super().form_valid(form)
         if response.status_code == 302:
@@ -291,7 +302,7 @@ class CabinetAuthorization(AuthorizationView):
                 DirectOAuthSelection.objects.create(
                     code_digest=sha256(code[0].encode()).hexdigest(),
                     owner_id=self.request.user.pk, client_id=form.cleaned_data["client_id"],
-                    resource=settings.CHATGPT_MCP_URL, expires_at=grant.expires, stores=choices,
+                    resource=settings.CHATGPT_MCP_URL, expires_at=grant.expires, stores=choices, workspace_enabled=True,
                 )
         return response
 

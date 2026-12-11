@@ -17,6 +17,11 @@
     <p>
       <input type="hidden" name="key_revision_{{ key.pk }}" value="{{ key.revision }}">
       <label><input type="checkbox" name="store" value="{{ key.pk }}">{{ key.label }} · {{ key.get_provider_display }}</label>
+      <select name="mode_{{ key.pk }}" aria-label="{{ key.label }}">
+        <option value="read" selected>{{ t.readonly }}</option>
+        <option value="edit"{% if not key.capabilities.writes %} disabled{% endif %}>{{ t.edit }}</option>
+      </select>
+      {% if not key.capabilities.writes %}<small>{{ t.unverified }}</small>{% endif %}
     </p>
     {% empty %}
     <p>{{ t.no_stores }}</p>

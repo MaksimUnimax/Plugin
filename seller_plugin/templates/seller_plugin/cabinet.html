@@ -44,6 +44,7 @@ details form{margin-top:10px}
 <a href="{% url 'sandbox' %}">{{ t.sandbox }}</a>
 <a href="{% url 'scripts' %}">{{ t.scripts }}</a>
 <a href="{% url 'workspace' %}">{% if lang == "kk" %}Менің файлдарым{% else %}Мои файлы{% endif %}</a>
+{% if telegram_available %}<a href="{% url 'notifications' %}">Telegram</a>{% endif %}
 <a href="{% url 'billing' %}">{{ t.billing }}</a>
 {% if chatgpt_link %}<a href="{{ chatgpt_link }}">{{ t.stage_connection }}</a>{% endif %}
 <a href="?lang=ru{% if chat %}&amp;chat={{ chat.id }}{% endif %}" {% if lang == "ru" %}aria-current="page"{% endif %} lang="ru">Русский</a>

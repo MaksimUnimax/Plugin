@@ -136,6 +136,7 @@ def _display(request, error=None, status=200):
             "writes": [name_for(action, language) for action in writes],
         })
     return render(request, "seller_plugin/cabinet.html", {
+        "telegram_available": settings.CHATGPT_OAUTH_ENABLED,
         "t": _WORDS[language], "lang": language, "cards": cards,
         "providers": Provider.choices, "connections": connections, "chat": current,
         "error": _WORDS[language].get(error) if error else None,

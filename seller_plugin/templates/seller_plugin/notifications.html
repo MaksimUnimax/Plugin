@@ -1,0 +1,22 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<h1>Telegram</h1>
+{% if lang == "kk" %}
+<p>Хабарламалар тек сіздің жеке чатыңызға жіберіледі. Байланысты үзу үшін /stop жіберіңіз.</p>
+{% else %}
+<p>Уведомления и файлы приходят только в ваш личный чат с ботом. Для отключения можно отправить боту /stop.</p>
+{% endif %}
+{% if error %}<p role="alert">{% if lang == "kk" %}Бот жауап бермейді.{% else %}Бот не ответил. Повторите позже.{% endif %}</p>{% endif %}
+<form method="post">{% csrf_token %}
+{% if linked %}
+<button name="action" value="unlink">{% if lang == "kk" %}Ажырату{% else %}Отключить Telegram{% endif %}</button>
+{% elif link %}
+<p><a rel="noreferrer noopener" href="{{ link }}" target="_blank">{% if lang == "kk" %}Ботты ашып, Start түймесін басыңыз{% else %}Открыть бота и нажать «Старт»{% endif %}</a></p>
+<p>{% if lang == "kk" %}Сілтеме 5 минутқа жарамды. Ешкімге жібермеңіз.{% else %}Ссылка действует 5 минут. Не пересылайте её. После запуска обновите статус.{% endif %}</p>
+<a href="{% url 'notifications' %}">{% if lang == "kk" %}Жаңарту{% else %}Обновить статус{% endif %}</a>
+{% elif configured %}
+<button name="action" value="link">{% if lang == "kk" %}Telegram қосу{% else %}Подключить Telegram{% endif %}</button>
+{% else %}<p>{% if lang == "kk" %}Бот әлі бапталмаған.{% else %}Бот ещё не настроен.{% endif %}</p>
+{% endif %}</form>
+<p><a href="{% url 'cabinet' %}">Sellrum</a></p>
+{% endblock %}

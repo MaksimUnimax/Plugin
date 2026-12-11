@@ -71,6 +71,7 @@ class CustomerAccount(models.Model):
 
 
 class StageIdentity(models.Model):
+    workspace_enabled = models.BooleanField(default=False)
     class Channel(models.TextChoices):
         STAGE = "stage"
         DIRECT = "direct"
@@ -104,6 +105,7 @@ class StageStoreGrant(models.Model):
 
 
 class DirectOAuthSelection(models.Model):
+    workspace_enabled = models.BooleanField(default=False)
     code_digest = models.CharField(max_length=64, primary_key=True)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     client_id = models.CharField(max_length=100)
@@ -234,3 +236,79 @@ class Checkout(models.Model):
     paid_at = models.DateTimeField(null=True, blank=True)
     declined_at = models.DateTimeField(null=True, blank=True)
     transaction_id = models.CharField(max_length=80, unique=True, null=True, blank=True)
+
+
+class ScriptSchedule(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    identity = models.ForeignKey(StageIdentity, on_delete=models.CASCADE)
+    script = models.OneToOneField(PersonalScript, on_delete=models.CASCADE)
+    version = models.PositiveIntegerField()
+    seconds = models.PositiveIntegerField()
+    next_at = models.DateTimeField(db_index=True)
+    inputs = models.JSONField()
+    revision = models.PositiveIntegerField(default=1)
+    enabled = models.BooleanField(default=True)
+    notify = models.BooleanField(default=False)
+    file = models.ForeignKey(WorkspaceFile, null=True, on_delete=models.CASCADE)
+    store = models.ForeignKey(StoreKey, null=True, on_delete=models.CASCADE)
+    store_revision = models.PositiveIntegerField(null=True)
+    state = models.JSONField(null=True)
+    attempts = models.PositiveIntegerField(default=0)
+
+
+class ScriptTick(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    schedule = models.ForeignKey(ScriptSchedule, on_delete=models.CASCADE)
+    revision = models.PositiveIntegerField()
+    planned_at = models.DateTimeField()
+    started_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True)
+    version = models.PositiveIntegerField()
+    status = models.CharField(max_length=64, default="running")
+    delivery = models.CharField(max_length=32, default="none")
+    result_hash = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("schedule","revision","planned_at"),
+                                               name="one_tick_per_schedule_period")]
+
+
+class EventSubscription(models.Model):
+    id = models.CharField(primary_key=True, max_length=64)
+    identity = models.ForeignKey(StageIdentity, on_delete=models.CASCADE)
+    arguments = models.JSONField()
+    encrypted = models.BinaryField()
+    expires = models.DateTimeField()
+    verified_at = models.DateTimeField()
+
+
+class EventDelivery(models.Model):
+    subscription = models.ForeignKey(EventSubscription, on_delete=models.CASCADE)
+    tick = models.ForeignKey(ScriptTick, on_delete=models.CASCADE)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    due_at = models.DateTimeField(null=True, db_index=True)
+    status = models.CharField(max_length=30, default="pending")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("subscription","tick"), name="one_webhook_per_tick")]
+
+
+class TelegramBinding(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    digest = models.CharField(max_length=64, blank=True)
+    expires = models.DateTimeField(null=True)
+    destination = models.BigIntegerField(null=True, unique=True)
+    generation = models.UUIDField(default=uuid4)
+
+
+class TelegramNotice(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    identity = models.ForeignKey(StageIdentity, on_delete=models.CASCADE)
+    generation = models.UUIDField()
+    request_key = models.UUIDField()
+    digest = models.CharField(max_length=64)
+    status = models.CharField(max_length=32)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("identity","request_key"),name="one_notice_per_request")]

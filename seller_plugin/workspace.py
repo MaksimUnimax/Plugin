@@ -52,7 +52,10 @@ def used_by(owner_id):
     )
     scripts = ScriptVersion.objects.filter(script__owner_id=owner_id).values_list("source", "preview_result")
     results = PersonalScript.objects.filter(owner_id=owner_id).values_list("last_run_result", flat=True)
-    return (sizes["current"] + sizes["previous"]
+    from .models import ScriptSchedule
+    scheduled = ScriptSchedule.objects.filter(script__owner_id=owner_id).values_list("inputs", "state")
+    return (sum(_json_size(params) + _json_size(state) for params, state in scheduled)
+            + sizes["current"] + sizes["previous"]
             + sum(len(source.encode("utf-8")) + _json_size(preview) for source, preview in scripts)
             + sum(_json_size(result) for result in results))
 

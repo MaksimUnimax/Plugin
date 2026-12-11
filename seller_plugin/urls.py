@@ -66,6 +66,8 @@ elif settings.CHATGPT_LINK_ENABLED:
     urlpatterns += [path("chat/connect/", views.chatgpt_connection, name="chatgpt_connection")]
 
 if settings.CHATGPT_OAUTH_ENABLED:
+    from .telegram import panel
+    urlpatterns.append(path("notifications/", panel, name="notifications"))
     from .direct_oauth import metadata_routes, oauth_routes, revoke_cabinet_connection
 
     urlpatterns += [
