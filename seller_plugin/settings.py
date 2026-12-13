@@ -191,3 +191,24 @@ if CUSTOMER_SIGNUP_ENABLED:
         DEFAULT_FROM_EMAIL = os.environ["PLUGIN_FROM_EMAIL"]
         EMAIL_USE_TLS = True
         EMAIL_TIMEOUT = 10
+
+
+# R6 landing candidate, disabled by default and never indexed on loopback.
+PUBLIC_SITE_ENABLED = os.environ.get("PLUGIN_PUBLIC_SITE_ENABLED") == "1"
+PUBLIC_SITE_INDEXABLE = PUBLIC_SITE_ENABLED and not LOCAL_STAGE and os.environ.get("PLUGIN_PUBLIC_SITE_INDEXABLE") == "1"
+if PUBLIC_SITE_ENABLED:
+    MIDDLEWARE.insert(0, "seller_plugin.public_site.index_headers")
+    site_url = urlsplit(PUBLIC_ORIGIN)
+    if (site_url.scheme != ("http" if LOCAL_STAGE else "https")
+            or site_url.hostname not in ALLOWED_HOSTS or site_url.username or site_url.password
+            or site_url.path or site_url.query or site_url.fragment):
+        raise ValueError("Configure a dedicated canonical PUBLIC_ORIGIN for Sellrum site")
+
+# Manager has independent source credentials and a fail-closed enablement boundary.
+# No provider is called simply by enabling the public shell.
+MANAGER_ENABLED = PUBLIC_SITE_ENABLED and os.environ.get("PLUGIN_MANAGER_ENABLED") == "1"
+MANAGER_DATA_ALLOWED = MANAGER_ENABLED and os.environ.get("PLUGIN_MANAGER_DATA_ALLOWED") == "1"
+MANAGER_TEST_TRAFFIC = LOCAL_STAGE
+MANAGER_CLI_ALLOWED = MANAGER_DATA_ALLOWED and os.environ.get("PLUGIN_MANAGER_CLI_ALLOWED") == "1"
+MANAGER_API_ALLOWED = MANAGER_DATA_ALLOWED and os.environ.get("PLUGIN_MANAGER_API_ALLOWED") == "1"
+MANAGER_CODEX_SOCKET = os.environ.get("PLUGIN_MANAGER_CODEX_SOCKET", "/run/sellrum-manager-codex/provider.sock")

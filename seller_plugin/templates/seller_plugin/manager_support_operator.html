@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{% if lang == "kk" %}Қолдау өтініштері{% else %}Очередь поддержки{% endif %} · Sellrum</title>
+  <link rel="stylesheet" href="/public-site/assets/layout.css">
+  <link rel="stylesheet" href="/public-site/assets/manager-admin.css">
+</head>
+<body class="octo-admin">
+<main>
+  <nav><a href="{% url 'cabinet' %}">Sellrum · {% if lang == "kk" %}Жеке кабинет{% else %}В кабинет{% endif %}</a></nav>
+  <h1>{% if lang == "kk" %}Қолдау өтініштері{% else %}Очередь поддержки{% endif %}</h1>
+  {% for ticket in tickets %}
+  <article class="service-integration">
+    <h2>{% if lang == "kk" %}Өтініш{% else %}Обращение{% endif %} {{ ticket.id }}</h2>
+    <p>{{ ticket.created_at|date:"Y-m-d H:i" }}</p>
+    <p>{{ ticket.text }}</p>
+    <form method="post" action="{% url 'manager_operator_ticket' ticket.id %}">
+      {% csrf_token %}
+      <label>{% if lang == "kk" %}Күйі{% else %}Статус{% endif %}
+        <select name="status">
+        {% for value, label in ticket_statuses.items %}
+          <option value="{{ value }}"{% if ticket.status == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+        </select>
+      </label>
+      <button type="submit">{% if lang == "kk" %}Күйді сақтау{% else %}Сохранить статус{% endif %}</button>
+    </form>
+  </article>
+  {% empty %}<p>{% if lang == "kk" %}Әзірге өтініш жоқ.{% else %}Обращений пока нет.{% endif %}</p>{% endfor %}
+</main>
+</body>
+</html>

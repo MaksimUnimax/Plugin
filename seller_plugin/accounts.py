@@ -4,7 +4,7 @@ import logging
 from smtplib import SMTPException
 from datetime import timedelta
 from urllib.parse import urlsplit
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from django import forms
 from django.conf import settings
@@ -25,6 +25,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from .manager_funnel import record_registration_click
 from .models import AccountRequestLimit, CustomerAccount
 
 
@@ -65,10 +66,23 @@ ACCOUNT_WORDS = {
 }
 
 
+def language_revision(session):
+    return session.get("lang_revision", "")
+
+
+def set_language(request, selected):
+    if selected not in ACCOUNT_WORDS:
+        raise ValueError("invalid_language")
+    if selected != request.session.get("lang", "ru"):
+        request.session["lang_revision"] = uuid4().hex
+        request.session["lang"] = selected
+    return selected
+
+
 def language_for(request):
     selected = request.GET.get("lang")
     if selected in ACCOUNT_WORDS:
-        request.session["lang"] = selected
+        set_language(request, selected)
     return request.session.get("lang", "ru")
 
 
@@ -160,7 +174,9 @@ def register(request):
                         logger.warning("Account activation mail delivery unavailable")
                         return _page(request, "register", 503, form=form, problem="mail_failed")
             return redirect("register_done")
-        return _page(request, "register", form=form)
+        response = _page(request, "register", form=form)
+    record_registration_click(request)
+    return response
 
 
 @never_cache
@@ -225,6 +241,13 @@ def activate(request):
                     return _page(request, "activate", 400, problem="invalid_link")
                 raise
             request.session.pop("plugin_activation", None)
+            if settings.MANAGER_DATA_ALLOWED:
+                try:
+                    from .manager_engine import registration_event
+                    registration_event(request, account.pk)
+                except Exception:
+                    # Telemetry must never turn an already activated account into an error.
+                    logger.warning("Manager registration event unavailable")
             return redirect("login")
         return _page(request, "activate", form=form)
 

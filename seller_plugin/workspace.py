@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+import re
 from tempfile import TemporaryFile
 import unicodedata
 from uuid import UUID
@@ -52,7 +53,10 @@ def used_by(owner_id):
     )
     scripts = ScriptVersion.objects.filter(script__owner_id=owner_id).values_list("source", "preview_result")
     results = PersonalScript.objects.filter(owner_id=owner_id).values_list("last_run_result", flat=True)
-    return (sizes["current"] + sizes["previous"]
+    from .models import ScriptSchedule
+    scheduled = ScriptSchedule.objects.filter(script__owner_id=owner_id).values_list("inputs", "state")
+    return (sum(_json_size(params) + _json_size(state) for params, state in scheduled)
+            + sizes["current"] + sizes["previous"]
             + sum(len(source.encode("utf-8")) + _json_size(preview) for source, preview in scripts)
             + sum(_json_size(result) for result in results))
 
@@ -87,9 +91,13 @@ def get_file(owner_id, file_id, *, content=False, previous=False):
 def list_files(owner_id, query, page):
     rows = _files(owner_id)
     if query:
-        rows = rows.alias(search_text=Cast("content", models.TextField())).filter(
-            Q(name__icontains=query) | Q(text_indexed=True, search_text__icontains=query),
-        )
+        # SQLite LIKE ignores case only for ASCII. Django's Unicode regex lookup
+        # keeps RU and KK searches literal. Never cast binary blobs to text.
+        literal = re.escape(query)
+        rows = rows.alias(search_text=models.Case(
+            models.When(text_indexed=True, then=Cast("content", models.TextField())),
+            default=models.Value(""), output_field=models.TextField(),
+        )).filter(Q(name__iregex=literal) | Q(search_text__iregex=literal))
     start = (page - 1) * PAGE_SIZE
     page_rows = list(rows.order_by("name", "id")[start:start + PAGE_SIZE + 1])
     return page_rows[:PAGE_SIZE], len(page_rows) > PAGE_SIZE

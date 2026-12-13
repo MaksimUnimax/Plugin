@@ -1,0 +1,279 @@
+{
+  "work": {
+    "environment": "Sellrum Unified QA, Easyscript and ChatGPT Work",
+    "test": "CLOUD-04, E",
+    "candidate": "a53f7c473a2135fbe641362be2f4c8030aa9ef96",
+    "connection_observed_local": "2026-12-11T10:31:31+05:00",
+    "authorization": "OAuth",
+    "modes": [
+      {
+        "provider": "ozon_performance",
+        "read": [
+          "ozon.performance_campaigns"
+        ],
+        "edit": []
+      },
+      {
+        "provider": "ozon_seller",
+        "read": [
+          "ozon.fbs"
+        ],
+        "edit": []
+      },
+      {
+        "provider": "wb",
+        "read": [
+          "wb.campaigns"
+        ],
+        "edit": []
+      }
+    ],
+    "quota": {
+      "used_bytes": 0,
+      "limit_bytes": 200000000,
+      "remaining_bytes": 200000000
+    },
+    "script_id": "4fe7251d-96ee-4052-9876-fd2b353e1e0c",
+    "schedule_id": "8a77c5a0-639a-454c-9ce5-452dd6c221bf",
+    "subscription_seen": {
+      "event": "script.completed",
+      "subscriptions": [
+        {
+          "script_id": "4fe7251d-96ee-4052-9876-fd2b353e1e0c",
+          "expires_at": "2026-12-12T05:34:28.266195+00:00"
+        }
+      ],
+      "deliveries": [],
+      "request_id": "24750ee28b2d41bba9e495a9179d8bb6"
+    },
+    "last_delivery": {
+      "event": "script.completed",
+      "subscriptions": [
+        {
+          "script_id": "4fe7251d-96ee-4052-9876-fd2b353e1e0c",
+          "expires_at": "2026-12-12T05:34:28.266195+00:00"
+        }
+      ],
+      "deliveries": [
+        {
+          "event_id": "a25de63ba077421c9c2a13d686ac75f3",
+          "status": "received",
+          "attempts": 1
+        }
+      ],
+      "request_id": "2242115d819c423aae7713c957686c1a"
+    },
+    "work_run": {
+      "id": "f9617ea4-27ec-8328-8431-3381bfceb321",
+      "recorded_status": "completed",
+      "scheduled_for": "2026-12-11T05:35:20.082121Z",
+      "started_at": "2026-12-11T05:35:22.311566Z",
+      "completed_at": "2026-12-11T05:35:57.939783Z"
+    },
+    "output": {
+      "returned_at": "2026-12-11T05:35:57.768178Z",
+      "confirmed_json": {
+        "planned_at": "2026-12-11T05:35:14.718741+00:00",
+        "providers": 3,
+        "sequence": 1
+      },
+      "run_referenced": "a25de63b-a077-421c-9c2a-13d686ac75f3",
+      "receipt_ids": [
+        "27edbc89a97a4c818c7a16a9c767dac2",
+        "107323d8554b40e2acdbb1f8a7d63e32"
+      ],
+      "complete": true
+    },
+    "validation": {
+      "run": true,
+      "once": true,
+      "event": true,
+      "sequence": true,
+      "providers": true,
+      "planned": true,
+      "version": true,
+      "reads": true
+    },
+    "paused": true,
+    "after_pause": {
+      "event": "script.completed",
+      "subscriptions": [],
+      "deliveries": [],
+      "request_id": "ad5d14e07cd847cc904e7c187e02c830"
+    }
+  },
+  "server_before_unsubscribe": {
+    "utc": "2026-12-11T05:36:43.719427+00:00",
+    "version": "a53f7c473a2135fbe641362be2f4c8030aa9ef96",
+    "schedule": [
+      {
+        "id": "8a77c5a0639a454c9ce5452dd6c221bf",
+        "revision": 1,
+        "version": 1,
+        "remaining": 0,
+        "attempts": 1,
+        "notify": 0,
+        "no_store": 1
+      }
+    ],
+    "runs": [
+      {
+        "id": "a25de63ba077421c9c2a13d686ac75f3",
+        "version": 1,
+        "status": "ok",
+        "planned_at": "2026-12-11 05:35:14.718741",
+        "started_at": "2026-12-11 05:35:15.535036",
+        "completed_at": "2026-12-11 05:35:15.619554",
+        "result_hash": "638c715208f25dc7e185d410f6f5c9b2b010899d8f20861bc2bffd3f8ed3155f",
+        "delivery": "none"
+      }
+    ],
+    "result": [
+      {
+        "last_run_at": "2026-12-11 05:35:15.616421",
+        "last_run_version": 1,
+        "last_run_result": {
+          "planned_at": "2026-12-11T05:35:14.718741+00:00",
+          "providers": 3,
+          "sequence": 1
+        }
+      }
+    ],
+    "deliveries": [
+      {
+        "tick_id": "a25de63ba077421c9c2a13d686ac75f3",
+        "status": "received",
+        "attempts": 1,
+        "due_at": null
+      }
+    ],
+    "subscription": [
+      {
+        "verified_at": "2026-12-11 05:34:28.266188",
+        "expires": "2026-12-12 05:34:28.266195"
+      }
+    ]
+  },
+  "server_after_unsubscribe": {
+    "utc": "2026-12-11T05:36:58.567400+00:00",
+    "version": "a53f7c473a2135fbe641362be2f4c8030aa9ef96",
+    "schedule": [
+      {
+        "id": "8a77c5a0639a454c9ce5452dd6c221bf",
+        "revision": 1,
+        "version": 1,
+        "remaining": 0,
+        "attempts": 1,
+        "notify": 0,
+        "no_store": 1
+      }
+    ],
+    "runs": [
+      {
+        "id": "a25de63ba077421c9c2a13d686ac75f3",
+        "version": 1,
+        "status": "ok",
+        "planned_at": "2026-12-11 05:35:14.718741",
+        "started_at": "2026-12-11 05:35:15.535036",
+        "completed_at": "2026-12-11 05:35:15.619554",
+        "result_hash": "638c715208f25dc7e185d410f6f5c9b2b010899d8f20861bc2bffd3f8ed3155f",
+        "delivery": "none"
+      }
+    ],
+    "result": [
+      {
+        "last_run_at": "2026-12-11 05:35:15.616421",
+        "last_run_version": 1,
+        "last_run_result": {
+          "planned_at": "2026-12-11T05:35:14.718741+00:00",
+          "providers": 3,
+          "sequence": 1
+        }
+      }
+    ],
+    "deliveries": [],
+    "subscription": [],
+    "journal": [
+      [
+        "2026-12-11T05:30:52.827080+00:00",
+        "event_method=events/list status=ok"
+      ],
+      [
+        "2026-12-11T05:32:48.818317+00:00",
+        "request_id=8f9fac45ed964c13a45e1d6b51e1db0c tool=get_plugin_permissions status=ok store_count=3"
+      ],
+      [
+        "2026-12-11T05:33:30.386937+00:00",
+        "request_id=e33a1fe1ed0e4e85ad05b5b10f68b0e8 operation=cloud_status status=ok"
+      ],
+      [
+        "2026-12-11T05:33:37.838914+00:00",
+        "request_id=f2514b3f9a4745f18420800dd4f14c4f operation=list status=ok"
+      ],
+      [
+        "2026-12-11T05:33:40.008744+00:00",
+        "request_id=e1c655b1648b496786e9fc77fe38657c operation=scripts status=ok"
+      ],
+      [
+        "2026-12-11T05:34:01.925051+00:00",
+        "request_id=6470830c03af4f35ad92d730d5a1f554 operation=create_script status=ok"
+      ],
+      [
+        "2026-12-11T05:34:12.330520+00:00",
+        "request_id=d1425ad404b74cf48ce48db533b1b348 operation=draft status=ok"
+      ],
+      [
+        "2026-12-11T05:34:14.287200+00:00",
+        "request_id=4cffd52ee2b34e249566de9e90f6503c operation=script status=ok"
+      ],
+      [
+        "2026-12-11T05:34:28.277177+00:00",
+        "event_method=events/subscribe status=ok"
+      ],
+      [
+        "2026-12-11T05:34:36.484856+00:00",
+        "request_id=24750ee28b2d41bba9e495a9179d8bb6 operation=cloud_status status=ok"
+      ],
+      [
+        "2026-12-11T05:34:38.420237+00:00",
+        "request_id=77f48c2db0cb4d8297bbf531769881d1 operation=schedules status=ok"
+      ],
+      [
+        "2026-12-11T05:34:44.816327+00:00",
+        "request_id=fb75adc81019483ca71c366bfacc4929 operation=schedule status=ok"
+      ],
+      [
+        "2026-12-11T05:35:16.149725+00:00",
+        "event=a25de63ba077421c9c2a13d686ac75f3 attempt=1 status=received"
+      ],
+      [
+        "2026-12-11T05:35:39.997000+00:00",
+        "request_id=27edbc89a97a4c818c7a16a9c767dac2 operation=history status=ok"
+      ],
+      [
+        "2026-12-11T05:35:45.664084+00:00",
+        "request_id=107323d8554b40e2acdbb1f8a7d63e32 operation=script status=ok"
+      ],
+      [
+        "2026-12-11T05:36:04.791767+00:00",
+        "request_id=2242115d819c423aae7713c957686c1a operation=cloud_status status=ok"
+      ],
+      [
+        "2026-12-11T05:36:18.607574+00:00",
+        "request_id=f0e5b33ae6624fbea52ab6b2d8238469 operation=history status=ok"
+      ],
+      [
+        "2026-12-11T05:36:20.563825+00:00",
+        "request_id=08406eb9a5ef4ba199a7c81c567c36ae operation=script status=ok"
+      ],
+      [
+        "2026-12-11T05:36:50.791633+00:00",
+        "event_method=events/unsubscribe status=ok"
+      ],
+      [
+        "2026-12-11T05:36:57.479402+00:00",
+        "request_id=ad5d14e07cd847cc904e7c187e02c830 operation=cloud_status status=ok"
+      ]
+    ]
+  }
+}

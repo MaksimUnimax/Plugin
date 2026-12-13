@@ -202,6 +202,13 @@ def _export_link(owner, identity, selection):
 
 
 def _export_link_current(owner, identity):
+    if settings.CHATGPT_OAUTH_ENABLED:
+        from .automation import check_link, Invalid
+        try:
+            check_link(owner, identity)
+            return
+        except Invalid:
+            raise store.WorkspaceProblem("export_unavailable", 404) from None
     if not settings.STAGE_LINK_ENABLED or not StageIdentity.objects.filter(
         pk=identity, owner_id=owner, owner__is_active=True, owner__customer_account__isnull=False,
         issuer=settings.STAGE_OIDC_ISSUER, channel=StageIdentity.Channel.STAGE,

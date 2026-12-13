@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="{{ lang }}" data-appearance="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+<link rel="canonical" href="{{ canonical }}">
+{% for code, url in alternate_urls.items %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}">{% endfor %}
+{% if not indexable %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:url" content="{{ canonical }}">
+<link rel="stylesheet" href="/public-site/assets/layout.css">
+<script defer src="/public-site/assets/layout.js"></script>
+{% if manager_enabled %}<script defer src="/public-site/assets/manager.js"></script>{% endif %}
+</head>
+<body data-guest-layout data-manager-mode="public" data-public-nav="open" data-public-surface="split" data-public-key="{{ page.key }}">
+<a class="skip" href="#public-info-content">{{ words.skip }}</a>
+<header class="guest-top">
+<a href="{{ brand_url }}" class="brand" aria-label="Sellrum"><span class="brand-mark" aria-hidden="true">S</span><strong>Sellrum</strong></a>
+<div class="guest-panel-controls" aria-label="{{ words.panels }}">
+<button type="button" id="public-chat-toggle" aria-controls="public-chat-pane" aria-pressed="true">{{ words.chat }}</button>
+<button type="button" id="public-info-toggle" aria-controls="public-info-pane" aria-pressed="true">{{ words.description }}</button>
+</div>
+<button type="button" id="guest-theme" aria-label="{{ words.theme }}">◐</button>
+</header>
+<div class="octo-guest-layout">
+<aside id="public-menu" class="sidebar" aria-label="{{ words.menu }}">
+<div class="guest-pane-heading" id="public-menu-heading"><button type="button" id="public-menu-toggle" aria-controls="public-menu" aria-expanded="true">{{ words.collapse }}</button></div>
+<nav aria-label="{{ words.sections }}">
+{% for item in pages %}<a href="{{ item.url }}" data-public-panel="{{ item.key }}"{% if item.key == page.key %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+<a href="{{ ask_url }}" data-public-chat>{{ words.ask }}</a>
+{% if manager_enabled %}<a href="{% url 'manager_support' %}?lang={{ lang }}">{{ words.support }}</a>{% endif %}
+</nav>
+<nav id="public-language-links" aria-label="{{ words.locales }}">
+{% for code, url in language_paths.items %}<a href="{{ url }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{% if code == "kk" %}Қазақша{% else %}Русский{% endif %}</a>{% endfor %}
+</nav>
+<div class="account">
+{% if request.user.is_authenticated %}<a href="{% url 'cabinet' %}?lang={{ lang }}">{{ words.cabinet }}</a>{% else %}
+<a href="{% url 'login' %}?lang={{ lang }}">{{ words.login }}</a>
+{% if signup_enabled %}<a data-public-registration href="{{ register_url }}">{{ words.register }}</a>{% endif %}
+{% endif %}
+</div>
+</aside>
+{% include "seller_plugin/manager_panel.html" %}
+<main id="public-info-pane" aria-label="{{ words.info }}">
+<div class="guest-pane-heading"><div class="guest-pane-title" id="public-info-heading"><strong id="public-panel-title">{{ page.label }}</strong></div><button type="button" id="public-open-chat">{{ words.manager }}</button></div>
+<div id="public-info-content">
+<article>
+<p class="eyebrow">Sellrum · Ozon · Wildberries</p>
+<h1>{{ page.h1 }}</h1>
+<p class="lead">{{ page.lead }}</p>
+<div class="actions">
+{% if not request.user.is_authenticated and signup_enabled %}<a class="primary" data-public-registration href="{{ register_url }}">{{ words.register }}</a>{% endif %}
+<a class="secondary" href="{{ connect_url }}" data-public-panel="connect">{{ words.connect }}</a>
+</div>
+<p class="stage">{{ words.stage }}</p>
+{% for heading,body in page.sections %}<section><h2>{{ heading }}</h2><p>{{ body }}</p></section>{% endfor %}
+<section class="evidence"><h2>{{ words.evidence }}</h2><p>{{ page.example }}</p></section>
+{% if related %}<section><h2>{{ words.related }}</h2><div class="related">{% for item in related %}<a href="{{ item.url }}" data-public-panel="{{ item.key }}">{{ item.label }} <span aria-hidden="true">→</span></a>{% endfor %}</div></section>{% endif %}
+</article>
+<footer>Sellrum · {{ words.footer }} {% if not signup_enabled %}{{ words.registration_closed }}{% endif %}</footer>
+</div>
+</main>
+</div>
+</body>
+</html>

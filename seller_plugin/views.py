@@ -111,6 +111,13 @@ def _verification_failure(request, error):
     return _display(request, "failed", 422)
 
 
+def support_operator(user):
+    if not settings.MANAGER_ENABLED:
+        return False
+    from .manager_views import has_support_role
+    return has_support_role(user)
+
+
 def _display(request, error=None, status=200):
     language = _language(request)
     owner = request.user.pk
@@ -136,11 +143,15 @@ def _display(request, error=None, status=200):
             "writes": [name_for(action, language) for action in writes],
         })
     return render(request, "seller_plugin/cabinet.html", {
+        "telegram_available": settings.CHATGPT_OAUTH_ENABLED,
         "t": _WORDS[language], "lang": language, "cards": cards,
         "providers": Provider.choices, "connections": connections, "chat": current,
         "error": _WORDS[language].get(error) if error else None,
         "chatgpt_link": reverse("stage_connection" if settings.STAGE_LINK_ENABLED else "chatgpt_connection")
         if settings.STAGE_LINK_ENABLED or settings.CHATGPT_LINK_ENABLED else "",
+        "manager_shell": settings.PUBLIC_SITE_ENABLED,
+        "manager_enabled": settings.MANAGER_ENABLED,
+        "support_operator": support_operator(request.user),
     }, status=status)
 
 

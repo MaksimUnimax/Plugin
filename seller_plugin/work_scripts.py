@@ -3,10 +3,10 @@
 from contextlib import contextmanager
 
 from django.db import IntegrityError, transaction
-from django.db.models import Prefetch
+from django.db.models import F, Prefetch
 from django.utils import timezone
 
-from .models import PersonalScript, ScriptVersion
+from .models import PersonalScript, ScriptSchedule, ScriptVersion
 from .workspace import WorkspaceProblem, check_growth, lock_owner, used_by
 from .sandbox import MAX_SOURCE_BYTES, run_calculation
 
@@ -58,6 +58,18 @@ def get_script(owner_id, script_id, *, lock=False):
         raise ScriptProblem("script_missing", 404) from None
 
 
+def delete_script(owner_id, script_id, expected_version, confirm_label):
+    with _account_storage(owner_id):
+        script = get_script(owner_id, script_id, lock=True)
+        if script.version_counter != expected_version:
+            raise ScriptProblem("changed_version", 409)
+        if not confirm_label or script.label != confirm_label:
+            raise ScriptProblem("label_mismatch", 422)
+        key = str(script.pk)
+        script.delete()
+    return {"deleted": key}
+
+
 def _version(script, state):
     return script.versions.filter(state=state).first()
 
@@ -99,21 +111,30 @@ def preview_draft(owner_id, script_id, number, data):
     problem, output, status = run_calculation(owner_id, draft.source, data)
     if problem and status != 422:
         raise ScriptProblem(problem, status)
+    record_preview(owner_id, script_id, number, problem, output)
+    if problem:
+        raise ScriptProblem(problem, status)
+    return output
+
+
+def record_preview(owner_id, script_id, number, problem, output):
     with _account_storage(owner_id):
         script = get_script(owner_id, script_id, lock=True)
         draft = _require_version(script, ScriptVersion.State.DRAFT, number)
         draft.checked_at = None if problem else timezone.now()
         draft.preview_result = output
         draft.save(update_fields=["checked_at", "preview_result"])
-    if problem:
-        raise ScriptProblem(problem, status)
-    return output
 
 
 def _backup_active(script):
     active = _version(script, ScriptVersion.State.ACTIVE)
     if active:
         script.versions.filter(state=ScriptVersion.State.BACKUP).delete()
+        # Stop the displaced version immediately, including when activation
+        # originated in the cabinet. A draft by itself never touches a schedule.
+        ScriptSchedule.objects.filter(script=script, enabled=True, version=active.number).update(
+            enabled=False, revision=F("revision") + 1
+        )
         active.state = ScriptVersion.State.BACKUP
         active.save(update_fields=["state"])
 
@@ -149,6 +170,10 @@ def run_active(owner_id, script_id, number, data):
     problem, output, status = run_calculation(owner_id, active.source, data)
     if problem:
         raise ScriptProblem(problem, status)
+    return record_result(owner_id, script_id, number, output)
+
+
+def record_result(owner_id, script_id, number, output):
     with _account_storage(owner_id):
         script = get_script(owner_id, script_id, lock=True)
         _require_version(script, ScriptVersion.State.ACTIVE, number)

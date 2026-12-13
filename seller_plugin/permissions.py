@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from django.db import transaction
 from django.utils import timezone
 
+from .manager_funnel import record_verified_shop
 from .market_access import READ_PROVIDER, WRITE_PROVIDER, discover
 from .models import ChatConnection, Consent, PermissionEvent, StageIdentity, StageStoreGrant, StoreKey
 
@@ -83,6 +84,7 @@ def create_key(owner_id, provider, label, credentials):
     with transaction.atomic():
         key.save()
         _record(key, "key_connected")
+        transaction.on_commit(lambda: record_verified_shop(key))
     return key
 
 
@@ -107,6 +109,7 @@ def refresh_key(owner_id, key_id, expected_revision, credentials=None):
         key.verified_at = timezone.now()
         key.save()
         _record(key, "key_changed" if changed else "rights_checked")
+        transaction.on_commit(lambda: record_verified_shop(key))
     return key
 
 
@@ -344,6 +347,8 @@ def stage_read_key(owner_id, identity_id, key_id, operation, *, revision=None):
     if grant is None:
         raise AccessDenied("key_not_found", 404)
     key = grant.key
+    if grant.key_revision != key.revision:
+        raise AccessDenied("changed_key", 409)
     if READ_PROVIDER.get(operation) != key.provider or operation not in key.capabilities.get("reads", []):
         raise AccessDenied("unverified_read")
     if revision is not None and key.revision != revision:

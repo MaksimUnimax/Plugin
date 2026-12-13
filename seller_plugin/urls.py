@@ -3,9 +3,10 @@ from django.contrib.auth.views import LogoutView
 from django.urls import include, path
 
 from . import accounts, billing, sandbox, script_views, views, workspace_views
+from . import public_site
 
 urlpatterns = [
-    path("", views.cabinet, name="cabinet"),
+    path("", public_site.root if settings.PUBLIC_SITE_ENABLED else views.cabinet, name="cabinet"),
     path("login/", views.CabinetLogin.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("register/", accounts.register, name="register"),
@@ -66,10 +67,57 @@ elif settings.CHATGPT_LINK_ENABLED:
     urlpatterns += [path("chat/connect/", views.chatgpt_connection, name="chatgpt_connection")]
 
 if settings.CHATGPT_OAUTH_ENABLED:
+    from .telegram import panel
+    urlpatterns.append(path("notifications/", panel, name="notifications"))
     from .direct_oauth import metadata_routes, oauth_routes, revoke_cabinet_connection
 
     urlpatterns += [
         *metadata_routes,
         path("chat/connect/<uuid:family>/revoke/", revoke_cabinet_connection, name="chatgpt_revoke"),
         path("oauth/", include((oauth_routes, "oauth2_provider"))),
+    ]
+
+if settings.PUBLIC_SITE_ENABLED:
+    urlpatterns += [
+        path("about/ask", public_site.ask, name="public_ask"),
+        path("about/ask/", public_site.ask),
+        path("kk/about/ask", public_site.ask, {"lang": "kk"}, name="public_ask_kk"),
+        path("kk/about/ask/", public_site.ask, {"lang": "kk"}),
+        path("robots.txt", public_site.robots),
+        path("sitemap.xml", public_site.sitemap),
+        path("public-site/assets/<str:name>", public_site.asset),
+        *[path(p["url"].lstrip("/"), public_site.page, {"key": p["key"]},
+               name="public_" + p["key"]) for p in public_site.PAGES],
+        *[path(p["url"].lstrip("/"), public_site.page, {"key": p["key"], "lang": "kk"},
+               name="public_kk_" + p["key"]) for p in public_site.PAGES_BY_LANGUAGE["kk"].values()],
+    ]
+
+
+if settings.MANAGER_ENABLED:
+    from . import manager_privacy, manager_views
+    urlpatterns += [
+        path("manager/state/", manager_views.state, name="manager_state"),
+        path("manager/send/", manager_views.send, name="manager_send"),
+        path("manager/adopt/", manager_views.adopt, name="manager_adopt"),
+        path("manager/actions/<uuid:action_id>/confirm/", manager_views.confirm_action, name="manager_confirm_action"),
+        path("manager/own-state/", manager_views.own_state, name="manager_own_state"),
+        path("manager/history/", manager_privacy.history_page, name="manager_history"),
+        path("manager/history/export/", manager_privacy.export_history, name="manager_history_export"),
+        path("manager/history/delete/", manager_privacy.delete_history, name="manager_history_delete"),
+        path("manager/support/", manager_views.support_page, name="manager_support"),
+        path("manager/support/send/", manager_views.support_send, name="manager_support_send"),
+        path("manager/support/<uuid:ticket_id>/", manager_views.support_status, name="manager_support_status"),
+        path("manager/admin/", manager_views.admin_page, name="manager_admin"),
+        path("manager/admin/overview/", manager_views.admin_overview),
+        path("manager/admin/authorize/", manager_views.admin_authorize),
+        path("manager/admin/credential/", manager_views.admin_credential),
+        path("manager/admin/config/", manager_views.admin_config),
+        path("manager/admin/report/", manager_views.admin_report, name="manager_admin_report"),
+        path("manager/admin/customers/", manager_views.admin_customers),
+        path("manager/admin/customers/<int:owner_id>/quota/", manager_views.admin_customer_quota),
+        path("manager/admin/tickets/<uuid:ticket_id>/", manager_views.admin_ticket),
+        path("manager/admin/customers/<int:owner_id>/support-role/", manager_views.admin_customer_support_role,
+             name="manager_admin_customer_support_role"),
+        path("manager/operator/support/", manager_views.operator_support, name="manager_operator_support"),
+        path("manager/operator/support/<uuid:ticket_id>/", manager_views.operator_ticket, name="manager_operator_ticket"),
     ]

@@ -11,6 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from . import permissions
+from .market_limits import OZON_FBS_PAGE, WB_CAMPAIGN_PAGE
 from .market_access import (
     OZON_CAMPAIGNS, OZON_FBS, WB_CAMPAIGN_LIST, WB_TOKEN_ERRORS, VerificationError,
     _request, ozon_performance_campaigns, ozon_performance_token, wb_authorization,
@@ -97,7 +98,7 @@ def read_ozon_fbs_page(owner_id, identity_id, key_id, values):
     since, to = _time(values["since"]), _time(values["to"])
     if not timedelta(0) <= to - since <= timedelta(days=31):
         raise ValueError
-    limit, cursor = _page(values, 100)
+    limit, cursor = _page(values, OZON_FBS_PAGE)
     access = (owner_id, identity_id, key_id, OZON_FBS)
     key = permissions.stage_read_key(*access)
     credential = _credentials(key)
@@ -119,7 +120,7 @@ def read_ozon_performance_campaigns(owner_id, identity_id, key_id):
 
 
 def read_wb_campaign_page(owner_id, identity_id, key_id, values):
-    limit, cursor = _page(values, 50)
+    limit, cursor = _page(values, WB_CAMPAIGN_PAGE)
     access = (owner_id, identity_id, key_id, WB_CAMPAIGN_LIST)
     key = permissions.stage_read_key(*access)
     token = _credentials(key)["secret"]
@@ -142,7 +143,7 @@ def provider_read_error(error):
 @csrf_exempt  # Authenticated only by the local Stage service.
 @never_cache
 @require_POST
-@record_stage_success
+@record_stage_success(business_operation="marketplace_read")
 def read(request, key_id, operation):
     try:
         owner_id = authenticate_stage(request)

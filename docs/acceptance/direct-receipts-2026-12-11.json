@@ -1,0 +1,381 @@
+{
+  "environment": "Easyscript, Direct QA",
+  "acceptance": "NOT_ACCEPTED",
+  "review": "author",
+  "release_registry": "c1a43c7b0c2d0f3f298a76bbc3d876c124cab369fff8f389c3aa4082796860cf",
+  "baseline": "c3d8fbeb8952326fbefc833195fa3ed79eff9880ed771512b4f482df7f6cf8c9",
+  "snapshot": [
+    "Fri Dec 11 04:39:23 AM UTC 2026",
+    "active",
+    "active",
+    "active",
+    "HTTP/2 200 ",
+    "x-sellrum-qa-revision: a53f7c473a2135fbe641362be2f4c8030aa9ef96",
+    "2026-12-11T04:39:23.817542+00:00",
+    "seller_plugin_storekey initial 3 preserved 3 current 3",
+    "seller_plugin_stagestoregrant initial 6 preserved 6 current 6",
+    "seller_plugin_stageidentity initial 4 preserved 4 current 4",
+    "seller_plugin_directoauthselection initial 0 preserved 0 current 0",
+    "no prior grant expanded; migration 0012_unified_workspace",
+    "dot workspace grants 0",
+    "eventsubscription 0",
+    "telegrambinding 0",
+    "telegramnotice 0",
+    "eventdelivery 0",
+    "telegram env present False",
+    "dedicated probe grants 0",
+    "dedicated probe ticks 0",
+    "dedicated probe last results 1",
+    "verified receipt 1"
+  ],
+  "public": {
+    "commit": "a53f7c473a2135fbe641362be2f4c8030aa9ef96",
+    "prior": "83ed1dfe8a519cbfb64927212a56ddbe8f95a194",
+    "deployment": [
+      "Fri Dec 11 04:21:54 AM UTC 2026",
+      "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok",
+      "nginx: configuration file /etc/nginx/nginx.conf test is successful",
+      "2026-12-11T04:21:55.414195+00:00",
+      "backup verified, unchanged tables 32",
+      "2026-12-11T04:21:59.583564+00:00",
+      "seller_plugin_storekey initial 3 preserved 3 current 3",
+      "seller_plugin_stagestoregrant initial 6 preserved 6 current 6",
+      "seller_plugin_stageidentity initial 4 preserved 4 current 4",
+      "seller_plugin_directoauthselection initial 0 preserved 0 current 0",
+      "no prior grant expanded; migration 0012_unified_workspace",
+      "active",
+      "active",
+      "active",
+      "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok",
+      "nginx: configuration file /etc/nginx/nginx.conf test is successful",
+      "x-sellrum-qa-revision: a53f7c473a2135fbe641362be2f4c8030aa9ef96",
+      "issuer and resource verified",
+      "active",
+      "active",
+      "active",
+      "Fri Dec 11 04:22:02 AM UTC 2026",
+      "QA_DEPLOYED"
+    ],
+    "client": "Python MCP SDK with Chromium QA login",
+    "source": "dedicated account, no shop access",
+    "start": "2026-12-11T04:24:40Z",
+    "finish": "2026-12-11T04:25:07.962401+00:00",
+    "client_closed": "2026-12-11T04:24:44.534841Z",
+    "catalog_bytes": 44641,
+    "file_sha256": "f9d166d696a34702d03ea388aa0aceda4f50cf9ee94ef0d6b43f0f2526b60b25",
+    "ticks": [
+      {
+        "delivery": "none",
+        "planned_at": "2026-12-11T04:25:04.433242+00:00",
+        "revision": 1,
+        "run_id": "f4aea3a0-95a8-48a4-97c4-b163e549d83f",
+        "sha256": "bbe39bda2d5a62915a20e18c8f8da3a56dc99ccba613edcd8a1ce979b647f098",
+        "started_at": "2026-12-11T04:25:05.426085+00:00",
+        "status": "ok",
+        "version": 1
+      },
+      {
+        "delivery": "none",
+        "planned_at": "2026-12-11T04:24:54.433242+00:00",
+        "revision": 1,
+        "run_id": "d7098b05-53fe-407c-9992-655f4fe5bfe7",
+        "sha256": "4e932ecec99ed1bcd9c55b98fe24ce7c6fc7d939fab8646a9a7a257ba2150256",
+        "started_at": "2026-12-11T04:24:55.285019+00:00",
+        "status": "ok",
+        "version": 1
+      }
+    ],
+    "journal_matching_17_unique": [
+      "request_id=08de426f087d4bdb966959c95c5cb047 tool=get_plugin_permissions status=ok",
+      "request_id=28e586ca044c493180146ec93f5c6be2 tool=sellrum_onboarding_check status=connected",
+      "request_id=55c9785682ac41e0a1964624ba3b10e7 tool=get_plugin_permissions status=ok",
+      "request_id=60de539e60f64b2c8bff31fabbfaa99c operation=cloud_status status=ok",
+      "request_id=363e8f93f1c44dafb4f373e321e9ea7b operation=telegram_status status=ok",
+      "request_id=b46597f6bf0b48c4a5b80eda7ae27fc9 operation=create status=ok",
+      "request_id=f7d7c4cd9c77432aae24f86ecfdc78e3 operation=read status=ok",
+      "request_id=ce9f9279aab64023a224f3f4203f4312 operation=read status=ok",
+      "request_id=a28cae6d4fec4e83bbef2f8ff0cd999d operation=read status=ok",
+      "request_id=27633d9a46a0430bbc4433fc8842865a operation=scripts status=ok",
+      "request_id=1c980a351ad04a8a82f7caea587e90a2 operation=create_script status=ok",
+      "request_id=1a6797a33a5245aeb382fab56ae5820e operation=draft status=ok",
+      "request_id=975366a6dfd04df197628111de859a30 operation=schedule status=ok",
+      "request_id=5fb4ab70a01b4bc7b47f0707cad965aa operation=history status=ok",
+      "request_id=9e8af3e4b49c4059aa0d8666dc439e1f operation=script status=ok",
+      "request_id=d5db88b98e6545dc92b11241c4b3887c tool=get_plugin_permissions status=ok",
+      "request_id=453dae0b9afb44ce86deba756104b7de tool=sellrum_onboarding_check status=connected"
+    ],
+    "after_revoke_history": "FAIL",
+    "isolation": {
+      "utc": "2026-12-11T04:20:48.469519+00:00",
+      "receipt": "b2697589c87c4377a16bc25d22a07dbf",
+      "result": {
+        "total": 42
+      },
+      "limits": {
+        "cpu.max": "100000 100000",
+        "memory.max": "67108864",
+        "memory.swap.max": "0",
+        "pids.max": "16"
+      },
+      "shared_host_pid_namespace": true,
+      "no_new_privileges": true,
+      "interfaces": [
+        "lo"
+      ],
+      "capabilities_effective": 0,
+      "proc_pid_entries": [],
+      "cgroup_removed": true
+    }
+  },
+  "isolated": {
+    "commit": "9a81267c99e8dadbad4515b9d8991222add5ff66",
+    "git_tree": "863be824c4324219fb05a5f59ac5d45971043582",
+    "source": "Ozon Performance read, temporary database copy, live TLS and sandbox",
+    "time_utc": [
+      "Fri Dec 11 04:36:30 AM UTC 2026",
+      "2026-12-11T04:36:31+00:00",
+      "Fri Dec 11 04:38:05 AM UTC 2026"
+    ],
+    "oauth_two_scripts": [
+      "rejected signing key codes [-32602, -32602, -32602, -32602, -32602]",
+      "events/list, signing key boundaries and 8 invalid destinations OK",
+      "actual campaigns 1317",
+      "active changed without new authorization 2",
+      "AUTH-06 same OAuth key for two different scripts 94b083b6-9dc3-466d-a69c-6476bf0e1929 107e5755-72b3-4240-949a-6380460b3aed",
+      "fresh live API tick {'complete': True, 'observed': 1317}",
+      "finite run completed once and did not repeat after worker restart",
+      "stop after next deadline confirmed",
+      "AUTH-03 other owner GET 404 POST 404 script remains bee464bf-0288-40be-9cf1-4e7dee89f5d9",
+      "AUTH-03 other owner GET 404 POST 404 script remains f2db47de-44e1-4210-8d03-1d977b3248bd",
+      "revocation 200, revoked MCP 401, cabinet unlinked",
+      "due tick refused after OAuth revocation f7b1284e-8863-4598-bffb-c56ec26a25c0 connection_revoked",
+      "new schedule after revoked binding 33323f4f-fb26-4c4a-b537-a58b15d68c2d",
+      "cabinet history retained after disconnect 4",
+      "expected refusal read_scheduled_calculation schedule_unavailable",
+      "expected refusal delete_user_tool changed_version",
+      "expected refusal delete_user_tool label_mismatch",
+      "expected refusal read_user_tool script_missing",
+      "expected refusal read_scheduled_calculation schedule_unavailable",
+      "MCP history verified, deletion stopped pending job and freed slot",
+      "expected refusal read_user_tool script_missing",
+      "C cabinet ru kk label mismatch 422 then 302 and 404 MCP script_missing",
+      "one-time cabinet confirmation displayed in ru and kk",
+      "TWO_PASS"
+    ],
+    "ticks": [
+      {
+        "run_id": "d03764b3-9b4b-45c9-a04e-f3258beea449",
+        "revision": 1,
+        "version": 1,
+        "status": "ok",
+        "planned_at": "2026-12-11T04:36:48.896458+00:00",
+        "started_at": "2026-12-11T04:36:49.601283+00:00",
+        "delivery": "none",
+        "sha256": "49585f0075bc21b17eba414f1c2396271b6959c1d3a9deca44218748337f5a8b"
+      },
+      {
+        "run_id": "27a2b414-30e0-4565-95ef-03da2a1f8a0c",
+        "revision": 1,
+        "version": 1,
+        "status": "ok",
+        "planned_at": "2026-12-11T04:36:58.896458+00:00",
+        "started_at": "2026-12-11T04:36:59.580580+00:00",
+        "delivery": "none",
+        "sha256": "d383557ed25ab9140c7ecdf678aee28f2f76ee7efa41b052dc1f8afbd70de26b"
+      },
+      {
+        "run_id": "c27e2086-948a-4237-b820-67f5e5a96cdc",
+        "revision": 1,
+        "version": 1,
+        "status": "ok",
+        "planned_at": "2026-12-11T04:37:11.152093+00:00",
+        "started_at": "2026-12-11T04:37:11.434911+00:00",
+        "delivery": "none",
+        "sha256": "02b3d446866121d98f3ddbd065136593ed9cf2458d76784b53c008a65ee1e8b2"
+      }
+    ],
+    "journal": [
+      "request_id=007e5d9d8e564b84a949f20e4db2265e tool=get_plugin_permissions status=ok store_count=1",
+      "request_id=f3b2b78c2b6f4110ab733fd9a1e69367 operation=cloud_status status=ok",
+      "request_id=eb4b581c5b6749699d5288b0f1f78c46 operation=list status=ok",
+      "request_id=619052fe052f4038b313edb1e3ac07d8 tool=list_ozon_performance_campaigns status=ok rows=1317",
+      "request_id=9063c8e329c649b3a46446d4b634c42a operation=create status=ok",
+      "request_id=a7505210f944486eb2938f915c3b843e operation=read status=ok",
+      "request_id=15ccae0f572b4298863e65d37d7e3b63 operation=read status=ok",
+      "request_id=90a1ad64fac44b718da67c48dc4e05d3 operation=read status=ok",
+      "request_id=d987b17cd67c42e7bf64416558d0e86c operation=list status=ok",
+      "request_id=3ee765f829234fe49b76eef538a1d056 operation=calculation status=ok",
+      "request_id=347bc711b7404d21a46ad46e57951f1a operation=scripts status=ok",
+      "request_id=1d84ea840387482faa3e337df5a10718 operation=create_script status=ok",
+      "request_id=9ef402ccbfdc4d299b07311f129b0d78 operation=draft status=ok",
+      "request_id=6a12fb3f5ab4427ebe06b89b899472f0 operation=preview status=ok",
+      "request_id=814b01fa167541e9821e39910b23a9f4 operation=telegram_status status=ok",
+      "request_id=6d7490bd91aa442988bc8babcba323fe operation=telegram code=telegram_not_linked",
+      "request_id=b78e1e3c5d0b4f51b6c0f5cbe83cf94a operation=schedule status=ok",
+      "request_id=939658e582724c49821b0f2e2285c4e8 operation=schedule code=changed_schedule",
+      "request_id=d412c4a1894840dfa2b398f4cd47c70f operation=history status=ok",
+      "request_id=6031222c0aab490d858b16edff4b1837 operation=script status=ok",
+      "request_id=76e7835a09af40ff99ba4884c709b76f operation=history status=ok",
+      "request_id=81cfc5e219154becac521e0d717dde3f operation=script status=ok",
+      "request_id=85b67306797548018ff54ec4e802618a operation=stop status=ok",
+      "request_id=257cdf25a0b44b7b981ee367bf2e0fc7 operation=stop code=changed_schedule",
+      "request_id=d6c76fd97b1244e192693697a4efd2ef operation=draft status=ok",
+      "request_id=9f2c9bbf8d3440cd8b839fc7d841654f operation=run status=ok",
+      "request_id=1be3d6abf6814947bfe1513951c882c5 operation=create_script status=ok",
+      "request_id=5a7b7388f25a4d57ba30a423c4eb9dae operation=draft status=ok",
+      "request_id=22d390ca08864ec1ac6d73c97c922f69 operation=schedule status=ok",
+      "request_id=4222eb45535345eaa28ee399fce71eb8 operation=history status=ok",
+      "request_id=4b299bb2dbaf4916b4bfc3f575e7aff8 operation=script status=ok",
+      "request_id=afca283d852c4c3a9c0930f4e5467060 operation=history status=ok",
+      "request_id=332611268c76456298ecc88e9aa7c00a operation=stop status=ok",
+      "request_id=119fca617e904d64b70a69a18cb8c925 operation=history status=ok",
+      "request_id=4a89c396df6343fe89e5d108485850b1 operation=schedule status=ok",
+      "request_id=e0c04f3c13bb42b5b73202226b3c2e07 tool=sellrum_onboarding_check status=connected",
+      "request_id=eac7aba8c42e447690267ce15a5dfc78 tool=get_plugin_permissions status=ok store_count=1",
+      "request_id=cd8f7329e85e41d7b44b809efafb15a1 tool=sellrum_onboarding_check status=connected",
+      "request_id=a9a17325f6334b04a09eb40afc71a91a operation=schedule status=ok",
+      "request_id=c1bcc4ee45294057a647e85bc621a833 tool=get_plugin_permissions status=ok store_count=0",
+      "request_id=2285d390333b43e3815defa13c567e9c tool=sellrum_onboarding_check status=connected",
+      "request_id=1274507b083e4eb58ca890f534129f9d operation=script status=ok",
+      "request_id=755ca6f4148b4dc981a4b7b10d09053b operation=history code=schedule_unavailable",
+      "request_id=dd00102ecd30440a9947287dff4d5842 operation=delete_script code=changed_version",
+      "request_id=167d3579cbe84505b4e22d9a888b5a67 operation=delete_script code=label_mismatch",
+      "request_id=9c3208757fa4484cad0cbccc0eaad5d6 operation=schedule status=ok",
+      "request_id=0593e5f6317940e4ae92ee1cb6dfdfa8 operation=delete_script status=ok",
+      "request_id=759146d1ead14e1091a36ec976d2dd2b operation=script code=script_missing",
+      "request_id=b4ef7dee285346dc91ffa1a72491d454 operation=history code=schedule_unavailable",
+      "request_id=42e625c64ce54c4bb655c33d044f6975 operation=create_script status=ok",
+      "request_id=c7af76fdee50446f993861a515144281 operation=script status=ok",
+      "request_id=aabb3f73e3d34639ab2be1d60f3c40f7 operation=script code=script_missing",
+      "request_id=a0976dcd17c246298fecd013597b8238 tool=get_plugin_permissions status=ok store_count=0",
+      "request_id=fe594ff9713044deada6f909c8df5aeb tool=sellrum_onboarding_check status=connected"
+    ],
+    "history1": [
+      "due tick refused after OAuth revocation 1aa06fc8-cb56-4ac2-815e-5a9ae6948762 connection_revoked",
+      "new schedule after revoked binding b31dee01-2b3b-4d9b-9d59-7c31ed489e14",
+      "cabinet history retained after disconnect 4",
+      "history check read_user_tool 5f7f5fc3e0a4409a943906478b24ad2b",
+      "history check delete_user_tool 9d11fa46e2c6436484cfbd91eb98e3b3",
+      "history check read_user_tool 1e20929fb7c348508f7296bd7f6c298f",
+      "MCP history verified, deletion stopped pending job and freed slot",
+      "one-time cabinet confirmation displayed in ru and kk"
+    ],
+    "mutation": [
+      "Fri Dec 11 04:37:17 AM UTC 2026",
+      "due tick refused after OAuth revocation dc142cf0-3ab3-4e5a-baa2-cd32d44dc81a connection_revoked",
+      "new schedule after revoked binding e744a5cd-c8c8-4b91-a0d0-09cc02ad357c",
+      "    assert all(f'data-run=\"{rid}\"' in page.text for rid in expected_ticks)",
+      "AssertionError",
+      "FAILURE_DETECTED",
+      "Fri Dec 11 04:38:39 AM UTC 2026"
+    ],
+    "upgrade": [
+      "2026-12-11T04:31:42+00:00",
+      "upgrade check create_custom_tool 431e035cb92d42c784c17877c87c6e75",
+      "upgrade check update_user_tool_draft f1efb095362c43cea8e344f2394bdf79",
+      "upgrade check schedule_saved_calculation 3519e383e55c43d3acbc407d66e87937",
+      "upgrade check read_scheduled_calculation 5f0b60eae26b465192b5fbc0795e7f2f",
+      "real 0012 tick {'run_id': '63664b32-ca20-4780-8a4e-c70cba44d664', 'revision': 1, 'version': 1, 'status': 'ok', 'planned_at': '2026-12-11T04:31:59.148709+00:00', 'started_at': '2026-12-11T04:32:00.106049+00:00', 'delivery': 'none', 'sha256': 'e8da1585ed30fc8ddcfffdb73cdf5ec027657fd603640031e1af77101642f9c3'}",
+      "No changes detected",
+      "after 0013 unchanged receipt and stored result 63664b32-ca20-4780-8a4e-c70cba44d664",
+      "post-migration tick 80dc8dce439a495c827aecd0994c7569 ok 88810b8306b55577a8cf0934d9696008217e84b49f46b4d58e9eb8630ba63c27 state=2",
+      "DATA-04 upgrade and recovery verified, exact history, source and state, restart did not duplicate"
+    ],
+    "gate": "NOT_ACCEPTED 9a81267c99e8dadbad4515b9d8991222add5ff66 CLOUD-FOLLOWUP,RELEASE-1,TECH 0/79"
+  },
+  "private_archive_sha256": "2d1f99a619c7ab7c8d81cf292f90c1d2caa3b577bfe7c816d418b7c95c3c82c6",
+  "members": {
+    "live1.log": {
+      "sha256": "b10c78412e9743a064ac0d5d77cec2a896436647aa3346e4570224ebaa944565",
+      "mtime_utc": "2026-12-11T04:23:18.497006+00:00"
+    },
+    "live2.log": {
+      "sha256": "98f621a82349ebad37cde7052a58378a4c46edf4886634fc9d5386d0f50c914e",
+      "mtime_utc": "2026-12-11T04:24:15.100693+00:00"
+    },
+    "revoke1.log": {
+      "sha256": "8a68d2f519508727629510db38751c1644ba53ac9472f4da6aee3664bec9276b",
+      "mtime_utc": "2026-12-11T04:24:10.342719+00:00"
+    },
+    "live.log": {
+      "sha256": "148bfb5547278182ba01343a0e86ea9d816712f95bbcc7d699d5dd1b67f70e52",
+      "mtime_utc": "2026-12-11T04:25:07.962401+00:00"
+    },
+    "history1.log": {
+      "sha256": "bba3f1167fb481fefdc95e7b7f9662b38de7dc93517b3c55e24619a227ae9fdd",
+      "mtime_utc": "2026-12-11T04:30:52.207496+00:00"
+    },
+    "upgrade.log": {
+      "sha256": "ba0ca3423340c4c8847b432730a9bfb0c3d0a22fd9725e049ad807e659a8e6a7",
+      "mtime_utc": "2026-12-11T04:32:12.667048+00:00"
+    },
+    "iso01-live.json": {
+      "sha256": "3dc6e7667713be9d1dee731fed6340b2a702e7038a91508908f784f09d62ad0b",
+      "mtime_utc": "2026-12-11T04:20:48.468835+00:00"
+    },
+    "deployment.log": {
+      "sha256": "b45306aa487f9ff8ef46e59b5aeda7392a33109216579c6da0b8ace2f7fb25ca",
+      "mtime_utc": "2026-12-11T04:22:02.833424+00:00"
+    },
+    "verify2.log": {
+      "sha256": "f3d91cc66c164e77229bfd6652ba981fa8a86c23f96041dd892ea97a4cd96ccc",
+      "mtime_utc": "2026-12-11T04:19:53.182140+00:00"
+    },
+    "matched.log": {
+      "sha256": "8064cb6e9b101c1b38de15feed9900b276bb746d437ac66a411c4133ec849f2e",
+      "mtime_utc": "2026-12-11T04:35:40.990888+00:00"
+    },
+    "two.log": {
+      "sha256": "2cf9c9f4f0178445c0f30806279510878cb381b7473db107eefd182df784f849",
+      "mtime_utc": "2026-12-11T04:38:05.793082+00:00"
+    },
+    "mutated.log": {
+      "sha256": "66873ea5b84cc15069ed41eeab8ae66c2ee17ce856fad75ae40b515fe7de5da4",
+      "mtime_utc": "2026-12-11T04:38:39.196895+00:00"
+    },
+    "gate-fix.log": {
+      "sha256": "90e6d3958f35334b90926df786b0a8a95d150f6642182b4d7c60cf90878c9296",
+      "mtime_utc": "2026-12-11T04:34:58.914122+00:00"
+    },
+    "snapshot-public.log": {
+      "sha256": "0c34340d765b38258dfbd45576bf3576d258b12c8348cf0c45c27f2792b51c98",
+      "mtime_utc": "2026-12-11T04:39:23.848647+00:00"
+    },
+    "probe_ready.py": {
+      "sha256": "9a5e0b2c280b23c56136f3d57b62231bef69bfff8fb1b263adebbc81861b5bd4",
+      "mtime_utc": "2026-12-11T04:24:39.911556+00:00"
+    },
+    "upgrade_check.py": {
+      "sha256": "ac366a0e7fd8e0440baf1994c4147560d2f3bf11b43d924d11fcd8e140a34161",
+      "mtime_utc": "2026-12-11T04:31:42.268217+00:00"
+    },
+    "after_migrate.py": {
+      "sha256": "c22d2489ed33bbe1b60964c5afc407ee4bca2f9889c3d3f7d44597c10b218105",
+      "mtime_utc": "2026-12-11T04:31:42.242217+00:00"
+    },
+    "two_keys.py": {
+      "sha256": "d98c5d444620204ded419986b8468ce0f2eead57a8ac584874625a63f16a5075",
+      "mtime_utc": "2026-12-11T04:36:30.932610+00:00"
+    },
+    "database.py": {
+      "sha256": "d04fb8ef03041d97c2ff3c438ade6374036c0d8909c8980b2ed605b8052d4fbc",
+      "mtime_utc": "2026-12-11T04:21:54.160472+00:00"
+    },
+    "probe_history.sh": {
+      "sha256": "67d4756ecc3944f9d8b69bca7822d51aec5ced30fa82ec05257d60e562ac0986",
+      "mtime_utc": "2026-12-11T04:29:21.313000+00:00"
+    },
+    "probe_two.sh": {
+      "sha256": "95604cd17c4f61428ed8e03aa0c5a70eada238d4fa9e87755c2b928f3496d29d",
+      "mtime_utc": "2026-12-11T04:36:30.938610+00:00"
+    },
+    "probe_mutation.sh": {
+      "sha256": "c7745bffce9fd9e514716940249aeacfeadc6751673384de587a8b7618fd841a",
+      "mtime_utc": "2026-12-11T04:37:17.229352+00:00"
+    },
+    "package.py": {
+      "sha256": "4a06621d018e524abb019b23a64b08c25c19f97762780b9becfd5bfddf59564c",
+      "mtime_utc": "2026-12-11T04:40:02.075434+00:00"
+    }
+  }
+}

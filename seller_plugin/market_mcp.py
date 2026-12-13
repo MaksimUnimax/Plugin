@@ -9,6 +9,8 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 
+from .market_limits import OZON_FBS_PAGE, WB_CAMPAIGN_PAGE
+
 class Posting(BaseModel):
     posting_number: str
     status: str
@@ -97,7 +99,7 @@ def register_market_reads(mcp, cabinet_port, service_token, service_issuer):
         key_id: UUID,
         since: datetime = Field(description="Start of the Ozon list filter with timezone"),
         to: datetime = Field(description="End of the Ozon list filter with timezone, within 31 days"),
-        limit: int = Field(default=50, ge=1, le=100, strict=True),
+        limit: int = Field(default=50, ge=1, le=OZON_FBS_PAGE, strict=True),
         cursor: str = Field(default="", max_length=2048),
     ) -> OzonFbsPage:
         """Read a page of FBS posting identifiers and statuses for a selected Ozon Seller store.
@@ -111,7 +113,7 @@ def register_market_reads(mcp, cabinet_port, service_token, service_issuer):
     @mcp.tool(annotations=annotations, structured_output=True)
     async def list_wb_campaigns(
         key_id: UUID,
-        limit: int = Field(default=50, ge=1, le=50, strict=True),
+        limit: int = Field(default=50, ge=1, le=WB_CAMPAIGN_PAGE, strict=True),
         cursor: str = Field(default="", max_length=2048),
     ) -> WbCampaignPage:
         """Read one page of campaigns for a selected WB store.
