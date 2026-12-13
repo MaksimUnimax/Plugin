@@ -9,11 +9,11 @@ from pathlib import Path
 import re
 import secrets
 import subprocess
-import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from playwright.sync_api import sync_playwright
+from manager_preview import start_preview, stop_preview
 
 parser=argparse.ArgumentParser()
 parser.add_argument('--django-python', required=True)
@@ -54,23 +54,7 @@ def http(path):
     except urllib.error.HTTPError as e:return e.code,dict(e.headers),e.read().decode()
 def start(flag):
     env['PLUGIN_PUBLIC_SITE_ENABLED']=str(flag)
-    log=(evidence/f'server-{flag}.log').open('w')
-    proc=subprocess.Popen([args.django_python,'-m','django','runserver',f'127.0.0.1:{args.port}','--noreload'],cwd=root,env=env,stdout=log,stderr=subprocess.STDOUT)
-    for _ in range(100):
-        if proc.poll() is not None:
-            log.close()
-            raise RuntimeError('Preview process exited')
-        try:
-            if http('/login/')[0]==200:return proc,log
-        except (OSError,urllib.error.URLError):pass
-        time.sleep(.15)
-    proc.terminate();proc.wait(timeout=10);log.close()
-    raise RuntimeError('Preview not reachable')
-def stop(pair):
-    proc,log=pair
-    if proc.poll() is None:proc.terminate()
-    proc.wait(timeout=15)
-    log.close()
+    return start_preview(args.django_python, root, env, args.port, evidence / f'server-{flag}.log')
 def login(page,username,password):
     page.goto(origin+'/login/')
     page.locator('input[name=username]').fill(username)
@@ -127,13 +111,13 @@ def check_member(page,browser_name):
     record('UI-P1-02',browser_name+' logout returns public',page.locator('body').get_attribute('data-manager-mode')=='public','member UI inaccessible after logout')
 username='manager-shell-test@example.invalid'
 password=secrets.token_urlsafe(30)
-pair=None
+preview=None
 failure=None
 try:
     check=manage('check')
     record('UI-P1-01','django check','no issues' in check.lower(),check.strip())
     manage('migrate','--noinput')
-    pair=start(1)
+    preview=start(1)
     for item in pages:
         status,headers,body=http(item['url'])
         record('UI-P1-01',item['url'],status==200 and 'noindex' in body and '<h1>' in body and 'id="public-chat-pane"' in body,f'HTTP {status}')
@@ -152,8 +136,8 @@ try:
                 login(page,username,password)
                 check_member(page,name)
             finally:browser.close()
-    stop(pair);pair=None
-    pair=start(0)
+    stop_preview(preview);preview=None
+    preview=start(0)
     status,headers,_=http('/')
     record('UI-P1-03','feature off guest redirects',status in (301,302,303,307,308) and '/login/' in headers.get('Location',''),f'HTTP {status}')
     record('UI-P1-03','feature off public URL',http('/about/')[0]==404,'HTTP 404')
@@ -168,7 +152,7 @@ except Exception as e:
     failure=type(e).__name__+': '+str(e)[:350]
     print('FAIL',failure,flush=True)
 finally:
-    if pair:stop(pair)
+    if preview:stop_preview(preview)
     receipt=dict(run_id=run_id,utc=datetime.now(timezone.utc).isoformat(),baseline=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),scope='partial UI smoke; no live model or marketplace calls; not full acceptance',observations=results,failure=failure)
     (evidence/'receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n')
     print('RESULT',json.dumps({'PASS':sum(r['status']=='PASS' for r in results),'FAIL':sum(r['status']=='FAIL' for r in results),'failure':failure,'evidence':str(evidence)},ensure_ascii=False),flush=True)

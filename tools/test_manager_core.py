@@ -2,10 +2,11 @@
 No provider completion, fake model response or marketplace write.
 """
 import argparse, base64, email, email.policy, hashlib, json, os, re, secrets
-import sqlite3, subprocess, time, uuid
+import sqlite3, subprocess, uuid
 from pathlib import Path
 from datetime import datetime, timezone
 from playwright.sync_api import sync_playwright
+from manager_preview import start_preview, stop_preview
 
 parser=argparse.ArgumentParser()
 parser.add_argument("--django-python",required=True)
@@ -86,16 +87,11 @@ try:
     record("MGR-P2-02","existing account survives migration",sql("select count(*) from auth_user")==pre,{"before":pre,"after":sql("select count(*) from auth_user")})
     record("MGR-P2-02","django check","no issues" in manage("check").lower(),"Django system check")
     record("MGR-P2-02","migration definition","No changes detected" in manage("makemigrations","--check","--dry-run"),"no schema delta")
-    log=(evidence/"server.log").open("w")
-    proc=subprocess.Popen([args.django_python,"-m","django","runserver",f"127.0.0.1:{args.port}","--noreload"],cwd=root,env=env,stdout=log,stderr=subprocess.STDOUT)
+    proc = start_preview(args.django_python, root, env, args.port, evidence / "server.log")
     with sync_playwright() as pw:
         br=pw.chromium.launch(executable_path="/usr/bin/google-chrome",headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
         guest=br.new_page(viewport={"width":1440,"height":900})
-        for _ in range(100):
-            try:guest.goto(origin+"/",timeout=2000);break
-            except Exception:
-                if proc.poll() is not None:raise RuntimeError("server stopped")
-                time.sleep(.2)
+        guest.goto(origin+"/")
         guest.locator("#manager-notice").wait_for()
         code,v=get(guest,"/manager/state/")
         record("MGR-P2-02","guest state",code==200 and v["mode"]=="guest" and not v["available"],{"HTTP":code,"mode":v.get("mode"),"available":v.get("available")})
@@ -226,7 +222,7 @@ except Exception as exc:
     failure=type(exc).__name__+": "+str(exc)[:350];print("FAIL",failure,flush=True)
 finally:
     if proc:
-        proc.terminate();proc.wait(timeout=15);log.close()
+        stop_preview(proc)
     receipt={"run_id":evidence.name,"utc":datetime.now(timezone.utc).isoformat(),
              "baseline":subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip(),
              "scope":"Closed real Django/SQLite/Chromium/Opera and disconnected isolated CLI; no model generation or paid API/marketplace calls",
