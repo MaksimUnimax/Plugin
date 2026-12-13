@@ -1,0 +1,36 @@
+2026-12-13T09:56:29+00:00
+System check identified no issues (0 silenced).
+discovery AS+MCP 200; unauthenticated MCP 401
+public DCR 201
+existing cabinet session consent 200; callback 302 issuer and state match
+Negotiated protocol version: 2025-11-25
+tools ['create_workspace_file', 'delete_workspace_file', 'download_workspace_file', 'export_workspace_data', 'get_storage_usage', 'list_workspace_files', 'read_workspace_file', 'rename_workspace_file', 'restore_workspace_file', 'save_attached_file', 'save_attached_files', 'save_attached_pdf', 'save_attached_png', 'search_workspace_files', 'sellrum_onboarding_check', 'update_workspace_file']
+request_id=eebc00daa0c9417fbe9918178b261988 disk=quota status=ok
+disk receipt eebc00daa0c9417fbe9918178b261988
+request_id=aae72e9dd35f45939aa573702c605826 tool=sellrum_onboarding_check status=connected
+token 200, cabinet pending to verified, MCP returned aae72e9dd35f45939aa573702c605826
+offline access advertised and consented in ru and kk; refresh without browser cookies
+Negotiated protocol version: 2025-11-25
+tools ['create_workspace_file', 'delete_workspace_file', 'download_workspace_file', 'export_workspace_data', 'get_storage_usage', 'list_workspace_files', 'read_workspace_file', 'rename_workspace_file', 'restore_workspace_file', 'save_attached_file', 'save_attached_files', 'save_attached_pdf', 'save_attached_png', 'search_workspace_files', 'sellrum_onboarding_check', 'update_workspace_file']
+request_id=1e4788f296614650820f4731bd2d46d2 disk=quota status=ok
+disk receipt 1e4788f296614650820f4731bd2d46d2
+request_id=1a6ebb451a6849d6ba85de864c8a7762 tool=sellrum_onboarding_check status=connected
+workspace grant visible in ru and kk
+cabinet self-check prompt and diagnostic guidance present in ru and kk
+refresh 200, cabinet updated in kk, second cabinet isolated, MCP returned 1a6ebb451a6849d6ba85de864c8a7762
+revocation 200, revoked MCP 401, cabinet unlinked
+consent denial 302 (access_denied)
+same client reauthorized, previous receipt hidden pending a new call
+Negotiated protocol version: 2025-11-25
+tools ['create_workspace_file', 'delete_workspace_file', 'download_workspace_file', 'export_workspace_data', 'get_storage_usage', 'list_workspace_files', 'read_workspace_file', 'rename_workspace_file', 'restore_workspace_file', 'save_attached_file', 'save_attached_files', 'save_attached_pdf', 'save_attached_png', 'search_workspace_files', 'sellrum_onboarding_check', 'update_workspace_file']
+request_id=a577030cabd8479db77e856b367b3270 disk=quota status=ok
+disk receipt a577030cabd8479db77e856b367b3270
+request_id=4f18f4ec8ea54f1d939fe056b740dd1a tool=sellrum_onboarding_check status=connected
+revoked offline refresh rejected; selected access token received 401
+Negotiated protocol version: 2025-11-25
+tools ['create_workspace_file', 'delete_workspace_file', 'download_workspace_file', 'export_workspace_data', 'get_storage_usage', 'list_workspace_files', 'read_workspace_file', 'rename_workspace_file', 'restore_workspace_file', 'save_attached_file', 'save_attached_files', 'save_attached_pdf', 'save_attached_png', 'search_workspace_files', 'sellrum_onboarding_check', 'update_workspace_file']
+request_id=fcf092d7fe564c75b1bbbd7b2a8b18ef disk=quota status=ok
+disk receipt fcf092d7fe564c75b1bbbd7b2a8b18ef
+request_id=0bc12c98622d42be8479861a820abf74 tool=sellrum_onboarding_check status=connected
+cabinet revoked only the selected grant; second grant returned 0bc12c98622d42be8479861a820abf74
+one-time cabinet confirmation displayed in ru and kk

@@ -1,0 +1,9 @@
+diff --git a/seller_plugin/workspace.py b/seller_plugin/workspace.py
+index 0012b5c..7834cbc 100644
+--- a/seller_plugin/workspace.py
++++ b/seller_plugin/workspace.py
+@@ -86,3 +86,3 @@ def quota(owner_id):
+ def check_growth(owner_id, before, after):
+-    if after > before and after > limit_for(owner_id):
++    if after > before and after >= limit_for(owner_id):
+         raise WorkspaceProblem("quota_exceeded", 413)

@@ -1,0 +1,14 @@
+DATA-01.catalog PASS
+DATA-01.files PASS
+DATA-01.ownership PASS
+DATA-01.restart PASS
+DATA-01.oauth PASS
+DATA-01.chat BLOCKED Нет квитанций из двух обычных чатов для этой версии. Публичное подключение использует другую сборку.
+DATA-02.admin PASS
+DATA-02.limit PASS
+DATA-02.parallel PASS
+DATA-02.mutation PASS
+DATA-02.chat BLOCKED Нет чтения в обычном ChatGPT после изменения лимита администратором этой версии. Публичное подключение использует другую сборку.
+verified receipts 86 cases {'PASS': 9, 'BLOCKED': 2}
+DATA-01 OPEN
+DATA-02 OPEN
