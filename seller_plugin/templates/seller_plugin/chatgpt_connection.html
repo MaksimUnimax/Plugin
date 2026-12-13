@@ -36,16 +36,7 @@
           {% for store in connection.stores %}
           <dt>{{ store.label }} · {{ store.provider_name }}</dt>
           <dd>
-            {% if store.read_names %}
-            {{ t.read_operations }}
-            <ul>
-              {% for operation in store.read_names %}
-              <li>{{ operation }}</li>
-              {% endfor %}
-            </ul>
-            {% else %}
-            {{ t.no_read_operations }}
-            {% endif %}
+            {% if store.current %}{{ t.access }}{% else %}{{ t.stale }}{% endif %}
           </dd>
           {% endfor %}
         </dl>

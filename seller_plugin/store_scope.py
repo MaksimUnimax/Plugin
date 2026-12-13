@@ -16,10 +16,10 @@ def number_from_form(form, field, minimum):
 
 
 def store_scope_choices(form):
-    selected, editing = form.getlist("store"), form.getlist("edit_store")
-    if len(selected) > 50 or len(editing) > 50:
+    selected = form.getlist("store")
+    if len(selected) > 50:
         raise AccessDenied("invalid_stage_scope", 422)
-    if len(set(selected)) != len(selected) or not set(editing).issubset(selected):
+    if len(set(selected)) != len(selected):
         raise AccessDenied("invalid_stage_scope", 422)
     for key_id in selected:
         try:
@@ -28,6 +28,6 @@ def store_scope_choices(form):
         except ValueError:
             raise AccessDenied("invalid_stage_scope", 422) from None
     return {
-        key_id: {"revision": number_from_form(form, "key_revision_" + key_id, 1), "write": key_id in editing}
+        key_id: {"revision": number_from_form(form, "key_revision_" + key_id, 1)}
         for key_id in selected
     }

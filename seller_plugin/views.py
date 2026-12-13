@@ -1,6 +1,5 @@
 """Cabinet forms and authenticated checks at the chat adapter boundary."""
 
-import json
 from uuid import UUID
 
 from django.conf import settings
@@ -11,66 +10,59 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone, translation
 from django.views.decorators.cache import never_cache
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from django.views.decorators.debug import sensitive_post_parameters
 
 from . import permissions
 from .accounts import ACCOUNT_WORDS, CabinetAuthenticationForm, allow_login, language_for
-from sellrum_core.gateway import WB_TOKEN_ERRORS, VerificationError, name_for, observations
-from .models import ChatConnection, Consent, Provider, StoreKey
+from sellrum_core.gateway import WB_TOKEN_ERRORS, VerificationError, observations
+from .models import ChatConnection, Provider, StoreKey
 
 
 _WORDS = {
     "ru": {
         "title": "Подключения магазинов", "key": "Ключ", "add": "Подключить магазин",
         "name": "Название подключения", "provider": "Площадка и API", "chat": "Подключение ChatGPT",
-        "id": "Client ID для Ozon", "secret": "Ключ или токен", "save": "Сохранить согласие",
-        "readonly": "Только чтение", "edit": "Чтение и редактирование", "mode": "Режим ChatGPT",
-        "verified": "Подтверждённые операции записи", "available": "Чтение по данным проверки ключа",
+        "id": "Client ID для Ozon", "secret": "Ключ или токен",
         "api_checks": "Последние ответы API по методам",
         "api_note": "Показан последний ответ для текущей версии ключа. Площадка проверяет доступ при каждом запросе.",
-        "unknown": "Право записи не подтверждено", "empty": "Нет подтверждённых операций",
-        "allow": "Разрешить редактирование через этот ключ скриптами ChatGPT",
-        "connect": "Подключить", "refresh": "Проверить права", "replace": "Заменить ключ",
+        "access": "Права ключа", "notice": "Подключая ключ, вы разрешаете ChatGPT использовать все его права, включая изменение данных, если оно доступно ключу. Чтобы ограничить доступ, измените права ключа на площадке.", "empty": "Магазинов пока нет",
+        "connect": "Подключить", "refresh": "Проверить подключение", "replace": "Заменить ключ",
         "new_secret": "Новый ключ или токен", "logout": "Выйти", "no_chat": "Подключение ChatGPT отсутствует",
         "password": "Пароль", "billing": "Доступ", "sandbox": "Песочница", "stage_connection": "Подключить ChatGPT",
         "scripts": "Мои скрипты",
-        "unavailable": "API площадки не ответил. Текущий ключ и согласие сохранены.",
+        "unavailable": "API площадки не ответил. Текущий ключ сохранён.",
         "rate_limit": "Площадка ограничила частоту запросов. Повторите проверку позже.",
         "wb_personal_owner_only": "Персональный токен доступен в собственной установке владельца.",
         "wb_service_unconfigured": "Для сервисного токена администратор должен настроить ID и секрет сервиса WB.",
         "wb_service_mismatch": "Этот сервисный токен выдан для другого сервиса WB.",
         "wb_promotion_sandbox_unavailable": "WB отключил песочницу продвижения. Тестовый токен не читает реальные кампании.",
         "other_key": "Для другого магазина создайте отдельное подключение.",
-        "failed": "Права не подтверждены. Проверьте ключ и повторите попытку.",
+        "failed": "Не удалось подключиться. Проверьте ключ и повторите попытку.",
         "bad_form": "Проверьте поля формы и обновите страницу.",
-        "changed": "Подключение изменилось. Обновите страницу и проверьте права.",
+        "changed": "Подключение изменилось. Обновите страницу и повторите попытку.",
     },
     "kk": {
         "title": "Дүкен қосылымдары", "key": "Кілт", "add": "Дүкенді қосу",
         "name": "Қосылым атауы", "provider": "Платформа және API", "chat": "ChatGPT қосылымы",
-        "id": "Ozon үшін Client ID", "secret": "Кілт немесе токен", "save": "Келісімді сақтау",
-        "readonly": "Тек оқу", "edit": "Оқу және өңдеу", "mode": "ChatGPT режимі",
-        "verified": "Расталған жазу операциялары", "available": "Кілтті тексеру кезіндегі оқу әдістері",
+        "id": "Ozon үшін Client ID", "secret": "Кілт немесе токен",
         "api_checks": "Әр әдіс бойынша API соңғы жауаптары",
         "api_note": "Кілттің ағымдағы нұсқасына берілген соңғы жауап көрсетіледі. Платформа рұқсатты әр сұрауда тексереді.",
-        "unknown": "Жазу құқығы расталмаған", "empty": "Расталған операциялар жоқ",
-        "allow": "Осы кілт арқылы ChatGPT скрипттеріне өңдеуге рұқсат беру",
-        "connect": "Қосу", "refresh": "Құқықтарды тексеру", "replace": "Кілтті ауыстыру",
+        "access": "Кілт рұқсаттары", "notice": "Кілтті қосу арқылы ChatGPT-ге оның барлық рұқсатын, соның ішінде кілтке берілген деректерді өзгерту құқығын пайдалануға келісесіз. Қолжетімділікті шектеу үшін маркетплейсте кілттің рұқсаттарын өзгертіңіз.", "empty": "Дүкендер әлі жоқ",
+        "connect": "Қосу", "refresh": "Қосылымды тексеру", "replace": "Кілтті ауыстыру",
         "new_secret": "Жаңа кілт немесе токен", "logout": "Шығу", "no_chat": "ChatGPT қосылымы жоқ",
         "password": "Құпиясөз", "billing": "Қолжетімділік", "sandbox": "Оқшауланған орта", "stage_connection": "ChatGPT қосу",
         "scripts": "Менің скрипттерім",
-        "unavailable": "Платформа API жауап бермеді. Ағымдағы кілт пен келісім сақталды.",
+        "unavailable": "Платформа API жауап бермеді. Ағымдағы кілт сақталды.",
         "rate_limit": "Платформа сұрау жиілігін шектеді. Тексеруді кейін қайталаңыз.",
         "wb_personal_owner_only": "Жеке токен иесінің жеке орнатылымында қолжетімді.",
         "wb_service_unconfigured": "Сервистік токен үшін әкімші WB сервисінің ID және құпиясын баптауы керек.",
         "wb_service_mismatch": "Бұл сервистік токен басқа WB сервисіне берілген.",
         "wb_promotion_sandbox_unavailable": "WB жарнаманың сынақ ортасын өшірді. Сынақ токені нақты науқандарды оқи алмайды.",
         "other_key": "Басқа дүкен үшін бөлек қосылым жасаңыз.",
-        "failed": "Құқықтар расталмады. Кілтті тексеріп, қайта көріңіз.",
+        "failed": "Қосылу мүмкін болмады. Кілтті тексеріп, қайта көріңіз.",
         "bad_form": "Өрістерді тексеріп, бетті жаңартыңыз.",
-        "changed": "Қосылым өзгерді. Бетті жаңартып, құқықтарды тексеріңіз.",
+        "changed": "Қосылым өзгерді. Бетті жаңартып, қайталап көріңіз.",
     },
 }
 
@@ -131,23 +123,10 @@ def _display(request, error=None, status=200):
     chat_id = request.GET.get("chat")
     current = next((connection for connection in connections if str(connection.id) == chat_id), None)
     current = current or (connections[0] if connections else None)
-    consents = {
-        consent.key_id: consent for consent in Consent.objects.filter(connection=current)
-    } if current else {}
     checked = observations(owner)
     cards = []
     for key in StoreKey.objects.defer("sealed").filter(owner_id=owner).order_by("created_at", "id"):
-        writes = key.capabilities.get("writes", [])
-        consent = consents.get(key.id)
-        allowed = bool(consent and consent.key_revision == key.revision and
-                       any(action in consent.actions for action in writes))
-        cards.append({
-            "checks": checked.get(str(key.id), []),
-            "key": key, "can_edit": bool(writes), "has_consent": allowed,
-            "consent_revision": consent.revision if consent else 0,
-            "reads": [name_for(action, language) for action in key.capabilities.get("reads", [])],
-            "writes": [name_for(action, language) for action in writes],
-        })
+        cards.append({"key": key, "checks": checked.get(str(key.id), [])})
     return render(request, "seller_plugin/cabinet.html", {
         "telegram_available": settings.CHATGPT_OAUTH_ENABLED,
         "t": _WORDS[language], "lang": language, "cards": cards,
@@ -180,8 +159,7 @@ _CHATGPT_WORDS = {
         "revoked": "Доступ ChatGPT отозван.",
         "store_rights": "Магазины и права",
         "no_stores": "Подключению не предоставлен доступ к магазинам.",
-        "read_operations": "Чтение по данным проверки ключа",
-        "no_read_operations": "При проверке ключа чтение не подтверждено.",
+        "access": "Действуют права ключа на площадке.", "stale": "Ключ заменён. Подключите его заново.",
         "self_check": "Проверка подключения",
         "self_check_help": "Вставьте запрос в обычный чат с подключённым Sellrum. После ответа обновите страницу и сравните ID проверки с request_id из чата.",
         "self_check_prompt": "Один раз вызови sellrum_onboarding_check через Sellrum. Верни фактические status и request_id. При ошибке верни её точный текст.",
@@ -213,8 +191,7 @@ _CHATGPT_WORDS = {
         "revoked": "ChatGPT рұқсаты қайтарып алынды.",
         "store_rights": "Дүкендер мен рұқсаттар",
         "no_stores": "Бұл қосылымға дүкендерге кіру рұқсаты берілмеген.",
-        "read_operations": "Кілтті тексеру кезіндегі оқу әдістері",
-        "no_read_operations": "Кілтті тексеру кезінде оқу мүмкіндігі расталмады.",
+        "access": "Маркетплейсте берілген кілт рұқсаттары қолданылады.", "stale": "Кілт ауыстырылды. Оны қайта қосыңыз.",
         "self_check": "Қосылымды тексеру",
         "self_check_help": "Сұрауды Sellrum қосылған кәдімгі чатқа енгізіңіз. Жауап келген соң бетті жаңартып, тексеру ID мәнін чаттағы request_id мәнімен салыстырыңыз.",
         "self_check_prompt": "Sellrum арқылы sellrum_onboarding_check құралын бір рет шақыр. Нақты status пен request_id мәндерін қайтар. Қате болса, оның дәл мәтінін қайтар.",
@@ -246,7 +223,6 @@ def chatgpt_connection(request):
         for connection in connections:
             for store in connection["stores"]:
                 store["provider_name"] = Provider(store["provider"]).label
-                store["read_names"] = [name_for(action, language) for action in store["read"]]
         revoked = request.session.pop(REVOCATION_NOTICE, False)
     return render(request, "seller_plugin/chatgpt_connection.html", {
         "title": words["title"], "t": words, "lang": language, "mcp_url": settings.CHATGPT_MCP_URL,
@@ -326,25 +302,6 @@ def update_key(request, key_id, mutation):
     return _leave(request.POST.get("chat"))
 
 
-@login_required
-@never_cache
-@require_POST
-def consent(request, key_id, connection_id):
-    try:
-        revision = _revision(request.POST.get("revision"))
-        grant = _revision(request.POST.get("consent_revision"), minimum=0)
-        permissions.set_consent(
-            request.user.pk, key_id, connection_id, revision, grant, request.POST.get("enabled") == "yes"
-        )
-    except ValueError:
-        return _display(request, "bad_form", 400)
-    except permissions.AccessDenied as error:
-        if error.http_status == 404:
-            raise Http404 from None
-        return _display(request, "changed", error.http_status)
-    return _leave(connection_id)
-
-
 @never_cache
 @require_GET
 def chat_access_overview(request):
@@ -365,26 +322,3 @@ def chat_access(request, key_id):
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
     return JsonResponse(data)
-
-
-@csrf_exempt  # This endpoint accepts only the dedicated bearer, never a browser session.
-@never_cache
-@require_POST
-def chat_write_check(request, key_id):
-    try:
-        connection = permissions.authenticate_chat(request.headers.get("Authorization", ""))
-        body = json.loads(request.body) if request.content_type == "application/json" else None
-        if not isinstance(body, dict) or not isinstance(body.get("operation"), str):
-            raise ValueError
-        revision = body.get("key_revision")
-        grant = body.get("consent_revision")
-        if type(revision) is not int or type(grant) is not int:
-            raise ValueError
-        with permissions.authorized_write(
-            connection.owner_id, connection.id, key_id, revision, grant, body["operation"]
-        ):
-            return JsonResponse({"authorized": True})
-    except ValueError:
-        return JsonResponse({"error": "invalid_request"}, status=400)
-    except permissions.AccessDenied as error:
-        return JsonResponse({"error": error.code}, status=error.http_status)

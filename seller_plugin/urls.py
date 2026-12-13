@@ -27,11 +27,9 @@ urlpatterns = [
     path("scripts/<uuid:script_id>/", script_views.script_detail, name="personal_script"),
     path("keys/<uuid:key_id>/refresh/", views.update_key, {"mutation": "refresh"}, name="refresh"),
     path("keys/<uuid:key_id>/replace/", views.update_key, {"mutation": "replace"}, name="replace"),
-    path("keys/<uuid:key_id>/chat/<uuid:connection_id>/consent/", views.consent, name="consent"),
     path("chat/access/", views.chat_access_overview),
     path("chat/calculations/", sandbox.chat_calculation),
     path("chat/keys/<uuid:key_id>/access/", views.chat_access),
-    path("chat/keys/<uuid:key_id>/write-check/", views.chat_write_check),
 ]
 
 if settings.EPAY_STAGE_ENABLED:

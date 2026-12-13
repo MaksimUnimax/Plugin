@@ -1,6 +1,7 @@
 
 {% if support_operator %}<p><a href="{% url 'manager_operator_support' %}">{% if lang == "kk" %}Қолдау өтініштері{% else %}Очередь поддержки{% endif %}</a></p>{% endif %}
 <h1>{{ t.title }}</h1>
+<p class="caption">{{ t.notice }}</p>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 {% if connections %}
 <form class="scope" method="get">
@@ -16,13 +17,9 @@
 <article class="card" data-key="{{ card.key.id }}">
 <div class="cardhead">
 <h2>{{ card.key.label }}</h2>
-<span class="pill {% if card.has_consent %}enabled{% endif %}">{% if card.has_consent %}{{ t.edit }}{% else %}{{ t.readonly }}{% endif %}</span>
+<span class="pill">{{ t.access }}</span>
 </div>
 <p class="caption">{{ card.key.get_provider_display }} · {{ t.key }} {{ card.key.revision }}</p>
-<details>
-<summary>{{ t.available }} · {{ card.reads|length }}</summary>
-{% if card.reads %}<ul>{% for method in card.reads %}<li style="overflow-wrap:anywhere">{{ method }}</li>{% endfor %}</ul>{% else %}<p>{{ t.empty }}</p>{% endif %}
-</details>
 {% if card.checks %}
 <details>
 <summary>{{ t.api_checks }} · {{ card.checks|length }}</summary>
@@ -34,22 +31,6 @@
 {% endfor %}
 </ul>
 </details>
-{% endif %}
-{% if card.writes %}
-<p>{{ t.verified }} · {{ card.writes|join:", " }}</p>
-{% elif card.key.capabilities.write_state != "read_only" %}
-<p>{{ t.unknown }}</p>
-{% endif %}
-{% if card.can_edit and chat %}
-<form method="post" action="{% url 'consent' card.key.id chat.id %}">
-{% csrf_token %}
-<input type="hidden" name="revision" value="{{ card.key.revision }}">
-<input type="hidden" name="consent_revision" value="{{ card.consent_revision }}">
-<label class="check"><input type="checkbox" name="enabled" value="yes" {% if card.has_consent %}checked{% endif %}>{{ t.allow }}</label>
-<button type="submit">{{ t.save }}</button>
-</form>
-{% elif card.can_edit %}
-<p>{{ t.no_chat }}</p>
 {% endif %}
 <div class="controls">
 <form method="post" action="{% url 'refresh' card.key.id %}">

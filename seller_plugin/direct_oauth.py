@@ -42,7 +42,7 @@ CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect"
 SCOPE = "sellrum"
 OFFLINE_SCOPE = "offline_access"
 REVOCATION_NOTICE = "sellrum_chatgpt_access_revoked"
-APPROVAL_SALT = "seller_plugin.direct_oauth.approval"
+APPROVAL_SALT = "seller_plugin.direct_oauth.approval.key-access"
 APPROVAL_MAX_AGE = 300
 PARALLEL_ACCESS_SECONDS = 8
 APPROVAL_FIELDS = (
@@ -52,22 +52,18 @@ APPROVAL_FIELDS = (
 WORDS = {
     "ru": {
         "title": "Разрешить подключение ChatGPT",
-        "scope": "Подключить к ChatGPT файлы, правила, песочницу, скрипты и расписания Sellrum. Уведомления доступны после привязки Telegram. Режим ключа общий для чата и всех скриптов. На этом стенде вызовы площадок ограничены чтением.",
+        "scope": "Подключить к ChatGPT файлы и песочницу Sellrum. Подключая ключ, вы разрешаете ChatGPT использовать все его права, включая изменение данных, если оно доступно ключу. Чтобы ограничить доступ, измените права ключа на площадке.",
         "offline_access": "ChatGPT сможет обновлять подключение после завершения сеанса Sellrum.",
         "stores": "Магазины",
-        "readonly": "Только чтение", "edit": "Чтение и редактирование",
-        "unverified": "Права ключа на изменение данных не подтверждены.",
         "no_stores": "В ЛК пока нет подключённых магазинов.",
         "approve": "Разрешить", "cancel": "Отклонить",
         "invalid": "Запрос подтверждения истёк. Начните подключение заново из ChatGPT.",
     },
     "kk": {
         "title": "ChatGPT қосылымына рұқсат беру",
-        "scope": "ChatGPT-ге Sellrum файлдарын, ережелерін, оқшауланған ортасын, скрипттері мен кестелерін қосыңыз. Хабарландырулар Telegram байланыстырылған соң қолжетімді. Кілт режимі чатқа және барлық скрипттерге ортақ. Сынақ ортасында дүкен деректерін тек оқуға болады.",
+        "scope": "Sellrum файлдары мен оқшауланған ортасын ChatGPT-ге қосыңыз. Кілтті қосу арқылы ChatGPT-ге оның барлық рұқсатын, соның ішінде кілтке берілген деректерді өзгерту құқығын пайдалануға келісесіз. Қолжетімділікті шектеу үшін маркетплейсте кілттің рұқсаттарын өзгертіңіз.",
         "offline_access": "Sellrum сеансы аяқталғаннан кейін ChatGPT қосылымды жаңарта алады.",
         "stores": "Дүкендер",
-        "readonly": "Тек оқу", "edit": "Оқу және өңдеу",
-        "unverified": "Кілттің деректерді өзгерту құқығы расталмаған.",
         "no_stores": "Жеке кабинетте қосылған дүкендер әзірге жоқ.",
         "approve": "Рұқсат беру", "cancel": "Бас тарту",
         "invalid": "Растау мерзімі өтті. Қосуды ChatGPT ішінен қайта бастаңыз.",
@@ -332,8 +328,6 @@ class CabinetAuthorization(AuthorizationView):
             return _error("invalid_request")
         if not form.cleaned_data["allow"]:
             return super().form_valid(form)
-        if self.request.POST.getlist("edit_store"):
-            return _error("invalid_scope")
         try:
             choices = store_scope_choices(self.request.POST)
         except permissions.AccessDenied:
@@ -341,15 +335,11 @@ class CabinetAuthorization(AuthorizationView):
         keys = {
             str(key.pk): key for key in StoreKey.objects.select_for_update().filter(
                 owner_id=self.request.user.pk, pk__in=choices,
-            ).only("revision", "capabilities")
+            ).only("revision")
         }
         for key_id, choice in choices.items():
-            modes = self.request.POST.getlist("mode_" + key_id) or ["read"]
             key = keys.get(key_id)
-            if not key or key.revision != choice["revision"] or modes not in (["read"], ["edit"]):
-                return _error("invalid_scope")
-            choice["write"] = modes == ["edit"]
-            if choice["write"] and not key.capabilities.get("writes"):
+            if not key or key.revision != choice["revision"]:
                 return _error("invalid_scope")
 
         response = super().form_valid(form)

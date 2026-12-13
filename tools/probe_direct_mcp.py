@@ -50,10 +50,11 @@ def check_contract(instructions, tools):
         Draft202012Validator.check_schema(tool.inputSchema)
         if tool.outputSchema is not None:
             Draft202012Validator.check_schema(tool.outputSchema)
-        if tool.name in {"sellrum_onboarding_check", "get_plugin_permissions",
-                         "get_marketplace_api_reference", "read_marketplace",
-                         "get_store_capabilities"}:
-            assert tool.annotations.readOnlyHint is True
+        assert tool.inputSchema.get("additionalProperties") is False
+    by_name = {t.name: t for t in tools}
+    assert not {"read_marketplace", "get_marketplace_api_reference"} & by_name.keys()
+    assert set(by_name["marketplace_request"].inputSchema["properties"]) == {"key_id", "method", "path", "options"}
+    assert "preview" in by_name["run_plugin_calculation"].inputSchema["properties"]
     print("MCP schema check", len(tools), flush=True)
 
 
@@ -145,7 +146,7 @@ async def script_call(resource, cert, token, operation, *, deny=None, **args):
 client_state = {}
 
 
-async def check_tool(resource, cert, token, expected_reads=None, extended=False):
+async def check_tool(resource, cert, token, expected_keys=None, extended=False):
     context = ssl.create_default_context(cafile=cert)
     async with httpx.AsyncClient(
         verify=context,
@@ -162,8 +163,7 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                 initialized = await session.initialize()
                 tools = await session.list_tools()
                 assert {tool.name for tool in tools.tools} >= {
-                    "get_marketplace_api_reference",
-                    "read_marketplace",
+                    "marketplace_request",
                     "list_plugin_scripts",
                     "create_custom_tool",
                     "read_user_tool",
@@ -173,13 +173,6 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                     "restore_user_tool_version",
                     "run_plugin_calculation",
                     "run_plugin_saved_calculation",
-                    "schedule_saved_calculation",
-                    "list_scheduled_calculations",
-                    "read_scheduled_calculation",
-                    "stop_scheduled_calculation",
-                    "get_cloud_event_status",
-                    "get_telegram_connection_status",
-                    "send_telegram_notification",
                     "list_workspace_files",
                     "search_workspace_files",
                     "read_workspace_file",
@@ -199,23 +192,25 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                     "get_store_capabilities",
                 }
                 check_contract(initialized.instructions, tools.tools)
-                assert "events" in initialized.capabilities.model_dump(exclude_none=True)
-                print("catalog", len(tools.tools), "events supported", flush=True)
+                print("catalog", len(tools.tools), flush=True)
                 permissions = await session.call_tool("get_plugin_permissions")
                 assert not permissions.isError
                 store_report = permissions.structuredContent
-                expected_reads = expected_reads or {}
-                assert {key["key_id"]: key["read"] for key in store_report["connections"]} == expected_reads
-                assert all(not key["edit"] for key in store_report["connections"])
+                expected_keys = expected_keys or {}
+                connections = store_report["connections"]
+                assert {k["key_id"]: k["key_revision"] for k in connections} == expected_keys
+                assert all(k["current"] and k["authority"] == "marketplace_key" for k in connections)
+                assert all(set(k) == {"label", "provider", "key_id", "key_revision", "authority",
+                                      "services", "current"} for k in connections)
                 assert re.fullmatch("[0-9a-f]{32}", store_report["request_id"])
                 print(
                     "MCP store permissions",
-                    len(expected_reads),
+                    len(expected_keys),
                     "request",
                     store_report["request_id"],
                     flush=True,
                 )
-                if os.getenv("SELLRUM_LOGIC_PROBE") in {"core","full"}:
+                if os.getenv("SELLRUM_LOGIC_PROBE") in {"core","full","workspace"}:
                     import hashlib
                     wire = [t.model_dump(mode="json",exclude_none=True) for t in tools.tools]
                     print("wire",hashlib.sha256(json.dumps(wire,sort_keys=True).encode()).hexdigest())
@@ -226,9 +221,9 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                         if await serve(session,store_report["connections"],client_state):
                             return None
                 elif os.getenv("SELLRUM_LOGIC_PROBE"):
-                    raise ValueError("use core or full with the MCP client")
+                    raise ValueError("use core, workspace or full with the MCP client")
                 if extended:
-                    await exercise(client, session, resource, next(iter(expected_reads)))
+                    await exercise(client, session, resource, next(iter(expected_keys)))
                 received = await session.call_tool("sellrum_onboarding_check")
                 assert not received.isError
                 result = received.structuredContent
@@ -260,7 +255,6 @@ def run(root, listener):
                           PLUGIN_MANAGER_DATA_ALLOWED="0")
     from seller_plugin.asgi import application
     from seller_plugin.direct_oauth import CALLBACK
-    from sellrum_core.gateway import name_for
     from seller_plugin.models import (
         CustomerAccount,
         DirectMCPReceipt,
@@ -338,8 +332,8 @@ def run(root, listener):
                 refreshed = refresh_key(account.pk, row.pk, row.revision)
                 stored = StoreKey.objects.defer("sealed").get(pk=row.pk)
                 assert refreshed.capabilities == stored.capabilities
-                print("REFRESH",row.provider,"observed",len(stored.capabilities["paths"]),
-                      "reads",len(stored.capabilities["reads"]),flush=True)
+                assert stored.capabilities == {"authority": "marketplace_key"}
+                print("REFRESH", row.provider, "connected", flush=True)
         account.set_password(password)
         account.save(update_fields=["password"])
         selected = StoreKey.objects.filter(owner=account).defer("sealed").order_by("provider", "pk").first()
@@ -347,7 +341,7 @@ def run(root, listener):
     else:
         account = get_user_model().objects.create_user("oauth-cabinet-test", password=password)
         CustomerAccount.objects.create(owner=account, email="cabinet-test@example.test")
-    expected_reads = {str(selected.pk): selected.capabilities["reads"]} if selected else {}
+    expected_keys = {str(selected.pk): selected.revision} if selected else {}
     excluded = (
         list(StoreKey.objects.exclude(pk=selected.pk).values_list("label", flat=True)) if selected else []
     )
@@ -395,10 +389,8 @@ def run(root, listener):
         assert escape(selected.label) in html, "The cabinet did not display the OAuth-selected store"
         assert selected.get_provider_display() in html
         assert all(escape(label) not in html for label in excluded)
-        assert all(escape(name_for(action, language)) in html for action in selected.capabilities["reads"])
-        assert all(
-            escape(name_for(action, language)) not in html for action in selected.capabilities["writes"]
-        )
+        assert ("Действуют права ключа на площадке." if language == "ru" else
+                "Маркетплейсте берілген кілт рұқсаттары қолданылады.") in html
 
     def no_access(access=None):
         headers = {"Accept": "application/json, text/event-stream"}
@@ -487,6 +479,11 @@ def run(root, listener):
         )
         assert logged.status_code == 302 and "sessionid" in browser.cookies
         cabinet("unlinked")
+        for lang, notice in (("kk", "деректерді өзгерту"), ("ru", "включая изменение данных")):
+            key_page = request("GET", "/?lang=" + lang)
+            assert key_page.status_code == 200 and notice in key_page.text
+            assert 'name="mode_' not in key_page.text and '/consent/' not in key_page.text
+        print("key authority displayed in both cabinet languages", flush=True)
         offline_only = request("GET", auth, params={**params, "scope": "offline_access"})
         assert offline_only.status_code == 400 and offline_only.json() == {"error": "invalid_scope"}
         page = request("GET", auth, params=params)
@@ -504,22 +501,17 @@ def run(root, listener):
         if selected:
             assert f'name="store" value="{selected.pk}"' in page.text
             assert signed_form[f"key_revision_{selected.pk}"] == str(selected.revision)
-            mode = "mode_" + str(selected.pk)
-            assert f'name="{mode}"' in page.text and "Только чтение" in page.text
-            assert "Чтение и редактирование" in page.text and "Оқу және өңдеу" in localized_consent.text
-            selection = {"store": str(selected.pk), mode: "read"}
-            cases = [["read", "edit"], "unknown"]
-            if not selected.capabilities.get("writes"):
-                cases.append("edit")
+            assert 'name="mode_' not in page.text and 'name="mode_' not in localized_consent.text
+            assert "включая изменение данных" in page.text and "деректерді өзгерту" in localized_consent.text
+            selection = {"store": str(selected.pk)}
             before_selection = DirectOAuthSelection.objects.count()
-            for bad_mode in cases:
-                denied = request(
-                    "POST", auth, headers={"Origin": origin},
-                    data={**signed_form, **selection, "allow": "true", mode: bad_mode},
-                )
+            for fields in ({"store": [str(selected.pk)] * 2},
+                           {f"key_revision_{selected.pk}": str(selected.revision + 1)}):
+                denied = request("POST", auth, headers={"Origin": origin},
+                                 data={**signed_form, **selection, **fields, "allow": "true"})
                 assert denied.status_code == 400 and denied.json() == {"error": "invalid_scope"}
                 assert DirectOAuthSelection.objects.count() == before_selection
-            print("key mode enforcement", len(cases), "invalid requests rejected", flush=True)
+            print("duplicate or replaced store rejected", flush=True)
             foreign = StoreKey.objects.exclude(owner=account).defer("sealed").order_by("pk").first()
             if foreign is not None:
                 assert str(foreign.pk) not in page.text
@@ -538,13 +530,15 @@ def run(root, listener):
                 assert denied.status_code == 400 and denied.json() == {"error": "invalid_scope"}
                 assert DirectOAuthSelection.objects.count() == before_selection
                 print("other owner's store rejected before token issuance", flush=True)
-        if os.getenv("SELLRUM_LOGIC_PROBE"):
+        if os.getenv("SELLRUM_LOGIC_PROBE") == "workspace":
+            assert not donor and not selected
+        elif os.getenv("SELLRUM_LOGIC_PROBE"):
             assert donor and selected and Path(os.environ["PLUGIN_DB_PATH"]).parent == root
             stores = StoreKey.objects.filter(owner=account).defer("sealed")
             assert set(stores.values_list("provider", flat=True)) == {"wb", "ozon_seller", "ozon_performance"}
             assert len(stores) == 3
-            expected_reads = {str(k.pk): k.capabilities["reads"] for k in stores}
-            selection = {"store": list(expected_reads), **{"mode_" + k: "read" for k in expected_reads}}
+            expected_keys = {str(k.pk): k.revision for k in stores}
+            selection = {"store": list(expected_keys)}
         callback_response = request(
             "POST",
             auth,
@@ -607,7 +601,7 @@ def run(root, listener):
                 resource,
                 cert,
                 tokens["access_token"],
-                expected_reads,
+                expected_keys,
                 extended=bool(os.getenv("SELLRUM_UNIFIED_PROBE")),
             )
         )
@@ -645,8 +639,8 @@ def run(root, listener):
                     assert tick.status == "key_not_found" and not future.enabled
                     assert not tick.operations and not tick.result_hash and not tick.result_file_id
                     assert verified == set(observations.values_list("call_id", flat=True))
-                    expected_reads.pop(str(excluded_key.pk))
-                    receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_reads))
+                    expected_keys.pop(str(excluded_key.pk))
+                    receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_keys))
                     assert receipt is not None
                     break
                 if os.getenv("SELLRUM_REVOKE_COPY") == "1":
@@ -672,7 +666,7 @@ def run(root, listener):
                     assert not tick.operations and not tick.result_hash and not tick.result_file_id
                     return
                 offline(client_state.pop("wait"))
-                receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_reads))
+                receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_keys))
             assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt
             if os.getenv("SELLRUM_CHECK_HISTORY") == "1":
                 from sellrum_core.gateway import observations
@@ -726,11 +720,11 @@ def run(root, listener):
             flush=True,
         )
         cabinet("connected", receipt)
-        receipt = asyncio.run(check_tool(resource, cert, current, expected_reads))
+        receipt = asyncio.run(check_tool(resource, cert, current, expected_keys))
         localized = cabinet("connected", receipt, "kk")
         check_scope(localized, "kk")
         print(
-            "cabinet and MCP agree on the selected store and read operations in ru and kk",
+            "cabinet and MCP agree on the selected store and key authority in ru and kk",
             flush=True,
         )
         assert 'id="mcp-self-check-prompt"' in localized and "sellrum_onboarding_check" in localized
@@ -1000,7 +994,7 @@ def run(root, listener):
             })
             assert initialized.status_code == 200
             chain.append(rotate(chain[-1]))
-        names = ["list_workspace_files", "get_cloud_event_status", "get_plugin_permissions"]
+        names = ["list_workspace_files", "get_workspace_overview", "get_plugin_permissions"]
         with ThreadPoolExecutor(max_workers=3) as pool:
             receipts = list(pool.map(read_after_rotation, chain, names))
         assert all(receipts) and len(set(receipts)) == 3, "overlapping requests were rejected"
@@ -1028,7 +1022,7 @@ def run(root, listener):
         from seller_plugin.direct_oauth import PARALLEL_ACCESS_SECONDS
         time.sleep(PARALLEL_ACCESS_SECONDS + 0.2)
         no_access(previous["access_token"])
-        assert read_after_rotation(newest, "get_cloud_event_status")
+        assert read_after_rotation(newest, "get_workspace_overview")
         revoke_pair(newest)
         no_access(newest["access_token"])
         print("AUTH-02 expired overlap rejected, live grant unaffected", flush=True)

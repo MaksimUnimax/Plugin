@@ -23,11 +23,7 @@
     <div class="key-choice">
       <p><strong>{{ item.key.label }}</strong> · {{ item.key.get_provider_display }}</p>
       <input type="hidden" name="key_revision_{{ item.key.pk }}" value="{{ item.key.revision }}">
-      <label><input type="checkbox" name="store" value="{{ item.key.pk }}"{% if item.selected %} checked{% endif %}> {{ t.allow_read }}</label>
-      {% if item.writes %}
-      <label><input type="checkbox" name="edit_store" value="{{ item.key.pk }}"{% if item.editable %} checked{% endif %}> {{ t.allow_write }}</label>
-      <small>{{ item.writes|join:", " }}</small>
-      {% endif %}
+      <label><input type="checkbox" name="store" value="{{ item.key.pk }}"{% if item.selected %} checked{% endif %}> {{ t.use_key }}</label>
     </div>
     {% empty %}
     <p>{{ t.no_stores }}</p>

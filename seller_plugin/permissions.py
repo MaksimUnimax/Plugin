@@ -1,6 +1,5 @@
-"""Owner consent and the mandatory server-side gate for chat writes."""
+"""Connection ownership, key binding and revocation."""
 
-from contextlib import contextmanager
 from datetime import timedelta
 import base64
 import hashlib
@@ -13,8 +12,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from .manager_funnel import record_verified_shop
-from sellrum_core.gateway import WRITE_PROVIDER, discover
-from .models import ChatConnection, Consent, PermissionEvent, StageIdentity, StageStoreGrant, StoreKey
+from sellrum_core.gateway import discover
+from .models import ChatConnection, PermissionEvent, StageIdentity, StageStoreGrant, StoreKey
 
 
 class AccessDenied(Exception):
@@ -99,16 +98,13 @@ def refresh_key(owner_id, key_id, expected_revision, credentials=None):
             raise AccessDenied("changed_key", 409)
         if access.identity != key.identity:
             raise AccessDenied("different_store", 409)
-        changed = credentials is not None or key.capabilities != access.as_dict()
         if credentials is not None:
             key.sealed = _seal(key, credentials)
-        if changed:
             key.revision += 1
-            Consent.objects.filter(key=key).delete()
         key.capabilities = access.as_dict()
         key.verified_at = timezone.now()
         key.save()
-        _record(key, "key_changed" if changed else "rights_checked")
+        _record(key, "key_changed" if credentials is not None else "connection_checked")
         transaction.on_commit(lambda: record_verified_shop(key))
     return key
 
@@ -138,114 +134,23 @@ def authenticate_chat(header):
     return connection
 
 
-@transaction.atomic
-def set_consent(owner_id, key_id, connection_id, key_revision, consent_revision, enabled):
-    # Lock the connection before the key, in the same order as dispatch.
-    connection = _connection(owner_id, connection_id, lock=True)
-    key = _key(owner_id, key_id, lock=True)
-    if key.revision != key_revision:
-        raise AccessDenied("changed_key", 409)
-    consent = Consent.objects.filter(key=key, connection=connection).first()
-    current_revision = consent.revision if consent else 0
-    if current_revision != consent_revision:
-        raise AccessDenied("changed_consent", 409)
-    actions = key.capabilities.get("writes", []) if enabled else []
-    if enabled and not actions:
-        raise AccessDenied("unverified_write")
-    if (consent.actions if consent else []) == actions:
-        return enabled
-
-    Consent.objects.update_or_create(
-        key=key, connection=connection, defaults={
-            "actions": actions, "key_revision": key.revision, "granted_at": timezone.now(),
-            "revision": current_revision + 1,
-        },
-    )
-    _record(key, "consent_granted" if enabled else "consent_revoked", connection, actions)
-    return enabled
+def describe_key(key):
+    from sellrum_core.gateway import ORIGINS
+    return {"provider": key.provider, "label": key.label, "key_revision": key.revision,
+            "authority": "marketplace_key", "services": sorted(ORIGINS.get(key.provider, {}))}
 
 
 def effective_permissions(owner_id, key_id, connection_id):
-    connection = _connection(owner_id, connection_id)
-    key = _key(owner_id, key_id)
-    consent = Consent.objects.filter(
-        key=key, connection=connection, key_revision=key.revision
-    ).first()
-    return _effective(key, consent)
+    _connection(owner_id, connection_id)
+    return describe_key(_key(owner_id, key_id))
 
 
 def list_chat_permissions(owner_id, connection_id):
-    connection = _connection(owner_id, connection_id)
+    _connection(owner_id, connection_id)
     keys = list(StoreKey.objects.filter(owner_id=owner_id).defer("sealed").order_by("provider", "label", "id")[:51])
     if len(keys) > 50:
         raise AccessDenied("too_many_keys", 409)
-    consents = {
-        consent.key_id: consent
-        for consent in Consent.objects.filter(connection=connection, key_id__in=[key.id for key in keys])
-    }
-    results = []
-    for key in keys:
-        consent = consents.get(key.id)
-        active = consent if consent and consent.key_revision == key.revision else None
-        state = _effective(key, active)
-        results.append({
-            "provider": key.provider, "label": key.label,
-            "read": state["read"],
-            "write_capabilities": state["write_capabilities"],
-            "write_state": state["write_state"],
-            "consent_state": state["consent_state"],
-            "edit": state["edit"],
-        })
-    return results
-
-
-def _effective(key, consent):
-    verified = key.capabilities.get("writes", [])
-    permitted = [action for action in verified if consent and action in consent.actions]
-    if not verified:
-        consent_state = "not_applicable"
-    elif not consent:
-        consent_state = "not_granted"
-    elif consent.actions:
-        consent_state = "granted"
-    else:
-        consent_state = "revoked"
-    return {
-        "key_revision": key.revision,
-        "consent_revision": consent.revision if consent else 0,
-        "read": key.capabilities.get("reads", []),
-        "write_capabilities": verified,
-        "consent_state": consent_state,
-        "edit": permitted,
-        "write_state": key.capabilities.get("write_state", "unknown"),
-    }
-
-
-@contextmanager
-def authorized_write(owner_id, connection_id, key_id, key_revision, consent_revision, operation):
-    """Keep the key and grant locked across the adapter's dispatch boundary.
-
-    The caller must enforce confirmation, campaign scope and money limits.
-    """
-    with transaction.atomic():
-        connection = _connection(owner_id, connection_id, lock=True)
-        if not connection.owner.is_active:
-            raise AccessDenied("login_required", 401)
-        key = _key(owner_id, key_id, lock=True)
-        if key.revision != key_revision:
-            raise AccessDenied("changed_key", 409)
-        if WRITE_PROVIDER.get(operation) != key.provider:
-            raise AccessDenied("unsupported_operation")
-        if operation not in key.capabilities.get("writes", []):
-            raise AccessDenied("unverified_write")
-        consent = Consent.objects.filter(
-            key=key, connection=connection, key_revision=key.revision
-        ).first()
-        if not consent or operation not in consent.actions:
-            raise AccessDenied("consent_required")
-        if consent.revision != consent_revision:
-            raise AccessDenied("changed_consent", 409)
-        yield key
+    return [describe_key(key) for key in keys]
 
 
 def _locked_stage_identity(owner_id, identity_id):
@@ -281,11 +186,8 @@ def set_stage_store_scope(owner_id, identity_id, expected_revision, choices):
         pick = choices[str(key.pk)]
         if key.revision != pick["revision"]:
             raise AccessDenied("changed_key", 409)
-        actions = key.capabilities.get("writes", []) if pick["write"] else []
-        if pick["write"] and not actions:
-            raise AccessDenied("unverified_write")
         desired[key.pk] = StageStoreGrant(
-            identity=identity, key=key, key_revision=key.revision, revision=revision, actions=actions,
+            identity=identity, key=key, key_revision=key.revision, revision=revision,
         )
 
     prior = {grant.key_id: grant for grant in identity.store_grants.select_related("key").defer("key__sealed")}
@@ -294,8 +196,8 @@ def set_stage_store_scope(owner_id, identity_id, expected_revision, choices):
             _record_stage_scope(grant.key, identity, "stage_scope_revoked")
     for key_id, grant in desired.items():
         old = prior.get(key_id)
-        if not old or old.key_revision != grant.key_revision or old.actions != grant.actions:
-            _record_stage_scope(grant.key, identity, "stage_scope_granted", grant.actions)
+        if not old or old.key_revision != grant.key_revision:
+            _record_stage_scope(grant.key, identity, "stage_scope_granted")
     identity.store_grants.all().delete()
     StageStoreGrant.objects.bulk_create(desired.values())
     identity.scope_revision = revision
@@ -317,21 +219,20 @@ def _stage_store_grants(owner_id, identity_id):
     ).select_related("key")
 
 
-def _stage_permission(grant):
-    consent = grant if grant.actions and grant.key_revision == grant.key.revision else None
-    return {"key_id": str(grant.key_id), "provider": grant.key.provider, "label": grant.key.label,
-            **_effective(grant.key, consent)}
+def describe_grant(grant):
+    return dict(describe_key(grant.key), key_id=str(grant.key_id),
+                current=grant.key_revision == grant.key.revision)
 
 
 def list_stage_permissions(owner_id, identity_id):
     grants = list(_stage_store_grants(owner_id, identity_id).defer("key__sealed").order_by("key__provider", "key__label", "key_id")[:51])
     if len(grants) > 50:
         raise AccessDenied("too_many_keys", 409)
-    return [_stage_permission(grant) for grant in grants]
+    return [describe_grant(grant) for grant in grants]
 
 
 def stage_effective_permissions(owner_id, identity_id, key_id):
     grant = _stage_store_grants(owner_id, identity_id).defer("key__sealed").filter(key_id=key_id).first()
     if grant is None:
         raise AccessDenied("key_not_found", 404)
-    return _stage_permission(grant)
+    return describe_grant(grant)

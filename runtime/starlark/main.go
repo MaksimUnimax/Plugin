@@ -1,12 +1,10 @@
-// A fresh unprivileged process handles one framed Sellrum calculation.
+// A process serves exactly one computation. Only framed JSON crosses its boundary.
 package main
 
 import (
 	"bufio"
-	"bytes"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
 	"time"
 
@@ -15,133 +13,158 @@ import (
 	"go.starlark.net/syntax"
 )
 
-type session struct {
-	reader    *bufio.Reader
-	writer    *json.Encoder
-	thread    *starlark.Thread
-	timer     *time.Timer
-	started   time.Time
-	remaining time.Duration
-	calls     int
-}
-type message map[string]any
+const (
+	inputLimit    = 128 << 10
+	resultLimit   = 16 << 10
+	responseLimit = (2 << 20) + 1024
+	maxSteps      = 200000
+	maxCalls      = 32
+)
 
-func (s *session) frame(max int) ([]byte, error) {
-	var b []byte
-	for {
-		part, err := s.reader.ReadSlice('\n')
-		if len(b)+len(part) > max+1 {
-			return nil, errors.New("frame_limit")
-		}
-		b = append(b, part...)
-		if err == bufio.ErrBufferFull {
-			continue
-		}
-		if err != nil {
-			return nil, err
-		}
-		return bytes.TrimSpace(b), nil
-	}
+type begin struct {
+	Version int             `json:"version"`
+	Program string          `json:"program"`
+	Data    json.RawMessage `json:"data"`
 }
 
-func (s *session) convert(fn string, v starlark.Value) (starlark.Value, error) {
-	return starlark.Call(s.thread, sj.Module.Members[fn], starlark.Tuple{v}, nil)
+type reply struct {
+	ID    int             `json:"id"`
+	Value json.RawMessage `json:"value"`
 }
-func (s *session) resume() {
-	s.started = time.Now()
-	s.timer = time.AfterFunc(s.remaining, func() { s.thread.Cancel("compute limit") })
+
+type packet struct {
+	ID      int             `json:"id,omitempty"`
+	Invoke  string          `json:"invoke,omitempty"`
+	Params  json.RawMessage `json:"params,omitempty"`
+	Done    json.RawMessage `json:"done,omitempty"`
+	Failure string          `json:"failure,omitempty"`
 }
-func (s *session) request(_ *starlark.Thread, f *starlark.Builtin, args starlark.Tuple, kw []starlark.Tuple) (starlark.Value, error) {
-	s.calls++
-	if len(kw) > 0 || s.calls > 32 {
-		return nil, errors.New("bad call")
-	}
-	data, err := s.convert("encode", starlark.NewList([]starlark.Value(args)))
-	if err != nil {
-		return nil, err
-	}
-	a, ok := starlark.AsString(data)
-	if !ok || len(a) > 128<<10 {
-		return nil, errors.New("arguments")
-	}
-	if !s.timer.Stop() {
-		return nil, errors.New("compute limit")
-	}
-	s.remaining -= time.Since(s.started)
-	if s.remaining <= 0 {
-		return nil, errors.New("compute limit")
-	}
-	if err = s.writer.Encode(message{"call": f.Name(), "args": json.RawMessage(a)}); err != nil {
-		return nil, err
-	}
-	reply, err := s.frame(2 << 20)
-	if err != nil {
-		return nil, err
-	}
-	s.resume()
-	v, err := s.convert("decode", starlark.String(reply))
+
+type machine struct {
+	input  *bufio.Scanner
+	output *json.Encoder
+	thread starlark.Thread
+	count  int
+	left   time.Duration
+	since  time.Time
+	budget *time.Timer
+}
+
+func (m *machine) startClock() {
+	m.since = time.Now()
+	m.budget = time.AfterFunc(m.left, func() { m.thread.Cancel("time_limit") })
+}
+
+func (m *machine) jsonCall(name string, value starlark.Value) (starlark.Value, error) {
+	return starlark.Call(&m.thread, sj.Module.Members[name], starlark.Tuple{value}, nil)
+}
+
+func (m *machine) decode(data json.RawMessage) (starlark.Value, error) {
+	v, err := m.jsonCall("decode", starlark.String(data))
 	if err == nil {
 		v.Freeze()
 	}
 	return v, err
 }
 
-func (s *session) execute() message {
-	fail := func(code string) message { return message{"error": code} }
-	if os.Geteuid() == 0 {
-		return fail("unprivileged_process_required")
-	}
-	var req struct {
-		Protocol int
-		Source   string
-		Input    json.RawMessage
-	}
-	line, err := s.frame(128 << 10)
-	if err != nil || json.Unmarshal(line, &req) != nil || req.Protocol != 2 || len(req.Source) == 0 || len(req.Source) > 16<<10 {
-		return fail("bad_input")
-	}
-	s.thread = &starlark.Thread{Name: "sellrum", Print: func(*starlark.Thread, string) {}}
-	s.thread.SetMaxExecutionSteps(200000)
-	s.remaining = 2 * time.Second
-	s.resume()
-	defer func() { s.timer.Stop() }()
-	value, err := s.convert("decode", starlark.String(req.Input))
-	if _, ok := value.(*starlark.Dict); err != nil || !ok {
-		return fail("bad_input")
-	}
-	value.Freeze()
-	env := starlark.StringDict{"data": value, "json": sj.Module}
-	for _, name := range []string{"market", "file_read", "file_save"} {
-		env[name] = starlark.NewBuiltin(name, s.request)
-	}
-	vars, err := starlark.ExecFileOptions(&syntax.FileOptions{}, s.thread, "workspace.star", req.Source, env)
+func (m *machine) encode(v starlark.Value, limit int) (json.RawMessage, error) {
+	x, err := m.jsonCall("encode", v)
 	if err != nil {
-		if s.thread.ExecutionSteps() >= 200000 {
-			return fail("step_limit")
+		return nil, err
+	}
+	s, ok := starlark.AsString(x)
+	if !ok || len(s) > limit {
+		return nil, errors.New("output_limit")
+	}
+	return json.RawMessage(s), nil
+}
+
+func (m *machine) invoke(_ *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kw []starlark.Tuple) (starlark.Value, error) {
+	if len(kw) != 0 || m.count >= maxCalls {
+		return nil, errors.New("call_limit")
+	}
+	raw, err := m.encode(starlark.NewList([]starlark.Value(args)), inputLimit)
+	if err != nil {
+		return nil, err
+	}
+	if !m.budget.Stop() {
+		return nil, errors.New("time_limit")
+	}
+	m.left -= time.Since(m.since)
+	if m.left <= 0 {
+		return nil, errors.New("time_limit")
+	}
+	m.count++
+	if m.output.Encode(packet{ID: m.count, Invoke: fn.Name(), Params: raw}) != nil || !m.input.Scan() {
+		return nil, errors.New("broker_closed")
+	}
+	m.startClock()
+	var r reply
+	if json.Unmarshal(m.input.Bytes(), &r) != nil || r.ID != m.count || r.Value == nil {
+		return nil, errors.New("invalid_response")
+	}
+	return m.decode(r.Value)
+}
+
+func (m *machine) compute() packet {
+	if os.Geteuid() == 0 {
+		return packet{Failure: "unprivileged_process_required"}
+	}
+	var b begin
+	if !m.input.Scan() || len(m.input.Bytes()) > inputLimit ||
+		json.Unmarshal(m.input.Bytes(), &b) != nil || b.Version != 3 || len(b.Program) < 1 || len(b.Program) > 16<<10 {
+		return packet{Failure: "bad_input"}
+	}
+	m.thread.Name = "customer"
+	m.thread.Print = func(*starlark.Thread, string) {}
+	m.thread.SetMaxExecutionSteps(maxSteps)
+	m.left = 2 * time.Second
+	m.startClock()
+	defer func() { m.budget.Stop() }()
+	data, err := m.decode(b.Data)
+	if _, ok := data.(*starlark.Dict); err != nil || !ok {
+		return packet{Failure: "bad_input"}
+	}
+
+	env := starlark.StringDict{"data": data, "json": sj.Module}
+	for _, op := range []string{"connections", "market_request", "file_list", "file_read", "file_get", "file_save"} {
+		env[op] = starlark.NewBuiltin(op, m.invoke)
+	}
+	vars, err := starlark.ExecFileOptions(&syntax.FileOptions{}, &m.thread, "user.star", b.Program, env)
+	if err != nil {
+		switch {
+		case m.thread.ExecutionSteps() >= maxSteps:
+			return packet{Failure: "step_limit"}
+		case time.Since(m.since) >= m.left:
+			return packet{Failure: "time_limit"}
+		case m.count >= maxCalls:
+			return packet{Failure: "call_limit"}
+		default:
+			return packet{Failure: "rejected"}
 		}
-		return fail("rejected")
 	}
 	result, ok := vars["result"].(*starlark.Dict)
 	if !ok {
-		return fail("result_object_required")
+		return packet{Failure: "result_object_required"}
 	}
-	data, err := s.convert("encode", result)
+	value, err := m.encode(result, resultLimit)
 	if err != nil {
-		return fail("result_not_json")
+		if err.Error() == "output_limit" {
+			return packet{Failure: "output_limit"}
+		}
+		return packet{Failure: "result_not_json"}
 	}
-	answer, ok := starlark.AsString(data)
-	if !ok || len(answer) > 16<<10 {
-		return fail("output_limit")
-	}
-	return message{"result": json.RawMessage(answer)}
+	return packet{Done: value}
 }
 
 func main() {
 	deadline := time.AfterFunc(90*time.Second, func() { os.Exit(1) })
 	defer deadline.Stop()
-	s := session{reader: bufio.NewReader(os.Stdin), writer: json.NewEncoder(os.Stdout)}
-	if err := s.writer.Encode(s.execute()); err != nil {
-		fmt.Fprintln(os.Stderr, "output unavailable")
+	scanner := bufio.NewScanner(os.Stdin)
+	scanner.Buffer(make([]byte, 8192), responseLimit)
+	m := machine{input: scanner, output: json.NewEncoder(os.Stdout)}
+	m.output.SetEscapeHTML(false)
+	if m.output.Encode(m.compute()) != nil {
 		os.Exit(1)
 	}
 }
