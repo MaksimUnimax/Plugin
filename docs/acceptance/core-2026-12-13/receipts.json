@@ -1,0 +1,603 @@
+{
+  "candidate": "45cb9fe1cf801a6ff001e538e1ac0c879143b025",
+  "git_tree": "dcf53449e19f4d4f88b91c7593417c59dbeefa96",
+  "region": "Easyscript QA",
+  "channel": "MCP SDK over HTTPS",
+  "day": "2026-12-13",
+  "timezone": "UTC",
+  "runner_sha256": "0c35d39f8b48f2eb71be62f7f2c8df170002f94bdd98584491a880da39a13723",
+  "tools_sha256": "86eaf691051b489e990c4a1cc46359bff1687cb78d1ef0e5dffbcf8e6d410fd3",
+  "coverage": {
+    "ozon_seller": {
+      "snapshot": 466,
+      "registered_read": 211,
+      "roles_advertised_paths": 342,
+      "matched_read": 193
+    },
+    "ozon_performance": {
+      "snapshot": 48,
+      "registered_read": 18
+    },
+    "wb": {
+      "registered_read": 3
+    }
+  },
+  "comparison": [
+    {
+      "stock_pages": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "price_calls": 6,
+      "stock_total": 70,
+      "selected": 44,
+      "distinct_prices_by_product": 44,
+      "prices_equal": true,
+      "ids_equal": true,
+      "selected_equal": true,
+      "output_sha256": "cc1533c5a0be703e595a0aa8bde7a7b70ead08552bc75a10f732c265fd23cb99"
+    },
+    {
+      "stock_pages": [
+        70
+      ],
+      "price_calls": 1,
+      "stock_total": 70,
+      "selected": 44,
+      "distinct_prices_by_product": 44,
+      "prices_equal": true,
+      "ids_equal": true,
+      "selected_equal": true,
+      "output_sha256": "239ca9d88681014186308660971d12411428f4483e103044d6b92a4b71b55d78"
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "3754e4c9-2ed6-409d-902c-823634ddef56",
+      "revision": 1,
+      "version": 1,
+      "planned_at": "2026-12-13T06:23:02.943380+00:00",
+      "started_at": "2026-12-13T06:23:03.933275+00:00",
+      "completed_at": "2026-12-13T06:23:04.852054+00:00",
+      "status": "ok",
+      "sha256": "56625e438e24b7207478b0278a34e0b17211c4560bc06552d2c8a0240d1ae953",
+      "result_file_sha256": "8c1150f95b0aff84b46e89bdba682e9b4395a73a4af1e43f5166be0bfae500ef",
+      "calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "77e030ff32ca427c924696f6e1918bdc"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "bc723dfc1b2e4d87a0cf735869e81074"
+        }
+      ]
+    },
+    {
+      "run_id": "53d9ef90-ffc8-4e9b-a50b-c0d7155ed682",
+      "revision": 1,
+      "version": 1,
+      "planned_at": "2026-12-13T06:23:14.943380+00:00",
+      "started_at": "2026-12-13T06:23:15.915759+00:00",
+      "completed_at": "2026-12-13T06:23:17.851037+00:00",
+      "status": "ok",
+      "sha256": "37ae2de4ed39040c91db90bcbc6ab12a718d17bc4618d7eb1c29eb9b8519b05a",
+      "result_file_sha256": "0dfe6205acc905300ce3abe68663a91e8968d556339eb7bd7ffce4c1248e3230",
+      "calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "f77b706a9bb7462da0034904bc85e3c6"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "b4c98b183c524b67935ca9e73106549f"
+        }
+      ]
+    },
+    {
+      "run_id": "07ae4e53-fb6a-4567-aecc-b8745fcaaf33",
+      "revision": 2,
+      "version": 2,
+      "planned_at": "2026-12-13T06:23:36.726200+00:00",
+      "started_at": "2026-12-13T06:23:36.833775+00:00",
+      "completed_at": "2026-12-13T06:23:37.942171+00:00",
+      "status": "ok",
+      "sha256": "e5ed9a91a12d8ec6b3335cda155544acb0c719c8d91a228acbb46c3ef3441673",
+      "result_file_sha256": "2b17c9557ece540c7ba3f2e8883b808940797285c221e9242f951344edca5996",
+      "calls": [
+        {
+          "operation": "/api/client/limits/list",
+          "call_id": "30eeb646e3774bdda0e6c5f1a5bb47fa"
+        },
+        {
+          "operation": "/adv/v1/promotion/count",
+          "call_id": "a86e0c9fee934effb261f20a982e13fe"
+        }
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "tool": "get_store_capabilities",
+      "request_id": "44810beb819f40c6a51141cd49c4903a"
+    },
+    {
+      "tool": "get_store_capabilities",
+      "request_id": "dc48f95838364a04b88b6f9a7a8628df"
+    },
+    {
+      "tool": "get_store_capabilities",
+      "request_id": "d439a9df1eed4cad9793042ef2bcb733"
+    },
+    {
+      "tool": "get_marketplace_api_reference",
+      "request_id": "bf524eba10414b1d8f6c6797d8929841"
+    },
+    {
+      "tool": "read_marketplace",
+      "request_id": "a6baa335cfc346e89da4b651a06e6398",
+      "provider_call": "bee1c1a72d4149419ede7c8d797316a3"
+    },
+    {
+      "tool": "read_marketplace",
+      "request_id": "e3bc8c54167447059261e738ff9858c3",
+      "provider_call": "63a101b3c110443c81ac03ad1655c7cd"
+    },
+    {
+      "tool": "read_marketplace",
+      "request_id": "dac2d97c33fa453c86b7eb511b189c50",
+      "provider_call": "8a10c3f7c69d42c3b302f579b1e50912"
+    },
+    {
+      "tool": "create_workspace_file",
+      "request_id": "8eb92e4b0d69486b9c19c14b17d634c5",
+      "sha256": "b32caf31b4eb82280c024d5943be59b64d7d2dc7ae45494a83a936d394e55c0d"
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "660ea27e327d44b89e9b2d3e102020b9"
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "8f4689225ba94521b6b126243962b627"
+    },
+    {
+      "tool": "update_workspace_file",
+      "request_id": "cb5e4f1dae9d4db5ba86b97538edb7b4"
+    },
+    {
+      "tool": "restore_workspace_file",
+      "request_id": "cf66dd59bcf64d28becc4c23cb2f77a1",
+      "sha256": "b32caf31b4eb82280c024d5943be59b64d7d2dc7ae45494a83a936d394e55c0d"
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "c25dfb50e6c94b52a4e5f8e947e35706",
+      "sha256": "b32caf31b4eb82280c024d5943be59b64d7d2dc7ae45494a83a936d394e55c0d"
+    },
+    {
+      "tool": "run_plugin_calculation",
+      "request_id": "2d626a1f935142c8b598824eddba024c",
+      "calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "1ae12f6fead14ad2a7a4a3e1ddadc224"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "2aefa258aecf44d5be4624d788d76245"
+        }
+      ]
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "d32ba7cf942b44ecb0613a53188f28ea",
+      "sha256": "9fc0fdb8a5d793f7bfb178c7444358baab70d6c4050de86a0c4cbf549e1df4c1"
+    },
+    {
+      "tool": "create_custom_tool",
+      "request_id": "e55f6815a32544a696c6705b03ed0e41"
+    },
+    {
+      "tool": "create_custom_tool",
+      "request_id": "2e89bb511722482ba997b3c886538263"
+    },
+    {
+      "tool": "run_plugin_calculation",
+      "request_id": "47c6d1ba2e634c97a807fa4a36ffd1d4",
+      "calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "4c4dae2239374c35b2c80c91c96ad917"
+        }
+      ]
+    },
+    {
+      "tool": "update_user_tool_draft",
+      "request_id": "7fd2fed55ecf41c1bff63fce114b71bf"
+    },
+    {
+      "tool": "schedule_saved_calculation",
+      "request_id": "6b8f551b1fd04b1a9dc3bfe38e66e052",
+      "preview_calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "bc7dd38a4447453e9c0b0890f1b98087"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "eaef11bf7b6c4ad8a8190fdb21d91770"
+        }
+      ]
+    },
+    {
+      "tool": "read_scheduled_calculation",
+      "request_id": "db78f5d4d7464eafa5b93fa29f277817"
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "0b645b0aecc24dfe9703faae1f34e03f",
+      "sha256": "0dfe6205acc905300ce3abe68663a91e8968d556339eb7bd7ffce4c1248e3230"
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "0f0352412f884ce4a180939ab13ce06f",
+      "sha256": "8c1150f95b0aff84b46e89bdba682e9b4395a73a4af1e43f5166be0bfae500ef"
+    },
+    {
+      "tool": "update_user_tool_draft",
+      "request_id": "65c9b7b4a9d7411484801cd47664e578"
+    },
+    {
+      "tool": "schedule_saved_calculation",
+      "request_id": "395ecb6a9d684ac38b5a6aba32b510d7",
+      "preview_calls": [
+        {
+          "operation": "/api/client/limits/list",
+          "call_id": "980938e3cc04495eb0f788e25521a9ad"
+        },
+        {
+          "operation": "/adv/v1/promotion/count",
+          "call_id": "7b8b82ed72584282bc625b9996e3398d"
+        }
+      ]
+    },
+    {
+      "tool": "read_scheduled_calculation",
+      "request_id": "5531d811858e42728d94c947ccb7e13d"
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "9852ccd93c234d22a19fc8435a4601a7",
+      "sha256": "2b17c9557ece540c7ba3f2e8883b808940797285c221e9242f951344edca5996"
+    },
+    {
+      "tool": "read_user_tool",
+      "request_id": "25138b1f1bd3408eb12436b10144a5e8"
+    },
+    {
+      "tool": "run_plugin_calculation",
+      "request_id": "548556da0f0445e7b00ea9985bf70b37",
+      "calls": [
+        {
+          "operation": "/api/client/limits/list",
+          "call_id": "b6ba435c8a8f48f493bc83b9cc2a1641"
+        },
+        {
+          "operation": "/adv/v1/promotion/count",
+          "call_id": "bb9d90ca2b984465ac6c73db3060db35"
+        }
+      ]
+    },
+    {
+      "tool": "run_plugin_saved_calculation",
+      "request_id": "dcaf47a5f20648018dc10de2aba9a58d",
+      "calls": [
+        {
+          "operation": "/api/client/limits/list",
+          "call_id": "aee3557f8ead4ab0b556f942ecfb9328"
+        },
+        {
+          "operation": "/adv/v1/promotion/count",
+          "call_id": "4d73426b59e44c9d8d2d72ae3f544ce9"
+        }
+      ]
+    },
+    {
+      "tool": "update_user_tool_draft",
+      "request_id": "0ea0e17def5c4ba1b6d96a5474936d7f"
+    },
+    {
+      "tool": "list_workspace_files",
+      "request_id": "f47bca205f14432d93fe80db3b458a93"
+    },
+    {
+      "tool": "preview_user_tool",
+      "request_id": "8b8b48f5290141fe8feed74fc544c0e4",
+      "calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "c09652eed3644bdeaa06b1129236c78d"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "6fb38469773f4c8c95af3085c9333a65"
+        }
+      ]
+    },
+    {
+      "tool": "list_workspace_files",
+      "request_id": "2a68a0555f0d4270bf668f6a4e18c2e2"
+    },
+    {
+      "tool": "run_plugin_calculation",
+      "request_id": "6b0279872557445298e5a4ef453d5fda",
+      "calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "295e3d66b2ac4a1984745bd8c4492770"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "a1e2a1dc0a464f73b397221e875e4a33"
+        }
+      ]
+    },
+    {
+      "tool": "restore_user_tool_version",
+      "request_id": "d982d697bdf84d41b85c9fe37b9b6350"
+    },
+    {
+      "tool": "read_user_tool",
+      "request_id": "3f771dea053a4858b54e31fbf29fe660"
+    },
+    {
+      "tool": "schedule_saved_calculation",
+      "request_id": "17089842c29343c8ac9351a572f06e5d",
+      "preview_calls": [
+        {
+          "operation": "/api/client/limits/list",
+          "call_id": "a16ba44b49264ce6897a59efb732ea42"
+        },
+        {
+          "operation": "/adv/v1/promotion/count",
+          "call_id": "9a65e35c4059452baf3b69aee0886c19"
+        }
+      ]
+    },
+    {
+      "tool": "stop_scheduled_calculation",
+      "request_id": "29ed2205b9e34c788eb80500958fa462"
+    },
+    {
+      "tool": "read_scheduled_calculation",
+      "request_id": "21e2b2c50ee24989b76461faab657907"
+    },
+    {
+      "tool": "read_marketplace",
+      "request_id": "c707d73dd881403b827aae296842681d",
+      "provider_call": "05753f92489541d08ba16e929e892227"
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "d0083be530b4459d9d501aea278388ca",
+      "sha256": "f225b2b4e758b5a7a4a9ddd5655ff5804f2a4bc3a485ecca1d7d3a9bfcde3f1a"
+    },
+    {
+      "tool": "get_cloud_event_status",
+      "request_id": "37187a0d5ee1443e8ca4368c26c7f594"
+    },
+    {
+      "tool": "list_workspace_files",
+      "request_id": "fd78048f9c1b4b12a9d9285c046e2724"
+    },
+    {
+      "tool": "read_marketplace",
+      "request_id": "05c73a4b71f84fd58dabac5f65479f92",
+      "provider_call": "f811749d24b541738ff3d4aab61cf0b7"
+    },
+    {
+      "tool": "run_plugin_calculation",
+      "request_id": "1c2335c3161044d0951069522546ccb5",
+      "calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "cd0953901f8d42e1aedd5cdf64f5509d"
+        },
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "544a016463664cafb22f243500718a40"
+        }
+      ]
+    },
+    {
+      "tool": "run_plugin_calculation",
+      "request_id": "66d1d08b85d642a893fd88ff132c4791",
+      "calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "1768c9056a464694ba271553d8cb8125"
+        },
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "c3439c283bdd4c3f860db515e797ac0d"
+        },
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "832bb48b8cc84b2fb70ee5239efe7c88"
+        },
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "4b6bae7b4c2f4af09f3f7b741587867b"
+        },
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "5d653ebd1a2648608afb2a31258b4e24"
+        },
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "e7c604b817f84821b9b6bcd975484341"
+        },
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "c6ca8cfb83804a2fab26dffafc7620a3"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "78a8d8fb4fcb40aeb92cff7c70f9c4d0"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "53d28567964e4836ba48475a4d4a3523"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "90355f51ce3b4e5291b3655c638d8c3a"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "4710f7f6c86c453298b40a043186184d"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "39448709d7dc44909731b1b288ab2161"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "852e8e76692540ae8d0a0e8a5e234c28"
+        }
+      ],
+      "sha256": "cc1533c5a0be703e595a0aa8bde7a7b70ead08552bc75a10f732c265fd23cb99"
+    },
+    {
+      "tool": "run_plugin_calculation",
+      "request_id": "4f34dbc185714ce584e1d08f35d45ddd",
+      "calls": [
+        {
+          "operation": "/v4/product/info/stocks",
+          "call_id": "763b7d07ea1645ab971cbce338901e68"
+        },
+        {
+          "operation": "/v5/product/info/prices",
+          "call_id": "0961e37e0ed741f1840cfb876569f8f5"
+        }
+      ],
+      "sha256": "239ca9d88681014186308660971d12411428f4483e103044d6b92a4b71b55d78"
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "7fd3f9046dd342ed856430dc1cb88e21",
+      "sha256": "cc1533c5a0be703e595a0aa8bde7a7b70ead08552bc75a10f732c265fd23cb99"
+    },
+    {
+      "tool": "read_workspace_file",
+      "request_id": "2e71b9f50e4447428558a8c98afc6590",
+      "sha256": "239ca9d88681014186308660971d12411428f4483e103044d6b92a4b71b55d78"
+    },
+    {
+      "tool": "read_marketplace",
+      "request_id": "8317f83957384921a9906f83a4348c7f",
+      "provider_call": "cecb183db17642529703b0fd41b9ab80"
+    },
+    {
+      "tool": "read_marketplace",
+      "request_id": "215bc6fe11f946bbbdb0bf93486a6063",
+      "provider_call": "2d20f92b832546188e896cd9ce7723de"
+    },
+    {
+      "tool": "run_plugin_calculation",
+      "request_id": "538d9f617eed4b80b8fe3d3a9874fa5e"
+    }
+  ],
+  "session_checks": [
+    {
+      "request_id": "6d9bfe1f795f4792b0944230a373c04b",
+      "action": "permissions"
+    },
+    {
+      "request_id": "0644ebfb77e046b78ddb366f1241244e",
+      "action": "list"
+    },
+    {
+      "request_id": "0db900b43647466cb3e4d1dce737f224",
+      "action": "list"
+    },
+    {
+      "request_id": "15269a76180a4943b32a4adf64afea43",
+      "action": "permissions"
+    },
+    {
+      "request_id": "8873339199594b38bdecd20e0d5f28cc",
+      "action": "list"
+    },
+    {
+      "request_id": "ee1fdba01d794b8fa6121527a4e94bf5",
+      "action": "list"
+    },
+    {
+      "request_id": "a3e38a08cff14516b10c257c14b0cc9a",
+      "action": "permissions"
+    },
+    {
+      "request_id": "fd162c6a4fc9485ea71f92dfa2c5c61c",
+      "action": "list"
+    },
+    {
+      "request_id": "6db9e9c60025455ea9efaa56bc932788",
+      "action": "list"
+    },
+    {
+      "request_id": "82ee76dd5c714f6d94b15317c7899aa0",
+      "action": "permissions"
+    },
+    {
+      "request_id": "4d232857f64f45b2a2f70b5597c68786",
+      "action": "list"
+    },
+    {
+      "request_id": "1e782bba329e4fe3af7ee7252cbe05a5",
+      "action": "list"
+    },
+    {
+      "request_id": "3584cd02b9294eb5b07ec2db2b8f0dd5",
+      "action": "connection"
+    },
+    {
+      "request_id": "16b5aa815b09405f8bc9236154299115",
+      "action": "permissions"
+    },
+    {
+      "request_id": "82ffb88ca3924ed190a031dcd3707f5e",
+      "action": "list"
+    },
+    {
+      "request_id": "adccd77c7cec45438bcbe14a70f18f9d",
+      "action": "list"
+    },
+    {
+      "request_id": "d5264a1a3b50406fab99fdc9e4d1da4f",
+      "action": "connection"
+    },
+    {
+      "request_id": "ce501751eeb64b70b0d3a0eab8dafc89",
+      "action": "permissions"
+    },
+    {
+      "request_id": "b2329f26b4674858be06ae6e0a651e4c",
+      "action": "list"
+    },
+    {
+      "request_id": "96b24008953d4de4892b3bdf5a0b2abf",
+      "action": "list"
+    },
+    {
+      "request_id": "8cec0202a4d7464aa8811af463908fef",
+      "action": "connection"
+    }
+  ]
+}
