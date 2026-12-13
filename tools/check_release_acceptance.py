@@ -20,6 +20,7 @@ FROZEN_REGISTERS = {
 }
 WORKSPACE_CHECKS_SHA256 = "49aa917a99d9eb79c16adf39ce4f99bd067868a1d5c1b87de72a22194b8fc6be"
 CORE_CHECKS_SHA256 = "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"
+KEY_ACCESS_SHA256 = "208c2563e541f4ed463679b94c7451e5d38e7797723f4de1d6cefe87ab85c7d8"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}
@@ -38,12 +39,24 @@ def file_digest(path):
     return digest.hexdigest()
 
 
+def key_access_criteria():
+    """Owner amendment of 2026-12-13. Retain the original gates, IDs and frozen sources."""
+    path = ROOT / "docs" / "acceptance" / "key-access.tsv"
+    require(file_digest(path) == KEY_ACCESS_SHA256, "Key access amendment changed")
+    with path.open(encoding="utf-8", newline="") as stream:
+        return {row["id"]: row["criterion"] for row in csv.DictReader(stream, delimiter="\t")}
+
+
 def read_registry():
     directory = ROOT / "docs" / "acceptance"
     for name, expected in FROZEN_REGISTERS.items():
         require(file_digest(directory / name) == expected, f"Frozen register changed: {name}")
     with (directory / "release.tsv").open(encoding="utf-8", newline="") as stream:
-        return {row["id"]: row for row in csv.DictReader(stream, delimiter="\t")}
+        rows = {row["id"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    for key, criterion in key_access_criteria().items():
+        if "." not in key:
+            rows[key]["criterion"] = criterion
+    return rows
 
 
 def workspace_checks(rows, gates):
@@ -51,6 +64,7 @@ def workspace_checks(rows, gates):
     if "TECH" not in gates:
         return {}
     by_parent = {}
+    amendments = key_access_criteria()
     for filename, digest in (("workspace-checks.tsv", WORKSPACE_CHECKS_SHA256),
                              ("core-rewrite.tsv", CORE_CHECKS_SHA256)):
         path = ROOT / "docs" / "acceptance" / filename
@@ -63,7 +77,7 @@ def workspace_checks(rows, gates):
                         f"Invalid TECH workspace check: {case}")
                 checks = by_parent.setdefault(parent, {})
                 require(case not in checks, f"Duplicate workspace check: {case}")
-                checks[case] = row["criterion"]
+                checks[case] = amendments.get(case, row["criterion"])
     require(by_parent, "Empty workspace checks")
     return by_parent
 
