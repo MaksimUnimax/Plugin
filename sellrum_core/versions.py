@@ -131,9 +131,9 @@ def execute(owner, script_id, version, data, *, ctx=None, preview=False, active=
     return dict(result=result, files=files, calls=run.calls)
 
 
-def preview_draft(owner, script_id, number, data):
-    return execute(owner, script_id, number, data, preview=True)["result"]
+def preview_draft(owner, script_id, number, data, *, ctx=None):
+    return execute(owner, script_id, number, data, ctx=ctx, preview=True)["result"]
 
 
-def run_active(owner, script_id, number, data):
-    return execute(owner, script_id, number, data, active=True)["result"]
+def run_active(owner, script_id, number, data, *, ctx=None):
+    return execute(owner, script_id, number, data, ctx=ctx, active=True)["result"]

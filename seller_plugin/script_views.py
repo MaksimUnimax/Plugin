@@ -12,6 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from . import permissions
 from sellrum_core import versions as work_scripts
+from sellrum_core.context import CabinetWorkspace
 from .accounts import language_for
 from .models import ScriptVersion
 from .sandbox import WORDS as SANDBOX_WORDS, authenticate_stage, read_calculation_fields, record_stage_success
@@ -31,7 +32,7 @@ WORDS = {
         "changed_version": "Версия изменилась. Обновите страницу и повторите действие.",
         "preview_required": "Проверьте черновик перед активацией.",
         "invalid_script": "Проверьте название, исходник и номер версии.",
-        "occupied_slot": "Этот слот уже занят.",
+        "slot_taken": "Этот слот уже занят.",
         "history": "Запуски по расписанию", "planned": "План", "actual": "Начало", "status": "Статус",
         "delete": "Удалить скрипт", "delete_help": "Удалятся код, расписание и история. Для удаления введите название скрипта.",
         "label_mismatch": "Название не совпало. Скрипт сохранён.",
@@ -50,7 +51,7 @@ WORDS = {
         "changed_version": "Нұсқа өзгерді. Бетті жаңартып, қайта көріңіз.",
         "preview_required": "Іске қосардан бұрын жобаны тексеріңіз.",
         "invalid_script": "Атауды, кодты және нұсқа нөмірін тексеріңіз.",
-        "occupied_slot": "Бұл орын бос емес.",
+        "slot_taken": "Бұл орын бос емес.",
         "history": "Кесте бойынша іске қосу", "planned": "Жоспар", "actual": "Басталуы", "status": "Күйі",
         "delete": "Скриптті жою", "delete_help": "Код, кесте және тарих жойылады. Жою үшін скрипт атауын енгізіңіз.",
         "label_mismatch": "Атауы сәйкес келмейді. Скрипт сақталды.",
@@ -62,7 +63,8 @@ WORDS = {
 def _context(request, problem=None):
     lang = language_for(request)
     t = {**SANDBOX_WORDS[lang], **WORDS[lang]}
-    return {"lang": lang, "title": t["title"], "t": t, "problem": t.get(problem)}
+    return {"lang": lang, "title": t["title"], "t": t,
+            "problem": t.get(problem, t["run_failed"]) if problem else None}
 
 
 def _number(raw):
@@ -135,7 +137,7 @@ def script_detail(request, script_id):
             return redirect("scripts")
         _change(request, script_id)
     except work_scripts.ScriptProblem as error:
-        if error.status == 404:
+        if error.code == "script_missing":
             raise Http404 from error
         return _detail(request, script_id, error)
     return redirect("personal_script", script_id=script_id)
@@ -148,7 +150,8 @@ def _change(request, script_id):
     if action == "save":
         work_scripts.save_draft(owner_id, script_id, request.POST.get("source", ""), number)
     elif action == "preview":
-        work_scripts.preview_draft(owner_id, script_id, number, _input(request.POST.get("data", "")))
+        work_scripts.preview_draft(owner_id, script_id, number, _input(request.POST.get("data", "")),
+                                   ctx=CabinetWorkspace(owner_id))
     elif action == "activate":
         work_scripts.activate_draft(owner_id, script_id, number)
     elif action == "restore":
@@ -156,7 +159,8 @@ def _change(request, script_id):
     elif action == "stop":
         work_scripts.stop_script(owner_id, script_id, number)
     elif action == "run":
-        work_scripts.run_active(owner_id, script_id, number, _input(request.POST.get("data", "")))
+        work_scripts.run_active(owner_id, script_id, number, _input(request.POST.get("data", "")),
+                                ctx=CabinetWorkspace(owner_id))
     else:
         raise work_scripts.ScriptProblem("invalid_script", 422)
 

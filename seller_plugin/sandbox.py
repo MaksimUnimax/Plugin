@@ -4,7 +4,8 @@ from functools import partial, wraps
 from hmac import compare_digest
 import json
 import logging
-from sellrum_core.runtime import run_calculation
+from sellrum_core.context import CabinetWorkspace, Fault
+from sellrum_core.runtime import once, run_calculation
 
 from django import forms
 from django.conf import settings
@@ -39,6 +40,13 @@ WORDS = {
         "limit": "Превышен лимит запусков. Повторите через минуту.",
         "step_limit": "Превышен лимит шагов.", "output_limit": "Результат превышает 16 КиБ.",
         "result_object_required": "Запишите итоговый объект в result.",
+        "run_failed": "Не удалось выполнить операцию. Проверьте программу и данные.",
+        "file_missing": "Файл недоступен. Проверьте список файлов.",
+        "name_taken": "Это имя файла уже занято.",
+        "changed_file": "Файл изменился. Откройте актуальную версию.",
+        "quota_exceeded": "В хранилище недостаточно места.",
+        "store_connection_required": "Для обращения к магазину запустите программу через подключение ChatGPT с выбранным магазином.",
+        "workspace_required": "Войдите в личный кабинет ещё раз.",
     },
     "kk": {
         "title": "Оқшауланған орта", "back": "Жеке кабинет", "source": "Starlark коды", "data": "JSON деректері",
@@ -51,6 +59,13 @@ WORDS = {
         "limit": "Іске қосу шегінен астыңыз. Бір минуттан кейін қайталаңыз.",
         "step_limit": "Қадамдар шегінен асты.", "output_limit": "Нәтиже 16 КиБ шегінен асты.",
         "result_object_required": "Қорытынды нысанды result ішіне жазыңыз.",
+        "run_failed": "Әрекет орындалмады. Бағдарлама мен деректерді тексеріңіз.",
+        "file_missing": "Файл қолжетімсіз. Файлдар тізімін тексеріңіз.",
+        "name_taken": "Бұл файл атауы қолданыста.",
+        "changed_file": "Файл өзгерді. Соңғы нұсқасын ашыңыз.",
+        "quota_exceeded": "Қоймада орын жеткіліксіз.",
+        "store_connection_required": "Дүкенге сұрау жіберу үшін бағдарламаны сол дүкен таңдалған ChatGPT қосылымы арқылы іске қосыңыз.",
+        "workspace_required": "Жеке кабинетке қайта кіріңіз.",
     },
 }
 MAX_REQUEST_BYTES = 128 * 1024
@@ -104,8 +119,11 @@ def sandbox(request):
                     except (ValueError, RecursionError):
                         problem, status = "bad_input", 422
                     else:
-                        problem, output, status = run_calculation(request.user.pk, source, data)
-                        if output is not None:
+                        try:
+                            output = once(CabinetWorkspace(request.user.pk), source, data)["result"]
+                        except Fault as error:
+                            problem, status = error.code, error.status
+                        else:
                             result = json.dumps(output, ensure_ascii=False, indent=2)
                 else:
                     status = 422
@@ -115,7 +133,7 @@ def sandbox(request):
             status = 503
     return render(request, "seller_plugin/sandbox.html", {
         "lang": lang, "title": words["title"], "t": words, "form": form,
-        "problem": words.get(problem), "result": result,
+        "problem": words.get(problem, words["run_failed"]) if problem else None, "result": result,
     }, status=status)
 
 

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 
 from seller_plugin.disk.ledger import Fault
 from seller_plugin.models import StageIdentity, StageStoreGrant
@@ -17,6 +18,22 @@ def uid(value):
 
 def stamp(grant):
     return [grant.key_revision, grant.revision]
+
+
+@dataclass(frozen=True)
+class CabinetWorkspace:
+    """Files of the signed-in member. A web session has no selected OAuth stores."""
+    owner: int
+
+    def check(self):
+        if not get_user_model().objects.filter(pk=self.owner, is_active=True).exists():
+            raise Fault("workspace_required", 403)
+
+    def stores(self):
+        return {"connections": []}
+
+    def grant(self, key_id, expected=None):
+        raise Fault("store_connection_required", 403)
 
 
 @dataclass(frozen=True)

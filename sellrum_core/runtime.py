@@ -9,7 +9,7 @@ from django.conf import settings
 from django.utils import timezone
 from seller_plugin.accounts import consume_request_budget
 from . import gateway, storage
-from .context import Context, Fault, stamp, uid
+from .context import CabinetWorkspace, Context, Fault, stamp, uid
 
 SANDBOX_LIMIT = 30
 MAX_MESSAGE = 128 * 1024
@@ -67,7 +67,7 @@ def serve(source, data, dispatch, check):
 @dataclass
 class Invocation:
     owner: int
-    context: Context | None = None
+    context: Context | CabinetWorkspace | None = None
     deadline: object = None
     live: object = None
     preview: bool = False
