@@ -31,12 +31,11 @@ from oauth2_provider.views import (
 
 from . import permissions
 from .accounts import consume_request_budget, language_for
-from .models import CustomerAccount, DirectMCPReceipt, DirectOAuthSelection, StageIdentity, StoreKey
-from .store_scope import store_scope_choices
+from .models import CustomerAccount, DirectMCPReceipt, DirectOAuthSelection, StageIdentity
 
 
 CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect"
-SCOPE = "sellrum"
+SCOPE = "sellrum.workspace"
 OFFLINE_SCOPE = "offline_access"
 REVOCATION_NOTICE = "sellrum_chatgpt_access_revoked"
 APPROVAL_SALT = "seller_plugin.direct_oauth.approval"
@@ -48,19 +47,15 @@ APPROVAL_FIELDS = (
 WORDS = {
     "ru": {
         "title": "Разрешить подключение ChatGPT",
-        "scope": "Разрешить ChatGPT проверить подключение и читать выбранные магазины.",
+        "scope": "ChatGPT сможет просматривать, скачивать, создавать, изменять, переименовывать и удалять файлы вашего аккаунта Sellrum, а также проверять свободное место. Подключать магазин не требуется.",
         "offline_access": "ChatGPT сможет обновлять подключение после завершения сеанса Sellrum.",
-        "stores": "Магазины для чтения",
-        "no_stores": "В ЛК пока нет подключённых магазинов.",
         "approve": "Разрешить", "cancel": "Отклонить",
         "invalid": "Запрос подтверждения истёк. Начните подключение заново из ChatGPT.",
     },
     "kk": {
         "title": "ChatGPT қосылымына рұқсат беру",
-        "scope": "ChatGPT-ге қосылымды тексеруге және таңдалған дүкендерді оқуға рұқсат беріңіз.",
+        "scope": "ChatGPT Sellrum аккаунтыңыздағы файлдарды көре, жүктеп ала, жасай, өзгерте, қайта атай және жоя алады. Бос орынды да тексере алады. Дүкенді қосу қажет емес.",
         "offline_access": "Sellrum сеансы аяқталғаннан кейін ChatGPT қосылымды жаңарта алады.",
-        "stores": "Оқуға рұқсат берілетін дүкендер",
-        "no_stores": "Жеке кабинетте қосылған дүкендер әзірге жоқ.",
         "approve": "Рұқсат беру", "cancel": "Бас тарту",
         "invalid": "Растау мерзімі өтті. Қосуды ChatGPT ішінен қайта бастаңыз.",
     },
@@ -101,14 +96,10 @@ class SellrumOAuthValidator(OAuth2Validator):
             token_checksum=sha256(token["refresh_token"].encode()).hexdigest(), user=request.user,
             application=request.client, revoked__isnull=True,
         )
-        identity = StageIdentity.objects.create(
+        StageIdentity.objects.create(
             owner=request.user, issuer=settings.PUBLIC_ORIGIN, subject=str(refresh.token_family),
             channel=StageIdentity.Channel.DIRECT,
         )
-        try:
-            permissions.set_stage_store_scope(request.user.pk, identity.pk, 0, selection.stores)
-        except permissions.AccessDenied:
-            raise InvalidGrantError(request=request) from None
         selection.delete()
 
 
@@ -124,9 +115,24 @@ def _active_grants(owner_id):
     )
 
 
+def workspace_link_active(owner, identity_id, token_family=None):
+    """Recheck the issuing grant for file writes and cabinet download links."""
+    subject = StageIdentity.objects.filter(
+        owner_id=owner, pk=identity_id, channel=StageIdentity.Channel.DIRECT,
+        issuer=settings.PUBLIC_ORIGIN,
+    ).values_list("subject", flat=True).first()
+    if not subject or (token_family is not None and subject != str(token_family)):
+        return False
+    return _active_grants(owner).filter(
+        token_family=subject, access_token__scope__regex=rf"(^| ){re.escape(SCOPE)}( |$)",
+    ).exists()
+
+
 def cabinet_connections(owner_id):
     active = _active_grants(owner_id).order_by("application__name", "created", "id")
     names = dict(active.values_list("token_family", "application__name"))
+    disk = {family for family, scope in active.values_list("token_family", "access_token__scope")
+            if SCOPE in scope.split()}
     receipts = {
         receipt.token_family: receipt
         for receipt in DirectMCPReceipt.objects.filter(
@@ -140,9 +146,10 @@ def cabinet_connections(owner_id):
     connections = []
     for family, name in names.items():
         identity_id = identities.get(str(family))
-        stores = permissions.list_stage_permissions(owner_id, identity_id) if identity_id else []
+        stores = permissions.list_stage_permissions(owner_id, identity_id) if identity_id and family not in disk else []
         connections.append({
             "name": name or "Sellrum", "family": family, "receipt": receipts.get(family), "stores": stores,
+            "disk": family in disk,
         })
     return connections
 
@@ -250,9 +257,6 @@ class CabinetAuthorization(AuthorizationView):
             initial = context["form"].initial
             context["approval"] = signing.dumps(self._approval_data(initial), salt=APPROVAL_SALT)
             context["offline_access"] = OFFLINE_SCOPE in initial["scope"].split()
-            context["stores"] = StoreKey.objects.filter(owner_id=self.request.user.pk).defer("sealed").order_by(
-                "provider", "label", "pk",
-            )
         return context
 
     @transaction.atomic
@@ -266,18 +270,9 @@ class CabinetAuthorization(AuthorizationView):
             return _error("invalid_request")
         if not form.cleaned_data["allow"]:
             return super().form_valid(form)
-        if self.request.POST.getlist("edit_store"):
+        if self.request.POST.getlist("store") or self.request.POST.getlist("edit_store"):
             return _error("invalid_scope")
-        try:
-            choices = store_scope_choices(self.request.POST)
-        except permissions.AccessDenied:
-            return _error("invalid_scope")
-        versions = dict(StoreKey.objects.filter(
-            owner_id=self.request.user.pk, pk__in=choices,
-        ).values_list("pk", "revision"))
-        if {str(key): version for key, version in versions.items()} != {
-            key: choice["revision"] for key, choice in choices.items()
-        }:
+        if SCOPE not in form.cleaned_data["scope"].split():
             return _error("invalid_scope")
 
         response = super().form_valid(form)
@@ -291,7 +286,7 @@ class CabinetAuthorization(AuthorizationView):
                 DirectOAuthSelection.objects.create(
                     code_digest=sha256(code[0].encode()).hexdigest(),
                     owner_id=self.request.user.pk, client_id=form.cleaned_data["client_id"],
-                    resource=settings.CHATGPT_MCP_URL, expires_at=grant.expires, stores=choices,
+                    resource=settings.CHATGPT_MCP_URL, expires_at=grant.expires, stores={},
                 )
         return response
 

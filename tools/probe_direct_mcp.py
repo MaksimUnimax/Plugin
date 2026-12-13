@@ -4,7 +4,7 @@ import asyncio
 import base64
 from datetime import datetime, timezone
 import hashlib
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 import os
 from pathlib import Path
@@ -38,7 +38,7 @@ class HiddenFields(HTMLParser):
             self.fields[attrs["name"]] = attrs.get("value", "")
 
 
-async def check_tool(resource, cert, token, expected_reads=None):
+async def check_tool(resource, cert, token):
     context = ssl.create_default_context(cafile=cert)
     async with httpx.AsyncClient(verify=context, headers={"Authorization": "Bearer " + token},
                                  trust_env=False, timeout=10) as client:
@@ -46,18 +46,22 @@ async def check_tool(resource, cert, token, expected_reads=None):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 tools = await session.list_tools()
-                assert {tool.name for tool in tools.tools} == {
-                    "sellrum_onboarding_check", "get_plugin_permissions",
-                    "read_ozon_fbs_postings", "list_ozon_performance_campaigns", "list_wb_campaigns",
-                }
-                permissions = await session.call_tool("get_plugin_permissions")
-                assert not permissions.isError
-                store_report = permissions.structuredContent
-                expected_reads = expected_reads or {}
-                assert {key["key_id"]: key["read"] for key in store_report["connections"]} == expected_reads
-                assert all(not key["edit"] for key in store_report["connections"])
-                assert re.fullmatch("[0-9a-f]{32}", store_report["request_id"])
-                print("MCP store permissions", len(expected_reads), "request", store_report["request_id"], flush=True)
+                names = {tool.name for tool in tools.tools}
+                assert names == {
+                    "sellrum_onboarding_check", "get_storage_usage", "list_workspace_files",
+                    "search_workspace_files", "read_workspace_file", "export_workspace_data",
+                    "download_workspace_file", "save_attached_png", "save_attached_pdf",
+                    "save_attached_file", "save_attached_files", "create_workspace_file",
+                    "update_workspace_file", "rename_workspace_file", "restore_workspace_file",
+                    "delete_workspace_file",
+                }, names
+                assert all("owner_id" not in t.inputSchema["properties"] for t in tools.tools)
+                print("tools", sorted(names), flush=True)
+                usage = await session.call_tool("get_storage_usage")
+                assert not usage.isError, usage.content
+                quota = usage.structuredContent
+                assert quota["remaining_bytes"] == max(0, quota["limit_bytes"] - quota["used_bytes"])
+                print("disk receipt", quota["request_id"], flush=True)
                 received = await session.call_tool("sellrum_onboarding_check")
                 assert not received.isError
                 result = received.structuredContent
@@ -115,7 +119,6 @@ def run(root, listener):
     else:
         account = get_user_model().objects.create_user("oauth-cabinet-test", password=password)
         CustomerAccount.objects.create(owner=account, email="cabinet-test@example.test")
-    expected_reads = {str(selected.pk): selected.capabilities["reads"]} if selected else {}
     excluded = (
         list(StoreKey.objects.exclude(pk=selected.pk).values_list("label", flat=True)) if selected else []
     )
@@ -145,18 +148,11 @@ def run(root, listener):
             assert f"<code>{receipt}</code>" in response.text and "<time datetime=" in response.text
         return response.text
 
-    def check_scope(html, language="ru", has_selection=True):
-        if not selected or not has_selection:
-            expected = "Подключению не предоставлен доступ к магазинам." if language == "ru" else (
-                "Бұл қосылымға дүкендерге кіру рұқсаты берілмеген."
-            )
-            assert expected in html, "The cabinet does not explain an empty store selection"
-            return
-        assert escape(selected.label) in html, "The cabinet did not display the OAuth-selected store"
-        assert selected.get_provider_display() in html
+    def check_scope(html, language="ru"):
+        assert ("Файлы и свободное место" if language == "ru" else "Файлдар және бос орын") in html
+        if selected:
+            assert escape(selected.label) not in html
         assert all(escape(label) not in html for label in excluded)
-        assert all(escape(name_for(action, language)) in html for action in selected.capabilities["reads"])
-        assert all(escape(name_for(action, language)) not in html for action in selected.capabilities["writes"])
 
     def no_access(access=None):
         headers = {"Accept": "application/json, text/event-stream"}
@@ -199,7 +195,7 @@ def run(root, listener):
         auth = auth_meta["authorization_endpoint"]
         params = {
             "client_id": client["client_id"], "redirect_uri": CALLBACK, "resource": resource,
-            "scope": "sellrum offline_access",
+            "scope": "sellrum.workspace offline_access",
             "state": state, "response_type": "code", "code_challenge": challenge, "code_challenge_method": "S256",
         }
         initial = request("GET", auth, params=params)
@@ -217,31 +213,29 @@ def run(root, listener):
         assert page.status_code == 200 and "Разрешить подключение ChatGPT" in page.text
         assert page.headers["Referrer-Policy"] == "same-origin"
         assert "ChatGPT сможет обновлять подключение после завершения сеанса Sellrum." in page.text
-        localized_consent = request("GET", auth, params={**params, "lang": "kk"})
+        switch = unescape(re.search(r'<a lang="kk" href="([^"]+)"', page.text)[1])
+        localized_consent = request("GET", auth + switch)
         assert localized_consent.status_code == 200
         assert localized_consent.headers["Referrer-Policy"] == "same-origin"
         assert "Sellrum сеансы аяқталғаннан кейін ChatGPT қосылымды жаңарта алады." in localized_consent.text
         assert request("GET", auth, params={**params, "lang": "ru"}).status_code == 200
         signed_form = HiddenFields(page.text).fields
         assert signed_form["approval"]
-        selection = {}
+        assert "Подключать магазин не требуется" in page.text
+        assert "Дүкенді қосу қажет емес" in localized_consent.text
+        assert 'name="store"' not in page.text
+        old_scope = request("GET", auth, params={**params, "scope": "sellrum"})
+        assert old_scope.status_code == 400 and old_scope.json()["error"] == "invalid_scope"
         if selected:
-            assert f'name="store" value="{selected.pk}"' in page.text
-            assert signed_form[f"key_revision_{selected.pk}"] == str(selected.revision)
-            selection = {"store": str(selected.pk)}
-            foreign = StoreKey.objects.exclude(owner=account).defer("sealed").order_by("pk").first()
-            if foreign is not None:
-                assert str(foreign.pk) not in page.text
-                before_selection = DirectOAuthSelection.objects.count()
-                denied = request("POST", auth, headers={"Origin": origin}, data={
-                    **signed_form, "allow": "true", "store": str(foreign.pk),
-                    f"key_revision_{foreign.pk}": str(foreign.revision),
-                })
-                assert denied.status_code == 400 and denied.json() == {"error": "invalid_scope"}
-                assert DirectOAuthSelection.objects.count() == before_selection
-                print("other owner's store rejected before token issuance", flush=True)
+            assert str(selected.pk) not in page.text
+            before_selection = DirectOAuthSelection.objects.count()
+            denied = request("POST", auth, headers={"Origin": origin}, data={
+                **signed_form, "allow": "true", "store": str(selected.pk),
+            })
+            assert denied.status_code == 400 and denied.json() == {"error": "invalid_scope"}
+            assert DirectOAuthSelection.objects.count() == before_selection
         callback_response = request("POST", auth, headers={"Origin": origin},
-                                    data={**signed_form, **selection, "allow": "true"})
+                                    data={**signed_form, "allow": "true"})
         assert callback_response.status_code == 302, callback_response.status_code
         assert callback_response.headers["Referrer-Policy"] == "no-referrer"
         callback = urlsplit(callback_response.headers["Location"])
@@ -256,7 +250,7 @@ def run(root, listener):
         })
         assert response.status_code == 200, response.status_code
         tokens = response.json()
-        assert set(tokens["scope"].split()) == {"sellrum", "offline_access"}
+        assert set(tokens["scope"].split()) == {"sellrum.workspace", "offline_access"}
         assert get_access_token_model().objects.filter(user=account, token="", resource=[resource]).exists()
         pending = cabinet("pending")
         assert 'data-state="connected"' not in pending
@@ -264,8 +258,8 @@ def run(root, listener):
             "The cabinet has no self-check prompt after OAuth"
         )
         assert "Проверка подключения" in pending and "Политика рабочего пространства и тариф" in pending
-        assert "Срок авторизации истёк или доступ отозван" in pending and "Магазин или права недоступны" in pending
-        receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_reads))
+        assert "Срок авторизации истёк или доступ отозван" in pending and "Файлы недоступны" in pending
+        receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"]))
         check_scope(pending)
         verified = cabinet("connected", receipt)
         assert tokens["access_token"] not in verified
@@ -282,18 +276,18 @@ def run(root, listener):
             })
             assert "Cookie" not in refreshed.request.headers
         assert refreshed.status_code == 200 and refreshed.json()["refresh_token"] != tokens["refresh_token"]
-        assert set(refreshed.json()["scope"].split()) == {"sellrum", "offline_access"}
+        assert set(refreshed.json()["scope"].split()) == {"sellrum.workspace", "offline_access"}
         current = refreshed.json()["access_token"]
         print("offline access advertised and consented in ru and kk; refresh without browser cookies", flush=True)
         cabinet("connected", receipt)
-        receipt = asyncio.run(check_tool(resource, cert, current, expected_reads))
+        receipt = asyncio.run(check_tool(resource, cert, current))
         localized = cabinet("connected", receipt, "kk")
         check_scope(localized, "kk")
-        print("cabinet and MCP agree on the selected store and read operations in ru and kk", flush=True)
+        print("workspace grant visible in ru and kk", flush=True)
         assert 'id="mcp-self-check-prompt"' in localized and "sellrum_onboarding_check" in localized
         assert "Қосылымды тексеру" in localized and "Жұмыс кеңістігінің саясаты және тариф" in localized
         assert "Авторизация мерзімі өтті немесе рұқсат қайтарылды" in localized
-        assert "Дүкен немесе рұқсаттар қолжетімсіз" in localized
+        assert "Файлдар қолжетімсіз" in localized
         print("cabinet self-check prompt and diagnostic guidance present in ru and kk", flush=True)
         assert DirectMCPReceipt.objects.filter(owner=account).count() == 1
         assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt
@@ -327,7 +321,7 @@ def run(root, listener):
         assert refused.status_code == 302
         assert parse_qs(urlsplit(refused.headers["Location"]).query)["error"] == ["access_denied"]
         print("consent denial 302 (access_denied)", flush=True)
-        def authorize_again(scope="sellrum"):
+        def authorize_again(scope="sellrum.workspace"):
             params.update(state=secrets.token_urlsafe(24), scope=scope)
             page = request("GET", auth, params=params)
             assert page.status_code == 200 and HiddenFields(page.text).fields["approval"]
@@ -344,10 +338,10 @@ def run(root, listener):
             return renewed.json()
 
         count_before = DirectMCPReceipt.objects.filter(owner=account).count()
-        new_link = authorize_again("sellrum offline_access")
+        new_link = authorize_again("sellrum.workspace offline_access")
         reauthorized = cabinet("pending")
         assert receipt not in reauthorized
-        check_scope(reauthorized, has_selection=False)
+        check_scope(reauthorized)
         print("same client reauthorized, previous receipt hidden pending a new call", flush=True)
         new_receipt = asyncio.run(check_tool(resource, cert, new_link["access_token"]))
         verified = cabinet("connected", new_receipt)

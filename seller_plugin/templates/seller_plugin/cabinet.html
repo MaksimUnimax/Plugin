@@ -41,6 +41,9 @@ details form{margin-top:10px}
 <body>
 <header><nav>
 <strong>Plugin</strong>
+{% if can_manage_quota %}
+<a href="{% url 'quota_admin' %}">{% if lang == 'kk' %}Диск шектері{% else %}Лимиты диска{% endif %}</a>
+{% endif %}
 <a href="{% url 'sandbox' %}">{{ t.sandbox }}</a>
 <a href="{% url 'scripts' %}">{{ t.scripts }}</a>
 <a href="{% url 'workspace' %}">{% if lang == "kk" %}Менің файлдарым{% else %}Мои файлы{% endif %}</a>

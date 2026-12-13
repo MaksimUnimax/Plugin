@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+import re
 from tempfile import TemporaryFile
 import unicodedata
 from uuid import UUID
@@ -38,6 +39,25 @@ def lock_owner(owner_id):
 def limit_for(owner_id):
     override = WorkspaceQuota.objects.filter(owner_id=owner_id).values_list("limit_bytes", flat=True).first()
     return settings.WORKSPACE_DEFAULT_BYTES if override is None else override
+
+
+def can_manage_quota(user):
+    return user.is_staff and user.has_perm("seller_plugin.change_workspacequota")
+
+
+@transaction.atomic
+def set_quota(owner_id, amount, *, expected=None):
+    """Set an account override, or remove it to follow the site default."""
+    if amount is not None and (type(amount) is not int or not 0 <= amount <= 2**63 - 1):
+        raise WorkspaceProblem("invalid_limit", 422)
+    lock_owner(owner_id)
+    if expected is not None and limit_for(owner_id) != expected:
+        raise WorkspaceProblem("changed_limit", 409)
+    if amount is None:
+        WorkspaceQuota.objects.filter(owner_id=owner_id).delete()
+    else:
+        WorkspaceQuota.objects.update_or_create(owner_id=owner_id, defaults={"limit_bytes": amount})
+    return quota(owner_id)
 
 
 def _json_size(value):
@@ -87,9 +107,14 @@ def get_file(owner_id, file_id, *, content=False, previous=False):
 def list_files(owner_id, query, page):
     rows = _files(owner_id)
     if query:
-        rows = rows.alias(search_text=Cast("content", models.TextField())).filter(
-            Q(name__icontains=query) | Q(text_indexed=True, search_text__icontains=query),
+        # SQLite LIKE ignores case only for ASCII. Match a literal Unicode
+        # substring, without casting arbitrary binary attachments to text.
+        needle = re.escape(unicodedata.normalize("NFC", query))
+        text = models.Case(
+            models.When(text_indexed=True, then=Cast("content", models.TextField())),
+            default=models.Value(""), output_field=models.TextField(),
         )
+        rows = rows.alias(search_text=text).filter(Q(name__iregex=needle) | Q(search_text__iregex=needle))
     start = (page - 1) * PAGE_SIZE
     page_rows = list(rows.order_by("name", "id")[start:start + PAGE_SIZE + 1])
     return page_rows[:PAGE_SIZE], len(page_rows) > PAGE_SIZE

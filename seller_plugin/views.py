@@ -15,7 +15,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from django.views.decorators.debug import sensitive_post_parameters
 
-from . import permissions
+from . import permissions, workspace
 from .accounts import ACCOUNT_WORDS, CabinetAuthenticationForm, allow_login, language_for
 from .market_access import WB_TOKEN_ERRORS, VerificationError, name_for
 from .models import ChatConnection, Consent, Provider, StoreKey
@@ -137,6 +137,7 @@ def _display(request, error=None, status=200):
         })
     return render(request, "seller_plugin/cabinet.html", {
         "t": _WORDS[language], "lang": language, "cards": cards,
+        "can_manage_quota": workspace.can_manage_quota(request.user),
         "providers": Provider.choices, "connections": connections, "chat": current,
         "error": _WORDS[language].get(error) if error else None,
         "chatgpt_link": reverse("stage_connection" if settings.STAGE_LINK_ENABLED else "chatgpt_connection")
@@ -150,7 +151,7 @@ _CHATGPT_WORDS = {
         "setup_steps": (
             "В разделе «Плагины» ChatGPT нажмите «+» и выберите «Добавить пользовательский MCP-сервер».",
             "Укажите имя Sellrum, скопируйте адрес с этой страницы и выберите OAuth. Расширенные поля OAuth оставьте пустыми. Подтвердите предупреждение ChatGPT и создайте плагин.",
-            "Если вы уже вошли в Sellrum, продолжите в этой сессии. Выберите магазины и подтвердите доступ.",
+            "Если вы уже вошли в Sellrum, продолжите в этой сессии. Подтвердите доступ к файлам. Магазин не требуется.",
             "Установите созданный плагин. Откройте новый обычный чат, выберите Sellrum через @ и отправьте запрос проверки.",
         ),
         "auth": "Авторизация", "mcp_address": "Адрес MCP-сервера",
@@ -173,8 +174,8 @@ _CHATGPT_WORDS = {
         "troubleshoot": "Если проверка не прошла",
         "auth_issue": "Срок авторизации истёк или доступ отозван",
         "auth_help": "Откройте Sellrum в настройках плагинов ChatGPT и подтвердите OAuth. Если вы уже вошли в Sellrum, используйте эту сессию.",
-        "scope_issue": "Магазин или права недоступны",
-        "scope_help": "Проверьте, что магазин подключён в личном кабинете и выбран при согласии OAuth.",
+        "scope_issue": "Файлы недоступны",
+        "scope_help": "Проверьте аккаунт и подтвердите доступ к диску при подключении ChatGPT.",
         "platform_issue": "Политика рабочего пространства и тариф",
         "platform_help": "Если Sellrum недоступен при установке или в чате, проверьте, разрешены ли приложения и пользовательские MCP-серверы в вашем рабочем пространстве и на вашем тарифе.",
     },
@@ -183,7 +184,7 @@ _CHATGPT_WORDS = {
         "setup_steps": (
             "ChatGPT плагиндер бөлімінде «+» түймесін басып, «Пайдаланушы MCP серверін қосу» тармағын таңдаңыз.",
             "Sellrum атауын енгізіп, осы беттегі мекенжайды көшіріңіз және OAuth таңдаңыз. OAuth қосымша өрістерін бос қалдырыңыз. ChatGPT ескертуін растап, плагин жасаңыз.",
-            "Sellrum жүйесіне кіріп қойған болсаңыз, сол сеанспен жалғастырыңыз. Дүкендерді таңдаңыз және кіру рұқсатын растаңыз.",
+            "Sellrum жүйесіне кіріп қойған болсаңыз, сол сеанспен жалғастырыңыз. Файлдарға кіруге рұқсат беріңіз. Дүкен қажет емес.",
             "Жасалған плагинді орнатыңыз. Жаңа кәдімгі чат ашып, @ арқылы Sellrum таңдаңыз және тексеру сұрауын жіберіңіз.",
         ),
         "auth": "Авторизация", "mcp_address": "MCP серверінің мекенжайы",
@@ -206,8 +207,8 @@ _CHATGPT_WORDS = {
         "troubleshoot": "Тексеру сәтсіз аяқталса",
         "auth_issue": "Авторизация мерзімі өтті немесе рұқсат қайтарылды",
         "auth_help": "ChatGPT плагиндерінің баптауларында Sellrum қолданбасын ашып, OAuth рұқсатын растаңыз. Sellrum жүйесіне кіріп қойған болсаңыз, сол сеансты пайдаланыңыз.",
-        "scope_issue": "Дүкен немесе рұқсаттар қолжетімсіз",
-        "scope_help": "Дүкеннің жеке кабинетте қосылғанын және OAuth рұқсатын берген кезде таңдалғанын тексеріңіз.",
+        "scope_issue": "Файлдар қолжетімсіз",
+        "scope_help": "Аккаунтыңызды тексеріп, ChatGPT қосқан кезде дискіге кіруге рұқсат беріңіз.",
         "platform_issue": "Жұмыс кеңістігінің саясаты және тариф",
         "platform_help": "Орнату кезінде немесе чатта Sellrum қолжетімсіз болса, жұмыс кеңістігіңіз бен тарифіңіз қолданбаларға және пайдаланушы MCP серверлеріне рұқсат беретінін тексеріңіз.",
     },

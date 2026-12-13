@@ -22,8 +22,8 @@ button{padding:9px 16px;border:0;border-radius:7px;background:#183d79;color:whit
 <header>
 <strong>Plugin</strong>
 <nav>
-<a lang="ru" href="?lang=ru" {% if lang == "ru" %}aria-current="page"{% endif %}>Русский</a>
-<a lang="kk" href="?lang=kk" {% if lang == "kk" %}aria-current="page"{% endif %}>Қазақша</a>
+<a lang="ru" href="{% if approval %}{% querystring lang='ru' %}{% else %}?lang=ru{% endif %}" {% if lang == "ru" %}aria-current="page"{% endif %}>Русский</a>
+<a lang="kk" href="{% if approval %}{% querystring lang='kk' %}{% else %}?lang=kk{% endif %}" {% if lang == "kk" %}aria-current="page"{% endif %}>Қазақша</a>
 </nav>
 </header>
 {% block content %}{% endblock %}

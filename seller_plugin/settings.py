@@ -122,10 +122,10 @@ if CHATGPT_OAUTH_ENABLED:
     INSTALLED_APPS.append("oauth2_provider")
     OAUTH2_PROVIDER = {
         "SCOPES": {
-            "sellrum": "Sellrum connection check",
+            "sellrum.workspace": "Manage files in your Sellrum account and check storage usage",
             "offline_access": "Renew the Sellrum connection outside the browser session",
         },
-        "DEFAULT_SCOPES": ["sellrum"],
+        "DEFAULT_SCOPES": ["sellrum.workspace"],
         "OAUTH2_VALIDATOR_CLASS": "seller_plugin.direct_oauth.SellrumOAuthValidator",
         "RESOURCE_SERVER_TOKEN_RESOURCE_VALIDATOR": "seller_plugin.direct_oauth.exact_resource",
         "PKCE_REQUIRED": True,
@@ -170,6 +170,7 @@ LOGGING = {
     "loggers": {
         "django.server": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
         "django.request": {"filters": ["safe_account_links"]},
+        "seller_plugin.workspace_admin": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
         "seller_plugin.direct_mcp": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
     },
 }

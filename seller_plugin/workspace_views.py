@@ -202,6 +202,10 @@ def _export_link(owner, identity, selection):
 
 
 def _export_link_current(owner, identity):
+    if settings.CHATGPT_OAUTH_ENABLED:
+        from .direct_oauth import workspace_link_active
+        if workspace_link_active(owner, identity):
+            return
     if not settings.STAGE_LINK_ENABLED or not StageIdentity.objects.filter(
         pk=identity, owner_id=owner, owner__is_active=True, owner__customer_account__isnull=False,
         issuer=settings.STAGE_OIDC_ISSUER, channel=StageIdentity.Channel.STAGE,
@@ -374,35 +378,53 @@ def stage_files(request):
         if not isinstance(body, dict):
             raise _bad()
         action = body.get("action")
-        if action == "export":
-            files = store.export_selection(owner, body.get("file_ids"))
-            return JsonResponse({
-                "download_url": _export_link(owner, request._stage_identity_id, files),
-                "filename": EXPORT_NAME, "mime_type": "application/zip",
-                "expires_in_seconds": EXPORT_LINK_SECONDS,
-                "files": [store.metadata(row) for row in files],
-            })
-        attachment_actions = {
-            "import_png": "image/png", "import_pdf": "application/pdf",
-            "import_attachment": None, "import_attachment_batch": None,
-        }
-        if not isinstance(action, str) or action not in attachment_actions:
-            return JsonResponse(_dispatch(owner, action, body))
         identity_id = request._stage_identity_id
-        receipt = request.headers.get("X-Plugin-Request-ID", "")
-        batch = action == "import_attachment_batch"
-        if batch:
-            attachments = native_attachment.read_attachment_batch(body.get("files"), receipt)
-        else:
-            attachments = [native_attachment.read_attachment(body.get("file"), attachment_actions[action], receipt)]
-        with transaction.atomic():
+
+        def check_stage():
             if authenticate_stage(request) != owner or request._stage_identity_id != identity_id:
                 raise permissions.AccessDenied("stage_link_required", 403)
-            saved, quota = store.create_attachments(owner, attachments)
-        if batch:
-            return JsonResponse({"files": saved, "quota": quota})
-        return JsonResponse({**saved[0], "quota": quota})
+
+        return JsonResponse(workspace_action(
+            owner, identity_id, action, body, request.headers.get("X-Plugin-Request-ID", ""), check_stage,
+        ))
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
     except store.WorkspaceProblem as error:
         return JsonResponse({"error": error.code}, status=error.status)
+
+
+def workspace_action(owner, identity_id, action, body, receipt, recheck, on_success=None):
+    """Use one dispatcher and byte ledger for Stage and Direct.
+
+    Fetch original attachments outside the database lock. Verify the connection
+    again in the transaction that changes the file and records its receipt.
+    """
+    imports = {"import_png": "image/png", "import_pdf": "application/pdf",
+               "import_attachment": None, "import_attachment_batch": None}
+    if not isinstance(action, str):
+        raise _bad()
+    batch = action == "import_attachment_batch"
+    if batch:
+        attachments = native_attachment.read_attachment_batch(body.get("files"), receipt)
+    elif action in imports:
+        attachments = [native_attachment.read_attachment(body.get("file"), imports[action], receipt)]
+    with transaction.atomic():
+        recheck()
+        if action in imports:
+            saved, quota = store.create_attachments(owner, attachments)
+            result = {"files": saved, "quota": quota} if batch else {**saved[0], "quota": quota}
+        elif action == "export":
+            files = store.export_selection(owner, body.get("file_ids"))
+            result = {
+                "download_url": _export_link(owner, identity_id, files),
+                "filename": EXPORT_NAME, "mime_type": "application/zip",
+                "expires_in_seconds": EXPORT_LINK_SECONDS,
+                "files": [store.metadata(row) for row in files],
+            }
+        elif action == "quota":
+            result = store.quota(owner)
+        else:
+            result = _dispatch(owner, action, body)
+        if on_success:
+            on_success()
+        return result

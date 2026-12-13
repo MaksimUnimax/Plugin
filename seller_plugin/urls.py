@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.auth.views import LogoutView
 from django.urls import include, path
 
-from . import accounts, billing, sandbox, script_views, views, workspace_views
+from . import accounts, billing, sandbox, script_views, views, workspace_admin, workspace_views
 
 urlpatterns = [
     path("", views.cabinet, name="cabinet"),
@@ -18,6 +18,8 @@ urlpatterns = [
     path("password/reset/complete/", accounts.PasswordChanged.as_view(), name="password_reset_complete"),
     path("billing/", billing.billing, name="billing"),
     path("sandbox/", sandbox.sandbox, name="sandbox"),
+    path("admin/workspace/", workspace_admin.manage, name="quota_admin"),
+    path("admin/workspace/<uuid:account_id>/", workspace_admin.manage, name="quota_detail"),
     path("workspace/", workspace_views.files_index, name="workspace"),
     path("workspace/export/", workspace_views.export_files, name="workspace_export"),
     path("workspace/<uuid:file_id>/", workspace_views.file_detail, name="workspace_detail"),

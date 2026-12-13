@@ -1,0 +1,52 @@
+{% extends "seller_plugin/auth_shell.html" %}
+{% block content %}
+<style>
+main{max-width:640px;overflow-wrap:anywhere}
+.accounts{list-style:none;padding:0}
+.accounts a,dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid #dce0e9}
+.accounts a:after{content:"→"}dd{font-weight:600;margin:0;font-variant-numeric:tabular-nums}
+[role=status]{color:#145533;background:#ecf8ee;border-radius:8px;padding:12px}
+small,.helptext{color:#42506a}input{margin-bottom:14px}button{margin:4px 0}
+.secondary{background:white;color:#183d79;border:1px solid #183d79}
+</style>
+<h1>{{ title }}</h1>
+{% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
+{% if account %}
+<p><strong>{{ account.email }}</strong></p>
+{% if receipt %}<p role="status">{{ t.saved }} <small><code>{{ receipt }}</code></small></p>{% endif %}
+<dl>
+  <div><dt>{% if custom %}{{ t.custom }}{% else %}{{ t.default }}{% endif %}</dt><dd id="total">{{ quota.limit_bytes }} {{ t.unit }}</dd></div>
+  <div><dt>{{ t.used }}</dt><dd id="used">{{ quota.used_bytes }} {{ t.unit }}</dd></div>
+  <div><dt>{{ t.free }}</dt><dd id="free">{{ quota.remaining_bytes }} {{ t.unit }}</dd></div>
+</dl>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="expected" value="{{ quota.limit_bytes }}">
+  <label for="limit">{{ t.limit }}, {{ t.unit }}</label>
+  <input id="limit" name="limit_bytes" inputmode="numeric" pattern="[0-9]{1,19}" maxlength="19" required
+         value="{{ quota.limit_bytes }}" aria-describedby="hint">
+  <p id="hint" class="helptext">{{ t.help }}</p>
+  <button name="action" value="save">{{ t.save }}</button>
+  {% if custom %}<button class="secondary" name="action" value="reset" formnovalidate>{{ t.reset }} ({{ default }})</button>{% endif %}
+</form>
+{% else %}
+<p>{{ t.default }} · {{ default }} {{ t.unit }}</p>
+<form method="post">
+  {% csrf_token %}
+  <label for="email">{{ t.find }}</label>
+  <input id="email" name="email" type="email" required maxlength="150">
+  <button>{{ t.search }}</button>
+</form>
+<ul class="accounts">
+  {% for item in page %}<li><a href="{% url 'quota_detail' item.pk %}">{{ item.email }}</a></li>{% endfor %}
+</ul>
+<nav>
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{{ t.prev }}</a>{% endif %}
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{{ t.next }}</a>{% endif %}
+</nav>
+{% endif %}
+<nav class="links">
+  {% if account %}<a href="{% url 'quota_admin' %}">{{ t.all }}</a>{% endif %}
+  <a href="{% url 'cabinet' %}">{{ t.back }}</a>
+</nav>
+{% endblock %}

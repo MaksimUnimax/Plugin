@@ -29,6 +29,10 @@
       {% else %}
       <span>{{ t.pending }}</span>
       {% endif %}
+      {% if connection.disk %}
+      <p><a href="{% url 'workspace' %}">{% if lang == 'kk' %}Файлдар және бос орын{% else %}Файлы и свободное место{% endif %}</a></p>
+      {% else %}
+      <p>{% if lang == 'kk' %}Дискіге кіру үшін Sellrum қолданбасын қайта қосыңыз.{% else %}Для доступа к диску подключите Sellrum заново.{% endif %}</p>
       <details>
         <summary>{{ t.store_rights }}</summary>
         {% if connection.stores %}
@@ -53,6 +57,7 @@
         <p>{{ t.no_stores }}</p>
         {% endif %}
       </details>
+      {% endif %}
       <form method="post" action="{% url 'chatgpt_revoke' connection.family %}">
         {% csrf_token %}
         <button type="submit">{{ t.revoke }}</button>

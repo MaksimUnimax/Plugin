@@ -115,8 +115,8 @@ def serve(mode, scratch, mcp_url, issuer):
                         assert guide, f"Missing Sellrum onboarding guide in {language}"
                         assert guide[1].count("<li>") == 4
                         expected = {
-                            "ru": ("Добавить пользовательский MCP-сервер", "OAuth", "Выберите магазины", "новый обычный чат"),
-                            "kk": ("Пайдаланушы MCP серверін қосу", "OAuth", "Дүкендерді таңдаңыз", "жаңа кәдімгі чат"),
+                            "ru": ("Добавить пользовательский MCP-сервер", "OAuth", "доступ к файлам", "новый обычный чат"),
+                            "kk": ("Пайдаланушы MCP серверін қосу", "OAuth", "Файлдарға кіруге", "жаңа кәдімгі чат"),
                         }
                         steps = re.findall(r"<li>(.*?)</li>", guide[1], re.DOTALL)
                         assert all(
