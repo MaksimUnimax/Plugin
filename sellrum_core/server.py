@@ -44,9 +44,9 @@ file_save(name, content, encoding). По умолчанию encoding=utf8, дл�
 Для работы без открытого чата используй schedule_saved_calculation. Перед заменой прочитай revision.
 При archive_result архивы занимают место на общем диске. Отправляй в Telegram только по поручению пользователя."""
 LOCAL = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
-SAVE = ToolAnnotations(destructiveHint=False, openWorldHint=False)
-CHANGE = ToolAnnotations(destructiveHint=True, openWorldHint=False)
-REMOTE = ToolAnnotations(destructiveHint=True, openWorldHint=True)
+SAVE = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
+CHANGE = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False)
+REMOTE = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=True)
 
 
 def summary(item, full=False):
@@ -186,9 +186,9 @@ def install(mcp):
         """Save personal Starlark source as a new draft. Use 0 when there is no draft."""
         return await invoke("draft", lambda c: {"version":versions.save_draft(c.owner,script_id,source,expected_draft).number})
 
-    @mcp.tool(annotations=SAVE)
+    @mcp.tool(annotations=CHANGE)
     async def preview_user_tool(script_id: UUID, version: int, data: dict[str,Any]) -> dict[str, Any]:
-        """Preview a draft offline without saving files or calling providers."""
+        """Check a draft offline and replace its stored preview result. No files or provider calls."""
         return await invoke("preview", lambda c: versions.execute(c.owner,script_id,version,data,ctx=c,preview=True))
 
     @mcp.tool(annotations=CHANGE)
@@ -198,12 +198,14 @@ def install(mcp):
 
     @mcp.tool(annotations=REMOTE)
     async def run_plugin_calculation(source: str, data: dict[str, Any], preview: bool = False) -> dict[str, Any]:
-        """Run personal Starlark code once in isolation. Preview is offline and discards file changes."""
+        """Run Starlark once in isolation. Live runs may save files and immediately change a selected
+        store, even if execution later fails. Preview is offline and discards file changes."""
         return await invoke("once", runtime.once, source, data, preview)
 
     @mcp.tool(annotations=REMOTE)
     async def run_plugin_saved_calculation(script_id: UUID, version: int, data: dict[str, Any]) -> dict[str, Any]:
-        """Run personal code in isolation. A successful draft becomes active."""
+        """Run saved code. It may immediately change stores and save files. A successful draft becomes
+        active, replaces the prior backup and stops the previous schedule."""
         return await invoke("run", lambda c: versions.execute(c.owner, script_id, version, data, ctx=c))
 
     @mcp.tool(annotations=REMOTE)
@@ -214,7 +216,8 @@ def install(mcp):
         notify_telegram: bool=False,
     ) -> dict[str, Any]:
         """Preview then schedule a version without chat. Each tick supplies sequence, previous and scheduled_at.
-        archive_result saves a JSON file per success. Use expected_revision to replace an existing schedule."""
+        This activates a draft and can replace a schedule with expected_revision. Runs can change
+        stores and save files. archive_result stores JSON. notify_telegram can send to the linked account."""
         return await invoke("schedule", jobs.schedule, script_id, version, interval_seconds, inputs, start_at,
                             expected_revision, max_runs, archive_result, notify_telegram)
 
@@ -238,9 +241,10 @@ def install(mcp):
         """Read delivery availability for this account."""
         return await invoke("telegram_status",lambda c:telegram.status(c.owner))
 
-    @mcp.tool(annotations=REMOTE)
+    @mcp.tool(annotations=CHANGE)
     async def send_telegram_notification(request_key: UUID, text: str = Field(min_length=1, max_length=4096), file_id: UUID | None=None) -> dict[str,Any]:
-        """Deliver to the linked recipient. Reuse the request key on retry."""
+        """Send text and optionally a workspace file to the linked Telegram recipient only.
+        File captions have a 1024-character limit. Reuse the request key on retry."""
         return await invoke("send",lambda c:telegram.send(c.owner,c.identity,request_key,text,file_id))
 
     @mcp.tool(annotations=LOCAL)

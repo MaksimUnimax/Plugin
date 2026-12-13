@@ -39,9 +39,10 @@ Multiple = Annotated[list[Original], Field(min_length=2, max_length=MAX_NATIVE_A
 
 
 def publish(server, send):
-    def command(*, writes=False, deletes=False, attachment=None, binary=False):
-        hints = ToolAnnotations(readOnlyHint=not writes, destructiveHint=deletes,
-                                openWorldHint=bool(attachment), idempotentHint=not writes or bool(attachment))
+    def command(*, writes=False, destructive=False, attachment=None, binary=False):
+        # The attachment source is a private ChatGPT file, never an arbitrary URL.
+        hints = ToolAnnotations(readOnlyHint=not writes, destructiveHint=destructive,
+                                openWorldHint=False, idempotentHint=not writes or bool(attachment))
         info = {"openai/fileParams": [attachment]} if attachment else None
         return server.tool(annotations=hints, structured_output=not binary, meta=info)
 
@@ -67,23 +68,24 @@ def publish(server, send):
         """Create a file of up to 128 KiB. Repeating the same name and data returns the existing file."""
         return await send("create", content=content, encoding=encoding, name=name)
 
-    @command(writes=True)
+    @command(writes=True, destructive=True)
     async def update_workspace_file(file_id: UUID, revision: Version, content: Content,
                                     encoding: Encoding = "utf8") -> Reply:
-        """Write up to 128 KiB to the specified revision. The preceding copy counts toward storage."""
+        """Replace up to 128 KiB at this revision. Keep the current bytes as the previous copy,
+        discarding any older copy. Both retained copies use storage."""
         return await send("update", revision=revision, file_id=str(file_id), encoding=encoding, content=content)
 
-    @command(writes=True)
+    @command(writes=True, destructive=True)
     async def rename_workspace_file(file_id: UUID, revision: Version, name: Name) -> Reply:
         """Change the name and keep both copies under the same file ID."""
         return await send("rename", name=name, revision=revision, file_id=str(file_id))
 
-    @command(writes=True)
+    @command(writes=True, destructive=True)
     async def restore_workspace_file(file_id: UUID, revision: Version) -> Reply:
         """Make the previous copy current and retain the replaced bytes as the previous copy."""
         return await send("restore", revision=revision, file_id=str(file_id))
 
-    @command(writes=True, deletes=True)
+    @command(writes=True, destructive=True)
     async def delete_workspace_file(file_id: UUID, revision: Version) -> Reply:
         """Permanently remove both copies of the user's specified file at its current revision."""
         return await send("delete", revision=revision, file_id=str(file_id))

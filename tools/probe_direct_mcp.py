@@ -46,12 +46,29 @@ def check_contract(instructions, tools):
     assert len({t.name for t in tools}) == len(tools)
     for tool in tools:
         assert tool.description and tool.annotations, tool.name
+        flags = tool.annotations
+        assert all(type(v) is bool for v in (
+            flags.readOnlyHint, flags.destructiveHint, flags.openWorldHint)), tool.name
+        assert not (flags.readOnlyHint and flags.destructiveHint), tool.name
         assert tool.inputSchema.get("type") == "object", tool.name
         Draft202012Validator.check_schema(tool.inputSchema)
         if tool.outputSchema is not None:
             Draft202012Validator.check_schema(tool.outputSchema)
         assert tool.inputSchema.get("additionalProperties") is False
     by_name = {t.name: t for t in tools}
+    for name in ("update_workspace_file", "restore_workspace_file", "rename_workspace_file",
+                 "delete_workspace_file", "preview_user_tool", "stop_scheduled_calculation",
+                 "send_telegram_notification", "update_user_tool_draft", "restore_user_tool_version",
+                 "delete_user_tool", "marketplace_request", "run_plugin_calculation",
+                 "run_plugin_saved_calculation", "schedule_saved_calculation"):
+        assert by_name[name].annotations.destructiveHint, name
+    for name in ("save_attached_file", "save_attached_files", "save_attached_pdf", "save_attached_png",
+                 "create_workspace_file", "create_custom_tool"):
+        hints = by_name[name].annotations
+        assert not hints.readOnlyHint and not hints.destructiveHint, name
+    assert {t.name for t in tools if t.annotations.openWorldHint} == {
+        "marketplace_request", "run_plugin_calculation", "run_plugin_saved_calculation",
+        "schedule_saved_calculation"}
     assert not {"read_marketplace", "get_marketplace_api_reference"} & by_name.keys()
     assert set(by_name["marketplace_request"].inputSchema["properties"]) == {"key_id", "method", "path", "options"}
     assert "preview" in by_name["run_plugin_calculation"].inputSchema["properties"]
