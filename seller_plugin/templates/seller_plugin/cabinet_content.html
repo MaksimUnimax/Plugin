@@ -19,7 +19,22 @@
 <span class="pill {% if card.has_consent %}enabled{% endif %}">{% if card.has_consent %}{{ t.edit }}{% else %}{{ t.readonly }}{% endif %}</span>
 </div>
 <p class="caption">{{ card.key.get_provider_display }} · {{ t.key }} {{ card.key.revision }}</p>
-<p>{{ t.available }} · {% if card.reads %}{{ card.reads|join:", " }}{% else %}{{ t.empty }}{% endif %}</p>
+<details>
+<summary>{{ t.available }} · {{ card.reads|length }}</summary>
+{% if card.reads %}<ul>{% for method in card.reads %}<li style="overflow-wrap:anywhere">{{ method }}</li>{% endfor %}</ul>{% else %}<p>{{ t.empty }}</p>{% endif %}
+</details>
+{% if card.checks %}
+<details>
+<summary>{{ t.api_checks }} · {{ card.checks|length }}</summary>
+<p>{{ t.api_note }}</p>
+<ul>
+{% for check in card.checks %}
+<li style="overflow-wrap:anywhere" data-call="{{ check.call_id }}"><code>{{ check.operation }}</code>
+ · HTTP {{ check.http_status }} · <time datetime="{{ check.observed_at }}">{{ check.observed_at }}</time></li>
+{% endfor %}
+</ul>
+</details>
+{% endif %}
 {% if card.writes %}
 <p>{{ t.verified }} · {{ card.writes|join:", " }}</p>
 {% elif card.key.capabilities.write_state != "read_only" %}

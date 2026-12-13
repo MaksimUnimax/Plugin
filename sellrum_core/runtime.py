@@ -10,6 +10,7 @@ from seller_plugin.accounts import consume_request_budget
 from . import gateway, storage
 from .context import Context, Fault, stamp, uid
 
+SANDBOX_LIMIT = 30
 MAX_INPUT = 128 * 1024
 MAX_REPLY = 2 * 1024**2
 
@@ -50,7 +51,7 @@ class Invocation:
             key = str(uid(key))
             self.keys.setdefault(key, stamp(self.context.grant(key)))
             result = gateway.read(self.context, key, path, params, guard=self.verify)
-            self.calls.append({"operation":path, "call_id":result["call_id"]})
+            self.calls.append({k: v for k, v in result.items() if k != "body"})
             return result["body"]
         if name == "file_read" and len(args) in (1, 3):
             row = storage.get_file(self.owner, args[0], content=True)
@@ -82,7 +83,7 @@ class Invocation:
     def run(self, source, data):
         if not isinstance(source, str) or not source or not isinstance(data, dict):
             raise Fault("bad_input", 422)
-        if not consume_request_budget("sandbox", self.owner, 30, 60):
+        if not consume_request_budget("sandbox", self.owner, SANDBOX_LIMIT, 60):
             raise Fault("limit", 429)
         self.verify()
         try:

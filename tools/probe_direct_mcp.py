@@ -614,6 +614,41 @@ def run(root, listener):
         if os.getenv("SELLRUM_LOGIC_PROBE"):
             while receipt is None:
                 from core_client import offline
+                if os.getenv("SELLRUM_REVOKE_KEY_COPY"):
+                    from django.conf import settings
+                    from seller_plugin.models import MarketReadObservation, ScriptSchedule, ScriptTick
+                    from seller_plugin.permissions import set_stage_store_scope
+                    assert Path(settings.DATABASES["default"]["NAME"]).resolve() == (root/"cabinet.sqlite3").resolve()
+                    assert origin.startswith("https://127.0.0.1:")
+                    future = ScriptSchedule.objects.get(script__owner=account, engine=2, enabled=True)
+                    assert future.next_at.timestamp() > time.time()
+                    identity = future.identity
+                    grants = list(identity.store_grants.select_related("key"))
+                    drop = os.environ["SELLRUM_REVOKE_KEY_COPY"]
+                    excluded_key, = [g.key for g in grants if g.key.provider == drop]
+                    assert len(grants) == 3 and not any(g.actions for g in grants)
+                    choices = {str(g.key_id): {"revision":g.key_revision, "write":False}
+                               for g in grants if g.key.provider != drop}
+                    observations = MarketReadObservation.objects.filter(key=excluded_key)
+                    verified = set(observations.values_list("call_id", flat=True))
+                    assert verified
+                    set_stage_store_scope(account.pk, identity.pk, identity.scope_revision, choices)
+                    assert future.next_at.timestamp() > time.time()
+                    assert identity.store_grants.count() == 2
+                    print("key withdrawn in QA copy", drop, "remaining", len(choices),
+                          datetime.now(timezone.utc).isoformat(), "due", future.next_at.isoformat(), flush=True)
+                    offline(client_state.pop("wait"))
+                    tick = ScriptTick.objects.get(schedule_id=future.pk, revision=future.revision)
+                    future.refresh_from_db()
+                    print("key revocation", tick.pk, tick.status, "operations", len(tick.operations),
+                          "enabled", future.enabled, flush=True)
+                    assert tick.status == "key_not_found" and not future.enabled
+                    assert not tick.operations and not tick.result_hash and not tick.result_file_id
+                    assert verified == set(observations.values_list("call_id", flat=True))
+                    expected_reads.pop(str(excluded_key.pk))
+                    receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_reads))
+                    assert receipt is not None
+                    break
                 if os.getenv("SELLRUM_REVOKE_COPY") == "1":
                     from django.conf import settings
                     from seller_plugin.models import ScriptSchedule, ScriptTick
@@ -639,6 +674,22 @@ def run(root, listener):
                 offline(client_state.pop("wait"))
                 receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_reads))
             assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt
+            if os.getenv("SELLRUM_CHECK_HISTORY") == "1":
+                from sellrum_core.gateway import observations
+                assert os.getenv("SELLRUM_LOGIC_PROBE") == "core"
+                logged = [r for rows in observations(account.pk).values() for r in rows]
+                assert logged
+                for lang, label in (("ru", "Последние ответы API по методам"),
+                                    ("kk", "Әр әдіс бойынша API соңғы жауаптары")):
+                    page = request("GET", "/?lang=" + lang)
+                    assert page.status_code == 200 and label in page.text
+                    assert page.text.count('data-call="') == len(logged)
+                    for item in logged:
+                        marker = 'data-call="' + item["call_id"] + '"'
+                        element = page.text.split(marker, 1)[1].split("</li>", 1)[0]
+                        assert "HTTP " + str(item["http_status"]) in element
+                        assert escape(item["operation"]) in element
+                    print("cabinet", lang, "observations matched", len(logged), flush=True)
             if os.getenv("SELLRUM_LOGIC_PROBE") == "full":
                 assert cabinet_connection_status(account.pk) == "linked"
                 assert member_context(actor)["directChatgptConnectionStatus"] == "linked"

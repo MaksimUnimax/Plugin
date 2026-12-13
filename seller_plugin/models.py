@@ -26,6 +26,20 @@ class StoreKey(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+class MarketReadObservation(models.Model):
+    """Last checked response only. Never used to grant access."""
+    key = models.ForeignKey(StoreKey, on_delete=models.CASCADE)
+    key_revision = models.PositiveIntegerField()
+    operation = models.CharField(max_length=400)
+    http_status = models.PositiveSmallIntegerField()
+    call_id = models.UUIDField()
+    observed_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("key", "operation"),
+                                               name="one_market_read_observation")]
+
+
 class ChatConnection(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

@@ -2,6 +2,7 @@
 import asyncio
 import json
 import sys
+from time import perf_counter
 
 
 def resolve(value, state):
@@ -32,7 +33,24 @@ async def serve(session, connections, state):
         if command.get("finish"):
             return False
         name = command["tool"]
-        response = await session.call_tool(name, resolve(command.get("args", {}), state))
+        args = resolve(command.get("args", {}), state)
+        if "parallel" in command:
+            width = command["parallel"]
+            assert name == "run_plugin_calculation" and width in {1, 2, 4, 8}
+            async def measure():
+                start = perf_counter()
+                response = await session.call_tool(name, args)
+                elapsed = round(1000*(perf_counter() - start), 2)
+                if response.isError:
+                    return {"ms": elapsed, "error": response.content[0].text[:140]}
+                data = response.structuredContent
+                assert data["result"] == args["data"] and not data["files"] and not data["calls"]
+                return {"ms": elapsed, "id": data["request_id"]}
+            results = await asyncio.gather(*(measure() for _ in range(width)))
+            print("BATCH", width, json.dumps(results), flush=True)
+            assert len({v.get("id") for v in results if "id" in v}) == width
+            continue
+        response = await session.call_tool(name, args)
         if response.isError:
             print("REFUSED", name, response.content[0].text[:160], flush=True)
             continue
@@ -51,14 +69,24 @@ def offline(seconds):
     from seller_plugin.models import ScriptSchedule
     assert 1 <= seconds <= 90
     assert Path(settings.DATABASES["default"]["NAME"]).resolve() == Path(os.environ["PLUGIN_DB_PATH"]).resolve()
-    assert not ScriptSchedule.objects.filter(enabled=True).exclude(engine=2).exists()
+    assert not ScriptSchedule.objects.filter(enabled=True).exclude(remaining=0).exclude(engine=2).exists()
+    assert not os.getenv("SELLRUM_TELEGRAM_TOKEN")
+    from seller_plugin.models import EventSubscription
+    assert not EventSubscription.objects.exists()
     print("SESSION_CLOSED", seconds, flush=True)
-    worker = subprocess.Popen([sys.executable, "-m", "django", "run_sellrum_jobs"], stdin=subprocess.DEVNULL)
+    workers = []
     try:
+        worker_count = int(os.environ.get("SELLRUM_TEST_WORKERS", "1"))
+        assert worker_count in (1, 2)
+        for _ in range(worker_count):
+            workers.append(subprocess.Popen(
+                [sys.executable, "-m", "django", "run_sellrum_jobs"], stdin=subprocess.DEVNULL))
         time.sleep(seconds)
-        if worker.poll() is not None:
+        if any(worker.poll() is not None for worker in workers):
             raise RuntimeError("scheduler exited")
     finally:
-        worker.terminate()
-        worker.wait(timeout=10)
-    print("WORKER_STOPPED",flush=True)
+        for worker in workers:
+            worker.terminate()
+        for worker in workers:
+            worker.wait(timeout=10)
+    print("WORKERS_STOPPED", len(workers), flush=True)

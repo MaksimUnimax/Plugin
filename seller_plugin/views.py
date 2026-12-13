@@ -17,7 +17,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from . import permissions
 from .accounts import ACCOUNT_WORDS, CabinetAuthenticationForm, allow_login, language_for
-from sellrum_core.gateway import WB_TOKEN_ERRORS, VerificationError, name_for
+from sellrum_core.gateway import WB_TOKEN_ERRORS, VerificationError, name_for, observations
 from .models import ChatConnection, Consent, Provider, StoreKey
 
 
@@ -27,7 +27,9 @@ _WORDS = {
         "name": "Название подключения", "provider": "Площадка и API", "chat": "Подключение ChatGPT",
         "id": "Client ID для Ozon", "secret": "Ключ или токен", "save": "Сохранить согласие",
         "readonly": "Только чтение", "edit": "Чтение и редактирование", "mode": "Режим ChatGPT",
-        "verified": "Подтверждённые операции записи", "available": "Подтверждённые операции чтения",
+        "verified": "Подтверждённые операции записи", "available": "Чтение по данным проверки ключа",
+        "api_checks": "Последние ответы API по методам",
+        "api_note": "Показан последний ответ для текущей версии ключа. Площадка проверяет доступ при каждом запросе.",
         "unknown": "Право записи не подтверждено", "empty": "Нет подтверждённых операций",
         "allow": "Разрешить редактирование через этот ключ скриптами ChatGPT",
         "connect": "Подключить", "refresh": "Проверить права", "replace": "Заменить ключ",
@@ -50,7 +52,9 @@ _WORDS = {
         "name": "Қосылым атауы", "provider": "Платформа және API", "chat": "ChatGPT қосылымы",
         "id": "Ozon үшін Client ID", "secret": "Кілт немесе токен", "save": "Келісімді сақтау",
         "readonly": "Тек оқу", "edit": "Оқу және өңдеу", "mode": "ChatGPT режимі",
-        "verified": "Расталған жазу операциялары", "available": "Расталған оқу операциялары",
+        "verified": "Расталған жазу операциялары", "available": "Кілтті тексеру кезіндегі оқу әдістері",
+        "api_checks": "Әр әдіс бойынша API соңғы жауаптары",
+        "api_note": "Кілттің ағымдағы нұсқасына берілген соңғы жауап көрсетіледі. Платформа рұқсатты әр сұрауда тексереді.",
         "unknown": "Жазу құқығы расталмаған", "empty": "Расталған операциялар жоқ",
         "allow": "Осы кілт арқылы ChatGPT скрипттеріне өңдеуге рұқсат беру",
         "connect": "Қосу", "refresh": "Құқықтарды тексеру", "replace": "Кілтті ауыстыру",
@@ -130,6 +134,7 @@ def _display(request, error=None, status=200):
     consents = {
         consent.key_id: consent for consent in Consent.objects.filter(connection=current)
     } if current else {}
+    checked = observations(owner)
     cards = []
     for key in StoreKey.objects.defer("sealed").filter(owner_id=owner).order_by("created_at", "id"):
         writes = key.capabilities.get("writes", [])
@@ -137,6 +142,7 @@ def _display(request, error=None, status=200):
         allowed = bool(consent and consent.key_revision == key.revision and
                        any(action in consent.actions for action in writes))
         cards.append({
+            "checks": checked.get(str(key.id), []),
             "key": key, "can_edit": bool(writes), "has_consent": allowed,
             "consent_revision": consent.revision if consent else 0,
             "reads": [name_for(action, language) for action in key.capabilities.get("reads", [])],
@@ -174,8 +180,8 @@ _CHATGPT_WORDS = {
         "revoked": "Доступ ChatGPT отозван.",
         "store_rights": "Магазины и права",
         "no_stores": "Подключению не предоставлен доступ к магазинам.",
-        "read_operations": "Доступные операции чтения",
-        "no_read_operations": "Доступных операций чтения нет.",
+        "read_operations": "Чтение по данным проверки ключа",
+        "no_read_operations": "При проверке ключа чтение не подтверждено.",
         "self_check": "Проверка подключения",
         "self_check_help": "Вставьте запрос в обычный чат с подключённым Sellrum. После ответа обновите страницу и сравните ID проверки с request_id из чата.",
         "self_check_prompt": "Один раз вызови sellrum_onboarding_check через Sellrum. Верни фактические status и request_id. При ошибке верни её точный текст.",
@@ -207,8 +213,8 @@ _CHATGPT_WORDS = {
         "revoked": "ChatGPT рұқсаты қайтарып алынды.",
         "store_rights": "Дүкендер мен рұқсаттар",
         "no_stores": "Бұл қосылымға дүкендерге кіру рұқсаты берілмеген.",
-        "read_operations": "Қолжетімді оқу операциялары",
-        "no_read_operations": "Қолжетімді оқу операциялары жоқ.",
+        "read_operations": "Кілтті тексеру кезіндегі оқу әдістері",
+        "no_read_operations": "Кілтті тексеру кезінде оқу мүмкіндігі расталмады.",
         "self_check": "Қосылымды тексеру",
         "self_check_help": "Сұрауды Sellrum қосылған кәдімгі чатқа енгізіңіз. Жауап келген соң бетті жаңартып, тексеру ID мәнін чаттағы request_id мәнімен салыстырыңыз.",
         "self_check_prompt": "Sellrum арқылы sellrum_onboarding_check құралын бір рет шақыр. Нақты status пен request_id мәндерін қайтар. Қате болса, оның дәл мәтінін қайтар.",

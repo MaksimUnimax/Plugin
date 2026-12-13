@@ -92,8 +92,21 @@ def _context(request, title):
             "title": ACCOUNT_WORDS[lang][title], "signup_enabled": settings.CUSTOMER_SIGNUP_ENABLED}
 
 
+def _request_bucket(operation, identity):
+    return salted_hmac("seller_plugin.account_requests", f"{operation}:{identity}", algorithm="sha256").hexdigest()
+
+
+def request_usage(operation, identity, maximum):
+    now = timezone.now()
+    bucket = _request_bucket(operation, identity)
+    limit = AccountRequestLimit.objects.filter(bucket=bucket, expires_at__gt=now).first()
+    used = limit.count if limit else 0
+    return dict(limit=maximum, used=used, remaining=max(0, maximum-used),
+                resets_at=limit.expires_at.isoformat() if limit else None)
+
+
 def consume_request_budget(operation, identity, maximum, seconds=600):
-    bucket = salted_hmac("seller_plugin.account_requests", f"{operation}:{identity}", algorithm="sha256").hexdigest()
+    bucket = _request_bucket(operation, identity)
     now = timezone.now()
     with transaction.atomic():
         limit, created = AccountRequestLimit.objects.select_for_update().get_or_create(
