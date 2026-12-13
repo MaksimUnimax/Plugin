@@ -18,7 +18,7 @@
 <a href="{% url 'cabinet' %}" class="brand" aria-label="Sellrum"><span class="brand-mark" aria-hidden="true">S</span><strong>Sellrum</strong></a>
 <div class="guest-panel-controls" aria-label="{% if lang == "kk" %}Панельдер{% else %}Панели{% endif %}">
 <button type="button" id="public-chat-toggle" aria-controls="public-chat-pane" aria-pressed="true">{% if lang == "kk" %}Чат{% else %}Чат{% endif %}</button>
-<button type="button" id="public-info-toggle" aria-controls="public-info-pane" aria-pressed="true">Кабинет</button>
+<button type="button" id="public-info-toggle" aria-controls="public-info-pane" aria-pressed="true">{% if lang == "kk" %}Жеке кабинет{% else %}Кабинет{% endif %}</button>
 </div>
 <button type="button" id="guest-theme" aria-label="{% if lang == "kk" %}Тақырыпты ауыстыру{% else %}Сменить тему{% endif %}">◐</button>
 </header>
@@ -28,7 +28,7 @@
 <nav aria-label="Sellrum">
 <a href="{% url 'cabinet' %}" aria-current="page">{{ t.title }}</a>
 {% include "seller_plugin/cabinet_navigation.html" %}
-<a href="/about/">{% if lang == "kk" %}Sellrum туралы{% else %}О Sellrum{% endif %}</a>
+<a href="{% if lang == 'kk' %}{% url 'public_kk_home' %}{% else %}{% url 'public_home' %}{% endif %}">{% if lang == "kk" %}Sellrum туралы{% else %}О Sellrum{% endif %}</a>
 </nav>
 </aside>
 {% include "seller_plugin/manager_panel.html" %}
