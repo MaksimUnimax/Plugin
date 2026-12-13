@@ -19,6 +19,7 @@ FROZEN_REGISTERS = {
     "release.tsv": "c1a43c7b0c2d0f3f298a76bbc3d876c124cab369fff8f389c3aa4082796860cf",
 }
 WORKSPACE_CHECKS_SHA256 = "49aa917a99d9eb79c16adf39ce4f99bd067868a1d5c1b87de72a22194b8fc6be"
+CORE_CHECKS_SHA256 = "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}
@@ -49,18 +50,20 @@ def workspace_checks(rows, gates):
     """The TECH supplement adds cases without changing the owner-approved baseline."""
     if "TECH" not in gates:
         return {}
-    path = ROOT / "docs" / "acceptance" / "workspace-checks.tsv"
-    require(file_digest(path) == WORKSPACE_CHECKS_SHA256, "Frozen workspace checks changed")
     by_parent = {}
-    with path.open(encoding="utf-8", newline="") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
-            case = row["id"]
-            parent, _, name = case.partition(".")
-            require(name and parent in rows and "TECH" in rows[parent]["gate"].split(","),
-                    f"Invalid TECH workspace check: {case}")
-            checks = by_parent.setdefault(parent, {})
-            require(case not in checks, f"Duplicate workspace check: {case}")
-            checks[case] = row["criterion"]
+    for filename, digest in (("workspace-checks.tsv", WORKSPACE_CHECKS_SHA256),
+                             ("core-rewrite.tsv", CORE_CHECKS_SHA256)):
+        path = ROOT / "docs" / "acceptance" / filename
+        require(file_digest(path) == digest, f"Frozen checks changed: {filename}")
+        with path.open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream, delimiter="\t"):
+                case = row["id"]
+                parent, _, name = case.partition(".")
+                require(name and parent in rows and "TECH" in rows[parent]["gate"].split(","),
+                        f"Invalid TECH workspace check: {case}")
+                checks = by_parent.setdefault(parent, {})
+                require(case not in checks, f"Duplicate workspace check: {case}")
+                checks[case] = row["criterion"]
     require(by_parent, "Empty workspace checks")
     return by_parent
 
