@@ -35,8 +35,9 @@ def receipts(rows):
 
 
 def describe(job, history=False):
-    active = job.enabled and job.remaining != 0
+    active = job.engine == 2 and job.enabled and job.remaining != 0
     reply = dict(schedule_id=str(job.pk), script_id=str(job.script_id), version=job.version,
+                 engine=job.engine, migration_required=job.engine != 2,
                  revision=job.revision, active=active, interval_seconds=job.seconds, attempts=job.attempts,
                  next_at=job.next_at.isoformat() if active else None, remaining=job.remaining,
                  archive_result=job.archive_result, telegram=job.notify)
@@ -130,12 +131,14 @@ def claim():
                                     revision=job.revision, planned_at=planned)
 
 
-def live(tick):
+def live(tick, *, completed=False):
     job = ScriptSchedule.objects.select_related("script").filter(
         pk=tick.schedule_id, engine=2, enabled=True, script_id=tick.script_id,
         version=tick.version, revision=tick.revision).first()
     if not job:
         raise Fault("stopped")
+    if not completed and not ScriptTick.objects.filter(pk=tick.pk, status="running").exists():
+        raise Fault("interrupted")
     ctx = Context(job.script.owner_id, job.identity_id)
     ctx.check()
     code = versions.require(job.script, job.version, ["active"])
@@ -183,7 +186,7 @@ def run_next():
         from seller_plugin.telegram import send
         try:
             with transaction.atomic():
-                live(tick)
+                run.live = lambda: live(tick, completed=True)
                 run.verify()
                 state = send(ctx.owner, ctx.identity, tick.pk, result["telegram"])["status"]
         except Exception:

@@ -1,0 +1,210 @@
+{
+  "candidate": "46f314b9df51358e069c332885814627acd41eba",
+  "register_sha256": "c1a43c7b0c2d0f3f298a76bbc3d876c124cab369fff8f389c3aa4082796860cf",
+  "cases": {
+    "AUTH-01": [
+      "AUTH-01.BASE"
+    ],
+    "AUTH-02": [
+      "AUTH-02.BASE"
+    ],
+    "AUTH-03": [
+      "AUTH-03.BASE"
+    ],
+    "AUTH-04": [
+      "AUTH-04.BASE",
+      "AUTH-04.DISCOVERY"
+    ],
+    "AUTH-05": [
+      "AUTH-05.BASE"
+    ],
+    "AUTH-06": [
+      "AUTH-06.BASE",
+      "AUTH-06.RECHECK"
+    ],
+    "AUTH-07": [
+      "AUTH-07.BASE"
+    ],
+    "AUTH-08": [
+      "AUTH-08.BASE"
+    ],
+    "BILL-02": [
+      "BILL-02.BASE"
+    ],
+    "DATA-01": [
+      "DATA-01.BASE",
+      "DATA-01.RESULT"
+    ],
+    "DATA-02": [
+      "DATA-02.BASE",
+      "DATA-02.ACCOUNT"
+    ],
+    "DATA-03": [
+      "DATA-03.BASE"
+    ],
+    "DATA-04": [
+      "DATA-04.BASE",
+      "DATA-04.CONTINUITY",
+      "DATA-04.CUTOVER"
+    ],
+    "RULE-01": [
+      "RULE-01.BASE",
+      "RULE-01.PERSONAL"
+    ],
+    "RULE-02": [
+      "RULE-02.BASE"
+    ],
+    "RULE-03": [
+      "RULE-03.BASE"
+    ],
+    "RULE-04": [
+      "RULE-04.BASE"
+    ],
+    "API-01": [
+      "API-01.BASE",
+      "API-01.COVERAGE",
+      "API-01.DEPENDENT"
+    ],
+    "API-02": [
+      "API-02.BASE",
+      "API-02.CHUNKS"
+    ],
+    "API-03": [
+      "API-03.BASE",
+      "API-03.SOURCES"
+    ],
+    "API-04": [
+      "API-04.BASE",
+      "API-04.EFFECT"
+    ],
+    "TPL-01": [
+      "TPL-01.BASE",
+      "TPL-01.EMPTY"
+    ],
+    "TPL-02": [
+      "TPL-02.BASE",
+      "TPL-02.REVIEW",
+      "TPL-02.CLEAN",
+      "TPL-02.OWNERSHIP"
+    ],
+    "TPL-03": [
+      "TPL-03.BASE",
+      "TPL-03.ONESHOT"
+    ],
+    "TPL-04": [
+      "TPL-04.BASE"
+    ],
+    "TPL-05": [
+      "TPL-05.BASE",
+      "TPL-05.PREVIEW"
+    ],
+    "SEC-01": [
+      "SEC-01.BASE"
+    ],
+    "SEC-02": [
+      "SEC-02.BASE"
+    ],
+    "SEC-03": [
+      "SEC-03.BASE"
+    ],
+    "SEC-04": [
+      "SEC-04.BASE",
+      "SEC-04.BOUNDARY"
+    ],
+    "SEC-05": [
+      "SEC-05.BASE"
+    ],
+    "SEC-06": [
+      "SEC-06.BASE"
+    ],
+    "SEC-07": [
+      "SEC-07.BASE"
+    ],
+    "BID-01": [
+      "BID-01.BASE"
+    ],
+    "BID-02": [
+      "BID-02.BASE"
+    ],
+    "BID-03": [
+      "BID-03.BASE"
+    ],
+    "BID-04": [
+      "BID-04.BASE",
+      "BID-04.RECONCILE"
+    ],
+    "BID-05": [
+      "BID-05.BASE"
+    ],
+    "TG-01": [
+      "TG-01.BASE"
+    ],
+    "TG-02": [
+      "TG-02.BASE",
+      "TG-02.DELIVERY"
+    ],
+    "LOAD-01": [
+      "LOAD-01.BASE"
+    ],
+    "LOAD-02": [
+      "LOAD-02.BASE",
+      "LOAD-02.RUNTIME"
+    ],
+    "ADMIN-01": [
+      "ADMIN-01.BASE"
+    ],
+    "PUBLISH-01": [
+      "PUBLISH-01.BASE",
+      "PUBLISH-01.CONTRACT"
+    ],
+    "L10N-01": [
+      "L10N-01.BASE"
+    ],
+    "L10N-02": [
+      "L10N-02.BASE"
+    ],
+    "B": [
+      "B.BASE"
+    ],
+    "C": [
+      "C.BASE",
+      "C.OFFLINE",
+      "C.CHANGE",
+      "C.PARITY"
+    ],
+    "D": [
+      "D.BASE"
+    ],
+    "CAP-01": [
+      "CAP-01.BASE"
+    ],
+    "CAP-02": [
+      "CAP-02.BASE"
+    ],
+    "CAP-03": [
+      "CAP-03.BASE",
+      "CAP-03.DIRECT"
+    ],
+    "FILE-01": [
+      "FILE-01.BASE"
+    ],
+    "FILE-02": [
+      "FILE-02.BASE"
+    ],
+    "FILE-03": [
+      "FILE-03.BASE"
+    ],
+    "FILE-04": [
+      "FILE-04.BASE"
+    ],
+    "FILE-05": [
+      "FILE-05.BASE"
+    ],
+    "FILE-06": [
+      "FILE-06.BASE"
+    ],
+    "FILE-07": [
+      "FILE-07.BASE"
+    ]
+  }
+}

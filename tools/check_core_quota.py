@@ -2,6 +2,9 @@
 import sys
 from tempfile import TemporaryDirectory
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from django.db import connections
 import secrets,os,subprocess,hashlib,datetime,uuid
 import django
 with TemporaryDirectory(prefix="sellrum-quota-") as root:
@@ -38,8 +41,39 @@ with TemporaryDirectory(prefix="sellrum-quota-") as root:
         left-=size
     print("BEFORE",store.quota(pk),len(rows),flush=True)
     assert store.quota(pk)['remaining_bytes']==1
-    last,_=store.create_file(pk,"last.part",archive[-1:])
-    rows.append((last.pk,hashlib.sha256(archive[-1:]).digest()))
+    other = get_user_model().objects.create_user("acceptance-"+uuid.uuid4().hex)
+    CustomerAccount.objects.create(owner=other,email="other-"+uuid.uuid4().hex+"@example.test")
+    barrier = Barrier(8)
+    def write_last(index):
+        block = archive[index:index+1]
+        try:
+            barrier.wait(timeout=15)
+            last, created = store.create_file(pk, f"last-{index}.part", block)
+            assert created
+            return last.pk, hashlib.sha256(block).digest()
+        except store.WorkspaceProblem as exc:
+            assert (exc.code, exc.status) == ("quota_exceeded", 413)
+            return None
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        winners = list(filter(None, pool.map(write_last, range(8))))
+    print("RACE",len(winners),"committed",8-len(winners),"refused",flush=True)
+    assert len(winners)==1, "last byte must have exactly one writer"
+    rows.extend(winners)
+    other_row, created = store.create_file(other.pk, "source-0.part", archive[:1024])
+    assert created and store.quota(other.pk)["used_bytes"] == 1024
+    assert bytes(store.get_file(other.pk, other_row.pk, content=True).content) == archive[:1024]
+    try:
+        store.update_file(pk, rows[0][0], 1, archive[:1])
+    except store.WorkspaceProblem as exc:
+        assert (exc.code, exc.status) == ("quota_exceeded", 413)
+    else:
+        raise AssertionError("existing file update over quota")
+    original=store.get_file(pk,rows[0][0])
+    assert original.revision == 1 and not original.previous_digest
+    print("UPDATE refused, original revision unchanged; second account independent", flush=True)
     print("FULL",store.quota(pk),len(rows),flush=True)
     assert store.quota(pk)['used_bytes']==200000000
     try:

@@ -42,10 +42,12 @@ def delete_script(owner, script_id, expected_version, confirm_label):
     return {"deleted":str(script_id)}
 
 
-def require(script, number, states=("draft", "active")):
+def require(script, number, states=("draft", "active"), *, historical=False):
     row = script.versions.filter(number=number, state__in=states).first()
     if row is None:
         raise Fault("changed_version")
+    if not historical and row.engine != 2:
+        raise Fault("legacy_version")
     return row
 
 
@@ -61,13 +63,13 @@ def save_draft(owner, script_id, source, expected):
             draft.delete()
         item.version_counter += 1
         item.save(update_fields=["version_counter"])
-        return item.versions.create(number=item.version_counter, state="draft", source=source)
+        return item.versions.create(number=item.version_counter, state="draft", source=source, engine=2)
 
 
 def restore_draft(owner, script_id, backup_number, expected_draft):
     with change(owner):
         item = get_script(owner, script_id, lock=True)
-        backup = require(item, backup_number, ["backup"])
+        backup = require(item, backup_number, ["backup"], historical=True)
         return save_draft(owner, script_id, backup.source, expected_draft)
 
 
@@ -81,7 +83,7 @@ def retire(script):
 def stop_script(owner, script_id, active_number):
     with change(owner):
         item = get_script(owner, script_id, lock=True)
-        require(item, active_number, ["active"])
+        require(item, active_number, ["active"], historical=True)
         retire(item)
 
 

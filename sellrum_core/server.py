@@ -36,6 +36,7 @@ GUIDE = """Sellrum. Работай через MCP в пространстве а
 file_read(file_id, offset, size), file_save(name, text). market возвращает тело ответа.
 Верни словарь result. Запись файла происходит при успешном завершении. Предпросмотр её не применяет.
 Для повторов сохрани версию через update_user_tool_draft и задай schedule_saved_calculation.
+Версии из legacy_versions требуют проверки входных данных и сохранения нового черновика.
 Состояние result.next доступно как data.previous при следующем запуске."""
 LOCAL = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True)
@@ -49,8 +50,9 @@ def summary(item, full=False):
     out = dict(id=str(item.pk), slot=item.slot, label=item.label, version_counter=item.version_counter)
     for state in ("active", "draft", "backup"):
         out[state+"_version"] = getattr(versions_by_state.get(state), "number", None)
+    out["legacy_versions"] = sorted(v.number for v in versions_by_state.values() if v.engine != 2)
     if full:
-        out.update(versions={k:dict(number=v.number, source=v.source, checked=bool(v.checked_at))
+        out.update(versions={k:dict(number=v.number, source=v.source, engine=v.engine, checked=v.engine==2 and bool(v.checked_at))
                              for k,v in versions_by_state.items()},
                    last_run_version=item.last_run_version, last_run_result=item.last_run_result,
                    last_run_at=item.last_run_at.isoformat() if item.last_run_at else None,

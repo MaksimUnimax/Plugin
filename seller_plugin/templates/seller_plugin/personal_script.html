@@ -16,7 +16,8 @@ section form+form{margin-top:12px}
 <textarea id="source" name="source" rows="8" maxlength="16384" required>{{ editor_source }}</textarea></p>
 <button type="submit" name="action" value="save">{{ t.save }}</button>
 </form>
-{% if draft %}
+{% if draft and draft.engine != 2 %}<p>{{ t.legacy_version }}</p>
+{% elif draft %}
 <form method="post" id="preview-draft">{% csrf_token %}
 <input type="hidden" name="version" value="{{ draft.number }}">
 <p><label for="preview-data">{{ t.data }}</label>
@@ -35,12 +36,14 @@ section form+form{margin-top:12px}
 <section id="script-active">
 <h2>{{ t.active }}{% if active %} · {{ active.number }}{% endif %}</h2>
 {% if active %}
+{% if active.engine != 2 %}<p>{{ t.legacy_version }}</p>{% else %}
 <form method="post" id="run-active">{% csrf_token %}
 <input type="hidden" name="version" value="{{ active.number }}">
 <p><label for="run-data">{{ t.data }}</label>
 <textarea id="run-data" name="data" rows="4" maxlength="131072" required>{}</textarea></p>
 <button type="submit" name="action" value="run">{{ t.run }}</button>
 </form>
+{% endif %}
 <form method="post" id="stop-active">{% csrf_token %}
 <input type="hidden" name="version" value="{{ active.number }}">
 <button type="submit" name="action" value="stop">{{ t.stop }}</button>

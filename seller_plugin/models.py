@@ -182,6 +182,7 @@ class PersonalScript(models.Model):
 
 
 class ScriptVersion(models.Model):
+    engine = models.PositiveSmallIntegerField(default=1)
     class State(models.TextChoices):
         DRAFT = "draft", "Draft"
         ACTIVE = "active", "Active"
