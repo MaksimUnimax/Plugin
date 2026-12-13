@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from .market_mcp import register_market_reads
 from .mcp_permission_types import PermissionsReport, ScopedPermissionsReport
-from .workspace_mcp import register_workspace
+from .stage_disk import register_workspace
 
 
 class CalculationReport(BaseModel):

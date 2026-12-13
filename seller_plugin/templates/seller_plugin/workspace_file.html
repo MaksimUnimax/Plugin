@@ -33,7 +33,5 @@
   <input type="hidden" name="revision" value="{{ file.revision }}">
   <label><input type="checkbox" name="approve" value="yes" required> {{ t.approve }}</label>
   <button name="action" value="delete">{{ t.delete }}</button>
-  <button name="action" value="delete_code">{{ t.make_code }}</button>
 </form>
-{% if confirmation %}<p>{{ t.code }} <code>{{ confirmation }}</code></p>{% endif %}
 {% endblock %}

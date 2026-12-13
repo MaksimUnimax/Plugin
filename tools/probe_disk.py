@@ -174,16 +174,79 @@ def worker(listener, root):
             event("shutdown", pid=proc.pid, code=proc.wait(timeout=18))
 
 
-def confirmation(owner, origin, fid, rev):
-    url = origin + "/workspace/" + fid + "/"
-    page = owner.get(url, timeout=8)
-    assert page.status_code == 200
-    response = owner.post(url, headers={"Origin": origin}, data={
-        "csrfmiddlewaretoken": HiddenFields(page.text).fields["csrfmiddlewaretoken"],
-        "action": "delete_code", "approve": "yes", "revision": str(rev),
-    }, timeout=8)
-    assert response.status_code == 200
-    return re.search("<code>([^<]+)</code>", response.text)[1]
+def delete_cycle(client, data, db, owner):
+    name = "Sellrum-Disk.md"
+    updated = data + "Проверено в новом чате\n".encode()
+    assert len(data) == 478 and len(updated) == 520
+    fid = client.call("create_workspace_file", name=name, content=data.decode())["file"]["id"]
+    client.call("update_workspace_file", file_id=fid, revision=1, content=updated.decode())
+    renamed = client.call("rename_workspace_file", file_id=fid, revision=2, name="Sellrum-Disk-checked.md")
+    assert renamed["file"]["revision"] == 3 and renamed["file"]["previous_size"] == 478
+    client.usage(998)
+    assert ledger(db, owner) == [(updated, data, 3)]
+    schema = next(t for t in client.rpc("tools/list", {})["tools"] if t["name"] == "delete_workspace_file")
+    keys = sorted(schema["inputSchema"]["properties"])
+    event("delete_schema", fields=keys, destructive=schema["annotations"]["destructiveHint"])
+    reply = client.rpc("tools/call", {"name": "delete_workspace_file",
+                                     "arguments": {"file_id": fid, "revision": 3}})
+    if reply.get("isError"):
+        detail = reply["content"][0]["text"]
+        event("delete_without_code", status="FAIL", reason=detail[:350])
+        assert ledger(db, owner) == [(updated, data, 3)]
+        raise AssertionError("Deletion by ID and revision failed")
+    result = reply["structuredContent"]
+    assert keys == ["file_id", "revision"] and schema["annotations"]["destructiveHint"]
+    assert result["deleted"] == fid and result["quota"]["used_bytes"] == 0
+    event("delete_workspace_file", status="ok", receipt=result["request_id"], deleted=fid)
+    assert not client.call("search_workspace_files", query="Sellrum-Disk-checked.md")["files"]
+    client.usage(0)
+    assert ledger(db, owner) == []
+    client.call("delete_workspace_file", file_id=fid, revision=3, error="file_missing")
+    client.usage(0)
+    event("delete_without_code", status="PASS", released=998)
+
+
+def cabinet_cycle(client, user, origin, source, db, owner):
+    # Preserve a second, unrelated file with the same byte count as the original QA remainder.
+    excerpt = source[:313]
+    assert len(excerpt) == 313
+    home = origin + "/workspace/"
+    form = user.get(home, timeout=8)
+    upload = user.post(home, headers={"Origin": origin}, data={
+        "csrfmiddlewaretoken": HiddenFields(form.text).fields["csrfmiddlewaretoken"]},
+        files={"file": ("keep.bin", excerpt)}, timeout=8)
+    assert upload.status_code == 200 and "keep.bin" in upload.text
+    assert "delete_code" not in upload.text and "Выдать код" not in upload.text
+    keep, = client.call("list_workspace_files")["files"]
+    client.download(keep["id"], excerpt)
+    content = source + "Проверено в новом чате\n".encode()
+    created = client.call("create_workspace_file", name="Sellrum-Disk.md", content=source.decode())
+    key = created["file"]["id"]
+    client.call("update_workspace_file", file_id=key, revision=1, content=content.decode())
+    client.call("rename_workspace_file", file_id=key, revision=2, name="Sellrum-Disk-checked.md")
+    client.usage(1311)
+    client.call("delete_workspace_file", file_id=key, revision=2, error="changed_file")
+    client.download(key, source, "previous")
+    client.download(key, content)
+    result = client.call("delete_workspace_file", file_id=key, revision=3)
+    assert result["deleted"] == key and result["quota"]["used_bytes"] == 313
+    assert not client.call("search_workspace_files", query="Sellrum-Disk-checked.md")["files"]
+    client.usage(313)
+    assert ledger(db, owner) == [(excerpt, b"", 1)]
+    client.download(keep["id"], excerpt)
+    event("retained_file", status="PASS", before=1311, released=998, after=313, free=199999687,
+          sha256=sha256(excerpt).hexdigest())
+    changed = client.call("rename_workspace_file", file_id=keep["id"], revision=1, name="retained.bin")
+    page = user.get(upload.url, timeout=8)
+    assert changed["file"]["revision"] == 2 and "retained.bin" in page.text
+    assert user.get(upload.url + "download/", timeout=8).content == excerpt
+    fields = dict(action="delete", revision=2, approve="yes",
+                  csrfmiddlewaretoken=HiddenFields(page.text).fields["csrfmiddlewaretoken"])
+    removed = user.post(upload.url, data=fields, headers={"Origin": origin}, timeout=8, allow_redirects=False)
+    assert removed.status_code == 302 and removed.headers["Location"] == "/workspace/"
+    client.call("read_workspace_file", file_id=keep["id"], error="file_missing")
+    client.usage(0)
+    event("cabinet_roundtrip", status="PASS")
 
 
 def admin_page(browser, origin, password, email):
@@ -252,6 +315,8 @@ def exercise(root, sock, origin, admin, accounts, credentials, pw):
         tokens = [grant(s, origin) for s in (a, b)]
         client = Client(origin, cert, tokens[0], "A-1")
         client.usage(0)
+        delete_cycle(client, data, db, user.pk)
+        cabinet_cycle(client, a, origin, data, db, user.pk)
         created = client.call("create_workspace_file", name=name, content=data.decode())
         fid = created["file"]["id"]
         assert created["created"] and created["file"]["sha256"] == sha256(data).hexdigest()
@@ -293,7 +358,7 @@ def exercise(root, sock, origin, admin, accounts, credentials, pw):
             ("update_workspace_file", dict(revision=1, content=updated.decode())),
             ("rename_workspace_file", dict(revision=1, name="ТЗ.md")),
             ("restore_workspace_file", dict(revision=1)),
-            ("delete_workspace_file", dict(revision=1, confirmation=confirmation(a, origin, fid, 1))),
+            ("delete_workspace_file", dict(revision=1)),
         ):
             y.call(action, file_id=fid, **args, error="file_missing")
         y.call("export_workspace_data", file_ids=[fid], error="file_missing")
@@ -302,7 +367,7 @@ def exercise(root, sock, origin, admin, accounts, credentials, pw):
         assert ledger(db, other.pk) == [] and ledger(db, user.pk) == [(data, b"", 1)]
         x.download(fid, data)
         event("DATA-01.ownership", status="PASS")
-        browser = pw.chromium.launch(headless=True)
+        browser = pw.chromium.launch(headless=True, executable_path=os.getenv("CHROMIUM_PATH"))
         stack.callback(browser.close)
         page = admin_page(browser, origin, admin, user.customer_account.email)
         stack.callback(page.context.close)
@@ -402,14 +467,12 @@ def exercise(root, sock, origin, admin, accounts, credentials, pw):
         event("DATA-02.parallel", status="PASS", overlap_ns=overlap_ns, used=budget)
         change(page, DEFAULT, budget, reset=True)
         x.usage(budget)
-        code = confirmation(a, origin, fid, 5)
+        x.call("delete_workspace_file", file_id=fid, revision=4, error="changed_file")
+        z.download(fid, updated)
+        x.usage(budget)
         for row in x.call("list_workspace_files")["files"]:
             pk, rev = row["id"], row["revision"]
-            if pk != fid:
-                x.call("delete_workspace_file", file_id=pk, revision=rev,
-                       confirmation=code, error="confirmation_required")
-            confirmed = confirmation(a, origin, pk, rev)
-            assert x.call("delete_workspace_file", file_id=pk, revision=rev, confirmation=confirmed)["deleted"] == pk
+            assert x.call("delete_workspace_file", file_id=pk, revision=rev)["deleted"] == pk
             z.call("read_workspace_file", file_id=pk, error="file_missing")
         assert not x.call("list_workspace_files")["files"]
         assert ledger(db, user.pk) == [] and ledger(db, other.pk) == []
@@ -446,6 +509,18 @@ def main(root, sock):
     from playwright.sync_api import sync_playwright
     event("start", candidate=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
           django=django.get_version(), python=sys.version.split()[0])
+    # Rebuild the public schema in a new empty database, using only the installed
+    # migrations. Never open the public database or import its old handlers.
+    installed = os.environ.get("SELLRUM_SCHEMA_SOURCE")
+    if installed:
+        previous = Path(installed) / "seller_plugin" / "migrations"
+        current = ROOT / "seller_plugin" / "migrations"
+        names = {path.name for path in previous.glob("[0-9]*.py")}
+        assert names == {path.name for path in current.glob("[0-9]*.py")}
+        for name in sorted(names):
+            assert (previous/name).read_bytes() == (current/name).read_bytes(), name
+        event("schema", migrations=len(names), last=sorted(names)[-1],
+              sha256=sha256((previous/sorted(names)[-1]).read_bytes()).hexdigest())
     call_command("migrate", verbosity=0)
     call_command("makemigrations", check=True, dry_run=True, verbosity=0)
     credentials = [secrets.token_urlsafe(32) for i in range(2)]

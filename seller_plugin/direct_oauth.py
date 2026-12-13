@@ -85,7 +85,7 @@ class SellrumOAuthValidator(OAuth2Validator):
         if request.grant_type != "authorization_code":
             return super().save_bearer_token(token, request, *args, **kwargs)
         selection = DirectOAuthSelection.objects.select_for_update().filter(
-            code_digest=sha256(request.code.encode()).hexdigest(), owner_id=request.user.pk,
+            code_digest=sha256(request.code.encode()).hexdigest(), owner_id=request.user.pk, workspace_enabled=True,
             client_id=request.client.client_id, resource=settings.CHATGPT_MCP_URL, expires_at__gt=timezone.now(),
         ).first()
         if selection is None:
@@ -98,7 +98,7 @@ class SellrumOAuthValidator(OAuth2Validator):
         )
         StageIdentity.objects.create(
             owner=request.user, issuer=settings.PUBLIC_ORIGIN, subject=str(refresh.token_family),
-            channel=StageIdentity.Channel.DIRECT,
+            channel=StageIdentity.Channel.DIRECT, workspace_enabled=True,
         )
         selection.delete()
 
@@ -118,7 +118,7 @@ def _active_grants(owner_id):
 def workspace_link_active(owner, identity_id, token_family=None):
     """Recheck the issuing grant for file writes and cabinet download links."""
     subject = StageIdentity.objects.filter(
-        owner_id=owner, pk=identity_id, channel=StageIdentity.Channel.DIRECT,
+        owner_id=owner, pk=identity_id, channel=StageIdentity.Channel.DIRECT, workspace_enabled=True,
         issuer=settings.PUBLIC_ORIGIN,
     ).values_list("subject", flat=True).first()
     if not subject or (token_family is not None and subject != str(token_family)):
@@ -286,7 +286,7 @@ class CabinetAuthorization(AuthorizationView):
                 DirectOAuthSelection.objects.create(
                     code_digest=sha256(code[0].encode()).hexdigest(),
                     owner_id=self.request.user.pk, client_id=form.cleaned_data["client_id"],
-                    resource=settings.CHATGPT_MCP_URL, expires_at=grant.expires, stores={},
+                    resource=settings.CHATGPT_MCP_URL, expires_at=grant.expires, stores={}, workspace_enabled=True,
                 )
         return response
 

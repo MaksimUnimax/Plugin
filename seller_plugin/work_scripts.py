@@ -7,7 +7,7 @@ from django.db.models import Prefetch
 from django.utils import timezone
 
 from .models import PersonalScript, ScriptVersion
-from .workspace import WorkspaceProblem, check_growth, lock_owner, used_by
+from .disk.ledger import DiskError, write_budget
 from .sandbox import MAX_SOURCE_BYTES, run_calculation
 
 
@@ -20,12 +20,9 @@ class ScriptProblem(Exception):
 @contextmanager
 def _account_storage(owner_id):
     try:
-        with transaction.atomic():
-            lock_owner(owner_id)
-            before = used_by(owner_id)
+        with write_budget(owner_id):
             yield
-            check_growth(owner_id, before, used_by(owner_id))
-    except WorkspaceProblem as error:
+    except DiskError as error:
         raise ScriptProblem(error.code, error.status) from None
 
 

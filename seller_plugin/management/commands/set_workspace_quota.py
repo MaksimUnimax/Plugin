@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
-from seller_plugin.workspace import set_quota, WorkspaceProblem
+from seller_plugin.disk.ledger import set_quota, DiskError
 
 
 class Command(BaseCommand):
@@ -15,7 +15,7 @@ class Command(BaseCommand):
         owner_id, amount = options["account_id"], options["bytes"]
         try:
             info = set_quota(owner_id, amount)
-        except WorkspaceProblem:
+        except DiskError:
             raise CommandError("Invalid byte limit") from None
         except get_user_model().DoesNotExist:
             raise CommandError("Account missing") from None

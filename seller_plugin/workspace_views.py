@@ -1,31 +1,29 @@
 """Authenticated browser and Stage HTTP entry points for workspace files."""
 
-import base64
 from io import BytesIO
 import json
 import logging
-from urllib.parse import urlencode
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core import signing
-from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
-from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import native_attachment, permissions, workspace as store
+from . import permissions
+from .disk.files import Disk, MAX_FILE_BYTES
+from .disk.ledger import DiskError, quota
+from .disk.service import EXPORT_SALT, execute
 from .accounts import language_for
 from .models import StageIdentity
 from .sandbox import authenticate_stage, record_stage_success
-from .workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME, MAX_INLINE_DOWNLOAD_BYTES
+from .workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME
 
 LOG = logging.getLogger(__name__)
-EXPORT_SALT = "plugin.workspace.export"
 
 WORDS = {
     "ru": {
@@ -38,10 +36,10 @@ WORDS = {
         "invalid_export_selection": "Выберите от 1 до 50 файлов для скачивания.",
         "export_too_large": "Общий размер выбранных файлов должен быть не больше 64 МиБ.",
         "export_unavailable": "Выгрузка недоступна. Выберите файлы заново.",
+        "file_in_use": "Файл связан с сохранённым заданием.",
         "file_missing": "Один из выбранных файлов недоступен.",
         "replace": "Заменить содержимое", "rename": "Переименовать", "restore": "Восстановить",
         "delete": "Удалить", "approve": "Подтверждаю удаление файла и предыдущей копии",
-        "make_code": "Выдать код удаления для ChatGPT", "code": "Код действует 5 минут",
         "revision": "Версия", "size": "Размер, байт", "max_size": "До 8 МиБ на файл",
         "bad_name": "Проверьте название файла.", "name_taken": "Файл с таким названием уже есть.",
         "changed_file": "Версия изменилась. Проверьте файл и повторите действие.",
@@ -59,10 +57,10 @@ WORDS = {
         "invalid_export_selection": "Жүктеп алу үшін 1–50 файл таңдаңыз.",
         "export_too_large": "Таңдалған файлдардың жалпы көлемі 64 МиБ-тан аспауы керек.",
         "export_unavailable": "Жүктеп алу қолжетімсіз. Файлдарды қайта таңдаңыз.",
+        "file_in_use": "Файл сақталған тапсырмамен байланысты.",
         "file_missing": "Таңдалған файлдардың бірі қолжетімсіз.",
         "replace": "Мазмұнын ауыстыру", "rename": "Атауын өзгерту", "restore": "Қалпына келтіру",
         "delete": "Жою", "approve": "Файлды және алдыңғы көшірмені жоюды растаймын",
-        "make_code": "ChatGPT үшін жою кодын алу", "code": "Код 5 минут жарамды",
         "revision": "Нұсқа", "size": "Өлшемі, байт", "max_size": "Бір файлға 8 МиБ дейін",
         "bad_name": "Файл атауын тексеріңіз.", "name_taken": "Бұл атаумен файл бар.",
         "changed_file": "Нұсқа өзгерді. Файлды тексеріп, әрекетті қайталаңыз.",
@@ -77,7 +75,7 @@ def limit_multipart(get_response):
     def respond(request):
         if request.content_type == "multipart/form-data":
             length = _integer(request.META.get("CONTENT_LENGTH"))
-            if length is None or length > store.MAX_FILE_BYTES + 256 * 1024:
+            if length is None or length > MAX_FILE_BYTES + 256 * 1024:
                 return HttpResponse(WORDS[language_for(request)]["file_too_large"], status=413)
         return get_response(request)
     return respond
@@ -90,15 +88,15 @@ def _integer(value, *, default=None):
 
 
 def _bad():
-    return store.WorkspaceProblem("invalid_request", 422)
+    return DiskError("invalid_request", 422)
 
 
 def _upload(request, field):
     upload = request.FILES.get(field)
     if upload is None:
         raise _bad()
-    if upload.size > store.MAX_FILE_BYTES:
-        raise store.WorkspaceProblem("file_too_large", 413)
+    if upload.size > MAX_FILE_BYTES:
+        raise DiskError("file_too_large", 413)
     return upload.name, upload.read()
 
 
@@ -107,7 +105,7 @@ def _context(request, error=None):
     labels = WORDS[lang]
     return {"lang": lang, "t": labels, "title": labels["title"],
             "problem": labels.get(error.code) if error else None,
-            "quota": store.quota(request.user.pk)}
+            "quota": quota(request.user.pk)}
 
 
 @login_required
@@ -120,14 +118,14 @@ def files_index(request):
     if request.method == "POST" and not searching:
         try:
             upload_name, data = _upload(request, "file")
-            row, _ = store.create_file(owner, request.POST.get("name") or upload_name, data)
+            row, _ = Disk(owner).create(request.POST.get("name") or upload_name, data)
             return redirect("workspace_detail", file_id=row.pk)
-        except store.WorkspaceProblem as problem:
+        except DiskError as problem:
             error = problem
     query = request.POST.get("q", "")[:120].strip() if searching else ""
     params = request.POST if searching else request.GET
     page = max(1, min(1000000, _integer(params.get("page"), default=1)))
-    files, more = store.list_files(owner, query, page)
+    files, more = Disk(owner).listing(query, page)
     context = {**_context(request, error), "files": files, "query": query,
                "next_page": page + 1 if more else None, "previous_page": page - 1 if page > 1 else None}
     return render(request, "seller_plugin/workspace.html", context, status=error.status if error else 200)
@@ -139,37 +137,33 @@ def files_index(request):
 def file_detail(request, file_id):
     owner = request.user.pk
     error = None
-    confirmation = None
     if request.method == "POST":
         try:
             revision = _integer(request.POST.get("revision"))
             action = request.POST.get("action")
+            disk = Disk(owner)
             if action == "replace":
-                _, data = _upload(request, "file")
-                store.update_file(owner, file_id, revision, data)
+                disk.change(file_id, revision, "update", _upload(request, "file")[1])
             elif action == "rename":
-                store.rename_file(owner, file_id, revision, request.POST.get("name", ""))
+                disk.change(file_id, revision, "rename", request.POST.get("name", ""))
             elif action == "restore":
-                store.restore_file(owner, file_id, revision)
-            elif action in {"delete", "delete_code"}:
+                disk.change(file_id, revision, "restore")
+            elif action == "delete":
                 if request.POST.get("approve") != "yes":
-                    raise store.WorkspaceProblem("confirmation_required", 403)
-                confirmation = store.delete_confirmation(owner, file_id, revision)
-                if action == "delete":
-                    store.delete_file(owner, file_id, revision, confirmation)
-                    return redirect("workspace")
+                    raise DiskError("confirmation_required", 403)
+                disk.change(file_id, revision, "delete")
+                return redirect("workspace")
             else:
                 raise _bad()
-            if confirmation is None:
-                return redirect("workspace_detail", file_id=file_id)
-        except store.WorkspaceProblem as problem:
+            return redirect("workspace_detail", file_id=file_id)
+        except DiskError as problem:
             error = problem
     try:
-        row = store.get_file(owner, file_id)
-    except store.WorkspaceProblem as problem:
+        row = Disk(owner).get(file_id)
+    except DiskError as problem:
         raise Http404 from problem
     return render(request, "seller_plugin/workspace_file.html",
-                  {**_context(request, error), "file": row, "confirmation": confirmation},
+                  {**_context(request, error), "file": row},
                   status=error.status if error else 200)
 
 
@@ -179,8 +173,8 @@ def file_detail(request, file_id):
 def file_download(request, file_id):
     previous = request.GET.get("copy") == "previous"
     try:
-        row = store.get_file(request.user.pk, file_id, content=not previous, previous=previous)
-    except store.WorkspaceProblem as error:
+        row = Disk(request.user.pk).get(file_id, current=not previous, previous=previous)
+    except DiskError as error:
         raise Http404 from error
     data = row.previous_content if previous else row.content
     if data is None:
@@ -192,15 +186,6 @@ def file_download(request, file_id):
     return response
 
 
-def _export_link(owner, identity, selection):
-    ticket = signing.dumps({
-        "owner": owner,
-        "identity": identity,
-        "revisions": {str(row.pk): row.revision for row in selection},
-    }, salt=EXPORT_SALT, compress=True)
-    return settings.PUBLIC_ORIGIN + reverse("workspace_export") + "?" + urlencode({"ticket": ticket})
-
-
 def _export_link_current(owner, identity):
     if settings.CHATGPT_OAUTH_ENABLED:
         from .direct_oauth import workspace_link_active
@@ -210,7 +195,7 @@ def _export_link_current(owner, identity):
         pk=identity, owner_id=owner, owner__is_active=True, owner__customer_account__isnull=False,
         issuer=settings.STAGE_OIDC_ISSUER, channel=StageIdentity.Channel.STAGE,
     ).exists():
-        raise store.WorkspaceProblem("export_unavailable", 404)
+        raise DiskError("export_unavailable", 404)
 
 
 @never_cache
@@ -221,7 +206,7 @@ def export_files(request):
     identity = None
     try:
         if request.method == "POST":
-            files = store.export_selection(owner, request.POST.getlist("file_ids"))
+            files = Disk(owner).selection(request.POST.getlist("file_ids"))
         else:
             try:
                 ticket = request.GET.get("ticket", "")
@@ -229,23 +214,23 @@ def export_files(request):
                     raise signing.BadSignature
                 claim = signing.loads(ticket, salt=EXPORT_SALT, max_age=EXPORT_LINK_SECONDS)
             except signing.BadSignature:
-                raise store.WorkspaceProblem("export_unavailable", 404) from None
+                raise DiskError("export_unavailable", 404) from None
             if claim["owner"] != owner:
-                raise store.WorkspaceProblem("export_unavailable", 404)
+                raise DiskError("export_unavailable", 404)
             identity = claim["identity"]
             _export_link_current(owner, identity)
             revisions = claim["revisions"]
-            files = store.export_selection(owner, list(revisions))
+            files = Disk(owner).selection(list(revisions))
             if any(row.revision != revisions[str(row.pk)] for row in files):
-                raise store.WorkspaceProblem("changed_file", 409)
-        archive = store.build_export(owner, files)
+                raise DiskError("changed_file", 409)
+        archive = Disk(owner).archive(files)
         if identity is not None:
             try:
                 _export_link_current(owner, identity)
-            except store.WorkspaceProblem:
+            except DiskError:
                 archive.close()
                 raise
-    except store.WorkspaceProblem as problem:
+    except DiskError as problem:
         return render(request, "seller_plugin/workspace_export_error.html",
                       _context(request, problem), status=problem.status)
 
@@ -256,107 +241,6 @@ def export_files(request):
     response["X-Plugin-Export-ID"] = receipt
     LOG.info("workspace_export request_id=%s files=%d", receipt, len(files))
     return response
-
-
-def _parse_field(body, key, kind, minimum=0, maximum=1_000_000):
-    value = body.get(key)
-    if type(value) is not kind:
-        raise _bad()
-    size = value if kind is int else len(value)
-    if not minimum <= size <= maximum:
-        raise _bad()
-    return value
-
-
-def _file_id(body):
-    try:
-        return UUID(_parse_field(body, "file_id", str, 36, 36))
-    except ValueError:
-        raise _bad() from None
-
-
-def _payload(body):
-    content = _parse_field(body, "content", str, maximum=(store.MCP_WRITE_BYTES + 2) // 3 * 4)
-    encoding = body.get("encoding", "utf8")
-    try:
-        if encoding == "utf8":
-            data = content.encode("utf-8")
-        elif encoding == "base64":
-            data = base64.b64decode(content, validate=True)
-        else:
-            raise _bad()
-    except ValueError:
-        raise _bad() from None
-    if len(data) > store.MCP_WRITE_BYTES:
-        raise store.WorkspaceProblem("file_too_large", 413)
-    return data
-
-
-def _read_chunk(row, body):
-    offset = _parse_field(body, "offset", int, maximum=store.MAX_FILE_BYTES)
-    size = _parse_field(body, "size", int, 1, store.MCP_READ_BYTES)
-    chunk = row.content[offset:offset + size]
-    end = offset + len(chunk)
-    try:
-        content, encoding = chunk.decode("utf-8"), "utf8"
-    except UnicodeDecodeError:
-        content, encoding = base64.b64encode(chunk).decode("ascii"), "base64"
-    return {"file": store.metadata(row), "content": content, "encoding": encoding,
-            "offset": offset, "next_offset": end if end < row.size else None}
-
-
-def _inline_download(owner, file_id, copy):
-    if copy not in ("current", "previous"):
-        raise _bad()
-    previous = copy == "previous"
-    version = store.get_file(owner, file_id)
-    size = version.previous_size if previous else version.size
-    digest = version.previous_digest if previous else version.digest
-    if not digest:
-        raise store.WorkspaceProblem("no_previous", 409)
-    if size > MAX_INLINE_DOWNLOAD_BYTES:
-        raise store.WorkspaceProblem("file_too_large", 413)
-    row = store.get_file(owner, file_id, content=not previous, previous=previous)
-    store._expected(row, version.revision)
-    content = bytes(row.previous_content if previous else row.content)
-    mime_type = "application/octet-stream"
-    for candidate, (extensions, _) in native_attachment._ATTACHMENT_TYPES.items():
-        if row.name.lower().endswith(extensions) and native_attachment._matches_format(content, candidate):
-            mime_type = candidate
-            break
-    return {"id": str(row.pk), "name": row.name, "copy": copy, "revision": row.revision,
-            "size": size, "sha256": digest, "mime_type": mime_type,
-            "data": base64.b64encode(content).decode("ascii")}
-
-
-def _dispatch(owner, action, body):
-    if action == "list":
-        query = _parse_field(body, "query", str, maximum=120)
-        page = _parse_field(body, "page", int, 1)
-        files, more = store.list_files(owner, query.strip(), page)
-        return {"files": [store.metadata(row) for row in files], "quota": store.quota(owner),
-                "next_page": page + 1 if more else None}
-    if action == "create":
-        row, created = store.create_file(owner, _parse_field(body, "name", str, 1, 255), _payload(body))
-        return {"file": store.metadata(row), "created": created, "quota": store.quota(owner)}
-    file_id = _file_id(body)
-    if action == "read":
-        return _read_chunk(store.get_file(owner, file_id, content=True), body)
-    if action == "download":
-        return _inline_download(owner, file_id, body.get("copy", "current"))
-    revision = _parse_field(body, "revision", int, 1, 2147483647)
-    if action == "update":
-        row = store.update_file(owner, file_id, revision, _payload(body))
-    elif action == "rename":
-        row = store.rename_file(owner, file_id, revision, _parse_field(body, "name", str, 1, 255))
-    elif action == "restore":
-        row = store.restore_file(owner, file_id, revision)
-    elif action == "delete":
-        result = store.delete_file(owner, file_id, revision, _parse_field(body, "confirmation", str, 1, 512))
-        return {**result, "quota": store.quota(owner)}
-    else:
-        raise _bad()
-    return {"file": store.metadata(row), "quota": store.quota(owner)}
 
 
 @csrf_exempt  # Accept only the dedicated credential from the authenticated local Stage gateway.
@@ -370,7 +254,7 @@ def stage_files(request):
             raise _bad()
         payload = request.read(256 * 1024 + 1)
         if len(payload) > 256 * 1024:
-            raise store.WorkspaceProblem("file_too_large", 413)
+            raise DiskError("file_too_large", 413)
         try:
             body = json.loads(payload)
         except (ValueError, RecursionError):
@@ -384,47 +268,10 @@ def stage_files(request):
             if authenticate_stage(request) != owner or request._stage_identity_id != identity_id:
                 raise permissions.AccessDenied("stage_link_required", 403)
 
-        return JsonResponse(workspace_action(
+        return JsonResponse(execute(
             owner, identity_id, action, body, request.headers.get("X-Plugin-Request-ID", ""), check_stage,
         ))
     except permissions.AccessDenied as error:
         return JsonResponse({"error": error.code}, status=error.http_status)
-    except store.WorkspaceProblem as error:
+    except DiskError as error:
         return JsonResponse({"error": error.code}, status=error.status)
-
-
-def workspace_action(owner, identity_id, action, body, receipt, recheck, on_success=None):
-    """Use one dispatcher and byte ledger for Stage and Direct.
-
-    Fetch original attachments outside the database lock. Verify the connection
-    again in the transaction that changes the file and records its receipt.
-    """
-    imports = {"import_png": "image/png", "import_pdf": "application/pdf",
-               "import_attachment": None, "import_attachment_batch": None}
-    if not isinstance(action, str):
-        raise _bad()
-    batch = action == "import_attachment_batch"
-    if batch:
-        attachments = native_attachment.read_attachment_batch(body.get("files"), receipt)
-    elif action in imports:
-        attachments = [native_attachment.read_attachment(body.get("file"), imports[action], receipt)]
-    with transaction.atomic():
-        recheck()
-        if action in imports:
-            saved, quota = store.create_attachments(owner, attachments)
-            result = {"files": saved, "quota": quota} if batch else {**saved[0], "quota": quota}
-        elif action == "export":
-            files = store.export_selection(owner, body.get("file_ids"))
-            result = {
-                "download_url": _export_link(owner, identity_id, files),
-                "filename": EXPORT_NAME, "mime_type": "application/zip",
-                "expires_in_seconds": EXPORT_LINK_SECONDS,
-                "files": [store.metadata(row) for row in files],
-            }
-        elif action == "quota":
-            result = store.quota(owner)
-        else:
-            result = _dispatch(owner, action, body)
-        if on_success:
-            on_success()
-        return result

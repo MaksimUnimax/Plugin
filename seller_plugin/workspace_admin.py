@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from . import workspace
+from .disk import ledger
 from .accounts import language_for
 from .models import CustomerAccount, WorkspaceQuota
 
@@ -44,7 +44,7 @@ WORDS = {
 
 def _bytes(value):
     if not value.isascii() or not value.isdecimal() or len(value) > 19 or int(value) >= 2**63:
-        raise workspace.WorkspaceProblem("invalid_limit", 422)
+        raise ledger.DiskError("invalid_limit", 422)
     return int(value)
 
 
@@ -52,7 +52,7 @@ def _bytes(value):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def manage(request, account_id=None):
-    if not workspace.can_manage_quota(request.user):
+    if not ledger.can_manage_quota(request.user):
         raise PermissionDenied
     lang = language_for(request)
     labels = WORDS[lang]
@@ -72,11 +72,11 @@ def manage(request, account_id=None):
             try:
                 action = request.POST.get("action")
                 if action not in ("save", "reset"):
-                    raise workspace.WorkspaceProblem("invalid_limit", 422)
+                    raise ledger.DiskError("invalid_limit", 422)
                 expected = _bytes(request.POST.get("expected", ""))
                 amount = _bytes(request.POST.get("limit_bytes", "")) if action == "save" else None
-                info = workspace.set_quota(account.owner_id, amount, expected=expected)
-            except workspace.WorkspaceProblem as error:
+                info = ledger.set_quota(account.owner_id, amount, expected=expected)
+            except ledger.DiskError as error:
                 context["problem"] = labels[error.code]
                 status = error.status
             else:
@@ -86,7 +86,7 @@ def manage(request, account_id=None):
                 request.session["quota_saved"] = [str(account.pk), receipt]
                 return redirect("quota_detail", account_id=account.pk)
         saved = request.session.pop("quota_saved", None)
-        context.update(account=account, quota=workspace.quota(account.owner_id),
+        context.update(account=account, quota=ledger.quota(account.owner_id),
                        custom=WorkspaceQuota.objects.filter(owner_id=account.owner_id).exists(),
                        receipt=saved[1] if saved and saved[0] == str(account.pk) else None)
     return render(request, "seller_plugin/quota_admin.html", context, status=status)

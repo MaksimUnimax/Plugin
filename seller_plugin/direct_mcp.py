@@ -24,9 +24,9 @@ from starlette.responses import PlainTextResponse
 
 from .direct_oauth import SCOPE, workspace_link_active
 from .models import DirectMCPReceipt, StageIdentity
-from .workspace import WorkspaceProblem
-from .workspace_mcp import register_file_tools
-from .workspace_views import workspace_action
+from .disk.ledger import DiskError
+from .disk.service import execute
+from .disk.tools import publish
 
 
 LOG = logging.getLogger(__name__)
@@ -58,7 +58,7 @@ class CabinetTokenVerifier:
 
         identity = await StageIdentity.objects.filter(
             owner_id=access.user_id, issuer=settings.PUBLIC_ORIGIN, subject=str(access.refresh_token.token_family),
-            channel=StageIdentity.Channel.DIRECT,
+            channel=StageIdentity.Channel.DIRECT, workspace_enabled=True,
         ).only("pk").afirst()
         if identity is None:
             return None
@@ -78,39 +78,37 @@ def _record_receipt(access: CabinetAccessToken, request_id: UUID):
     )
 
 
-def _execute(access, request_id, action, fields):
-    owner = int(access.subject)
+def _disk_call(access, receipt, operation, parameters):
+    account = int(access.subject)
 
-    def verify():
-        if not workspace_link_active(owner, access.identity_id, access.token_family):
-            raise WorkspaceProblem("authorization_required", 403)
+    def verify_grant():
+        if not workspace_link_active(account, access.identity_id, access.token_family):
+            raise DiskError("authorization_required", 403)
 
     try:
-        return workspace_action(
-            owner, access.identity_id, action, fields, request_id.hex, verify,
-            on_success=lambda: _record_receipt(access, request_id),
-        )
+        return execute(account, access.identity_id, operation, parameters, receipt.hex,
+                       verify_grant, lambda: _record_receipt(access, receipt))
     finally:
         close_old_connections()
 
 
-async def _workspace_request(action, **fields):
-    access = get_access_token()
-    if not isinstance(access, CabinetAccessToken) or access.subject is None:
+async def _request(operation, **parameters):
+    caller = get_access_token()
+    if not isinstance(caller, CabinetAccessToken) or not caller.subject:
         raise ToolError("Sellrum authorization is required.")
-    request_id = uuid4()
+    receipt = uuid4()
     try:
-        result = await sync_to_async(_execute, thread_sensitive=False)(access, request_id, action, fields)
-    except WorkspaceProblem as error:
-        code = error.code
-    except Exception as error:
-        LOG.warning("request_id=%s disk=%s failure=%s", request_id.hex, action, type(error).__name__)
-        code = "workspace_unavailable"
+        body = await sync_to_async(_disk_call, thread_sensitive=False)(caller, receipt, operation, parameters)
+    except DiskError as failure:
+        status = failure.code
+    except Exception as failure:
+        status = "workspace_unavailable"
+        LOG.warning("disk=%s failure=%s", operation, type(failure).__name__)
     else:
-        LOG.info("request_id=%s disk=%s status=ok", request_id.hex, action)
-        return {**result, "request_id": request_id.hex}
-    LOG.info("request_id=%s disk=%s status=%s", request_id.hex, action, code)
-    raise ToolError(f"{code}. Request ID {request_id.hex}.") from None
+        LOG.info("request_id=%s disk=%s status=ok", receipt.hex, operation)
+        return dict(body, request_id=receipt.hex)
+    LOG.info("request_id=%s disk=%s status=%s", receipt.hex, operation, status)
+    raise ToolError(f"{status}. Request ID {receipt.hex}.") from None
 
 
 def mount_mcp(cabinet):
@@ -149,12 +147,12 @@ def mount_mcp(cabinet):
         return {"status": "connected", "request_id": request_id.hex}
 
     read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
-    register_file_tools(server, _workspace_request, read)
+    publish(server, _request)
 
     @server.tool(annotations=read, structured_output=True)
     async def get_storage_usage() -> dict[str, Any]:
         """Get this account's used, remaining and total storage in bytes, shared across chats."""
-        return await _workspace_request("quota")
+        return await _request("quota")
 
     mcp_app = server.streamable_http_app()
 

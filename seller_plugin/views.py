@@ -15,7 +15,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from django.views.decorators.debug import sensitive_post_parameters
 
-from . import permissions, workspace
+from . import permissions
+from .disk.ledger import can_manage_quota
 from .accounts import ACCOUNT_WORDS, CabinetAuthenticationForm, allow_login, language_for
 from .market_access import WB_TOKEN_ERRORS, VerificationError, name_for
 from .models import ChatConnection, Consent, Provider, StoreKey
@@ -137,7 +138,7 @@ def _display(request, error=None, status=200):
         })
     return render(request, "seller_plugin/cabinet.html", {
         "t": _WORDS[language], "lang": language, "cards": cards,
-        "can_manage_quota": workspace.can_manage_quota(request.user),
+        "can_manage_quota": can_manage_quota(request.user),
         "providers": Provider.choices, "connections": connections, "chat": current,
         "error": _WORDS[language].get(error) if error else None,
         "chatgpt_link": reverse("stage_connection" if settings.STAGE_LINK_ENABLED else "chatgpt_connection")
