@@ -1,0 +1,337 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "exit_code": 0,
+  "run_id": "4d5bc170-c5a2-4192-9b0d-bd64848b740f",
+  "time": "2026-12-13T12:58:32.151793+00:00",
+  "observations": {
+    "steps": {
+      "create_custom_tool": {
+        "tool": "create_custom_tool",
+        "args": {
+          "slot": 1,
+          "label": "Full QA · CLOUD-04 · 95e977e · 13.12"
+        },
+        "result": {
+          "id": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+          "slot": 1,
+          "label": "Full QA · CLOUD-04 · 95e977e · 13.12",
+          "version_counter": 0,
+          "active_version": null,
+          "draft_version": null,
+          "backup_version": null,
+          "legacy_versions": [],
+          "versions": {},
+          "last_run_version": null,
+          "last_run_result": null,
+          "last_run_at": null,
+          "request_id": "35f3844d8dee4bbfa65f765967f60a38"
+        }
+      },
+      "update_user_tool_draft": {
+        "tool": "update_user_tool_draft",
+        "args": {
+          "script_id": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+          "source": "result = {\"bytes\": len(data[\"text\"]), \"sequence\": data[\"sequence\"], \"utc\": data[\"scheduled_at\"]}",
+          "expected_draft": 0
+        },
+        "result": {
+          "version": 1,
+          "request_id": "d7b8e8acf6bf44b6b4ff9fda159ba02f"
+        }
+      },
+      "draftCheck": {
+        "tool": "read_user_tool",
+        "args": {
+          "script_id": "b89fe0d9-f344-4722-9867-c99309c1ac7c"
+        },
+        "result": {
+          "id": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+          "slot": 1,
+          "label": "Full QA · CLOUD-04 · 95e977e · 13.12",
+          "version_counter": 1,
+          "active_version": null,
+          "draft_version": 1,
+          "backup_version": null,
+          "legacy_versions": [],
+          "versions": {
+            "draft": {
+              "number": 1,
+              "source": "result = {\"bytes\": len(data[\"text\"]), \"sequence\": data[\"sequence\"], \"utc\": data[\"scheduled_at\"]}",
+              "engine": 2,
+              "checked": false
+            }
+          },
+          "last_run_version": null,
+          "last_run_result": null,
+          "last_run_at": null,
+          "request_id": "fb2c29273eb34e73a936f322c2d9a46e"
+        }
+      },
+      "subActive": {
+        "tool": "get_cloud_event_status",
+        "args": {},
+        "result": {
+          "event": "script.completed",
+          "subscriptions": [
+            {
+              "expires": "2026-12-14T12:58:56.951579+00:00"
+            }
+          ],
+          "deliveries": [],
+          "request_id": "46b68055c7eb4b369de7ae8c144e2b13"
+        }
+      },
+      "schedule_saved_calculation": {
+        "tool": "schedule_saved_calculation",
+        "args": {
+          "script_id": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+          "version": 1,
+          "expected_revision": 0,
+          "interval_seconds": 10,
+          "inputs": {
+            "text": "# Два требования к песочнице Sellrum\n\n1. **MCP.** Через MCP ChatGPT клиента получает доступ к выделенному месту на диске его аккаунта.\n2. **Место на диске.** Администратор задаёт объём отдельно для каждого аккаунта и может его изменить. По умолчанию выделяется 200 МБ (200 000 000 байт).\n"
+          },
+          "max_runs": 1,
+          "archive_result": false,
+          "notify_telegram": false
+        },
+        "result": {
+          "schedule_id": "6deddad5-f43b-4be7-aa0d-04e41126fd46",
+          "script_id": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+          "version": 1,
+          "engine": 2,
+          "migration_required": false,
+          "revision": 1,
+          "active": true,
+          "interval_seconds": 10,
+          "attempts": 0,
+          "next_at": "2026-12-13T12:59:26.506235+00:00",
+          "remaining": 1,
+          "archive_result": false,
+          "telegram": false,
+          "preview_calls": [],
+          "request_id": "794389056dd54db6acdfbdaee5ae0f8d"
+        }
+      },
+      "jobRead": {
+        "tool": "list_scheduled_calculations",
+        "args": {},
+        "result": {
+          "schedules": [
+            {
+              "schedule_id": "6deddad5-f43b-4be7-aa0d-04e41126fd46",
+              "script_id": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+              "version": 1,
+              "engine": 2,
+              "migration_required": false,
+              "revision": 1,
+              "active": true,
+              "interval_seconds": 10,
+              "attempts": 0,
+              "next_at": "2026-12-13T12:59:26.506235+00:00",
+              "remaining": 1,
+              "archive_result": false,
+              "telegram": false
+            }
+          ],
+          "request_id": "5f326badc2294a269112be6b5c3f3810"
+        }
+      },
+      "subDelivered": {
+        "tool": "get_cloud_event_status",
+        "args": {},
+        "result": {
+          "event": "script.completed",
+          "subscriptions": [
+            {
+              "expires": "2026-12-14T12:58:56.951579+00:00"
+            }
+          ],
+          "deliveries": [
+            {
+              "run_id": "4d5bc170-c5a2-4192-9b0d-bd64848b740f",
+              "attempts": 1,
+              "status": "received"
+            }
+          ],
+          "request_id": "58b97ad3c16049e49e0f99e93c3d3d69"
+        }
+      },
+      "auditHistory": {
+        "tool": "read_scheduled_calculation",
+        "args": {
+          "schedule_id": "6deddad5-f43b-4be7-aa0d-04e41126fd46"
+        },
+        "result": {
+          "schedule_id": "6deddad5-f43b-4be7-aa0d-04e41126fd46",
+          "script_id": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+          "version": 1,
+          "engine": 2,
+          "migration_required": false,
+          "revision": 1,
+          "active": false,
+          "interval_seconds": 10,
+          "attempts": 1,
+          "next_at": null,
+          "remaining": 0,
+          "archive_result": false,
+          "telegram": false,
+          "inputs": {
+            "text": "# Два требования к песочнице Sellrum\n\n1. **MCP.** Через MCP ChatGPT клиента получает доступ к выделенному месту на диске его аккаунта.\n2. **Место на диске.** Администратор задаёт объём отдельно для каждого аккаунта и может его изменить. По умолчанию выделяется 200 МБ (200 000 000 байт).\n"
+          },
+          "runs": [
+            {
+              "run_id": "4d5bc170-c5a2-4192-9b0d-bd64848b740f",
+              "revision": 1,
+              "version": 1,
+              "planned_at": "2026-12-13T12:59:26.506235+00:00",
+              "started_at": "2026-12-13T12:59:26.673174+00:00",
+              "completed_at": "2026-12-13T12:59:26.770531+00:00",
+              "status": "ok",
+              "sha256": "3b94f482c1e5f3c3c9b171d3080841d98aae2a330518dac1b6e68f0b7c167334",
+              "delivery": "none",
+              "result_file_id": null,
+              "result_file_sha256": "",
+              "calls": []
+            }
+          ],
+          "request_id": "7d88abf8af9248feac975e8d121d0341"
+        }
+      },
+      "auditTask": {
+        "tool": "read_user_tool",
+        "args": {
+          "script_id": "b89fe0d9-f344-4722-9867-c99309c1ac7c"
+        },
+        "result": {
+          "id": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+          "slot": 1,
+          "label": "Full QA · CLOUD-04 · 95e977e · 13.12",
+          "version_counter": 1,
+          "active_version": 1,
+          "draft_version": null,
+          "backup_version": null,
+          "legacy_versions": [],
+          "versions": {
+            "active": {
+              "number": 1,
+              "source": "result = {\"bytes\": len(data[\"text\"]), \"sequence\": data[\"sequence\"], \"utc\": data[\"scheduled_at\"]}",
+              "engine": 2,
+              "checked": true
+            }
+          },
+          "last_run_version": 1,
+          "last_run_result": {
+            "bytes": 478,
+            "sequence": 1,
+            "utc": "2026-12-13T12:59:26.506235+00:00"
+          },
+          "last_run_at": "2026-12-13T12:59:26.769781+00:00",
+          "request_id": "7ae197d9546f443f98a70e1c0e4ff7b2"
+        }
+      },
+      "subEnd": {
+        "tool": "get_cloud_event_status",
+        "args": {},
+        "result": {
+          "event": "script.completed",
+          "subscriptions": [],
+          "deliveries": [],
+          "request_id": "f2b217240b5c4242920855a8b82beab2"
+        }
+      },
+      "delete_user_tool": {
+        "tool": "delete_user_tool",
+        "args": {
+          "script_id": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+          "expected_version": 1,
+          "confirm_label": "Full QA · CLOUD-04 · 95e977e · 13.12"
+        },
+        "result": {
+          "deleted": "b89fe0d9-f344-4722-9867-c99309c1ac7c",
+          "request_id": "730e5b5cbea54bcbb3a3a1cb2c8bcc67"
+        }
+      },
+      "clean": {
+        "tool": "get_workspace_overview",
+        "args": {},
+        "result": {
+          "storage": {
+            "limit_bytes": 200000000,
+            "used_bytes": 0,
+            "remaining_bytes": 200000000
+          },
+          "files": 0,
+          "occupied_slots": [],
+          "stores": [],
+          "request_id": "9511dc669f1b4ffda2f3cd8cc2be14be"
+        }
+      },
+      "scheduleEnd": {
+        "tool": "list_scheduled_calculations",
+        "args": {},
+        "result": {
+          "schedules": [],
+          "request_id": "48b76cd4ac3f45bbb6e279df65098461"
+        }
+      }
+    },
+    "filter": [
+      {
+        "event": "script.completed",
+        "params": {
+          "script_id": "b89fe0d9-f344-4722-9867-c99309c1ac7c"
+        }
+      }
+    ],
+    "cloud": {
+      "scheduled_for": "2026-12-13T12:59:29.010916Z",
+      "started_at": "2026-12-13T12:59:30.959866Z",
+      "completed_at": "2026-12-13T13:00:07.671173Z",
+      "status": "completed",
+      "runs": 1,
+      "result": "**CLOUD-04 — PASS ✅**\n\n| Параметр | Результат |\n|---|---|\n| Номер запуска | 1 из 1 |\n| Фактический размер | 478 байт |\n| Время UTC | 13.12.2026 12:59:26.506235 |\n| Время UTC+5 | 17:59:26.506235 |\n| Версия | 1 |\n| Статус | `ok` |\n| `run_id` | `4d5bc170-c5a2-4192-9b0d-bd64848b740f` |\n\nВсе сверки пройдены. `run_id`, версия и порядковый номер совпадают. `last_run_result.utc` совпадает с `planned_at` до микросекунды.\n\n**Идентификаторы чтений**\n\n| Метод | request_id |\n|---|---|\n| `read_user_tool` | `dd5ad3cc81ab4b3fb624930919b83bf3` |\n| `read_scheduled_calculation` | `9bc084c8420c4849811df3fab9b4c330` |\n\nВходной документ не передавался. Ничего не создано и не изменено."
+    },
+    "paused": true,
+    "cabinet": {
+      "observed": "2026-12-13T13:01:01.018959+00:00",
+      "request_id": "48b76cd4ac3f45bbb6e279df65098461",
+      "time": "2026-12-13T13:00:50.267258+00:00",
+      "linked_at": "2026-12-13T12:51:45.726631+00:00",
+      "status": "linked",
+      "current_in_cabinet": true,
+      "dcr": true,
+      "workspace_active": true,
+      "stores": 0,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 0,
+        "remaining_bytes": 200000000
+      },
+      "files": 0,
+      "scripts": 0,
+      "schedules": 0
+    },
+    "journal": [
+      "2026-12-13T12:58:32.151793+00:00 request_id=35f3844d8dee4bbfa65f765967f60a38 action=create status=ok",
+      "2026-12-13T12:58:42.720698+00:00 request_id=d7b8e8acf6bf44b6b4ff9fda159ba02f action=draft status=ok",
+      "2026-12-13T12:58:44.065579+00:00 request_id=fb2c29273eb34e73a936f322c2d9a46e action=task status=ok",
+      "2026-12-13T12:58:56.963335+00:00 event_method=events/subscribe status=ok",
+      "2026-12-13T12:59:04.731558+00:00 request_id=46b68055c7eb4b369de7ae8c144e2b13 action=events status=ok",
+      "2026-12-13T12:59:16.624167+00:00 request_id=794389056dd54db6acdfbdaee5ae0f8d action=schedule status=ok",
+      "2026-12-13T12:59:18.105598+00:00 request_id=5f326badc2294a269112be6b5c3f3810 action=schedules status=ok",
+      "2026-12-13T12:59:27.576416+00:00 event=4d5bc170c5a241929b0dbd64848b740f attempt=1 status=received",
+      "2026-12-13T12:59:39.367996+00:00 request_id=58b97ad3c16049e49e0f99e93c3d3d69 action=events status=ok",
+      "2026-12-13T12:59:52.168869+00:00 request_id=dd5ad3cc81ab4b3fb624930919b83bf3 action=task status=ok",
+      "2026-12-13T12:59:59.596642+00:00 request_id=9bc084c8420c4849811df3fab9b4c330 action=history status=ok",
+      "2026-12-13T13:00:17.096882+00:00 request_id=7d88abf8af9248feac975e8d121d0341 action=history status=ok",
+      "2026-12-13T13:00:18.338612+00:00 request_id=7ae197d9546f443f98a70e1c0e4ff7b2 action=task status=ok",
+      "2026-12-13T13:00:29.180265+00:00 event_method=events/unsubscribe status=ok",
+      "2026-12-13T13:00:30.969376+00:00 request_id=f2b217240b5c4242920855a8b82beab2 action=events status=ok",
+      "2026-12-13T13:00:47.647232+00:00 request_id=730e5b5cbea54bcbb3a3a1cb2c8bcc67 action=delete status=ok",
+      "2026-12-13T13:00:49.035840+00:00 request_id=9511dc669f1b4ffda2f3cd8cc2be14be action=overview status=ok",
+      "2026-12-13T13:00:50.271392+00:00 request_id=48b76cd4ac3f45bbb6e279df65098461 action=schedules status=ok"
+    ]
+  }
+}

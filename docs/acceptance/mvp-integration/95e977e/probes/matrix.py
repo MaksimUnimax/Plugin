@@ -27,7 +27,8 @@ for p in sorted((here/'public').glob('*.json')):
  if p.stem.endswith('_before'):continue
  assert r['candidate']==candidate and r['tree']=='0489b6434f1db40feab9532af53b3384c7df3870'
  catalog[p.stem]=r
-assert len(catalog)==24
+assert len(catalog)==30
+subprocess.run(['python3',str(here/'probes/native_check.py')],check=True)
 meta={}
 def add(cases,status,files,impl,inputs,detail):
  for item in cases.split():
@@ -70,7 +71,9 @@ add('TPL-03 TPL-03.ONESHOT',P,'versions more parity',scripts,'Занять об�
 add('TPL-04',P,'versions more',scripts,'Ошибка v2, принятие v3, восстановление v1 как v4','При ошибке активна v1. Проверены предпросмотр и запуск v4. Устаревшее удаление отклонено.')
 add('TPL-05 TPL-05.PREVIEW',N,'parity versions cycle',rt,'Предпросмотр файла и назначения','Предпросмотр не создаёт файл. Нужна полная сверка внешних эффектов на подключённых источниках и доставке.')
 add('SEC-01 SEC-02 SEC-03 SEC-04 SEC-04.BOUNDARY SEC-05 SEC-06 SEC-07 D',N,'parity recovery_4s disk',rt,'Отдельный процесс, два пользователя, файловые операции','Рабочая изоляция при штатных вызовах зафиксирована. Полного независимого заключения по этому требованию на текущей сборке нет.')
-add('CLOUD-01 CLOUD-02 CLOUD-03 CLOUD-04 CLOUD-05 CLOUD-06 CLOUD-07 DOT-01 DOT-02 CAP-02 CAP-03 CAP-03.DIRECT E PLAN-01',B,'full_qa',server,'Нативное подключение Full QA','Нужны установка и квитанции соответствующей поверхности, тарифа и режима. Прямой HTTPS-клиент проверяет серверный путь.')
+add('CLOUD-04 E',P,'cloud native','seller_plugin/event_transport.py','Work Cloud, реальная подписка script.completed на один script_id, один срок, текст из Git','Одна доставка с первой попытки, одна завершённая облачная задача. Два самостоятельных чтения подтверждены в журнале. Возвращены run_id, 478 байт, версия 1 и точное planned_at. Подписка отключена.')
+add('CLOUD-05 CLOUD-06',N,'cloud recovery','seller_plugin/event_transport.py','Реальная доставка и отзыв подписки','Подписка, фильтр, единичная доставка и отключение прошли. Полный цикл TTL, изменения порядка, повторов и ошибок доставки не проверен.')
+add('CLOUD-01 CLOUD-02 CLOUD-03 CLOUD-07 DOT-01 DOT-02 CAP-02 CAP-03 CAP-03.DIRECT PLAN-01',B,'native cloud',server,'Нативное подключение Full QA','Есть проверка обычного ChatGPT, Work и установки через Dot. Нет полного пользовательского прохода для этой поверхности, тарифа и задачи с реальными источниками.')
 add('C.OFFLINE',B,'full_qa cycle recovery_4s',jobs,'Периоды 10 секунд, закрытие клиента','Два периода после отключения MCP прошли. Нужен запуск из обычного чата с меняющимся источником и повторным открытием.')
 add('C.PARITY',P,'verify cycle full_qa parity',rt,'Git WORKSPACE-CONTRACT.md, одинаковая программа чтения файла','Совпали байты и хеш результата в разовом, сохранённом и двух плановых исполнениях. Площадки не вызываются в этом задании.')
 add('TG-01 TG-02 TG-02.DELIVERY L10N-02',B,'versions',tg,'Назначение без привязки, отчёт RU/KK','telegram_not_linked, назначение не создано. Нет разрешённого адресата для реальной доставки и отзыва на этом стенде.')
@@ -83,10 +86,17 @@ add('PUBLISH-03 MIG-05',B,'',doc,'Независимая установка','Н
 add('KZ-01 KZ-02 KZ-03 DUAL-01 RELEASE-02',B,'',doc,'Целевая площадка Казахстана','Домен sellerrum.kz вернул NXDOMAIN. Нужны DNS владельца, проверка размещения, передачи данных и согласованный выпуск общей версии.')
 add('RELEASE-01',B,'full_qa',doc,'Порядок первого выпуска','Решением владельца Easyscript оставлен для QA. Публичный запуск перенесён на Казахстан через каталог. Строка сохранена для истории.')
 add('L10N-01',N,'parity shell discovery',ui,'Chrome RU и Opera KK','Проверены страницы кабинета, выбор языка, конфликт слота и права ключа. Не пройдена полная таблица переводов и ошибок.')
-add('ONBOARD-01 ONBOARD-02 ONBOARD-03 ONBOARD-04 ONBOARD-05 ONBOARD-06',B,'full_qa onboarding discovery oauth',auth,'Чистое подключение и повторный вход','Прямой клиент DCR и проверка сервера успешны. Нет полного пользовательского прохода из ChatGPT на этой версии.')
+add('ONBOARD-03 ONBOARD-04',P,'native onboarding full_qa',auth,'Dot в облачном Chrome, OAuth Primary, пять вызовов из обычного ChatGPT и пять отдельных из Work','Пустой аккаунт без магазинов, DCR и активный доступ. Совпали ID, время, состояние linked и показания обеих поверхностей. Параметры OAuth вручную не потребовались.')
+add('ONBOARD-01',B,'native discovery',auth,'Новая регистрация с подключением магазинов','Вход по приглашению выполнен. Магазины на Full QA не подключены. Нужна проверка самостоятельной регистрации с магазинами на обеих локалях.')
+add('ONBOARD-02',N,'native onboarding',auth,'Независимая установка','Установка по приглашению и реальные обращения прошли. Открыты самостоятельный маршрут без приглашения и сравнение числа шагов.')
+add('ONBOARD-05',P,'relink_kk oauth revoke',auth,'Временный отдельный аккаунт, два согласия и отзыв в ЛК, регрессия обновления','Кабинет сменил connected на unlinked и снова подтвердил новый ID. Исходный документ с тем же UUID, размером и SHA после нового OAuth. На копии проверены refresh и запрет после отзыва.')
+add('ONBOARD-06',P,'diagnose relink_kk native',web,'Chrome и Opera RU/KK, диагностика ЛК и самостоятельная проверка','В обоих браузерах доступны разделы авторизации, прав магазинов и тарифа, а также запрос для самопроверки. Состояния pending, connected, unlinked проверены на живом кабинете.')
 add('MIG-01 MIG-02 MIG-03 MIG-04 MIG-06 MIG-07 MIG-08 MIG-09 MIG-10',B,'cutover recovery_4s',doc,'Тестовый перенос на копии','Есть проверка схемы и восстановления. Владелец выбрал старт сразу в KZ. Перенос клиентских данных между площадками не проводился.')
 add('CAP-01',N,'',doc,'Возможности поверхностей','Нет полного актуального реестра с проверкой каждой поверхности.')
-add('FILE-01 FILE-02 FILE-03 FILE-04 FILE-06 FILE-07',B,'race binary',disk,'Вложения в чате и обратная передача','Кабинет, MCP и ZIP проверены. Нет полного пути через нативную поверхность Full QA и повторный чат.')
+add('FILE-02',P,'images',disk,'Оригинал и правка в генераторе ChatGPT Work, пакет из двух PNG','Оба PNG возвращены по частям. Имена, размеры, содержимое и SHA-256 совпали. Оба тестовых изображения убраны после проверки.')
+add('FILE-03',P,'office cloud',disk,'Реальная квитанция CLOUD-04 в PDF, DOCX, XLSX, PPTX, TXT, CSV, JSON из Work','Прямой ввод через MCP и выдача оригиналов. Открыты все 7 документов, сверены 49 полей, байты и SHA-256. Суммарно 97 041 байт.')
+add('FILE-01 FILE-04 FILE-07',B,'office images binary',disk,'Оригиналы от пользователя и новый чат','Подтверждена передача из Work. Нужны пользовательские вложения и чтение в новом обычном чате с нативным клиентом.')
+add('FILE-06',N,'race disk',disk,'Проверки доступа и целостности','Отдельные проверки прав и целостности пройдены. Набор проверок входных файлов из разных аккаунтов не завершён.')
 add('FILE-05',P,'race binary',disk,'PDF из Git, PNG двух браузеров, TSV. Два конкурента на одну ревизию','Для каждого формата одно обновление и один конфликт. ZIP сверены, восстановлены исходники, после перезапуска верны обе версии. Итог 0 байт.')
 assert set(meta)=={c.removesuffix('.BASE') for children in plan['cases'].values() for c in children}
 groups=[];audit=[];results={};aux=[]
@@ -102,6 +112,7 @@ for parent,children in plan['cases'].items():
     first=catalog[ids[0]] if ids else None
     record={'status':status}
     where='Easyscript, Full QA HTTPS' if 'full_qa' in ids[:1] else 'Easyscript, отдельная база'
+    if ids and ids[0] in ('native','cloud','office','images','relink_kk','diagnose'):where={'native':'Full QA · Dot, обычный ChatGPT и Work','cloud':'Full QA · Work Cloud','office':'Full QA · ChatGPT Work','images':'Full QA · ChatGPT Work','diagnose':'Full QA · Chrome и Opera','relink_kk':'Full QA · отдельный аккаунт, HTTPS и DCR'}[ids[0]]
     if status==P:
         assert ids and all(catalog[item]['exit_code']==0 for item in ids)
         receipt=dict(path=files[0],sha256=digest(here/files[0]))
@@ -150,6 +161,7 @@ for k in ['versions','load','cycle','revoke']:
  commands[k]=('SELLRUM_REVOKE_COPY=1 ' if k=='revoke' else '')+'python tools/probe_direct_mcp.py < "$R/'+k+'.jsonl"'
 for k,port in [('core',19255),('shell',19254)]:
  commands[k]=f'python tools/test_manager_{k}.py --django-python "$PY" --evidence "$R/{k}" --port {port}'
+commands.update(relink_kk='python -B -u probes/relink_kk.py',diagnose='python -B -u probes/diagnose.py',native='Dot OAuth → ChatGPT → Work → журнал и кабинет',cloud='subscribe_to_events → schedule_saved_calculation → Work Cloud → update_subscription',office='probes/artifacts.py generate и check, save_attached_file(s), download_workspace_file',images='ImageGen → save_attached_files → read_workspace_file по 16 КиБ → cmp')
 for key,item in catalog.items():
  path='public/'+key+'.json'
  aux.append(dict(run=key,command=commands[key],run_id=item['run_id'],started=item['time'],exit_code=item['exit_code'],candidate=item['candidate'],path=path,sha256=digest(here/path)))

@@ -1,0 +1,175 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "exit_code": 0,
+  "time": "2026-12-13T12:51:45.726631+00:00",
+  "run_id": "175368b0ee83416db1b29f39e0b28c8b",
+  "observations": {
+    "dot": {
+      "source": "Owner report, Dot, 2026-12-13 UTC+5",
+      "name": "Sellrum Full QA",
+      "primary": "OAuth",
+      "tools": 37,
+      "read": 17,
+      "write": 20,
+      "event": "script.completed",
+      "no_password": true,
+      "no_stores": true
+    },
+    "chat": {
+      "source": "Owner report, ChatGPT, 17:54 UTC+5",
+      "calls": {
+        "sellrum_onboarding_check": {
+          "status": "connected",
+          "request_id": "175368b0ee83416db1b29f39e0b28c8b"
+        },
+        "get_storage_usage": {
+          "limit_bytes": 200000000,
+          "used_bytes": 0,
+          "remaining_bytes": 200000000,
+          "request_id": "c1d925f616e44f1e92961e812531634f"
+        },
+        "list_workspace_files": {
+          "files": [],
+          "next_page": null,
+          "quota": {
+            "limit_bytes": 200000000,
+            "used_bytes": 0,
+            "remaining_bytes": 200000000
+          },
+          "request_id": "03b1883af44a47519358d72c42382cdf"
+        },
+        "list_plugin_scripts": {
+          "scripts": [],
+          "request_id": "9c5565fddca14f6a82e3b7687d5db4e5"
+        },
+        "list_scheduled_calculations": {
+          "schedules": [],
+          "request_id": "8b16a79b16614192aa90f472a7f807a3"
+        }
+      },
+      "cabinet": {
+        "observed": "2026-12-13T12:56:48.968610+00:00",
+        "request_id": "8b16a79b16614192aa90f472a7f807a3",
+        "time": "2026-12-13T12:54:26.120038+00:00",
+        "linked_at": "2026-12-13T12:51:45.726631+00:00",
+        "status": "linked",
+        "current_in_cabinet": true,
+        "dcr": true,
+        "workspace_active": true,
+        "stores": 0,
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 0,
+          "remaining_bytes": 200000000
+        },
+        "files": 0,
+        "scripts": 0,
+        "schedules": 0
+      }
+    },
+    "work": {
+      "source": "Live Work, Sellrum Full QA",
+      "calls": {
+        "sellrum_onboarding_check": {
+          "status": "connected",
+          "request_id": "9282fe0d4e524fc3898561504dad1b50"
+        },
+        "get_storage_usage": {
+          "limit_bytes": 200000000,
+          "used_bytes": 0,
+          "remaining_bytes": 200000000,
+          "request_id": "26fd2db53ac54685b994b1d60a9f5b59"
+        },
+        "list_workspace_files": {
+          "files": [],
+          "next_page": null,
+          "quota": {
+            "limit_bytes": 200000000,
+            "used_bytes": 0,
+            "remaining_bytes": 200000000
+          },
+          "request_id": "7f25f1100d524345a979df8f661d3fed"
+        },
+        "list_plugin_scripts": {
+          "scripts": [],
+          "request_id": "e3e8a8716e4b402e8d68cbd5303d9640"
+        },
+        "list_scheduled_calculations": {
+          "schedules": [],
+          "request_id": "1c6b131d4b3f485a9078698f30e16380"
+        }
+      },
+      "cabinet": {
+        "observed": "2026-12-13T12:57:11.015874+00:00",
+        "request_id": "1c6b131d4b3f485a9078698f30e16380",
+        "time": "2026-12-13T12:57:02.492526+00:00",
+        "linked_at": "2026-12-13T12:51:45.726631+00:00",
+        "status": "linked",
+        "current_in_cabinet": true,
+        "dcr": true,
+        "workspace_active": true,
+        "stores": 0,
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 0,
+          "remaining_bytes": 200000000
+        },
+        "files": 0,
+        "scripts": 0,
+        "schedules": 0
+      },
+      "preview": {
+        "p": {
+          "data": {
+            "text": "# Два требования к песочнице Sellrum\n\n1. **MCP.** Через MCP ChatGPT клиента получает доступ к выделенному месту на диске его аккаунта.\n2. **Место на диске.** Администратор задаёт объём отдельно для каждого аккаунта и может его изменить. По умолчанию выделяется 200 МБ (200 000 000 байт).\n"
+          },
+          "source": "result = {\"text\": data[\"text\"], \"bytes\": len(data[\"text\"])}",
+          "preview": true
+        },
+        "r": {
+          "result": {
+            "bytes": 478,
+            "text": "# Два требования к песочнице Sellrum\n\n1. **MCP.** Через MCP ChatGPT клиента получает доступ к выделенному месту на диске его аккаунта.\n2. **Место на диске.** Администратор задаёт объём отдельно для каждого аккаунта и может его изменить. По умолчанию выделяется 200 МБ (200 000 000 байт).\n"
+          },
+          "files": [],
+          "calls": [],
+          "preview": true,
+          "request_id": "7f54723485c14eaabc87b80b7a11f7b8"
+        }
+      },
+      "events": {
+        "event": "script.completed",
+        "subscriptions": [],
+        "deliveries": [],
+        "request_id": "8cf97abe449647d4b706ba0c2ca4a3a3"
+      },
+      "overview": {
+        "storage": {
+          "limit_bytes": 200000000,
+          "used_bytes": 0,
+          "remaining_bytes": 200000000
+        },
+        "files": 0,
+        "occupied_slots": [],
+        "stores": [],
+        "request_id": "7b7f7b31f3b2428e8e0690f57b073246"
+      }
+    },
+    "journal": [
+      "2026-12-13T12:54:21.260738+00:00 175368b0ee83416db1b29f39e0b28c8b connection ok",
+      "2026-12-13T12:54:22.490130+00:00 c1d925f616e44f1e92961e812531634f quota ok",
+      "2026-12-13T12:54:23.734029+00:00 03b1883af44a47519358d72c42382cdf list ok",
+      "2026-12-13T12:54:24.977377+00:00 9c5565fddca14f6a82e3b7687d5db4e5 list ok",
+      "2026-12-13T12:54:26.124517+00:00 8b16a79b16614192aa90f472a7f807a3 schedules ok",
+      "2026-12-13T12:56:56.853342+00:00 9282fe0d4e524fc3898561504dad1b50 connection ok",
+      "2026-12-13T12:56:58.161733+00:00 26fd2db53ac54685b994b1d60a9f5b59 quota ok",
+      "2026-12-13T12:56:59.869386+00:00 7f25f1100d524345a979df8f661d3fed list ok",
+      "2026-12-13T12:57:01.280702+00:00 e3e8a8716e4b402e8d68cbd5303d9640 list ok",
+      "2026-12-13T12:57:02.497138+00:00 1c6b131d4b3f485a9078698f30e16380 schedules ok",
+      "2026-12-13T12:57:39.698125+00:00 7f54723485c14eaabc87b80b7a11f7b8 once ok",
+      "2026-12-13T12:57:40.994084+00:00 8cf97abe449647d4b706ba0c2ca4a3a3 events ok",
+      "2026-12-13T12:57:42.528239+00:00 7b7f7b31f3b2428e8e0690f57b073246 overview ok"
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T13:10:04+00:00",
+  "run_id": "2823c567-b224-493c-abc6-3bf8f852ac6a",
+  "exit_code": 0,
+  "observations": [
+    {
+      "time": "2026-12-13T13:10:06.616423+00:00",
+      "step": "redeem",
+      "run": "dc86266c346f4121a4a53abf1cf5a24c",
+      "browser": "/usr/bin/google-chrome",
+      "attempt": 1,
+      "http": 302,
+      "route": "/workspace/",
+      "workspace": true
+    },
+    {
+      "time": "2026-12-13T13:10:06.790227+00:00",
+      "step": "diagnostic",
+      "run": "dc86266c346f4121a4a53abf1cf5a24c",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "ru",
+      "topics": [
+        "Срок авторизации истёк или доступ отозван",
+        "Магазин или права недоступны",
+        "Политика рабочего пространства и тариф"
+      ],
+      "visible": true,
+      "help_count": 3,
+      "selfcheck": true,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:06.936921+00:00",
+      "step": "diagnostic",
+      "run": "dc86266c346f4121a4a53abf1cf5a24c",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "kk",
+      "topics": [
+        "Авторизация мерзімі өтті немесе рұқсат қайтарылды",
+        "Дүкен немесе рұқсаттар қолжетімсіз",
+        "Жұмыс кеңістігінің саясаты және тариф"
+      ],
+      "visible": true,
+      "help_count": 3,
+      "selfcheck": true,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:08.885805+00:00",
+      "step": "redeem",
+      "run": "dc86266c346f4121a4a53abf1cf5a24c",
+      "browser": "/usr/bin/opera",
+      "attempt": 1,
+      "http": 302,
+      "route": "/workspace/",
+      "workspace": true
+    },
+    {
+      "time": "2026-12-13T13:10:09.145592+00:00",
+      "step": "diagnostic",
+      "run": "dc86266c346f4121a4a53abf1cf5a24c",
+      "browser": "/usr/bin/opera",
+      "lang": "ru",
+      "topics": [
+        "Срок авторизации истёк или доступ отозван",
+        "Магазин или права недоступны",
+        "Политика рабочего пространства и тариф"
+      ],
+      "visible": true,
+      "help_count": 3,
+      "selfcheck": true,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:09.379907+00:00",
+      "step": "diagnostic",
+      "run": "dc86266c346f4121a4a53abf1cf5a24c",
+      "browser": "/usr/bin/opera",
+      "lang": "kk",
+      "topics": [
+        "Авторизация мерзімі өтті немесе рұқсат қайтарылды",
+        "Дүкен немесе рұқсаттар қолжетімсіз",
+        "Жұмыс кеңістігінің саясаты және тариф"
+      ],
+      "visible": true,
+      "help_count": 3,
+      "selfcheck": true,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:09.574106+00:00",
+      "step": "complete",
+      "run": "dc86266c346f4121a4a53abf1cf5a24c",
+      "browsers": 2
+    }
+  ]
+}

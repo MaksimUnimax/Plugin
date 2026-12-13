@@ -1,0 +1,28 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T13:10:01+00:00",
+  "run_id": "2a82521f-0156-45e2-8834-e26622e88503",
+  "exit_code": 1,
+  "observations": [
+    {
+      "time": "2026-12-13T13:10:03.203346+00:00",
+      "run": "e06d3a5d7832462797665559c508975e",
+      "step": "cabinet",
+      "lang": "ru",
+      "state": "unlinked",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:03.291476+00:00",
+      "run": "e06d3a5d7832462797665559c508975e",
+      "step": "cabinet",
+      "lang": "kk",
+      "state": "unlinked",
+      "receipt": null,
+      "http": 200
+    }
+  ],
+  "failure": "AssertionError in tools/probe_disk.py grant. Expected Russian consent on a page using kk. No authorization completed."
+}

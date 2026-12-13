@@ -1,0 +1,292 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T13:10:34+00:00",
+  "run_id": "4bf6d08a-1321-4e40-929e-47051b788a3b",
+  "exit_code": 0,
+  "observations": [
+    {
+      "time": "2026-12-13T13:10:35.513763+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "ru",
+      "state": "unlinked",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:35.587174+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "kk",
+      "state": "unlinked",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:36.318223+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "consent",
+      "http": 200,
+      "language": "kk",
+      "expected_text": true
+    },
+    {
+      "time": "2026-12-13T13:10:36.578696+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "ru",
+      "state": "pending",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:36.658279+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "kk",
+      "state": "pending",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:36.869216+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "get_storage_usage",
+      "client": "first",
+      "status": "ok",
+      "receipt": "b86c74e07ee044f28e8d0fcf8e17518e",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 200000000,
+      "used_bytes": 0
+    },
+    {
+      "time": "2026-12-13T13:10:36.962895+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "create_workspace_file",
+      "client": "first",
+      "status": "ok",
+      "receipt": "eb9c40123efc4ea59bbecc6b7aaa110b",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 478,
+        "remaining_bytes": 199999522
+      },
+      "id": "99d59460-87d7-4cc4-a674-eff6f51b8b8c",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    {
+      "time": "2026-12-13T13:10:37.079851+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "read_workspace_file",
+      "client": "first",
+      "status": "ok",
+      "receipt": "dcd09fd56b35467ebb863a0e2281061e",
+      "id": "99d59460-87d7-4cc4-a674-eff6f51b8b8c",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    {
+      "time": "2026-12-13T13:10:37.158319+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "ru",
+      "state": "connected",
+      "receipt": "dcd09fd56b35467ebb863a0e2281061e",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:37.233582+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "kk",
+      "state": "connected",
+      "receipt": "dcd09fd56b35467ebb863a0e2281061e",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:37.386258+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "revoke",
+      "http": 200,
+      "confirmed": true
+    },
+    {
+      "time": "2026-12-13T13:10:37.466427+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "ru",
+      "state": "unlinked",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:37.545167+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "kk",
+      "state": "unlinked",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:38.249605+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "consent",
+      "http": 200,
+      "language": "kk",
+      "expected_text": true
+    },
+    {
+      "time": "2026-12-13T13:10:38.516212+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "ru",
+      "state": "pending",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:38.587572+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "kk",
+      "state": "pending",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:38.791181+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "read_workspace_file",
+      "client": "new",
+      "status": "ok",
+      "receipt": "74c542de44b0427aa6e2732554b9e5ed",
+      "id": "99d59460-87d7-4cc4-a674-eff6f51b8b8c",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    {
+      "time": "2026-12-13T13:10:38.864390+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "ru",
+      "state": "connected",
+      "receipt": "74c542de44b0427aa6e2732554b9e5ed",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:38.945090+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "kk",
+      "state": "connected",
+      "receipt": "74c542de44b0427aa6e2732554b9e5ed",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:39.038993+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "get_storage_usage",
+      "client": "new",
+      "status": "ok",
+      "receipt": "a701459c809e4ba983aa2d8fc87b85a1",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199999522,
+      "used_bytes": 478
+    },
+    {
+      "time": "2026-12-13T13:10:39.126181+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "delete_workspace_file",
+      "client": "new",
+      "status": "ok",
+      "receipt": "e79aa0f2285c49e89e8e11b4335fc0bf",
+      "deleted": "99d59460-87d7-4cc4-a674-eff6f51b8b8c",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 0,
+        "remaining_bytes": 200000000
+      }
+    },
+    {
+      "time": "2026-12-13T13:10:39.210849+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "get_storage_usage",
+      "client": "new",
+      "status": "ok",
+      "receipt": "f9325c3e95274729893a8410aa18b2f1",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 200000000,
+      "used_bytes": 0
+    },
+    {
+      "time": "2026-12-13T13:10:39.283583+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "ru",
+      "state": "connected",
+      "receipt": "f9325c3e95274729893a8410aa18b2f1",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:39.361550+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "kk",
+      "state": "connected",
+      "receipt": "f9325c3e95274729893a8410aa18b2f1",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:39.523515+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "revoke",
+      "http": 200,
+      "confirmed": true
+    },
+    {
+      "time": "2026-12-13T13:10:39.589752+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "ru",
+      "state": "unlinked",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:39.672778+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "cabinet",
+      "lang": "kk",
+      "state": "unlinked",
+      "receipt": null,
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T13:10:39.675055+00:00",
+      "run": "28b6209948344aa9b8fbfb97c02a17c2",
+      "step": "complete",
+      "same_file": true,
+      "same_owner": true,
+      "final_bytes": 0,
+      "final_state": "unlinked",
+      "file_id": "99d59460-87d7-4cc4-a674-eff6f51b8b8c",
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    }
+  ],
+  "journal": [
+    "2026-12-13T13:10:36.865749+00:00 b86c74e07ee044f28e8d0fcf8e17518e quota ok",
+    "2026-12-13T13:10:36.959321+00:00 eb9c40123efc4ea59bbecc6b7aaa110b create ok",
+    "2026-12-13T13:10:37.075264+00:00 dcd09fd56b35467ebb863a0e2281061e read ok",
+    "2026-12-13T13:10:38.787218+00:00 74c542de44b0427aa6e2732554b9e5ed read ok",
+    "2026-12-13T13:10:39.035155+00:00 a701459c809e4ba983aa2d8fc87b85a1 quota ok",
+    "2026-12-13T13:10:39.122673+00:00 e79aa0f2285c49e89e8e11b4335fc0bf delete ok",
+    "2026-12-13T13:10:39.206991+00:00 f9325c3e95274729893a8410aa18b2f1 quota ok"
+  ]
+}

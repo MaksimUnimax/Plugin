@@ -1,0 +1,430 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T13:02:47.275401+00:00",
+  "run_id": "49514efefaad4281956866e6534d73a6",
+  "exit_code": 0,
+  "observations": {
+    "source": "Work, CLOUD-04, 95e977e. Seven fields in each document matched after independent parsing.",
+    "original": {
+      "Sellrum-CLOUD-04-95e977e.csv": {
+        "sha256": "00b99d54c2dde7a0a147682c0951dbd0f8f75e03193a7d469dc1cc9732cfc948",
+        "size": 251
+      },
+      "Sellrum-CLOUD-04-95e977e.docx": {
+        "sha256": "6f85d23b3bd1b51f83e34d3fe8d487c0dac749bc2428e6f53e2b99d48d1c1d8c",
+        "size": 37054
+      },
+      "Sellrum-CLOUD-04-95e977e.json": {
+        "sha256": "da55b328c322c98564691f13d8ca77098c160e6c8929a460ca9c82fcd080d2af",
+        "size": 303
+      },
+      "Sellrum-CLOUD-04-95e977e.pdf": {
+        "sha256": "0aa7c1577a7a8b27557ac7602b2ad20c208f595276c82f4f31515b36f4674bdc",
+        "size": 24892
+      },
+      "Sellrum-CLOUD-04-95e977e.pptx": {
+        "sha256": "65007f9ea253043d7b68feb69f505c844ec05194f9a7f2439a6bab23cfc49411",
+        "size": 28925
+      },
+      "Sellrum-CLOUD-04-95e977e.txt": {
+        "sha256": "5bc2cd45b2016e4bdefc6e7793ce5d2818319088f2fcb0530af0491a158940e1",
+        "size": 272
+      },
+      "Sellrum-CLOUD-04-95e977e.xlsx": {
+        "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737",
+        "size": 5344
+      }
+    },
+    "uploads": [
+      {
+        "file": {
+          "id": "a9c3468f-0059-4749-ab42-877695e9536f",
+          "name": "Sellrum-CLOUD-04-95e977e.pdf",
+          "revision": 1,
+          "sha256": "0aa7c1577a7a8b27557ac7602b2ad20c208f595276c82f4f31515b36f4674bdc",
+          "size": 24892,
+          "updated_at": "2026-12-13T13:02:47.250860+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        },
+        "created": true,
+        "mime_type": "application/pdf",
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 24892,
+          "remaining_bytes": 199975108
+        },
+        "request_id": "49514efefaad4281956866e6534d73a6"
+      },
+      {
+        "files": [
+          {
+            "file": {
+              "id": "e556e212-f2ac-4f63-ac06-873e6c96308e",
+              "name": "Sellrum-CLOUD-04-95e977e.docx",
+              "revision": 1,
+              "sha256": "6f85d23b3bd1b51f83e34d3fe8d487c0dac749bc2428e6f53e2b99d48d1c1d8c",
+              "size": 37054,
+              "updated_at": "2026-12-13T13:03:00.924645+00:00",
+              "previous_size": 0,
+              "has_previous": false
+            },
+            "created": true,
+            "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          },
+          {
+            "file": {
+              "id": "de4a24c1-ae4b-493e-a361-b4e97ec2ce63",
+              "name": "Sellrum-CLOUD-04-95e977e.xlsx",
+              "revision": 1,
+              "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737",
+              "size": 5344,
+              "updated_at": "2026-12-13T13:03:00.926303+00:00",
+              "previous_size": 0,
+              "has_previous": false
+            },
+            "created": true,
+            "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          },
+          {
+            "file": {
+              "id": "ce7a08cf-060b-42a4-b789-ac5d5dc4c875",
+              "name": "Sellrum-CLOUD-04-95e977e.pptx",
+              "revision": 1,
+              "sha256": "65007f9ea253043d7b68feb69f505c844ec05194f9a7f2439a6bab23cfc49411",
+              "size": 28925,
+              "updated_at": "2026-12-13T13:03:00.927527+00:00",
+              "previous_size": 0,
+              "has_previous": false
+            },
+            "created": true,
+            "mime_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          }
+        ],
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 96215,
+          "remaining_bytes": 199903785
+        },
+        "request_id": "bc7b0668a63d47fbb62ec33f2002ed8b"
+      },
+      {
+        "files": [
+          {
+            "file": {
+              "id": "908efb20-9018-403a-9df6-1583da3a8e8e",
+              "name": "Sellrum-CLOUD-04-95e977e.csv",
+              "revision": 1,
+              "sha256": "00b99d54c2dde7a0a147682c0951dbd0f8f75e03193a7d469dc1cc9732cfc948",
+              "size": 251,
+              "updated_at": "2026-12-13T13:03:07.384159+00:00",
+              "previous_size": 0,
+              "has_previous": false
+            },
+            "created": true,
+            "mime_type": "text/csv"
+          },
+          {
+            "file": {
+              "id": "c260621c-6d9e-474c-9a97-738b51e65861",
+              "name": "Sellrum-CLOUD-04-95e977e.txt",
+              "revision": 1,
+              "sha256": "5bc2cd45b2016e4bdefc6e7793ce5d2818319088f2fcb0530af0491a158940e1",
+              "size": 272,
+              "updated_at": "2026-12-13T13:03:07.385929+00:00",
+              "previous_size": 0,
+              "has_previous": false
+            },
+            "created": true,
+            "mime_type": "text/plain"
+          },
+          {
+            "file": {
+              "id": "b460bd60-c989-4587-8459-2a736e8750f0",
+              "name": "Sellrum-CLOUD-04-95e977e.json",
+              "revision": 1,
+              "sha256": "da55b328c322c98564691f13d8ca77098c160e6c8929a460ca9c82fcd080d2af",
+              "size": 303,
+              "updated_at": "2026-12-13T13:03:07.387342+00:00",
+              "previous_size": 0,
+              "has_previous": false
+            },
+            "created": true,
+            "mime_type": "application/json"
+          }
+        ],
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 97041,
+          "remaining_bytes": 199902959
+        },
+        "request_id": "2ca650a861d840c8be651dac823d3ad0"
+      }
+    ],
+    "downloads": {
+      "Sellrum-CLOUD-04-95e977e.pdf": {
+        "id": "a9c3468f-0059-4749-ab42-877695e9536f",
+        "name": "Sellrum-CLOUD-04-95e977e.pdf",
+        "copy": "current",
+        "revision": 1,
+        "size": 24892,
+        "sha256": "0aa7c1577a7a8b27557ac7602b2ad20c208f595276c82f4f31515b36f4674bdc",
+        "mime_type": "application/pdf",
+        "request_id": "d19d034650da439da67e249d10185de2",
+        "verified_sha256": "0aa7c1577a7a8b27557ac7602b2ad20c208f595276c82f4f31515b36f4674bdc"
+      },
+      "Sellrum-CLOUD-04-95e977e.docx": {
+        "id": "e556e212-f2ac-4f63-ac06-873e6c96308e",
+        "name": "Sellrum-CLOUD-04-95e977e.docx",
+        "copy": "current",
+        "revision": 1,
+        "size": 37054,
+        "sha256": "6f85d23b3bd1b51f83e34d3fe8d487c0dac749bc2428e6f53e2b99d48d1c1d8c",
+        "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "request_id": "301c9ac2be68455d9e403a85aa5ea70d",
+        "verified_sha256": "6f85d23b3bd1b51f83e34d3fe8d487c0dac749bc2428e6f53e2b99d48d1c1d8c"
+      },
+      "Sellrum-CLOUD-04-95e977e.xlsx": {
+        "id": "de4a24c1-ae4b-493e-a361-b4e97ec2ce63",
+        "name": "Sellrum-CLOUD-04-95e977e.xlsx",
+        "copy": "current",
+        "revision": 1,
+        "size": 5344,
+        "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737",
+        "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "request_id": "055d344645824a81b683055c2167190f",
+        "verified_sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737"
+      },
+      "Sellrum-CLOUD-04-95e977e.pptx": {
+        "id": "ce7a08cf-060b-42a4-b789-ac5d5dc4c875",
+        "name": "Sellrum-CLOUD-04-95e977e.pptx",
+        "copy": "current",
+        "revision": 1,
+        "size": 28925,
+        "sha256": "65007f9ea253043d7b68feb69f505c844ec05194f9a7f2439a6bab23cfc49411",
+        "mime_type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "request_id": "9fbcae54581c42c9b63019728dc1d37d",
+        "verified_sha256": "65007f9ea253043d7b68feb69f505c844ec05194f9a7f2439a6bab23cfc49411"
+      },
+      "Sellrum-CLOUD-04-95e977e.csv": {
+        "id": "908efb20-9018-403a-9df6-1583da3a8e8e",
+        "name": "Sellrum-CLOUD-04-95e977e.csv",
+        "copy": "current",
+        "revision": 1,
+        "size": 251,
+        "sha256": "00b99d54c2dde7a0a147682c0951dbd0f8f75e03193a7d469dc1cc9732cfc948",
+        "mime_type": "text/csv",
+        "request_id": "138a3d1100dc4caca068051193cde22e",
+        "verified_sha256": "00b99d54c2dde7a0a147682c0951dbd0f8f75e03193a7d469dc1cc9732cfc948"
+      },
+      "Sellrum-CLOUD-04-95e977e.txt": {
+        "id": "c260621c-6d9e-474c-9a97-738b51e65861",
+        "name": "Sellrum-CLOUD-04-95e977e.txt",
+        "copy": "current",
+        "revision": 1,
+        "size": 272,
+        "sha256": "5bc2cd45b2016e4bdefc6e7793ce5d2818319088f2fcb0530af0491a158940e1",
+        "mime_type": "text/plain",
+        "request_id": "e424970b290441079511f40724dc1c0d",
+        "verified_sha256": "5bc2cd45b2016e4bdefc6e7793ce5d2818319088f2fcb0530af0491a158940e1"
+      },
+      "Sellrum-CLOUD-04-95e977e.json": {
+        "id": "b460bd60-c989-4587-8459-2a736e8750f0",
+        "name": "Sellrum-CLOUD-04-95e977e.json",
+        "copy": "current",
+        "revision": 1,
+        "size": 303,
+        "sha256": "da55b328c322c98564691f13d8ca77098c160e6c8929a460ca9c82fcd080d2af",
+        "mime_type": "application/json",
+        "request_id": "ace52c4227fb44c2b15fac4e6c42dde9",
+        "verified_sha256": "da55b328c322c98564691f13d8ca77098c160e6c8929a460ca9c82fcd080d2af"
+      }
+    },
+    "meter": {
+      "limit_bytes": 200000000,
+      "used_bytes": 97041,
+      "remaining_bytes": 199902959,
+      "request_id": "992f96b0e79749e5b10104e989242dbc"
+    },
+    "listed": {
+      "files": [
+        {
+          "id": "908efb20-9018-403a-9df6-1583da3a8e8e",
+          "name": "Sellrum-CLOUD-04-95e977e.csv",
+          "revision": 1,
+          "sha256": "00b99d54c2dde7a0a147682c0951dbd0f8f75e03193a7d469dc1cc9732cfc948",
+          "size": 251,
+          "updated_at": "2026-12-13T13:03:07.384159+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        },
+        {
+          "id": "e556e212-f2ac-4f63-ac06-873e6c96308e",
+          "name": "Sellrum-CLOUD-04-95e977e.docx",
+          "revision": 1,
+          "sha256": "6f85d23b3bd1b51f83e34d3fe8d487c0dac749bc2428e6f53e2b99d48d1c1d8c",
+          "size": 37054,
+          "updated_at": "2026-12-13T13:03:00.924645+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        },
+        {
+          "id": "b460bd60-c989-4587-8459-2a736e8750f0",
+          "name": "Sellrum-CLOUD-04-95e977e.json",
+          "revision": 1,
+          "sha256": "da55b328c322c98564691f13d8ca77098c160e6c8929a460ca9c82fcd080d2af",
+          "size": 303,
+          "updated_at": "2026-12-13T13:03:07.387342+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        },
+        {
+          "id": "a9c3468f-0059-4749-ab42-877695e9536f",
+          "name": "Sellrum-CLOUD-04-95e977e.pdf",
+          "revision": 1,
+          "sha256": "0aa7c1577a7a8b27557ac7602b2ad20c208f595276c82f4f31515b36f4674bdc",
+          "size": 24892,
+          "updated_at": "2026-12-13T13:02:47.250860+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        },
+        {
+          "id": "ce7a08cf-060b-42a4-b789-ac5d5dc4c875",
+          "name": "Sellrum-CLOUD-04-95e977e.pptx",
+          "revision": 1,
+          "sha256": "65007f9ea253043d7b68feb69f505c844ec05194f9a7f2439a6bab23cfc49411",
+          "size": 28925,
+          "updated_at": "2026-12-13T13:03:00.927527+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        },
+        {
+          "id": "c260621c-6d9e-474c-9a97-738b51e65861",
+          "name": "Sellrum-CLOUD-04-95e977e.txt",
+          "revision": 1,
+          "sha256": "5bc2cd45b2016e4bdefc6e7793ce5d2818319088f2fcb0530af0491a158940e1",
+          "size": 272,
+          "updated_at": "2026-12-13T13:03:07.385929+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        },
+        {
+          "id": "de4a24c1-ae4b-493e-a361-b4e97ec2ce63",
+          "name": "Sellrum-CLOUD-04-95e977e.xlsx",
+          "revision": 1,
+          "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737",
+          "size": 5344,
+          "updated_at": "2026-12-13T13:03:00.926303+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        }
+      ],
+      "next_page": null,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 97041,
+        "remaining_bytes": 199902959
+      },
+      "request_id": "7903031d2a7048ca8f7ae1d12fd8b4b1"
+    },
+    "cleanup": [
+      {
+        "deleted": "a9c3468f-0059-4749-ab42-877695e9536f",
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 72149,
+          "remaining_bytes": 199927851
+        },
+        "request_id": "d4e4aa1fd3f84a8ca33b46dc8228ef89"
+      },
+      {
+        "deleted": "e556e212-f2ac-4f63-ac06-873e6c96308e",
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 35095,
+          "remaining_bytes": 199964905
+        },
+        "request_id": "59ce845cd004456691594fde12c62e13"
+      },
+      {
+        "deleted": "ce7a08cf-060b-42a4-b789-ac5d5dc4c875",
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 6170,
+          "remaining_bytes": 199993830
+        },
+        "request_id": "2020cce98fc8404593635d1615d4624e"
+      },
+      {
+        "deleted": "908efb20-9018-403a-9df6-1583da3a8e8e",
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 5919,
+          "remaining_bytes": 199994081
+        },
+        "request_id": "66915c122e784acf9ce03859b4b671b8"
+      },
+      {
+        "deleted": "c260621c-6d9e-474c-9a97-738b51e65861",
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 5647,
+          "remaining_bytes": 199994353
+        },
+        "request_id": "ab846e0d33b54f4a9c8d1e6ff37d7715"
+      },
+      {
+        "deleted": "b460bd60-c989-4587-8459-2a736e8750f0",
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 5344,
+          "remaining_bytes": 199994656
+        },
+        "request_id": "28dfaad904af40a8ac0d017135a2f945"
+      }
+    ],
+    "remaining": {
+      "files": [
+        {
+          "id": "de4a24c1-ae4b-493e-a361-b4e97ec2ce63",
+          "name": "Sellrum-CLOUD-04-95e977e.xlsx",
+          "revision": 1,
+          "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737",
+          "size": 5344,
+          "updated_at": "2026-12-13T13:03:00.926303+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        }
+      ],
+      "next_page": null,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 5344,
+        "remaining_bytes": 199994656
+      },
+      "request_id": "75d83439ccf246a398b957f3afa5e81e"
+    },
+    "journal": [
+      "2026-12-13T13:02:47.275401+00:00 49514efefaad4281956866e6534d73a6 import_attachment ok",
+      "2026-12-13T13:02:53.312891+00:00 d19d034650da439da67e249d10185de2 download ok",
+      "2026-12-13T13:03:00.946461+00:00 bc7b0668a63d47fbb62ec33f2002ed8b import_attachment_batch ok",
+      "2026-12-13T13:03:07.403248+00:00 2ca650a861d840c8be651dac823d3ad0 import_attachment_batch ok",
+      "2026-12-13T13:03:18.418388+00:00 301c9ac2be68455d9e403a85aa5ea70d download ok",
+      "2026-12-13T13:03:20.274393+00:00 055d344645824a81b683055c2167190f download ok",
+      "2026-12-13T13:03:21.888564+00:00 9fbcae54581c42c9b63019728dc1d37d download ok",
+      "2026-12-13T13:03:28.165340+00:00 138a3d1100dc4caca068051193cde22e download ok",
+      "2026-12-13T13:03:29.679187+00:00 e424970b290441079511f40724dc1c0d download ok",
+      "2026-12-13T13:03:31.101182+00:00 ace52c4227fb44c2b15fac4e6c42dde9 download ok",
+      "2026-12-13T13:03:33.779698+00:00 992f96b0e79749e5b10104e989242dbc quota ok",
+      "2026-12-13T13:03:53.973919+00:00 7903031d2a7048ca8f7ae1d12fd8b4b1 list ok",
+      "2026-12-13T13:03:59.370406+00:00 d4e4aa1fd3f84a8ca33b46dc8228ef89 delete ok",
+      "2026-12-13T13:04:04.805622+00:00 59ce845cd004456691594fde12c62e13 delete ok",
+      "2026-12-13T13:04:09.638102+00:00 2020cce98fc8404593635d1615d4624e delete ok",
+      "2026-12-13T13:04:14.526216+00:00 66915c122e784acf9ce03859b4b671b8 delete ok",
+      "2026-12-13T13:04:19.706383+00:00 ab846e0d33b54f4a9c8d1e6ff37d7715 delete ok",
+      "2026-12-13T13:04:24.140548+00:00 28dfaad904af40a8ac0d017135a2f945 delete ok",
+      "2026-12-13T13:04:25.455176+00:00 75d83439ccf246a398b957f3afa5e81e list ok"
+    ]
+  }
+}
