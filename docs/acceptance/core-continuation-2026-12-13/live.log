@@ -1,0 +1,70 @@
+2026-12-13T07:24:46+00:00
+System check identified no issues (0 silenced).
+preserved identity counts and prior scope {'direct': 5}
+REFRESH ozon_seller observed 342 reads 193
+REFRESH ozon_performance observed 0 reads 1
+REFRESH wb observed 0 reads 2
+discovery AS+MCP 200; unauthenticated MCP 401
+public DCR 201
+key mode enforcement 3 invalid requests rejected
+existing cabinet session consent 200; callback 302 issuer and state match
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request 9b79005f31a74918bb6d83b6ae4805dc
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 313, 'remaining_bytes': 199999687}
+scripts 1
+READY
+RETURN get_workspace_overview 1c72b4a5bbd043f1a43c6e52ae3a8945 {"files": 0, "occupied_slots": [1], "active_schedules": 0, "storage": {"limit_bytes": 200000000, "used_bytes": 313, "remaining_bytes": 199999687}}
+RETURN get_storage_usage b219980124d941df864d6e974a4b1105 {"used_bytes": 313, "limit_bytes": 200000000, "remaining_bytes": 199999687}
+RETURN get_usage_summary 52c875b93586428188256bdf77b6d48c {"sandbox.used": 0, "window_seconds": 60, "sandbox.limit": 30}
+RETURN get_store_capabilities 0018cef009cf4d99a6513da76662cd1b {"count": 307, "matching_reads": 167}
+REFUSED read_marketplace Error executing tool read_marketplace: provider_denied. Request ID 4c814b0ec7174f2c8731bb2f3a5c3721.
+RETURN get_marketplace_api_reference 06bc1f6e0bea44c0bf733160391eaf46 {"methods.0.last_check": {"outcome": "provider_denied", "http_status": 403, "call_id": "13f3189d81644c5b8bcb772c0fce7b41", "observed_at": "2026-12-13T07:24:55.411815+00:00"}, "methods.0.read_supported": true}
+REFUSED read_marketplace Error executing tool read_marketplace: invalid_parameters. Request ID 4ec1f8eeb8c34ddb85e4118128733e48.
+RETURN read_marketplace 219a9b4bca124c85ba28668ac403b20b {"call_id": "c14ae98ca0eb48adb671d573cb3580fb", "http_status": 200, "operation": "/api/advert/v3/adverts"}
+REFUSED read_marketplace Error executing tool read_marketplace: method_not_supported. Request ID 039bf16f75a74f4980cedad8805db1c9.
+REFUSED read_marketplace Error executing tool read_marketplace: invalid_parameters. Request ID 6f881105032c481b970b85adcc25365d.
+RETURN read_marketplace a771f8b868684552ad0d5f557fd6574a {"http_status": 200, "call_id": "f5ee9cb511564544aee3e8b0f0a755f4", "operation": "GET /adv/v1/supplier/subjects"}
+RETURN read_marketplace 98a28d68142b4540ad205b41d03b6a47 {"http_status": 200, "call_id": "bc7de8e85c6642059099b289d7a38287", "operation": "GET /api/advert/v1/config"}
+RETURN run_plugin_calculation 3be3beac4dfb4d07979d951e577e99de {"calls.0.http_status": 200, "calls.1.http_status": 200, "calls.0.call_id": "dba4251f600c470dbf6f107aeaaf2bf4", "calls.1.call_id": "a0ac570bd8a74718906d23097e2f663c", "result": {"count": 2, "matches": true}}
+RETURN get_marketplace_api_reference c5db73c0ec7442ff81c467a04dd56036 {"methods.0.last_check": {"outcome": "ok", "http_status": 200, "call_id": "a0ac570bd8a74718906d23097e2f663c", "observed_at": "2026-12-13T07:24:57.739592+00:00"}, "methods.0.read_supported": true}
+RETURN read_marketplace d113f2421cba4631a4abb4c4f3e3fb3e {"call_id": "4b6197400f8e4486893df293a92511d9", "http_status": 200, "operation": "/api/client/limits/list"}
+RETURN read_marketplace dce9fc2b72204cc6922bef49e03b35eb {"call_id": "2b98adf07fe44ba694bce0b6e6dcc31f", "http_status": 200, "operation": "/v1/roles"}
+RETURN get_store_capabilities fefd80e231424f26af4d6dcf29c5be49 {"count": 307, "matching_reads": 167, "observed_successes": 4, "observed_denials": 1}
+RETURN get_usage_summary 2ffddb9fb2d6415e83bd13236e6dd3b9 {"sandbox.used": 1, "window_seconds": 60, "sandbox.limit": 30}
+RETURN get_marketplace_api_reference 6adaf626576e48d0838c295ce8f9c773 {"count": 1}
+BATCH 1 [{"ms": 140.39, "id": "2f4dbe8d37674d8e9d7415d557e7af27"}]
+BATCH 2 [{"ms": 147.68, "id": "dec82036db5a41408b03e69a9d58fb0d"}, {"ms": 244.63, "id": "9e28ceecf8eb46f48e8867d1f5694e3a"}]
+BATCH 4 [{"ms": 402.66, "id": "c47d7e96bcbc454fa2f4cc377164051e"}, {"ms": 410.16, "id": "81fc95e454c84021b0a083feab820a19"}, {"ms": 447.02, "id": "46d6d17dd211496591c12bdab95243d6"}, {"ms": 454.87, "id": "3ed1d7937e7b4ade82be10ed8acb58ae"}]
+BATCH 8 [{"ms": 328.94, "id": "9572f39f5f164a00812542f6a25461bb"}, {"ms": 830.65, "id": "bdea203f9c8a47c8bdce3e943300d17f"}, {"ms": 797.14, "id": "4324f7e9736741ce9525813a93c916f5"}, {"ms": 796.22, "id": "005f0f9a8cc24e4392cc466c93009f2b"}, {"ms": 791.19, "id": "498e3e65272a4cf29efcd417bd69b4c3"}, {"ms": 836.56, "id": "98a77f29d2b14c96bce74a4364642298"}, {"ms": 827.54, "id": "81fcd335d6d6442ea19eff6f557a1cb4"}, {"ms": 831.89, "id": "c4584bf78d1c4580aa8def4b74581fde"}]
+RETURN sellrum_onboarding_check 82f4c1963a334e46b9312037e7e07ef6 {"status": "connected"}
+RETURN create_custom_tool f1d020017c8b47309a6c68cc38a5db79 {"slot": 2, "version_counter": 0}
+RETURN update_user_tool_draft e727cbfe3bc642eeb7918f10e03cd58a {"version": 1}
+RETURN schedule_saved_calculation 8ade11fbfa324418bebdc1f63c2eeb51 {"active": true, "next_at": "2026-12-13T07:25:14.754638+00:00", "version": 1, "revision": 1, "archive_result": true, "preview_calls.0.call_id": "d459b0f4b0dd40eba4899722759e62c3"}
+SESSION_CLOSED 19
+WORKERS_STOPPED 2
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request e1f18c1d7c0743a5852652d6fe40400a
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 1160, 'remaining_bytes': 199998840}
+scripts 2
+READY
+RETURN read_scheduled_calculation 7a951412ed984d2b918b30f6b2b446f7 {"attempts": 1, "active": true, "remaining": 1, "runs.0.run_id": "fc757006-a0a8-4e85-ab55-a92adbea9272", "runs.0.status": "ok", "runs.0.planned_at": "2026-12-13T07:25:14.754638+00:00", "runs.0.started_at": "2026-12-13T07:25:14.814246+00:00", "runs.0.result_file_sha256": "5a16c872d7d0cbd3a10404edc198e5589d767b85f0abfa7a028457da9e6fcac2", "runs.0.calls.0.call_id": "98391ecd85f04481b6344ecb49e9c92f"}
+SESSION_CLOSED 18
+WORKERS_STOPPED 2
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request 2ca1c17781b040b48bbea765f863b738
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 1608, 'remaining_bytes': 199998392}
+scripts 2
+READY
+RETURN read_scheduled_calculation b53c54f0ab7a4a218c701e49df669b52 {"attempts": 2, "active": false, "remaining": 0, "runs.0.run_id": "3be4616b-388c-4c0b-9670-67ec543b29a2", "runs.1.run_id": "fc757006-a0a8-4e85-ab55-a92adbea9272", "runs.0.status": "ok", "runs.1.status": "ok", "runs.0.planned_at": "2026-12-13T07:25:28.754638+00:00", "runs.0.started_at": "2026-12-13T07:25:29.176002+00:00", "runs.0.result_file_sha256": "95e587d64f37b9a2c278f8a164a91843d1390514a272956fb2decd8d34240bd2", "runs.0.calls.0.call_id": "99785f6d63a14235a2ab0d6ddf6caf07", "runs.1.calls.0.call_id": "98391ecd85f04481b6344ecb49e9c92f"}
+RETURN read_workspace_file 5e4c2e5f110241fd9950e01ac3c785fe {"file.sha256": "95e587d64f37b9a2c278f8a164a91843d1390514a272956fb2decd8d34240bd2", "file.size": 451, "next_offset": null}
+RETURN read_workspace_file 7661576f7c5a42b48e20995af2b944ec {"file.sha256": "5a16c872d7d0cbd3a10404edc198e5589d767b85f0abfa7a028457da9e6fcac2", "file.size": 454, "next_offset": null}
+RETURN read_user_tool ae91624a2dca41f18f258200147999ed {"last_run_result": {"fields": "omitted", "last": 1, "next": 2, "period": "2026-12-13T07:25:28.754638+00:00"}, "last_run_version": 1}
+cabinet ru observations matched 7
+cabinet kk observations matched 7
+receipt verified 0ff85b4e0e1249ab868b94540006e811

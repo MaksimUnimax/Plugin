@@ -1,0 +1,60 @@
+request=9b79005f31a74918bb6d83b6ae4805dc action=permissions status=ok
+request=36769ad9a5134cdf8682e5fe3e505966 action=list status=ok
+request=cb00a1dbf4364201935cb6edf5991b5d action=list status=ok
+request=1c72b4a5bbd043f1a43c6e52ae3a8945 action=overview status=ok
+request=b219980124d941df864d6e974a4b1105 action=quota status=ok
+request=52c875b93586428188256bdf77b6d48c action=usage status=ok
+request=0018cef009cf4d99a6513da76662cd1b action=capabilities status=ok
+market=wb call=13f3189d81644c5b8bcb772c0fce7b41 status=403
+request=06bc1f6e0bea44c0bf733160391eaf46 action=reference status=ok
+provider=wb op=/api/advert/v3/adverts call=c14ae98ca0eb48adb671d573cb3580fb
+request=219a9b4bca124c85ba28668ac403b20b action=market status=ok
+provider=wb op=GET /adv/v1/supplier/subjects call=f5ee9cb511564544aee3e8b0f0a755f4
+request=a771f8b868684552ad0d5f557fd6574a action=market status=ok
+provider=wb op=GET /api/advert/v1/config call=bc7de8e85c6642059099b289d7a38287
+request=98a28d68142b4540ad205b41d03b6a47 action=market status=ok
+provider=wb op=GET /api/advert/v3/adverts call=dba4251f600c470dbf6f107aeaaf2bf4
+provider=wb op=POST /api/advert/v2/budget call=a0ac570bd8a74718906d23097e2f663c
+request=3be3beac4dfb4d07979d951e577e99de action=once status=ok
+request=c5db73c0ec7442ff81c467a04dd56036 action=reference status=ok
+provider=ozon_performance op=/api/client/limits/list call=4b6197400f8e4486893df293a92511d9
+request=d113f2421cba4631a4abb4c4f3e3fb3e action=market status=ok
+provider=ozon_seller op=/v1/roles call=2b98adf07fe44ba694bce0b6e6dcc31f
+request=dce9fc2b72204cc6922bef49e03b35eb action=market status=ok
+request=fefd80e231424f26af4d6dcf29c5be49 action=capabilities status=ok
+request=2ffddb9fb2d6415e83bd13236e6dd3b9 action=usage status=ok
+request=6adaf626576e48d0838c295ce8f9c773 action=reference status=ok
+request=2f4dbe8d37674d8e9d7415d557e7af27 action=once status=ok
+request=dec82036db5a41408b03e69a9d58fb0d action=once status=ok
+request=9e28ceecf8eb46f48e8867d1f5694e3a action=once status=ok
+request=c47d7e96bcbc454fa2f4cc377164051e action=once status=ok
+request=46d6d17dd211496591c12bdab95243d6 action=once status=ok
+request=81fc95e454c84021b0a083feab820a19 action=once status=ok
+request=3ed1d7937e7b4ade82be10ed8acb58ae action=once status=ok
+request=9572f39f5f164a00812542f6a25461bb action=once status=ok
+request=4324f7e9736741ce9525813a93c916f5 action=once status=ok
+request=498e3e65272a4cf29efcd417bd69b4c3 action=once status=ok
+request=81fcd335d6d6442ea19eff6f557a1cb4 action=once status=ok
+request=005f0f9a8cc24e4392cc466c93009f2b action=once status=ok
+request=bdea203f9c8a47c8bdce3e943300d17f action=once status=ok
+request=c4584bf78d1c4580aa8def4b74581fde action=once status=ok
+request=98a77f29d2b14c96bce74a4364642298 action=once status=ok
+request=82f4c1963a334e46b9312037e7e07ef6 action=connection status=ok
+request=f1d020017c8b47309a6c68cc38a5db79 action=create status=ok
+request=e727cbfe3bc642eeb7918f10e03cd58a action=draft status=ok
+provider=wb op=GET /adv/v1/supplier/subjects call=d459b0f4b0dd40eba4899722759e62c3
+request=8ade11fbfa324418bebdc1f63c2eeb51 action=schedule status=ok
+provider=wb op=GET /adv/v1/supplier/subjects call=98391ecd85f04481b6344ecb49e9c92f
+request=e1f18c1d7c0743a5852652d6fe40400a action=permissions status=ok
+request=fe416ec06d1042d8abe64a855d564343 action=list status=ok
+request=5fe60c01723a464c8fa38d12117b7bbf action=list status=ok
+request=7a951412ed984d2b918b30f6b2b446f7 action=history status=ok
+provider=wb op=GET /adv/v1/supplier/subjects call=99785f6d63a14235a2ab0d6ddf6caf07
+request=2ca1c17781b040b48bbea765f863b738 action=permissions status=ok
+request=392074f8c99e4ac8b1b8f1540d51f557 action=list status=ok
+request=37b383f432324aa48254a1537f8c55e1 action=list status=ok
+request=b53c54f0ab7a4a218c701e49df669b52 action=history status=ok
+request=5e4c2e5f110241fd9950e01ac3c785fe action=read status=ok
+request=7661576f7c5a42b48e20995af2b944ec action=read status=ok
+request=ae91624a2dca41f18f258200147999ed action=task status=ok
+request=0ff85b4e0e1249ab868b94540006e811 action=connection status=ok

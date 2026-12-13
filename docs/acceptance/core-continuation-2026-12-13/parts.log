@@ -1,0 +1,29 @@
+2026-12-13T07:35:08+00:00
+System check identified no issues (0 silenced).
+preserved identity counts and prior scope {'direct': 5}
+discovery AS+MCP 200; unauthenticated MCP 401
+public DCR 201
+key mode enforcement 3 invalid requests rejected
+existing cabinet session consent 200; callback 302 issuer and state match
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request 4c21fb658a9543e584a38d1c6edcae0a
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 313, 'remaining_bytes': 199999687}
+scripts 1
+READY
+RETURN read_marketplace f8f0c6d5a34946438f6cfc496efb8bc8 {"http_status": 200, "call_id": "6858386634e548f6aabdca92b74eee68", "operation": "/v4/product/info/stocks"}
+RETURN run_plugin_calculation f3a46b5f023c42cfb82adad2800329a2 {"result.pages": 7, "result.nonempty": true, "result.proper": true, "calls.0.call_id": "4ca6fbaf9e684af7b164bc09f9c81d10"}
+RETURN run_plugin_calculation a0f90aec7dcb4003b2ed797d3c8936b7 {"result": {"chosen": true, "complete": true}}
+RETURN run_plugin_calculation 75b97ae7ab9d4ed3aedba49491cf3c8c {"result.chunks": 5}
+RETURN read_marketplace a87fcd6b38ed42529a0eccaad4cd3c64 {"http_status": 200, "call_id": "3cc2410534c2409b9cb0e8aad0681691", "operation": "/v5/product/info/prices"}
+RETURN run_plugin_calculation b425a82f66154bff840a980fd6f6ea3a {"result": {"complete": true, "part": 1, "prices": true}}
+RETURN read_marketplace 57ed8c8775f642c5837767003602c483 {"http_status": 200, "call_id": "30ad250398ba40f5bc57def67efd7cb7", "operation": "/v5/product/info/prices"}
+RETURN run_plugin_calculation 6ec516a27670402abd8b897aec563e75 {"result": {"complete": true, "part": 2, "prices": true}}
+RETURN read_marketplace cedf4989f2c444cb8fb577ef8f286272 {"http_status": 200, "call_id": "046e6e6f4436402f80a462039b064f5e", "operation": "/v5/product/info/prices"}
+RETURN run_plugin_calculation 70b82142e4d24dcfb2d8e5f773b6aab5 {"result": {"complete": true, "part": 3, "prices": true}}
+RETURN read_marketplace b4d7b4fe37724b3c80bb952560af5680 {"http_status": 200, "call_id": "3217cc83ed364e7c826d3f46f7c6c46b", "operation": "/v5/product/info/prices"}
+RETURN run_plugin_calculation c311d9f37f7c4b50a7e98041e3a9aed4 {"result": {"complete": true, "part": 4, "prices": true}}
+RETURN read_marketplace f05170e4e2ca40f28070bf51b9d668c9 {"http_status": 200, "call_id": "729247545fed4e71bba4f26753e43b0f", "operation": "/v5/product/info/prices"}
+RETURN run_plugin_calculation 64951acfac624d0b806ccd400e412a3a {"result": {"complete": true, "part": 5, "prices": true}}
+receipt verified 887d238af9774ce2b48f51f7a1556240

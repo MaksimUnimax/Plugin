@@ -1,0 +1,14 @@
+request=7f12f0f48bf74e74b34cb9afd672a26f action=permissions status=ok
+request=97c74750c6964d29b5b1b013bcb09e6a action=list status=ok
+request=99e25effb921469894181411a87f8114 action=list status=ok
+request=6da89309d6da4b1bbc2f3182a6646a6e action=create status=ok
+request=910ad9bde5034cbfa87fb2a0c89860cb action=draft status=ok
+provider=wb op=GET /adv/v1/supplier/subjects call=99c1e46b0bb74dadb30562c314e12d4c
+request=78be324093174d8599381b8ba75afa2c action=schedule status=ok
+run=85d488f8-2bff-41a2-9e99-1f151729ee1d status=key_not_found error=Fault
+request=26793471dbc1491f836371fcd919f9bb action=permissions status=ok
+request=c734d518e7554630822ee875f1d8521c action=list status=ok
+request=c76a2069238f493d8545ebf983e92837 action=list status=ok
+provider=ozon_seller op=/v1/roles call=e6540bf6e45848cb96eca73566d667e3
+request=b1e21381d58f4c45bcf93c19f39a5601 action=market status=ok
+request=79d066f6ed0d46039128770897ab0f72 action=connection status=ok

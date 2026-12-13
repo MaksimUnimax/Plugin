@@ -1,0 +1,34 @@
+2026-12-13T07:25:52+00:00
+System check identified no issues (0 silenced).
+preserved identity counts and prior scope {'direct': 5}
+REFRESH ozon_seller observed 342 reads 193
+REFRESH ozon_performance observed 0 reads 1
+REFRESH wb observed 0 reads 2
+discovery AS+MCP 200; unauthenticated MCP 401
+public DCR 201
+key mode enforcement 3 invalid requests rejected
+existing cabinet session consent 200; callback 302 issuer and state match
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request 7f12f0f48bf74e74b34cb9afd672a26f
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 313, 'remaining_bytes': 199999687}
+scripts 1
+READY
+RETURN create_custom_tool 6da89309d6da4b1bbc2f3182a6646a6e {"slot": 2, "version_counter": 0}
+RETURN update_user_tool_draft 910ad9bde5034cbfa87fb2a0c89860cb {"version": 1}
+RETURN schedule_saved_calculation 78be324093174d8599381b8ba75afa2c {"active": true, "next_at": "2026-12-13T07:26:14.069594+00:00", "version": 1, "revision": 1, "archive_result": true, "preview_calls.0.call_id": "99c1e46b0bb74dadb30562c314e12d4c", "preview_calls.0.http_status": 200}
+key withdrawn in QA copy wb remaining 2 2026-12-13T07:26:00.669802+00:00 due 2026-12-13T07:26:14.069594+00:00
+SESSION_CLOSED 19
+WORKERS_STOPPED 2
+key revocation 85d488f8-2bff-41a2-9e99-1f151729ee1d key_not_found operations 0 enabled False
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 2 request 26793471dbc1491f836371fcd919f9bb
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 466, 'remaining_bytes': 199999534}
+scripts 2
+READY
+REFUSED get_store_capabilities Error executing tool get_store_capabilities: key_not_found. Request ID cc3f956b5b9a492fbe162aaa7a7a464a.
+RETURN read_marketplace b1e21381d58f4c45bcf93c19f39a5601 {"call_id": "e6540bf6e45848cb96eca73566d667e3", "http_status": 200}
+receipt verified 79d066f6ed0d46039128770897ab0f72

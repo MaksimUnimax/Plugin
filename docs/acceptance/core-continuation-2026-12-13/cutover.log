@@ -1,0 +1,6 @@
+2026-12-13T07:25:25.808340+00:00 d1753272-6dc7-466c-8663-959982b0ccc9
+counts {'customeraccount': 2, 'stageidentity': 5, 'storekey': 3, 'stagestoregrant': 9, 'personalscript': 2, 'scriptversion': 2, 'workspacefile': 1, 'workspacequota': 0, 'scriptschedule': 1, 'scripttick': 1}
+same fields, empty queue, checksums and quotas verified 2
+marked schedules 1 / 1 ineligible versions 2 / 2
+round trip verified 10 tables
+rejected downgrade after new draft, verified restored copy

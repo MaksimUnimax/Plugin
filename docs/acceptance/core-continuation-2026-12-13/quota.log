@@ -1,0 +1,8 @@
+2026-12-13T07:25:03.223551+00:00 483659bd-7bcf-47b6-b860-7d828c5a6989
+GIT 58fc9dc94b31d08b87c07ed385793a5d1a2c4155 9738240 814cd7a6d565f188058fed47bbdfa0e013e2923b870d6d0ffe6339114e56b0c6
+BEFORE {'limit_bytes': 200000000, 'used_bytes': 199999999, 'remaining_bytes': 1} 25
+RACE 1 committed 7 refused
+UPDATE refused, original revision unchanged; second account independent
+FULL {'limit_bytes': 200000000, 'used_bytes': 200000000, 'remaining_bytes': 0} 26
+OVER quota_exceeded 413
+VERIFIED 26 200000000 {'limit_bytes': 200000000, 'used_bytes': 200000000, 'remaining_bytes': 0}

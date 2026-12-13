@@ -1,0 +1,23 @@
+2026-12-13T07:34:13+00:00
+System check identified no issues (0 silenced).
+preserved identity counts and prior scope {'direct': 5}
+discovery AS+MCP 200; unauthenticated MCP 401
+public DCR 201
+key mode enforcement 3 invalid requests rejected
+existing cabinet session consent 200; callback 302 issuer and state match
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request cfd4c75dc30d460ab1ce7c9c47fa8267
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 313, 'remaining_bytes': 199999687}
+scripts 1
+READY
+RETURN read_marketplace cd163442dae54d5da7b51329deceb3e0 {"http_status": 200, "call_id": "e9e85c108b0a41dc9e47807a1d6ead40", "operation": "/v4/product/info/stocks"}
+RETURN run_plugin_calculation ec84cf3d8c184894ac5d092f2e6d9028 {"result.pages": 7, "result.nonempty": true, "result.proper": true, "calls.0.call_id": "b3d1e73bff4b439f86ca5b597535a153"}
+RETURN read_marketplace 527972cd3edc44c39aa6165337a577ee {"http_status": 200, "call_id": "06ec45fb89d344038a876ca28f2652fb", "operation": "/v5/product/info/prices"}
+RETURN run_plugin_calculation 740cba42de8342418d067bdcca3992d3 {"result": {"chosen": true, "complete": true, "prices": true}}
+RETURN run_plugin_calculation 2e823a0b3c9f4856a2d35420c362aead {"result.pages": 7, "result.nonempty": true, "result.proper": true, "calls.0.call_id": "345dd814c0e64396b1eec140d6e73161"}
+RETURN read_marketplace 85c0c2f2b19d477cbec2657983fad200 {"http_status": 200, "call_id": "86f8579c383443108eca22c89735a848", "operation": "/v5/product/info/prices"}
+REFUSED run_plugin_calculation Error executing tool run_plugin_calculation: too_large. Request ID 5a676fd6c5ec4edba953e90667300b14.
+RETURN run_plugin_calculation 1170018b74f145cfa71e2f5221ca72df {"result.pages": 7, "result.nonempty": false, "result.proper": true, "calls.0.call_id": "64f78967819d4db0827e8f602ffd28ec"}
+receipt verified 3d13a235be6c4d0ea63a22b4707f7d0e

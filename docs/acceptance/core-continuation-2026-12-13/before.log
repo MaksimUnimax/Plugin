@@ -1,0 +1,9 @@
+2026-12-13T07:09:55.280215+00:00 c2a82ee8-19f6-4467-b4e7-8c3690dd549d
+counts {'customeraccount': 2, 'stageidentity': 5, 'storekey': 3, 'stagestoregrant': 9, 'personalscript': 2, 'scriptversion': 2, 'workspacefile': 1, 'workspacequota': 0, 'scriptschedule': 1, 'scripttick': 1}
+same fields, empty queue, checksums and quotas verified 2
+marked schedules 0 / 1 ineligible versions 0 / 2
+round trip verified 10 tables
+AssertionError: legacy records not distinguished
+2026-12-13T07:14:23+00:00
+RETURN get_store_capabilities e1b5fe84c0774193a2a947fd468417df {"count": 3, "matching_reads": 3}
+REFUSED read_marketplace Error executing tool read_marketplace: method_not_supported. Request ID c48eef74e670463eb194494a001001ca.
