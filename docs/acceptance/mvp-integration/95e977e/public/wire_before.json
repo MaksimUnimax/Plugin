@@ -1,0 +1,485 @@
+{
+  "candidate": "0a527a42919bd01c81a7ad9b99ab324e11f0c28c",
+  "tree": "23b24d86adc10246c14ed38d0ed4320ccc5f14f4",
+  "time": "2026-12-13T12:13:12+00:00",
+  "run_id": "b14af8c6-65a1-4385-9901-1b7b874014ba",
+  "exit_code": 1,
+  "observations": [
+    {
+      "time": "2026-12-13T12:13:20.969172+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "create_custom_tool",
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969258+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "create_workspace_file",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969278+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "delete_user_tool",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969309+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "delete_workspace_file",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969337+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "download_workspace_file",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969363+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "export_workspace_data",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969381+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "get_cloud_event_status",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969402+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "get_plugin_permissions",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969419+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "get_storage_usage",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969432+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "get_store_capabilities",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969444+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "get_telegram_connection_status",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969455+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "get_usage_summary",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969466+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "get_workspace_overview",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969477+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "list_plugin_scripts",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969511+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "list_scheduled_calculations",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969542+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "list_workspace_files",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969557+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "marketplace_request",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969569+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "preview_user_tool",
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969580+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "read_scheduled_calculation",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969591+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "read_user_tool",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969602+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "read_workspace_file",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969613+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "rename_workspace_file",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969624+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "restore_user_tool_version",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969635+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "restore_workspace_file",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969647+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "run_plugin_calculation",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969682+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "run_plugin_saved_calculation",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969711+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "save_attached_file",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969728+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "save_attached_files",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969741+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "save_attached_pdf",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969758+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "save_attached_png",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969785+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "schedule_saved_calculation",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969809+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "search_workspace_files",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969822+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "sellrum_onboarding_check",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:20.969833+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "send_telegram_notification",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969844+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "stop_scheduled_calculation",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969856+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "update_user_tool_draft",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "missing": [
+        "readOnlyHint"
+      ]
+    },
+    {
+      "time": "2026-12-13T12:13:20.969866+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "wire",
+      "name": "update_workspace_file",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "missing": []
+    },
+    {
+      "time": "2026-12-13T12:13:21.017035+00:00",
+      "run": "e51e13f425614b6083883a7d80794118",
+      "step": "contract",
+      "total": 37,
+      "incomplete": 11
+    }
+  ]
+}

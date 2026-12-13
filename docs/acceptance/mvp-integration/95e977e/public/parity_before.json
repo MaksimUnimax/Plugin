@@ -1,0 +1,85 @@
+{
+  "candidate": "1d0fb9c7d10282f816beeeba4a0fb6916daab442",
+  "tree": "df347b33750becf687ba7f9dc6210a1bda49d1ee",
+  "time": "2026-12-13T12:06:55+00:00",
+  "run_id": "a2952c34-e7b7-4644-be32-7adc2f5701ac",
+  "exit_code": 1,
+  "observations": [
+    {
+      "time": "2026-12-13T12:07:06.420102+00:00",
+      "run": "f7f486e182ad45bba7dc87f9a6530537",
+      "step": "preview_user_tool",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "9c060e0741e645a0971022cdfd5b887d",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:07:07.962030+00:00",
+      "run": "f7f486e182ad45bba7dc87f9a6530537",
+      "step": "form",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "ru",
+      "selector": "form:has(#label-2) button",
+      "http": 409,
+      "alert": null
+    },
+    {
+      "time": "2026-12-13T12:07:08.262185+00:00",
+      "run": "f7f486e182ad45bba7dc87f9a6530537",
+      "step": "one-shot",
+      "lang": "ru",
+      "http": 403,
+      "match": false,
+      "slot_localized": false
+    },
+    {
+      "time": "2026-12-13T12:07:08.591259+00:00",
+      "run": "f7f486e182ad45bba7dc87f9a6530537",
+      "step": "form",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "ru",
+      "selector": "#preview-draft button",
+      "http": 403,
+      "alert": null
+    },
+    {
+      "time": "2026-12-13T12:07:10.639428+00:00",
+      "run": "f7f486e182ad45bba7dc87f9a6530537",
+      "step": "preview_user_tool",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "4a011553e47244caa32d29902d8c56e7",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:07:14.589950+00:00",
+      "run": "f7f486e182ad45bba7dc87f9a6530537",
+      "step": "form",
+      "browser": "/usr/bin/opera",
+      "lang": "kk",
+      "selector": "form:has(#label-2) button",
+      "http": 409,
+      "alert": null
+    },
+    {
+      "time": "2026-12-13T12:07:16.919536+00:00",
+      "run": "f7f486e182ad45bba7dc87f9a6530537",
+      "step": "one-shot",
+      "lang": "kk",
+      "http": 403,
+      "match": false,
+      "slot_localized": false
+    },
+    {
+      "time": "2026-12-13T12:07:19.260895+00:00",
+      "run": "f7f486e182ad45bba7dc87f9a6530537",
+      "step": "form",
+      "browser": "/usr/bin/opera",
+      "lang": "kk",
+      "selector": "#preview-draft button",
+      "http": 403,
+      "alert": null
+    }
+  ]
+}

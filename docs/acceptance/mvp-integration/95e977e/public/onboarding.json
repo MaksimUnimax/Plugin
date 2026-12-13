@@ -1,0 +1,55 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:37:08+00:00",
+  "run_id": "5b0f5f18-dae7-4016-8d1d-7024140a2649",
+  "exit_code": 0,
+  "observations": [
+    {
+      "time": "2026-12-13T12:37:10.445337+00:00",
+      "step": "redeem",
+      "run": "98a1ecd060f8499983a231d8b7add43a",
+      "browser": "/usr/bin/google-chrome",
+      "attempt": 1,
+      "http": 302,
+      "route": "/workspace/",
+      "workspace": true
+    },
+    {
+      "time": "2026-12-13T12:37:10.888710+00:00",
+      "step": "redeem",
+      "run": "98a1ecd060f8499983a231d8b7add43a",
+      "browser": "/usr/bin/google-chrome",
+      "attempt": 2,
+      "http": 410,
+      "route": "/register/confirm/full/once/",
+      "workspace": false
+    },
+    {
+      "time": "2026-12-13T12:37:12.902570+00:00",
+      "step": "redeem",
+      "run": "98a1ecd060f8499983a231d8b7add43a",
+      "browser": "/usr/bin/opera",
+      "attempt": 1,
+      "http": 302,
+      "route": "/workspace/",
+      "workspace": true
+    },
+    {
+      "time": "2026-12-13T12:37:13.756709+00:00",
+      "step": "redeem",
+      "run": "98a1ecd060f8499983a231d8b7add43a",
+      "browser": "/usr/bin/opera",
+      "attempt": 2,
+      "http": 410,
+      "route": "/register/confirm/full/once/",
+      "workspace": false
+    },
+    {
+      "time": "2026-12-13T12:37:14.005477+00:00",
+      "step": "complete",
+      "run": "98a1ecd060f8499983a231d8b7add43a",
+      "browsers": 2
+    }
+  ]
+}

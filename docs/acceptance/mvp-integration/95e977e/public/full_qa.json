@@ -1,0 +1,299 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:28:57+00:00",
+  "run_id": "efab269c-10e2-4017-8826-6a0eccf05274",
+  "exit_code": 0,
+  "observations": [
+    {
+      "time": "2026-12-13T12:28:58.842031+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "route",
+      "path": "/about/",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T12:28:58.903438+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "route",
+      "path": "/kk/about/",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T12:28:58.958031+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "route",
+      "path": "/.well-known/oauth-authorization-server",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T12:28:59.015020+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "route",
+      "path": "/.well-known/oauth-protected-resource/mcp",
+      "http": 200
+    },
+    {
+      "time": "2026-12-13T12:28:59.226381+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "onboarding",
+      "workspace": 200,
+      "account": "new and empty"
+    },
+    {
+      "time": "2026-12-13T12:29:00.085170+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "DCR",
+      "register": 201,
+      "consent": 302,
+      "exchange": 200
+    },
+    {
+      "time": "2026-12-13T12:29:00.292232+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "contract",
+      "tools": 37,
+      "missing": 0
+    },
+    {
+      "time": "2026-12-13T12:29:00.370546+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "sellrum_onboarding_check",
+      "client": "start",
+      "status": "ok",
+      "receipt": "b4483fcf96d946108d818763835f74f3"
+    },
+    {
+      "time": "2026-12-13T12:29:00.444938+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "get_storage_usage",
+      "client": "start",
+      "status": "ok",
+      "receipt": "0eeeda2de7e74dbea10ae392cdab7f49",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 200000000,
+      "used_bytes": 0
+    },
+    {
+      "time": "2026-12-13T12:29:00.532415+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "create_workspace_file",
+      "client": "start",
+      "status": "ok",
+      "receipt": "6c34f3b7209e4186a71af414fdb843c1",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 478,
+        "remaining_bytes": 199999522
+      },
+      "id": "06dfbc07-ac8f-4f90-bc12-24033974b475",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    {
+      "time": "2026-12-13T12:29:00.630266+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "create_custom_tool",
+      "client": "start",
+      "status": "ok",
+      "receipt": "8e2acd62c4aa46f8b9364d7552b028ba"
+    },
+    {
+      "time": "2026-12-13T12:29:00.717292+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "update_user_tool_draft",
+      "client": "start",
+      "status": "ok",
+      "receipt": "6b118adae5ba4da2a739776d2ab3334b"
+    },
+    {
+      "time": "2026-12-13T12:29:00.885216+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "run_plugin_calculation",
+      "client": "start",
+      "status": "ok",
+      "receipt": "4ee3ced9f4314da981ef7b7b9f68d6b2",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:29:01.074318+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "run_plugin_saved_calculation",
+      "client": "start",
+      "status": "ok",
+      "receipt": "4be8906016ce417fbb9f1bf314514dfc",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:29:01.245608+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "schedule_saved_calculation",
+      "client": "start",
+      "status": "ok",
+      "receipt": "7e44dcd00ab24011824a3329717146bd",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:29:01.245773+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "disconnected",
+      "period": 10,
+      "limit": 2
+    },
+    {
+      "time": "2026-12-13T12:29:34.483771+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "read_scheduled_calculation",
+      "client": "after",
+      "status": "ok",
+      "receipt": "8fbf6ea5992a43ef98f08e6e0eebf1c3",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:29:34.583617+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "read_workspace_file",
+      "client": "after",
+      "status": "ok",
+      "receipt": "03c37e5a20904cd9af5f919b13ec81ca",
+      "id": "25185fd7-572b-4deb-8a29-2a2f6f4b886e",
+      "revision": 1,
+      "size": 698,
+      "sha256": "e3b4c51001ef3252428c9b61aa100d31eed301c7166400c6aeab8e3875f6a6ae"
+    },
+    {
+      "time": "2026-12-13T12:29:34.583816+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "tick",
+      "run_id": "21f5014f-aaf5-478a-8aa8-61f5ce7185f7",
+      "planned_at": "2026-12-13T12:29:21.142987+00:00",
+      "completed_at": "2026-12-13T12:29:22.603550+00:00",
+      "result": "feb0c3886a83ac76b8b28e787ab90e921341ae77c7d0900ba8dc95001d48b90c",
+      "size": 698
+    },
+    {
+      "time": "2026-12-13T12:29:34.669147+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "read_workspace_file",
+      "client": "after",
+      "status": "ok",
+      "receipt": "8187976005184c51be8f55125d224471",
+      "id": "f9518855-7eaa-4884-a9ef-abde6f61c52f",
+      "revision": 1,
+      "size": 698,
+      "sha256": "1103507628d98e0cf6f4ca18160436389635d4319ca70b1081180ca3d9d402d4"
+    },
+    {
+      "time": "2026-12-13T12:29:34.669302+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "tick",
+      "run_id": "d34ffba7-05ee-4dca-b85c-2081a641ce22",
+      "planned_at": "2026-12-13T12:29:11.142987+00:00",
+      "completed_at": "2026-12-13T12:29:12.076272+00:00",
+      "result": "feb0c3886a83ac76b8b28e787ab90e921341ae77c7d0900ba8dc95001d48b90c",
+      "size": 698
+    },
+    {
+      "time": "2026-12-13T12:29:34.753945+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "get_storage_usage",
+      "client": "after",
+      "status": "ok",
+      "receipt": "2a7fed46e4104ae9af50bed39f005f0d",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199997053,
+      "used_bytes": 2947
+    },
+    {
+      "time": "2026-12-13T12:29:34.844501+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "delete_user_tool",
+      "client": "after",
+      "status": "ok",
+      "receipt": "3e997243550b451cab88c6ad3f53bebc",
+      "deleted": "1f0d9dfc-cc43-47fa-b767-ad0847e3cb6d"
+    },
+    {
+      "time": "2026-12-13T12:29:34.929129+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "get_storage_usage",
+      "client": "after",
+      "status": "ok",
+      "receipt": "c0490cf79c3044a28827f8d5a2522020",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199998126,
+      "used_bytes": 1874
+    },
+    {
+      "time": "2026-12-13T12:29:35.028906+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "delete_workspace_file",
+      "client": "after",
+      "status": "ok",
+      "receipt": "43547c5fd85043af93b6a2eb30755798",
+      "deleted": "25185fd7-572b-4deb-8a29-2a2f6f4b886e",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 1176,
+        "remaining_bytes": 199998824
+      }
+    },
+    {
+      "time": "2026-12-13T12:29:35.123869+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "delete_workspace_file",
+      "client": "after",
+      "status": "ok",
+      "receipt": "2f0ac664028d42bda564e44899aed5bc",
+      "deleted": "f9518855-7eaa-4884-a9ef-abde6f61c52f",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 478,
+        "remaining_bytes": 199999522
+      }
+    },
+    {
+      "time": "2026-12-13T12:29:35.224386+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "delete_workspace_file",
+      "client": "after",
+      "status": "ok",
+      "receipt": "d95baacfe5c342e2a25e0f85f7292787",
+      "deleted": "06dfbc07-ac8f-4f90-bc12-24033974b475",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 0,
+        "remaining_bytes": 200000000
+      }
+    },
+    {
+      "time": "2026-12-13T12:29:35.313413+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "get_storage_usage",
+      "client": "after",
+      "status": "ok",
+      "receipt": "6a4ba00126c74266a00df9ab2bb00a92",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 200000000,
+      "used_bytes": 0
+    },
+    {
+      "time": "2026-12-13T12:29:35.399718+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "list_scheduled_calculations",
+      "client": "after",
+      "status": "ok",
+      "receipt": "a78438f54c6d4fa5adaffd5bea31589d"
+    },
+    {
+      "time": "2026-12-13T12:29:35.399939+00:00",
+      "run": "7009981336d04344b7012ee53e1d2e0e",
+      "step": "complete",
+      "archive_count": 2,
+      "used_bytes": 0,
+      "schedules": 0
+    }
+  ]
+}

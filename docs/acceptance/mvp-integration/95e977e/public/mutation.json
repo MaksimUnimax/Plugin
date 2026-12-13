@@ -1,0 +1,15 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:20:03+00:00",
+  "run_id": "2d9f0149-ccc0-404f-bf8b-d7f0fd3fa405",
+  "exit_code": 0,
+  "observations": [
+    "2026-12-13T12:20:05.708443+00:00 81487f07-9323-4c3d-9173-ac6e82133063",
+    "GIT 95e977e1ca5a1e01ae72c4c071c8ad2e99615d02 9973760 65cb5aba3561d6f8fc270d2e7c0b96254a7dad198ada373cc33a947c1303261d",
+    "BEFORE {'limit_bytes': 200000000, 'used_bytes': 199999999, 'remaining_bytes': 1} 25",
+    "RACE 8 committed 0 refused",
+    "AssertionError: last byte must have exactly one writer",
+    "PASS: changed copy rejected on the expected assertion"
+  ]
+}

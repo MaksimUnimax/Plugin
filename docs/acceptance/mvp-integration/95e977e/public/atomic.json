@@ -1,0 +1,737 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:35:09+00:00",
+  "run_id": "9bd79517-5807-4402-90e6-ee2b14c826b2",
+  "exit_code": 0,
+  "observations": [
+    {
+      "time": "2026-12-13T12:35:17.160150+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "worker",
+      "pid": 1687649,
+      "port": 56879
+    },
+    {
+      "time": "2026-12-13T12:35:19.617372+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "create_workspace_file",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "6204e47d4b7f4a079ac84871d5abb9ea",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 478,
+        "remaining_bytes": 199999522
+      },
+      "id": "547fc1f7-a3df-4428-9fa0-d4d1d7539e11",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    {
+      "time": "2026-12-13T12:35:19.941456+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "create_custom_tool",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "295d5a4b278848eb8a3b867a3fdc6ce6"
+    },
+    {
+      "time": "2026-12-13T12:35:19.987574+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "update_user_tool_draft",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "c6d4057fd0964c078c928e51e2e66d20"
+    },
+    {
+      "time": "2026-12-13T12:35:21.380407+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "create_workspace_file",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "2f7f6bfeea3a4430875dda2bcb86aa01",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 2166,
+        "remaining_bytes": 199997834
+      },
+      "id": "b4320071-949e-40e7-9e8c-66f4a5e45bba",
+      "revision": 1,
+      "size": 2166,
+      "sha256": "1db202dc3792fa8636d18777fab04be377dfa1beacfda10008026602568001b6"
+    },
+    {
+      "time": "2026-12-13T12:35:21.427842+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "create_custom_tool",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "d6c5b87c41d24368a9edd011256da89c"
+    },
+    {
+      "time": "2026-12-13T12:35:21.509435+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "update_user_tool_draft",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "e16f23a7aaaf4ab08196d2dd5e1558fc"
+    },
+    {
+      "time": "2026-12-13T12:35:21.720313+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "schedule_saved_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "42c5932355954ff88cbf2e01e572cc7f",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:35:21.871514+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "schedule_saved_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "9238b9ec18c94905bc6caf66c6fa561a",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:35:22.443534+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "crash",
+      "transaction": "file changed, draft added, schedule stopped, quota changed, no commit",
+      "exit_code": 73
+    },
+    {
+      "time": "2026-12-13T12:35:22.616399+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_scheduled_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "bea5817b3e804b2fb3758dea7b817ae2",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:35:22.666264+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_user_tool",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "53ca1ed40299459e9f2766854c6fe412"
+    },
+    {
+      "time": "2026-12-13T12:35:22.714950+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "d40331a6058645a4b4a7165f8b45675f",
+      "id": "547fc1f7-a3df-4428-9fa0-d4d1d7539e11",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    {
+      "time": "2026-12-13T12:35:22.762000+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "get_storage_usage",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "3d7eedaadc6d42809c940244b9adf92d",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199998942,
+      "used_bytes": 1058
+    },
+    {
+      "time": "2026-12-13T12:35:22.762230+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "rollback",
+      "document": "WORKSPACE-CONTRACT.md",
+      "revision": 1,
+      "schedule": "1681cd4a-4bb7-48ef-a97f-5dbf67612843",
+      "active": true,
+      "limit": 200000000
+    },
+    {
+      "time": "2026-12-13T12:35:22.906774+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_scheduled_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "6225faaa5f984ce29e655dea5ec5bfa5",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:35:22.954928+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_user_tool",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "e240be44daed4eb19061cb5e3132b0ec"
+    },
+    {
+      "time": "2026-12-13T12:35:23.002982+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "add8e1bcc27a4e8495a75e8e16800a54",
+      "id": "b4320071-949e-40e7-9e8c-66f4a5e45bba",
+      "revision": 1,
+      "size": 2166,
+      "sha256": "1db202dc3792fa8636d18777fab04be377dfa1beacfda10008026602568001b6"
+    },
+    {
+      "time": "2026-12-13T12:35:23.050936+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "get_storage_usage",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "ab302224dc6846fd8c8631c9b2b5f26a",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199995559,
+      "used_bytes": 4441
+    },
+    {
+      "time": "2026-12-13T12:35:23.051022+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "rollback",
+      "document": "CORE-REWRITE.md",
+      "revision": 1,
+      "schedule": "4e910a0e-9dc2-4632-a716-6e2c0bc9e591",
+      "active": true,
+      "limit": 200000000
+    },
+    {
+      "time": "2026-12-13T12:35:23.052008+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "workers",
+      "ids": [
+        1687725,
+        1687726
+      ],
+      "database": "cabinet.sqlite3"
+    },
+    {
+      "time": "2026-12-13T12:35:45.194900+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_scheduled_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "9e43c226e4c0481483883346392ce77e",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:35:45.243699+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "get_storage_usage",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "37ba50b2dff14fac86168625941b78ae",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199997053,
+      "used_bytes": 2947
+    },
+    {
+      "time": "2026-12-13T12:35:45.383857+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_scheduled_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "343e595acb9d4157afdcdc0bb0fab2bc",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:35:45.429941+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "get_storage_usage",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "37e7cec393d7400e9c8a3991370b0b49",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199988585,
+      "used_bytes": 11415
+    },
+    {
+      "time": "2026-12-13T12:35:45.441702+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "backup",
+      "size": 851968,
+      "quotas": [
+        2947,
+        11415
+      ]
+    },
+    {
+      "time": "2026-12-13T12:35:45.663876+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "shutdown",
+      "pid": 1687649,
+      "code": -15
+    },
+    {
+      "time": "2026-12-13T12:35:47.063034+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "worker",
+      "pid": 1687807,
+      "port": 56879
+    },
+    {
+      "time": "2026-12-13T12:35:47.064964+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "workers",
+      "ids": [
+        1687810,
+        1687811
+      ],
+      "database": "restored"
+    },
+    {
+      "time": "2026-12-13T12:35:47.219465+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_scheduled_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "ae723ff3aeb0433ba0d42dd091d82315",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:35:47.266878+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "get_storage_usage",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "524478b725f84573a1ef141b6eefdf65",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199997053,
+      "used_bytes": 2947
+    },
+    {
+      "time": "2026-12-13T12:35:47.316441+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_user_tool",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "4907caa4a69347c6a15a66da15cd7ff5"
+    },
+    {
+      "time": "2026-12-13T12:35:47.463071+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_scheduled_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "269878137f45421baa0bc9ceb4515ac2",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:35:47.511815+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "get_storage_usage",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "29fa7df1034f4c21a5cdb628a8a0ce44",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199988585,
+      "used_bytes": 11415
+    },
+    {
+      "time": "2026-12-13T12:35:47.560687+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_user_tool",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "b913dd4ad34344d5b26d2f2752095860"
+    },
+    {
+      "time": "2026-12-13T12:35:47.560812+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "restored",
+      "elapsed": 25.689187668962404,
+      "retained": 4
+    },
+    {
+      "time": "2026-12-13T12:35:47.780065+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "7a07d593b9f44734aafc4369f6a785f3",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:35:47.857294+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "0c7292df227b40158861fe30dc1604b0",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:35:52.716617+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "388022e6d6034f6aab7ef971c54289b9",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:35:52.752232+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "e35a98df87a44aba98d102724f56dfb2",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:35:56.953960+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "1948347257fe493d819a24af94b5f0be",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:35:56.954996+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "0c4610cf8f794cc2b2111215756bc0c3",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:36:01.151493+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "af3a17e4d26c4e1eb763b0533986a7af",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:36:01.187249+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "4e9ae47498934dde9d24d9cc74579640",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:36:05.372159+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "fdd445d9274c439582c7eda3f5e0265c",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:36:05.407176+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "run_plugin_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "0f0c399c88b440f09e1d71338acbb45d",
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:36:09.458977+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_scheduled_calculation",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "41df84c746f541669f5e7c7ad9f8300d",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:36:09.505925+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "3a63c88ffea74ab99c8f64f606d2abec",
+      "id": "6c89237d-d511-49f2-a132-0081faa9cc33",
+      "revision": 1,
+      "size": 698,
+      "sha256": "0bfd30b83650fcd589fdc3575b1dda44773cf9de20c1403f7df09f551ee73a42"
+    },
+    {
+      "time": "2026-12-13T12:36:09.506097+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "tick",
+      "name": "WORKSPACE-CONTRACT.md",
+      "run_id": "8d251809-f906-424a-9e0f-23085ab884d7",
+      "planned": "2026-12-13T12:35:31.527557+00:00",
+      "start": "2026-12-13T12:35:31.666293+00:00",
+      "end": "2026-12-13T12:35:31.827580+00:00",
+      "result": "feb0c3886a83ac76b8b28e787ab90e921341ae77c7d0900ba8dc95001d48b90c",
+      "bytes": 698
+    },
+    {
+      "time": "2026-12-13T12:36:09.553044+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "62e51b5a4a124bf683590a9aef6992a3",
+      "id": "2248bf83-e6e6-479a-9ab8-5b06671dffb0",
+      "revision": 1,
+      "size": 698,
+      "sha256": "ff205b6720d62b4649f98c84836d93579b9408770dac729041687f01dcdb18f2"
+    },
+    {
+      "time": "2026-12-13T12:36:09.553242+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "tick",
+      "name": "WORKSPACE-CONTRACT.md",
+      "run_id": "7d693144-4ef8-4bb9-9920-58b32b9fdcfd",
+      "planned": "2026-12-13T12:35:41.527557+00:00",
+      "start": "2026-12-13T12:35:41.886332+00:00",
+      "end": "2026-12-13T12:35:42.033780+00:00",
+      "result": "feb0c3886a83ac76b8b28e787ab90e921341ae77c7d0900ba8dc95001d48b90c",
+      "bytes": 698
+    },
+    {
+      "time": "2026-12-13T12:36:09.600944+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "3ae2945006ff415ab8df5df65d37f2fa",
+      "id": "b808fc39-b49b-4efe-9747-79d8d5d812bf",
+      "revision": 1,
+      "size": 698,
+      "sha256": "401e8674cc4354bd59496da3161dd3f649684c6b029b37be9569ea055bf27408"
+    },
+    {
+      "time": "2026-12-13T12:36:09.601124+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "tick",
+      "name": "WORKSPACE-CONTRACT.md",
+      "run_id": "99edce38-2aa9-4994-86dd-b12601da3898",
+      "planned": "2026-12-13T12:35:51.527557+00:00",
+      "start": "2026-12-13T12:35:51.729747+00:00",
+      "end": "2026-12-13T12:35:52.842369+00:00",
+      "result": "feb0c3886a83ac76b8b28e787ab90e921341ae77c7d0900ba8dc95001d48b90c",
+      "bytes": 698
+    },
+    {
+      "time": "2026-12-13T12:36:09.648229+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "87acdd8728fd436f9ef526d1543bb47a",
+      "id": "2831c2d0-3ba4-4464-8b91-58ee19c40025",
+      "revision": 1,
+      "size": 698,
+      "sha256": "cc2ffb4e120a5ce6e4605164967be55a52b4aad81718484bbb560fae0874e284"
+    },
+    {
+      "time": "2026-12-13T12:36:09.648413+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "tick",
+      "name": "WORKSPACE-CONTRACT.md",
+      "run_id": "ee18ba4d-76a6-4d89-95e8-56609a475460",
+      "planned": "2026-12-13T12:36:01.527557+00:00",
+      "start": "2026-12-13T12:36:01.894154+00:00",
+      "end": "2026-12-13T12:36:02.118728+00:00",
+      "result": "feb0c3886a83ac76b8b28e787ab90e921341ae77c7d0900ba8dc95001d48b90c",
+      "bytes": 698
+    },
+    {
+      "time": "2026-12-13T12:36:09.648454+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "account",
+      "doc": "WORKSPACE-CONTRACT.md",
+      "count": 4,
+      "max_wait_s": 0.366597,
+      "input_sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c",
+      "expected_quota": 4343
+    },
+    {
+      "time": "2026-12-13T12:36:09.697412+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "get_storage_usage",
+      "client": "WORKSPACE-CONTRACT.md",
+      "status": "ok",
+      "receipt": "6301d12720374ba6994a573d1ea888f8",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199995657,
+      "used_bytes": 4343
+    },
+    {
+      "time": "2026-12-13T12:36:09.697502+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "meter",
+      "actual": 4343,
+      "calc": 4343
+    },
+    {
+      "time": "2026-12-13T12:36:09.744942+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_scheduled_calculation",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "c3a43be0320b4a468aa3fd15ffe788ba",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T12:36:09.792772+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "b390b415a6564ffaaf668b1145adae66",
+      "id": "d15467d7-8477-439c-b880-36341e9a7638",
+      "revision": 1,
+      "size": 2393,
+      "sha256": "13b5986fb1f26fff91ee80f70543f54c75a523701af87038fe6b54a0cbbb9395"
+    },
+    {
+      "time": "2026-12-13T12:36:09.792930+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "tick",
+      "name": "CORE-REWRITE.md",
+      "run_id": "b909f1c0-a4a0-4a04-b6e4-cb42b406787e",
+      "planned": "2026-12-13T12:35:31.738407+00:00",
+      "start": "2026-12-13T12:35:31.745353+00:00",
+      "end": "2026-12-13T12:35:31.933041+00:00",
+      "result": "0730974a0e37ba3bf510784198485325e1e31dcaf124762942874c4c60017975",
+      "bytes": 2393
+    },
+    {
+      "time": "2026-12-13T12:36:09.838849+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "89344d6be6024297b1116c3e4522d022",
+      "id": "f40e353b-a7dd-4fbb-aa62-5f6bc7998f08",
+      "revision": 1,
+      "size": 2393,
+      "sha256": "5a9cdaf79c24c52698fab1cf6a7e608b94e54d78ea6649c452ba03841d044f69"
+    },
+    {
+      "time": "2026-12-13T12:36:09.839042+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "tick",
+      "name": "CORE-REWRITE.md",
+      "run_id": "eb0e9e83-9a2b-4f67-9c8f-63aab1a3c025",
+      "planned": "2026-12-13T12:35:41.738407+00:00",
+      "start": "2026-12-13T12:35:41.988430+00:00",
+      "end": "2026-12-13T12:35:42.186891+00:00",
+      "result": "0730974a0e37ba3bf510784198485325e1e31dcaf124762942874c4c60017975",
+      "bytes": 2393
+    },
+    {
+      "time": "2026-12-13T12:36:09.886977+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "9cb3086f5ee042e5a0528d716bf437a9",
+      "id": "997f3ce1-ec3e-4897-b525-76688b1764c6",
+      "revision": 1,
+      "size": 2393,
+      "sha256": "dd20c3730e15a7e4b48fafaabb667f8afb25c2226dfa6c0ebeb51f6aee0c7e24"
+    },
+    {
+      "time": "2026-12-13T12:36:09.887177+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "tick",
+      "name": "CORE-REWRITE.md",
+      "run_id": "c76c6e65-a083-4627-9225-4adc21bd7619",
+      "planned": "2026-12-13T12:35:51.738407+00:00",
+      "start": "2026-12-13T12:35:52.671486+00:00",
+      "end": "2026-12-13T12:35:52.896487+00:00",
+      "result": "0730974a0e37ba3bf510784198485325e1e31dcaf124762942874c4c60017975",
+      "bytes": 2393
+    },
+    {
+      "time": "2026-12-13T12:36:09.958540+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "read_workspace_file",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "ba2946d9e5b74c529f2fa15631cd0512",
+      "id": "ef5fa34c-13cf-46a5-bf55-578f1998b783",
+      "revision": 1,
+      "size": 2393,
+      "sha256": "0208ff74736baf5d15a8b3dfc5a02fae8254cb8aebed34d4dcad74a33db89503"
+    },
+    {
+      "time": "2026-12-13T12:36:09.958851+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "tick",
+      "name": "CORE-REWRITE.md",
+      "run_id": "9ac803aa-bd5f-468c-9274-36df7ba5d096",
+      "planned": "2026-12-13T12:36:01.738407+00:00",
+      "start": "2026-12-13T12:36:01.961972+00:00",
+      "end": "2026-12-13T12:36:02.205283+00:00",
+      "result": "0730974a0e37ba3bf510784198485325e1e31dcaf124762942874c4c60017975",
+      "bytes": 2393
+    },
+    {
+      "time": "2026-12-13T12:36:09.958900+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "account",
+      "doc": "CORE-REWRITE.md",
+      "count": 4,
+      "max_wait_s": 0.933079,
+      "input_sha256": "1db202dc3792fa8636d18777fab04be377dfa1beacfda10008026602568001b6",
+      "expected_quota": 16201
+    },
+    {
+      "time": "2026-12-13T12:36:10.005873+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "get_storage_usage",
+      "client": "CORE-REWRITE.md",
+      "status": "ok",
+      "receipt": "7fd9455f65df4fc0b2eb6be9f1b95ce8",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199983799,
+      "used_bytes": 16201
+    },
+    {
+      "time": "2026-12-13T12:36:10.005964+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "meter",
+      "actual": 16201,
+      "calc": 16201
+    },
+    {
+      "time": "2026-12-13T12:36:10.006110+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "observed",
+      "unique_ticks": 8,
+      "requests": 10,
+      "median_ms": 218.15,
+      "max_ms": 893.5,
+      "elapsed": 48.13443694799207,
+      "db_bytes": 860160
+    },
+    {
+      "time": "2026-12-13T12:36:10.229139+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "shutdown",
+      "pid": 1687807,
+      "code": -15
+    },
+    {
+      "time": "2026-12-13T12:36:10.229306+00:00",
+      "run": "1045b3bdd5cc40129652a66be9bb9eb9",
+      "step": "complete",
+      "peak_child_kib": 109008,
+      "cpu_s": 11.114732
+    }
+  ]
+}

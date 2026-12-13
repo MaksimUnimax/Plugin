@@ -1,0 +1,17 @@
+95e977e1ca5a1e01ae72c4c071c8ad2e99615d02 0489b6434f1db40feab9532af53b3384c7df3870 2026-12-13T12:17:12+00:00 a3249c42-32ba-4d22-8093-df6f33626a6e
+gaierror [Errno -2] Name or service not known
+Sun Dec 13 12:17:32 PM UTC 2026
+A
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 63900
+;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 512
+AAAA
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 6500
+;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 512

@@ -1,0 +1,39 @@
+95e977e1ca5a1e01ae72c4c071c8ad2e99615d02 0489b6434f1db40feab9532af53b3384c7df3870 2026-12-13T12:29:48+00:00 d611cc19-0c88-46c6-9dc5-3343dc75876e
+Full QA on Easyscript
+118
+118
+[('Django', '5.2.20'), ('cryptography', '48.0.1'), ('Authlib', '1.9.11'), ('requests', '2.34.2'), ('django-oauth-toolkit', '3.4.2'), ('mcp', '1.30.0'), ('jsonschema', '4.26.0'), ('uvicorn', '0.56.0')]
+700 sellrum-full-qa sellrum-full-qa /run/sellrum-full-qa
+660 root sellrum-full-qa /run/sellrum-full-qa/sandbox.sock
+600 sellrum-full-qa sellrum-full-qa /var/lib/sellrum-full-qa/cabinet.sqlite3
+NRestarts=0
+Id=sellrum-full-qa-identity.service
+ActiveState=active
+
+NRestarts=0
+Id=sellrum-full-qa-web.service
+ActiveState=active
+
+NRestarts=0
+Id=sellrum-full-qa-jobs.service
+ActiveState=active
+
+NAccepted=5
+Id=sellrum-full-qa-sandbox.socket
+ActiveState=active
+0e28a6c5a9116a7ca32d31e36f7349e45a0c71b456c0d83cb370df98e51956bc  /opt/sellrum-full-qa/onboarding/full_qa_settings.py
+7f54b414d1aa581a70e38ac81ae89ec92073659204a18b4d95fbb4a86ffb2e14  /opt/sellrum-full-qa/onboarding/full_qa_urls.py
+0411d21c961d0b4d8c50fdb445f21396710566f493fbbd99bfdb35ab5f7614f2  /opt/sellrum-full-qa/sandbox-root/runner
+5d009fe11e35316999b3427717c8b806ad7779f889010f18990ca8d1787cbf42  /etc/systemd/system/sellrum-full-qa-identity.service
+5736fc65cafd6473fb9a891097ec3ebff7754561dc85b44154fefd58bde94f7f  /etc/systemd/system/sellrum-full-qa-jobs.service
+7c7971e3e121348f591c1e7177981a58d21344d26511f6accf4f27e5ad37e15f  /etc/systemd/system/sellrum-full-qa-sandbox@.service
+24a0513e086b5a10db6826c06ccd1ce0220bf4b8e1125da0b167fa0d3bbc0353  /etc/systemd/system/sellrum-full-qa-sandbox.socket
+cb32a1974af83729f039dddb125ec32016cbb9847004250174467b57fe39b7cf  /etc/systemd/system/sellrum-full-qa-web.service
+a293b7ee924bc690e0da922047418045a9fa4a28b94bacac99524fc8ce37ef59  /etc/nginx/conf.d/sellrum-full-qa.conf
+notBefore=Dec 13 11:23:12 2026 GMT
+notAfter=Mar 13 11:23:11 2027 GMT
+subject=CN = sellrum-full-qa.78-17-68-165.sslip.io
+Existing services unchanged, active, same PID
+200 disk discovery
+200 direct discovery
+200 full discovery

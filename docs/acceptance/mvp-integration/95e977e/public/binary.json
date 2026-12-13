@@ -1,0 +1,256 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:17:12+00:00",
+  "run_id": "ab3f5429-c6f3-4b77-bb80-dd8d6b017a84",
+  "exit_code": 0,
+  "observations": [
+    {
+      "time": "2026-12-13T12:17:21.259162+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "sources",
+      "documents": [
+        {
+          "size": 48157,
+          "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+        },
+        {
+          "size": 53244,
+          "sha256": "8dd2566e41720176b04d233e88737a8d3a75066d6e493fc503f286275400b644"
+        }
+      ]
+    },
+    {
+      "time": "2026-12-13T12:17:22.525519+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "worker",
+      "pid": 1682862,
+      "port": 48413
+    },
+    "request_id=46673fd9ad734c4f881eafc9e1a0ad58 action=list status=ok",
+    {
+      "time": "2026-12-13T12:17:24.337997+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "list_workspace_files",
+      "client": "PNG",
+      "status": "ok",
+      "receipt": "46673fd9ad734c4f881eafc9e1a0ad58",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 48157,
+        "remaining_bytes": 199951843
+      },
+      "count": 1
+    },
+    "request_id=e88749fa9bc9424dac4d9acc98bf6bb7 action=download status=ok",
+    {
+      "time": "2026-12-13T12:17:24.377558+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "download_workspace_file",
+      "client": "PNG",
+      "status": "ok",
+      "receipt": "e88749fa9bc9424dac4d9acc98bf6bb7",
+      "revision": 1,
+      "size": 48157,
+      "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+    },
+    "request_id=867c8a8ad74f4a9a9ac4b7f9046138bd action=quota status=ok",
+    {
+      "time": "2026-12-13T12:17:24.426646+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "get_storage_usage",
+      "client": "PNG",
+      "status": "ok",
+      "receipt": "867c8a8ad74f4a9a9ac4b7f9046138bd",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199951843,
+      "used_bytes": 48157
+    },
+    "request_id=2a955dd22c004514bab3dcb0ed34491b action=update status=ok",
+    {
+      "time": "2026-12-13T12:17:24.481195+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "update_workspace_file",
+      "client": "PNG",
+      "status": "ok",
+      "receipt": "2a955dd22c004514bab3dcb0ed34491b",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 101401,
+        "remaining_bytes": 199898599
+      },
+      "id": "9cd6f436-ba0b-4e77-9a60-b73a54201a6b",
+      "revision": 2,
+      "size": 53244,
+      "sha256": "8dd2566e41720176b04d233e88737a8d3a75066d6e493fc503f286275400b644"
+    },
+    "request_id=b8795e8e9b8f404ba6258d9d1085bf6f action=quota status=ok",
+    {
+      "time": "2026-12-13T12:17:24.527950+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "get_storage_usage",
+      "client": "PNG",
+      "status": "ok",
+      "receipt": "b8795e8e9b8f404ba6258d9d1085bf6f",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199898599,
+      "used_bytes": 101401
+    },
+    "request_id=4a87a297c4d84adfab9867b4f395ef11 action=download status=ok",
+    {
+      "time": "2026-12-13T12:17:24.557767+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "download_workspace_file",
+      "client": "PNG",
+      "status": "ok",
+      "receipt": "4a87a297c4d84adfab9867b4f395ef11",
+      "revision": 2,
+      "size": 53244,
+      "sha256": "8dd2566e41720176b04d233e88737a8d3a75066d6e493fc503f286275400b644"
+    },
+    "request_id=a56bae6d89bf43b2b12d9b73bf24996e action=download status=ok",
+    {
+      "time": "2026-12-13T12:17:24.589267+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "download_workspace_file",
+      "client": "PNG",
+      "status": "ok",
+      "receipt": "a56bae6d89bf43b2b12d9b73bf24996e",
+      "revision": 2,
+      "size": 48157,
+      "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+    },
+    "request_id=4e431b79731140c0b5d0322b9c97752f action=export status=ok",
+    {
+      "time": "2026-12-13T12:17:24.637817+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "export_workspace_data",
+      "client": "PNG",
+      "status": "ok",
+      "receipt": "4e431b79731140c0b5d0322b9c97752f",
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:17:24.664323+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "export",
+      "receipt": "bcfbe837b4dd45c4b69430211e525304",
+      "verified": true
+    },
+    "request_id=76307008d44b441eb4f0d9bab0c8870e action=restore status=ok",
+    {
+      "time": "2026-12-13T12:17:24.713803+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "restore_workspace_file",
+      "client": "PNG",
+      "status": "ok",
+      "receipt": "76307008d44b441eb4f0d9bab0c8870e",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 101401,
+        "remaining_bytes": 199898599
+      },
+      "id": "9cd6f436-ba0b-4e77-9a60-b73a54201a6b",
+      "revision": 3,
+      "size": 48157,
+      "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+    },
+    {
+      "time": "2026-12-13T12:17:24.795746+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "restore",
+      "stale_export": 409,
+      "status": "PASS"
+    },
+    {
+      "time": "2026-12-13T12:17:25.010348+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "shutdown",
+      "pid": 1682862,
+      "code": -15
+    },
+    {
+      "time": "2026-12-13T12:17:26.161889+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "worker",
+      "pid": 1682915,
+      "port": 48413
+    },
+    "request_id=eaed19e5c57249e08d4a20a6aca1878d action=download status=ok",
+    {
+      "time": "2026-12-13T12:17:27.576727+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "download_workspace_file",
+      "client": "PNG-restart",
+      "status": "ok",
+      "receipt": "eaed19e5c57249e08d4a20a6aca1878d",
+      "revision": 3,
+      "size": 48157,
+      "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+    },
+    "request_id=59479b3b4f36481cba84d2d96d87d193 action=download status=ok",
+    {
+      "time": "2026-12-13T12:17:27.612056+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "download_workspace_file",
+      "client": "PNG-restart",
+      "status": "ok",
+      "receipt": "59479b3b4f36481cba84d2d96d87d193",
+      "revision": 3,
+      "size": 53244,
+      "sha256": "8dd2566e41720176b04d233e88737a8d3a75066d6e493fc503f286275400b644"
+    },
+    "request_id=4f78ba66485744d09cb6264e68376f47 action=quota status=ok",
+    {
+      "time": "2026-12-13T12:17:27.660560+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "get_storage_usage",
+      "client": "PNG-restart",
+      "status": "ok",
+      "receipt": "4f78ba66485744d09cb6264e68376f47",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199898599,
+      "used_bytes": 101401
+    },
+    "request_id=d7727f570c244122bbd33ad7b4e94299 action=delete status=ok",
+    {
+      "time": "2026-12-13T12:17:27.709404+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "delete_workspace_file",
+      "client": "PNG-restart",
+      "status": "ok",
+      "receipt": "d7727f570c244122bbd33ad7b4e94299",
+      "deleted": "9cd6f436-ba0b-4e77-9a60-b73a54201a6b",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 0,
+        "remaining_bytes": 200000000
+      }
+    },
+    "request_id=711fec6d485a49de9a0a006392b55c5f action=quota status=ok",
+    {
+      "time": "2026-12-13T12:17:27.761869+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "get_storage_usage",
+      "client": "PNG-restart",
+      "status": "ok",
+      "receipt": "711fec6d485a49de9a0a006392b55c5f",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 200000000,
+      "used_bytes": 0
+    },
+    {
+      "time": "2026-12-13T12:17:27.761972+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "FILE-05/07.web",
+      "status": "PASS"
+    },
+    {
+      "time": "2026-12-13T12:17:27.926380+00:00",
+      "run": "96a0c106fe3b444ea42346c91e5ca43c",
+      "step": "shutdown",
+      "pid": 1682915,
+      "code": -15
+    }
+  ]
+}

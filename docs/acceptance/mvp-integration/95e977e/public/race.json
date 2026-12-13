@@ -1,0 +1,713 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:32:05+00:00",
+  "run_id": "53119fbb-77d7-4936-9048-5281f81b28b9",
+  "exit_code": 0,
+  "observations": [
+    {
+      "time": "2026-12-13T12:32:14.527890+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "worker",
+      "pid": 1687345,
+      "port": 53757
+    },
+    {
+      "time": "2026-12-13T12:32:16.146837+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "source",
+      "name": "docs.pdf",
+      "versions": [
+        {
+          "size": 18006,
+          "digest": "4174d43523a3981e375d59ec71a6370761c9285f617451ba05af3a113f66453f"
+        },
+        {
+          "size": 28604,
+          "digest": "19f214532b705f0f3bbf3afb12f18e74fec64c57daf19112bd7418482024e676"
+        },
+        {
+          "size": 30097,
+          "digest": "e8e3d9dce179c8a520a5dc0b04a609a1841daa982cc7000318e9c36d4055259e"
+        }
+      ]
+    },
+    {
+      "time": "2026-12-13T12:32:16.209622+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "create_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "181f50a4205a4d0eb9395108c66117da",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 18006,
+        "remaining_bytes": 199981994
+      },
+      "id": "08d05cf2-ef11-41ed-a652-29c344d1fe6c",
+      "revision": 1,
+      "size": 18006,
+      "sha256": "4174d43523a3981e375d59ec71a6370761c9285f617451ba05af3a113f66453f"
+    },
+    {
+      "time": "2026-12-13T12:32:16.260059+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "search_workspace_files",
+      "client": "a",
+      "status": "ok",
+      "receipt": "2f7436330c8546b69c2deeb050dd1ccc",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 18006,
+        "remaining_bytes": 199981994
+      },
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:32:16.311441+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "bb5111b23f6d43f4981eaccceacd83be",
+      "revision": 1,
+      "size": 18006,
+      "sha256": "4174d43523a3981e375d59ec71a6370761c9285f617451ba05af3a113f66453f"
+    },
+    {
+      "time": "2026-12-13T12:32:16.393568+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "committed",
+      "file": "docs.pdf",
+      "receipt": "a718fc2dcf554cd09e22fab96cfa5368",
+      "digest": "19f214532b705f0f3bbf3afb12f18e74fec64c57daf19112bd7418482024e676"
+    },
+    {
+      "time": "2026-12-13T12:32:16.405965+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "conflict",
+      "file": "docs.pdf",
+      "receipt": "90369fc6e80e4e30a7ae0df38384d4df"
+    },
+    {
+      "time": "2026-12-13T12:32:16.489489+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "get_storage_usage",
+      "client": "a",
+      "status": "ok",
+      "receipt": "7d2f5d55fdc04bb69160b7d4d73e27b9",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199953390,
+      "used_bytes": 46610
+    },
+    {
+      "time": "2026-12-13T12:32:16.526867+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "8a1b5722c5c742a9b8931ae22fbbe0ce",
+      "revision": 2,
+      "size": 28604,
+      "sha256": "19f214532b705f0f3bbf3afb12f18e74fec64c57daf19112bd7418482024e676"
+    },
+    {
+      "time": "2026-12-13T12:32:16.574109+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "2f6208027b924aacb38d46e21d21dee9",
+      "revision": 2,
+      "size": 18006,
+      "sha256": "4174d43523a3981e375d59ec71a6370761c9285f617451ba05af3a113f66453f"
+    },
+    {
+      "time": "2026-12-13T12:32:16.624868+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "export_workspace_data",
+      "client": "a",
+      "status": "ok",
+      "receipt": "1ac6b23741a042b08d70b796a5fad336",
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:32:16.673463+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "export",
+      "receipt": "234fe3b7b93441a7bccd8383ccf1f3b2",
+      "verified": true
+    },
+    {
+      "time": "2026-12-13T12:32:16.720761+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "restore_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "736596b25bf142aca6c32354c38ce7f6",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 46610,
+        "remaining_bytes": 199953390
+      },
+      "id": "08d05cf2-ef11-41ed-a652-29c344d1fe6c",
+      "revision": 3,
+      "size": 18006,
+      "sha256": "4174d43523a3981e375d59ec71a6370761c9285f617451ba05af3a113f66453f"
+    },
+    {
+      "time": "2026-12-13T12:32:16.766908+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "source",
+      "name": "mobile.png",
+      "versions": [
+        {
+          "size": 48157,
+          "digest": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+        },
+        {
+          "size": 53244,
+          "digest": "8dd2566e41720176b04d233e88737a8d3a75066d6e493fc503f286275400b644"
+        },
+        {
+          "size": 103855,
+          "digest": "0388e0768aeb522c01eb0ae69f5fc117ed9483c65d9f248b03cea9f4dd7211aa"
+        }
+      ]
+    },
+    {
+      "time": "2026-12-13T12:32:16.851337+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "create_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "2f87ff1269d4470598f5f50d3a1376c3",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 94767,
+        "remaining_bytes": 199905233
+      },
+      "id": "0a5fa320-b040-4479-9fb1-9da1c76da0ba",
+      "revision": 1,
+      "size": 48157,
+      "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+    },
+    {
+      "time": "2026-12-13T12:32:16.897808+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "search_workspace_files",
+      "client": "a",
+      "status": "ok",
+      "receipt": "d983555ce59c43e49522af1eeef923a7",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 94767,
+        "remaining_bytes": 199905233
+      },
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:32:16.934004+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "6b1a100605bb4511bb0ff0de4fd0ae2f",
+      "revision": 1,
+      "size": 48157,
+      "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+    },
+    {
+      "time": "2026-12-13T12:32:17.008106+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "committed",
+      "file": "mobile.png",
+      "receipt": "3529f87f4df84cdd9a23c25508728b3c",
+      "digest": "8dd2566e41720176b04d233e88737a8d3a75066d6e493fc503f286275400b644"
+    },
+    {
+      "time": "2026-12-13T12:32:17.062317+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "conflict",
+      "file": "mobile.png",
+      "receipt": "594e585c05d04f799579e48d35cf0de5"
+    },
+    {
+      "time": "2026-12-13T12:32:17.137345+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "get_storage_usage",
+      "client": "a",
+      "status": "ok",
+      "receipt": "adf7c7729a784ef395f5394e4a15c077",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199851989,
+      "used_bytes": 148011
+    },
+    {
+      "time": "2026-12-13T12:32:17.172223+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "5abfd3e8b1c14e6880c96b3aac73018d",
+      "revision": 2,
+      "size": 53244,
+      "sha256": "8dd2566e41720176b04d233e88737a8d3a75066d6e493fc503f286275400b644"
+    },
+    {
+      "time": "2026-12-13T12:32:17.216747+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "689b0d57dc4e495abd0bf04d7431fc71",
+      "revision": 2,
+      "size": 48157,
+      "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+    },
+    {
+      "time": "2026-12-13T12:32:17.268309+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "export_workspace_data",
+      "client": "a",
+      "status": "ok",
+      "receipt": "ee034094e6c64c9db96a5d6442dfb02b",
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:32:17.299019+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "export",
+      "receipt": "77a322f99a8c4e87bb1a856d518ad8b3",
+      "verified": true
+    },
+    {
+      "time": "2026-12-13T12:32:17.387351+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "restore_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "daddb448d2ed47b4a5b244fb2afcc2ce",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 148011,
+        "remaining_bytes": 199851989
+      },
+      "id": "0a5fa320-b040-4479-9fb1-9da1c76da0ba",
+      "revision": 3,
+      "size": 48157,
+      "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+    },
+    {
+      "time": "2026-12-13T12:32:17.434868+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "source",
+      "name": "checks.tsv",
+      "versions": [
+        {
+          "size": 1377,
+          "digest": "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"
+        },
+        {
+          "size": 11211,
+          "digest": "49aa917a99d9eb79c16adf39ce4f99bd067868a1d5c1b87de72a22194b8fc6be"
+        },
+        {
+          "size": 3335,
+          "digest": "208c2563e541f4ed463679b94c7451e5d38e7797723f4de1d6cefe87ab85c7d8"
+        }
+      ]
+    },
+    {
+      "time": "2026-12-13T12:32:17.485898+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "create_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "f55869e8d3c340cab12710707eba9e9b",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 149388,
+        "remaining_bytes": 199850612
+      },
+      "id": "2faf9d3d-f881-43c7-841e-f6b6800e361a",
+      "revision": 1,
+      "size": 1377,
+      "sha256": "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"
+    },
+    {
+      "time": "2026-12-13T12:32:17.533988+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "search_workspace_files",
+      "client": "a",
+      "status": "ok",
+      "receipt": "f1d11673233e45fdab7ed07229a6754f",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 149388,
+        "remaining_bytes": 199850612
+      },
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:32:17.582000+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "db19847b99774e05957bbf0cd2b41137",
+      "revision": 1,
+      "size": 1377,
+      "sha256": "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"
+    },
+    {
+      "time": "2026-12-13T12:32:17.655099+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "conflict",
+      "file": "checks.tsv",
+      "receipt": "4417e4c99d974f478639965d0f430fad"
+    },
+    {
+      "time": "2026-12-13T12:32:17.667814+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "committed",
+      "file": "checks.tsv",
+      "receipt": "8925bcfdde6d479291c4ccd165d7f1bd",
+      "digest": "49aa917a99d9eb79c16adf39ce4f99bd067868a1d5c1b87de72a22194b8fc6be"
+    },
+    {
+      "time": "2026-12-13T12:32:17.750474+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "get_storage_usage",
+      "client": "a",
+      "status": "ok",
+      "receipt": "f313707de83d4964adc05c24de0b03d4",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199839401,
+      "used_bytes": 160599
+    },
+    {
+      "time": "2026-12-13T12:32:17.798015+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "2354b52a43f04d8ca1155e93654a6215",
+      "revision": 2,
+      "size": 11211,
+      "sha256": "49aa917a99d9eb79c16adf39ce4f99bd067868a1d5c1b87de72a22194b8fc6be"
+    },
+    {
+      "time": "2026-12-13T12:32:17.847186+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "bf4f5783a1734366b2386e6e129ccf55",
+      "revision": 2,
+      "size": 1377,
+      "sha256": "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"
+    },
+    {
+      "time": "2026-12-13T12:32:17.897171+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "export_workspace_data",
+      "client": "a",
+      "status": "ok",
+      "receipt": "a45575db7d914fb19f70a8195a5bf65f",
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:32:17.946018+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "export",
+      "receipt": "aa0d42912271498ea481732f8bdd3253",
+      "verified": true
+    },
+    {
+      "time": "2026-12-13T12:32:18.005775+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "restore_workspace_file",
+      "client": "a",
+      "status": "ok",
+      "receipt": "5cb1d334466b45d6b0df625c1e0a16a5",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 160599,
+        "remaining_bytes": 199839401
+      },
+      "id": "2faf9d3d-f881-43c7-841e-f6b6800e361a",
+      "revision": 3,
+      "size": 1377,
+      "sha256": "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"
+    },
+    {
+      "time": "2026-12-13T12:32:18.170884+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "shutdown",
+      "pid": 1687345,
+      "code": -15
+    },
+    {
+      "time": "2026-12-13T12:32:19.421977+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "worker",
+      "pid": 1687386,
+      "port": 53757
+    },
+    {
+      "time": "2026-12-13T12:32:20.872832+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "get_storage_usage",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "55276c05791c484794a8696229d544c0",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199839401,
+      "used_bytes": 160599
+    },
+    {
+      "time": "2026-12-13T12:32:20.919923+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "search_workspace_files",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "fec92dd5f2844f8d83e329e56c327cbc",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 160599,
+        "remaining_bytes": 199839401
+      },
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:32:20.967875+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "9a56bb94cbf842ddbd2b9b3362481d2c",
+      "revision": 3,
+      "size": 18006,
+      "sha256": "4174d43523a3981e375d59ec71a6370761c9285f617451ba05af3a113f66453f"
+    },
+    {
+      "time": "2026-12-13T12:32:20.996527+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "7b5762d4422b47fa99486af3f726e713",
+      "revision": 3,
+      "size": 28604,
+      "sha256": "19f214532b705f0f3bbf3afb12f18e74fec64c57daf19112bd7418482024e676"
+    },
+    {
+      "time": "2026-12-13T12:32:21.043840+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "delete_workspace_file",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "d93ba2d9856e43e8b43d016dcd6e4ffb",
+      "deleted": "08d05cf2-ef11-41ed-a652-29c344d1fe6c",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 113989,
+        "remaining_bytes": 199886011
+      }
+    },
+    {
+      "time": "2026-12-13T12:32:21.089606+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "search_workspace_files",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "72629eb3da3044feb8da12fcc6405e1e",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 113989,
+        "remaining_bytes": 199886011
+      },
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:32:21.089742+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "roundtrip",
+      "name": "docs.pdf",
+      "file_id": "08d05cf2-ef11-41ed-a652-29c344d1fe6c",
+      "status": "PASS"
+    },
+    {
+      "time": "2026-12-13T12:32:21.135554+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "search_workspace_files",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "365d9c7de35044bb818382e9392cdd73",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 113989,
+        "remaining_bytes": 199886011
+      },
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:32:21.171030+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "128390f1ecaf49e5a599c25ddfe6e9ea",
+      "revision": 3,
+      "size": 48157,
+      "sha256": "c351b2ab099e8757cbe57e999c10afb73499208b10acdf9ddcc8df2b7bf14a47"
+    },
+    {
+      "time": "2026-12-13T12:32:21.204218+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "e49d9b9db99c41daa387f0a865f6a3bd",
+      "revision": 3,
+      "size": 53244,
+      "sha256": "8dd2566e41720176b04d233e88737a8d3a75066d6e493fc503f286275400b644"
+    },
+    {
+      "time": "2026-12-13T12:32:21.253149+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "delete_workspace_file",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "319d323a0fc4479c9a2d1fcc4005924f",
+      "deleted": "0a5fa320-b040-4479-9fb1-9da1c76da0ba",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 12588,
+        "remaining_bytes": 199987412
+      }
+    },
+    {
+      "time": "2026-12-13T12:32:21.301300+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "search_workspace_files",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "0553724653e349ac82e22b3bf7115300",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 12588,
+        "remaining_bytes": 199987412
+      },
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:32:21.301414+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "roundtrip",
+      "name": "mobile.png",
+      "file_id": "0a5fa320-b040-4479-9fb1-9da1c76da0ba",
+      "status": "PASS"
+    },
+    {
+      "time": "2026-12-13T12:32:21.349682+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "search_workspace_files",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "0892a4551ef548a390c3c2afa20518f4",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 12588,
+        "remaining_bytes": 199987412
+      },
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:32:21.396775+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "5fbb834d5d7c449393b8fbd7a58a5843",
+      "revision": 3,
+      "size": 1377,
+      "sha256": "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"
+    },
+    {
+      "time": "2026-12-13T12:32:21.442707+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "download_workspace_file",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "eaed2ff95e0248cdb8bade6628c7ee70",
+      "revision": 3,
+      "size": 11211,
+      "sha256": "49aa917a99d9eb79c16adf39ce4f99bd067868a1d5c1b87de72a22194b8fc6be"
+    },
+    {
+      "time": "2026-12-13T12:32:21.488815+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "delete_workspace_file",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "f702a4f3b4d04d33ab74c194944498cb",
+      "deleted": "2faf9d3d-f881-43c7-841e-f6b6800e361a",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 0,
+        "remaining_bytes": 200000000
+      }
+    },
+    {
+      "time": "2026-12-13T12:32:21.535737+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "search_workspace_files",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "b429caf31c0d4cb297eb94163bbc825d",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 0,
+        "remaining_bytes": 200000000
+      },
+      "count": 0
+    },
+    {
+      "time": "2026-12-13T12:32:21.535843+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "roundtrip",
+      "name": "checks.tsv",
+      "file_id": "2faf9d3d-f881-43c7-841e-f6b6800e361a",
+      "status": "PASS"
+    },
+    {
+      "time": "2026-12-13T12:32:21.581811+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "get_storage_usage",
+      "client": "restart",
+      "status": "ok",
+      "receipt": "6f99a94cb99e4a66a2be19f97c9574f2",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 200000000,
+      "used_bytes": 0
+    },
+    {
+      "time": "2026-12-13T12:32:21.581903+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "complete",
+      "formats": 3
+    },
+    {
+      "time": "2026-12-13T12:32:21.746275+00:00",
+      "run": "8261c3529f024fcaafe3c52ba544be9b",
+      "step": "shutdown",
+      "pid": 1687386,
+      "code": -15
+    }
+  ]
+}

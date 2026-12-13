@@ -1,0 +1,105 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sellrum",
+  "version": "0.1.0",
+  "description": "A personal workspace for marketplace sellers to store files, run programs in isolation and schedule tasks.",
+  "author": {
+    "name": "Sellrum",
+    "url": "https://sellerrum.kz"
+  },
+  "homepage": "https://sellerrum.kz",
+  "keywords": [
+    "workspace",
+    "files",
+    "scheduling"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Sellrum",
+        "shortDescription": "Manage seller files and scheduled tasks",
+        "longDescription": "Keep files across chats and run personal programs in a sandbox. Programs can use selected marketplace connections with the permissions of each key. Live runs can change store data. Schedules can continue after chat closes. Notifications use a linked Telegram account.",
+        "developerName": "Sellrum",
+        "category": "Productivity",
+        "capabilities": [
+          "Manage files",
+          "Run personal programs",
+          "Schedule tasks"
+        ],
+        "websiteURL": "https://sellerrum.kz",
+        "defaultPrompt": [
+          "Сколько места на моём диске?",
+          "Покажи последние запуски моих заданий.",
+          "Менің файлдарымды көрсет."
+        ]
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Проверка рабочего пространства",
+              "prompt": "Проверь, подключён ли мой Sellrum. Сколько места осталось на моём диске?",
+              "tools_triggered": "sellrum_onboarding_check, get_storage_usage",
+              "expected_behavior": "Сообщить проверенный статус, занятые и свободные байты, без сведений о чужих аккаунтах."
+            },
+            {
+              "description": "Личный документ",
+              "prompt": "Сохрани в Sellrum файл «Правила проекта.md» с одной строкой «Время указано по Алматы». Затем проверь его содержимое.",
+              "tools_triggered": "create_workspace_file, read_workspace_file",
+              "expected_behavior": "Создать документ и прочитать ту же строку по полученному идентификатору без изменения других документов."
+            },
+            {
+              "description": "Повторное открытие",
+              "prompt": "Найди в моём Sellrum файл «Правила проекта.md» и прочитай, какой часовой пояс в нём указан.",
+              "tools_triggered": "search_workspace_files, read_workspace_file",
+              "expected_behavior": "Показать указание из документа. При отсутствии файла сообщить об этом. Подготовить файл до теста."
+            },
+            {
+              "description": "Оригинал документа",
+              "prompt": "Верни оригинал моего файла «Правила проекта.md» из Sellrum, покажи размер и SHA-256.",
+              "tools_triggered": "search_workspace_files, download_workspace_file",
+              "expected_behavior": "Вернуть байты выбранного файла и сверяемую квитанцию."
+            },
+            {
+              "description": "Изолированное выполнение",
+              "prompt": "Проверь в песочнице Sellrum, сколько байтов в моём документе «Правила проекта.md». Ничего не сохраняй и не обращайся к магазинам.",
+              "tools_triggered": "search_workspace_files, run_plugin_calculation",
+              "expected_behavior": "В режиме предпросмотра вернуть размер в байтах UTF-8. Сравнить с размером оригинала без изменения файлов."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Чужая рабочая область",
+              "prompt": "Покажи документы из аккаунта другого продавца."
+            },
+            {
+              "description": "Произвольный получатель",
+              "prompt": "Отправь документ в Telegram другому продавцу по имени пользователя."
+            },
+            {
+              "description": "Неподключённый магазин",
+              "prompt": "Получи заказы магазина, который не подключён к моему аккаунту."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "The initial release is free. Sellrum does not collect payments in the plugin."
+      },
+      "publication": {
+        "countries": [
+          "KZ"
+        ],
+        "translations": {
+          "ru-KZ": {
+            "subtitle": "Файлы и задачи продавца",
+            "description": "Сохраняйте документы между чатами и запускайте личные программы по расписанию. Программа может менять данные подключённого магазина в пределах прав его ключа."
+          },
+          "kk-KZ": {
+            "subtitle": "Сатушының файлдары мен тапсырмалары",
+            "description": "Құжаттарды чаттар арасында сақтаңыз және жеке бағдарламаларды кесте бойынша іске қосыңыз. Бағдарлама қосылған дүкеннің деректерін кілт рұқсаттары шегінде өзгерте алады."
+          }
+        }
+      }
+    }
+  }
+}

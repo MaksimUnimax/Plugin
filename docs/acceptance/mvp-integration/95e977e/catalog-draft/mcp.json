@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "sellrum": {
+      "type": "streamable-http",
+      "url": "https://sellerrum.kz/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://sellerrum.kz/oauth/authorize/",
+            "tokenUrl": "https://sellerrum.kz/oauth/token/",
+            "registrationUrl": "https://sellerrum.kz/oauth/register/",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

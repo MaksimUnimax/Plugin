@@ -1,0 +1,17 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:16:23+00:00",
+  "run_id": "389715fc-84c4-46c7-8222-dde3b26ac4c5",
+  "exit_code": 0,
+  "observations": [
+    "2026-12-13T12:16:25.733775+00:00 07c01e2f-b109-408f-b4ec-8ba34950f7fb",
+    "GIT 95e977e1ca5a1e01ae72c4c071c8ad2e99615d02 9973760 65cb5aba3561d6f8fc270d2e7c0b96254a7dad198ada373cc33a947c1303261d",
+    "BEFORE {'limit_bytes': 200000000, 'used_bytes': 199999999, 'remaining_bytes': 1} 25",
+    "RACE 1 committed 7 refused",
+    "UPDATE refused, original revision unchanged; second account independent",
+    "FULL {'limit_bytes': 200000000, 'used_bytes': 200000000, 'remaining_bytes': 0} 26",
+    "OVER quota_exceeded 413",
+    "VERIFIED 26 200000000 {'limit_bytes': 200000000, 'used_bytes': 200000000, 'remaining_bytes': 0}"
+  ]
+}

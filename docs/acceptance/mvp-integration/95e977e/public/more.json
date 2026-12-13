@@ -1,0 +1,15 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:18:41+00:00",
+  "run_id": "7786733a-8437-4eb0-b055-c54aec2c1778",
+  "exit_code": 0,
+  "observations": [
+    "PASS slots, invalid draft, restored version, stale deletion, Telegram unlinked, empty queue, quota ['slot_taken', 'result_object_required', 'telegram_not_linked', 'changed_version']",
+    "parallel 1 max_ms 151.72",
+    "parallel 2 max_ms 232.17",
+    "parallel 4 max_ms 352.04",
+    "parallel 8 max_ms 638.65",
+    "PASS unique receipts 15 median_ms 355.51 max_ms 638.65"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:15:42+00:00",
+  "run_id": "ef20f6e1-788d-474b-a3a3-69c1565d39a9",
+  "exit_code": 0,
+  "observations": [
+    "verified QA imports seller_plugin sellrum_core",
+    "preserved identity counts and prior scope {'direct': 5}",
+    "REFRESH ozon_seller connected",
+    "REFRESH ozon_performance connected",
+    "REFRESH wb connected",
+    "public DCR 201",
+    "key authority displayed in both cabinet languages",
+    "duplicate or replaced store rejected",
+    "existing cabinet session consent 200; callback 302 issuer and state match",
+    "CHECK INT-02.NAV PASS guest hidden, Direct member RU/KK -> /chat/connect/",
+    "MCP schema check 37",
+    "catalog 37 events/list script.completed",
+    "request_id=d812863f7978455fb1fbd91960e67791 action=connections status=ok",
+    "MCP store permissions 3 request d812863f7978455fb1fbd91960e67791",
+    "wire 57d0ce0304dc3ea2a6b93378c3f827bf2981a2ac7e8fc03e806197e6b55f5581",
+    "request_id=309c76fdfa9a467a9376252c07da15ba action=list status=ok",
+    "files {'limit_bytes': 200000000, 'used_bytes': 1311, 'remaining_bytes': 199998689}",
+    "request_id=701a0258d03f4dfb880e79016361e946 action=list status=ok",
+    "scripts 1",
+    "request_id=bd5fa93be00d4255a4f9f243f5f2242d action=connection status=ok",
+    "CHECK MGR-03.STATUS PASS pending -> linked",
+    "receipt verified bd5fa93be00d4255a4f9f243f5f2242d"
+  ]
+}

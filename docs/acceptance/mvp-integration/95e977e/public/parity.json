@@ -1,0 +1,353 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T12:15:15+00:00",
+  "run_id": "a1356f99-add1-4b81-b1f8-34b1fbe5a52c",
+  "exit_code": 0,
+  "observations": [
+    {
+      "time": "2026-12-13T12:15:22.466281+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "worker",
+      "pid": 1679537,
+      "port": 33491
+    },
+    "request_id=8825ea30245b419fbdb41c0d2b01f5c8 action=create status=ok",
+    {
+      "time": "2026-12-13T12:15:24.480619+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "create_workspace_file",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "8825ea30245b419fbdb41c0d2b01f5c8",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 478,
+        "remaining_bytes": 199999522
+      },
+      "id": "bdd4398c-86be-490a-9d8c-21df90c665d5",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    "request_id=c74a727393284853ada0e01af85bb47e action=create status=ok",
+    {
+      "time": "2026-12-13T12:15:24.526677+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "create_custom_tool",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "c74a727393284853ada0e01af85bb47e"
+    },
+    "request_id=b37eda97a0154d47a7b280d349c6cec0 action=draft status=ok",
+    {
+      "time": "2026-12-13T12:15:24.572772+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "update_user_tool_draft",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "b37eda97a0154d47a7b280d349c6cec0"
+    },
+    "request_id=5a7f6238f8db40d6980faa6c6923d72a action=preview status=ok",
+    {
+      "time": "2026-12-13T12:15:24.712253+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "preview_user_tool",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "5a7f6238f8db40d6980faa6c6923d72a",
+      "count": 0
+    },
+    "request_id=fd13a03dd0c94d379db2a84e23ec3da8 action=create status=ok",
+    {
+      "time": "2026-12-13T12:15:25.907927+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "create_custom_tool",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "fd13a03dd0c94d379db2a84e23ec3da8"
+    },
+    {
+      "time": "2026-12-13T12:15:26.011499+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "form",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "ru",
+      "selector": "form:has(#label-2) button",
+      "http": 409,
+      "alert": "Этот слот уже занят."
+    },
+    {
+      "time": "2026-12-13T12:15:26.388418+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "one-shot",
+      "lang": "ru",
+      "http": 200,
+      "match": true,
+      "slot_localized": true
+    },
+    {
+      "time": "2026-12-13T12:15:26.685282+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "form",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "ru",
+      "selector": "#preview-draft button",
+      "http": 302,
+      "alert": null
+    },
+    "request_id=fb3c6adcf97a4247837a3fde5fa1e878 action=list status=ok",
+    {
+      "time": "2026-12-13T12:15:26.736250+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "list_workspace_files",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "fb3c6adcf97a4247837a3fde5fa1e878",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 1045,
+        "remaining_bytes": 199998955
+      },
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:15:26.883826+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "form",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "ru",
+      "selector": "#activate-draft button",
+      "http": 302,
+      "alert": null
+    },
+    {
+      "time": "2026-12-13T12:15:27.163883+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "form",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "ru",
+      "selector": "#run-active button",
+      "http": 302,
+      "alert": null
+    },
+    "request_id=ba319d360d78485a89fbbed3fefbc4f5 action=task status=ok",
+    {
+      "time": "2026-12-13T12:15:27.297903+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "read_user_tool",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "ba319d360d78485a89fbbed3fefbc4f5"
+    },
+    "request_id=23fe39f27fc64e5e85e12a5b40471854 action=list status=ok",
+    {
+      "time": "2026-12-13T12:15:27.348943+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "list_workspace_files",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "23fe39f27fc64e5e85e12a5b40471854",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 2016,
+        "remaining_bytes": 199997984
+      },
+      "count": 2
+    },
+    "request_id=12e48a7892d14804943a67787abe600d action=read status=ok",
+    {
+      "time": "2026-12-13T12:15:27.397037+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "read_workspace_file",
+      "client": "ru",
+      "status": "ok",
+      "receipt": "12e48a7892d14804943a67787abe600d",
+      "id": "2f0cba2b-3952-4058-93f4-43bee2c38c65",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    {
+      "time": "2026-12-13T12:15:27.397156+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "cabinet_parity",
+      "lang": "ru",
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c",
+      "status": "PASS"
+    },
+    "request_id=bf80adfb5189405db2ac35056b1d10e7 action=create status=ok",
+    {
+      "time": "2026-12-13T12:15:28.976589+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "create_workspace_file",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "bf80adfb5189405db2ac35056b1d10e7",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 478,
+        "remaining_bytes": 199999522
+      },
+      "id": "2937a7af-aca9-465e-89ec-52ebd7923597",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    "request_id=7200c171725447458fcf9dc946db809f action=create status=ok",
+    {
+      "time": "2026-12-13T12:15:29.025009+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "create_custom_tool",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "7200c171725447458fcf9dc946db809f"
+    },
+    "request_id=632cde661d8d425b971df1d8fec329a2 action=draft status=ok",
+    {
+      "time": "2026-12-13T12:15:29.074963+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "update_user_tool_draft",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "632cde661d8d425b971df1d8fec329a2"
+    },
+    "request_id=b5700013c32d496185631480818b44f6 action=preview status=ok",
+    {
+      "time": "2026-12-13T12:15:29.300354+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "preview_user_tool",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "b5700013c32d496185631480818b44f6",
+      "count": 0
+    },
+    "request_id=8a9bd1f92b6741958509e38e851cc34a action=create status=ok",
+    {
+      "time": "2026-12-13T12:15:31.121408+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "create_custom_tool",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "8a9bd1f92b6741958509e38e851cc34a"
+    },
+    {
+      "time": "2026-12-13T12:15:31.249339+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "form",
+      "browser": "/usr/bin/opera",
+      "lang": "kk",
+      "selector": "form:has(#label-2) button",
+      "http": 409,
+      "alert": "Бұл орын бос емес."
+    },
+    {
+      "time": "2026-12-13T12:15:33.607415+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "one-shot",
+      "lang": "kk",
+      "http": 200,
+      "match": true,
+      "slot_localized": true
+    },
+    {
+      "time": "2026-12-13T12:15:36.019459+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "form",
+      "browser": "/usr/bin/opera",
+      "lang": "kk",
+      "selector": "#preview-draft button",
+      "http": 302,
+      "alert": null
+    },
+    "request_id=c471d66f7b9242539034a9f01e137006 action=list status=ok",
+    {
+      "time": "2026-12-13T12:15:36.073206+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "list_workspace_files",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "c471d66f7b9242539034a9f01e137006",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 1045,
+        "remaining_bytes": 199998955
+      },
+      "count": 1
+    },
+    {
+      "time": "2026-12-13T12:15:36.243143+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "form",
+      "browser": "/usr/bin/opera",
+      "lang": "kk",
+      "selector": "#activate-draft button",
+      "http": 302,
+      "alert": null
+    },
+    {
+      "time": "2026-12-13T12:15:38.642175+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "form",
+      "browser": "/usr/bin/opera",
+      "lang": "kk",
+      "selector": "#run-active button",
+      "http": 302,
+      "alert": null
+    },
+    "request_id=b73b0e7a132446f288e97f9032f95f1c action=task status=ok",
+    {
+      "time": "2026-12-13T12:15:38.800048+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "read_user_tool",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "b73b0e7a132446f288e97f9032f95f1c"
+    },
+    "request_id=61c8f702b83f4238ba719fe854512721 action=list status=ok",
+    {
+      "time": "2026-12-13T12:15:38.849797+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "list_workspace_files",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "61c8f702b83f4238ba719fe854512721",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 2016,
+        "remaining_bytes": 199997984
+      },
+      "count": 2
+    },
+    "request_id=5fd3c627776d445cbb15690e2e974dfd action=read status=ok",
+    {
+      "time": "2026-12-13T12:15:38.895793+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "read_workspace_file",
+      "client": "kk",
+      "status": "ok",
+      "receipt": "5fd3c627776d445cbb15690e2e974dfd",
+      "id": "68063c5d-0afc-457c-86c0-ce466beedfc8",
+      "revision": 1,
+      "size": 478,
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+    },
+    {
+      "time": "2026-12-13T12:15:38.895889+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "cabinet_parity",
+      "lang": "kk",
+      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c",
+      "status": "PASS"
+    },
+    {
+      "time": "2026-12-13T12:15:39.279234+00:00",
+      "run": "85a53e4611c74b8c844def90c169934b",
+      "step": "shutdown",
+      "pid": 1679537,
+      "code": -15
+    }
+  ]
+}

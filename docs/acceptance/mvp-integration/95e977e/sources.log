@@ -1,0 +1,12 @@
+docs/PRODUCT-MVP.md: OK
+docs/RELEASE-PLAN.md: OK
+docs/RELEASE-RUNBOOK.md: OK
+docs/CORE-REWRITE.md: OK
+docs/TZ-PLUGIN-MVP-001.md: OK
+docs/WORKSPACE-CONTRACT.md: OK
+docs/acceptance/baseline.tsv: OK
+docs/acceptance/release.tsv: OK
+docs/acceptance/core-rewrite.tsv: OK
+docs/acceptance/key-access.tsv: OK
+docs/acceptance/workspace-checks.tsv: OK
+AGENTS.md: OK
