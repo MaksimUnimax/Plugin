@@ -37,7 +37,7 @@ Sellrum — программируемое рабочее пространств
 
 ## Связь с проектом
 
-- [Основное ТЗ 1.4](../TZ-PLUGIN-MVP-001.md), [роадмап](../ROADMAP.md), [матрица выпуска](../acceptance/release.tsv) остаются источниками обязательного технического объёма.
+- [Основное ТЗ 1.4](../PRODUCT-MVP.md), [роадмап](../RELEASE-PLAN.md), [матрица выпуска](../acceptance/release.tsv) остаются источниками обязательного технического объёма.
 - [Исторический SEO-аудит 14 конкурентов](../seo/competitor-history-2026-12-09/README.md), [R5](../seo/competitor-history-2026-12-09/R5-README.md), [R6](../seo/competitor-history-2026-12-09/R6-README.md), [ядро 939 фраз](../seo/competitor-history-2026-12-09/working-core-r5.tsv), [архитектура R6](../seo/competitor-history-2026-12-09/site-architecture-r6.tsv).
 - [Проект гостевого сайта](../seo/competitor-history-2026-12-09/GUEST-SITE-SPEC-R6.md), [ограничения публичных обещаний](../seo/competitor-history-2026-12-09/claim-gates-r6.tsv), [задания на восемь страниц](../seo/competitor-history-2026-12-09/P1-PAGE-BRIEFS-R6.md).
 - [API и реальные чтения](../MARKETPLACE-API.md), [рабочее пространство](../WORKSPACE-STAGE.md), [файлы и MCP Stage](../MCP-CONSENT-STAGE.md).

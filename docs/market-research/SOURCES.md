@@ -39,7 +39,7 @@
 
 | ID | Источник | Доказательства |
 |---|---|---|
-| I01 | [ТЗ 1.4](../TZ-PLUGIN-MVP-001.md), [матрица](../acceptance/release.tsv) | Утверждённые требования, а не фактическая готовность |
+| I01 | [ТЗ 1.4](../PRODUCT-MVP.md), [матрица](../acceptance/release.tsv) | Утверждённые требования, а не фактическая готовность |
 | I02 | [WORKSPACE-STAGE](../WORKSPACE-STAGE.md), [FOUNDATION-STAGE](../FOUNDATION-STAGE.md), [CONSENT-CABINET](../CONSENT-CABINET.md) | Хранилище, права, скрипты, закрытые тесты |
 | I03 | [MARKETPLACE-API](../MARKETPLACE-API.md), [MCP-CONSENT-STAGE](../MCP-CONSENT-STAGE.md) | Реальные чтения и файловый обмен; номера, версии и границы в протоколах |
 | I04 | [Wordstat R3](../seo/wordstat-2026-12-08/r3/README.md), [R5](../seo/competitor-history-2026-12-09/R5-README.md), [R6](../seo/competitor-history-2026-12-09/R6-README.md) | Новые измерения, история, ядро, назначения; календарное окно API отдельно не подтверждено |
