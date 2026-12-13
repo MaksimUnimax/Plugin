@@ -10,7 +10,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import permissions, work_scripts
+from . import permissions
+from sellrum_core import versions as work_scripts
 from .accounts import language_for
 from .models import ScriptVersion
 from .sandbox import WORDS as SANDBOX_WORDS, authenticate_stage, read_calculation_fields, record_stage_success
@@ -26,10 +27,14 @@ WORDS = {
         "activate": "Активировать", "run": "Запустить активную версию", "restore": "Вернуть в черновик",
         "stop": "Остановить активную версию", "verified": "Черновик проверен",
         "no_active": "Активной версии пока нет.",
+        "legacy_version": "Версия прежнего ядра. Проверьте источники данных и сохраните новый черновик перед запуском.",
         "changed_version": "Версия изменилась. Обновите страницу и повторите действие.",
         "preview_required": "Проверьте черновик перед активацией.",
         "invalid_script": "Проверьте название, исходник и номер версии.",
         "occupied_slot": "Этот слот уже занят.",
+        "history": "Запуски по расписанию", "planned": "План", "actual": "Начало", "status": "Статус",
+        "delete": "Удалить скрипт", "delete_help": "Удалятся код, расписание и история. Для удаления введите название скрипта.",
+        "label_mismatch": "Название не совпало. Скрипт сохранён.",
         "quota_exceeded": "В хранилище недостаточно места.",
     },
     "kk": {
@@ -41,10 +46,14 @@ WORDS = {
         "activate": "Іске қосу", "run": "Белсенді нұсқаны орындау", "restore": "Жобаға қайтару",
         "stop": "Белсенді нұсқаны тоқтату", "verified": "Жоба тексерілді",
         "no_active": "Белсенді нұсқа әлі жоқ.",
+        "legacy_version": "Ескі нұсқа. Іске қоспас бұрын дереккөздерді тексеріп, жаңа жобаны сақтаңыз.",
         "changed_version": "Нұсқа өзгерді. Бетті жаңартып, қайта көріңіз.",
         "preview_required": "Іске қосардан бұрын жобаны тексеріңіз.",
         "invalid_script": "Атауды, кодты және нұсқа нөмірін тексеріңіз.",
         "occupied_slot": "Бұл орын бос емес.",
+        "history": "Кесте бойынша іске қосу", "planned": "Жоспар", "actual": "Басталуы", "status": "Күйі",
+        "delete": "Скриптті жою", "delete_help": "Код, кесте және тарих жойылады. Жою үшін скрипт атауын енгізіңіз.",
+        "label_mismatch": "Атауы сәйкес келмейді. Скрипт сақталды.",
         "quota_exceeded": "Қоймада орын жеткіліксіз.",
     },
 }
@@ -104,6 +113,8 @@ def _detail(request, script_id, error=None):
     context["draft_number"] = draft.number if draft else 0
     context["editor_source"] = draft.source if draft else active.source if active else ""
     context["script"] = script
+    from sellrum_core.jobs import receipts
+    context["scheduled_runs"] = receipts(script.ticks)
     if draft and draft.checked_at:
         context["preview"] = json.dumps(draft.preview_result, ensure_ascii=False, indent=2)
     if script.last_run_at:
@@ -118,6 +129,10 @@ def script_detail(request, script_id):
     if request.method == "GET":
         return _detail(request, script_id)
     try:
+        if request.POST.get("action") == "delete":
+            work_scripts.delete_script(request.user.pk, script_id, _number(request.POST.get("version")),
+                                       request.POST.get("confirm_label", ""))
+            return redirect("scripts")
         _change(request, script_id)
     except work_scripts.ScriptProblem as error:
         if error.status == 404:
@@ -246,7 +261,7 @@ def stage_draft(request, script_id, action):
 @csrf_exempt  # Only an authenticated local Stage gateway may run a saved version.
 @never_cache
 @require_POST
-@record_stage_success
+@record_stage_success(business_operation="saved_script_run")
 def stage_run_script(request, script_id):
     try:
         owner_id = authenticate_stage(request)

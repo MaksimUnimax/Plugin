@@ -9,11 +9,9 @@ from pydantic import BaseModel
 class KeyPermissions(BaseModel):
     provider: Literal["ozon_seller", "ozon_performance", "wb"]
     label: str
-    read: list[str]
-    write_capabilities: list[str]
-    write_state: Literal["verified", "read_only", "unknown"]
-    consent_state: Literal["granted", "not_granted", "revoked", "not_applicable"]
-    edit: list[str]
+    key_revision: int
+    authority: Literal["marketplace_key"]
+    services: list[str]
 
 
 class PermissionsReport(BaseModel):
@@ -23,6 +21,7 @@ class PermissionsReport(BaseModel):
 
 class ScopedKeyPermissions(KeyPermissions):
     key_id: UUID
+    current: bool
 
 
 class ScopedPermissionsReport(BaseModel):

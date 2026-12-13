@@ -1,0 +1,371 @@
+{
+  "candidate": "a53f7c473a2135fbe641362be2f4c8030aa9ef96",
+  "git_tree": "b20bada35f469301ef4c8657d3cd23bfb492658c",
+  "previous_public_qa": "83ed1dfe8a519cbfb64927212a56ddbe8f95a194",
+  "P57": "f723b4e3b7e7e1cd6996b16fe3a985d0af393604",
+  "P57_gallery_sha256": "998029be2daf79aee63be7771fe1905ce7c83efdd2b8feb1e3c7b1bf70b2c82b",
+  "started_utc": "2026-12-11T03:27:33+00:00",
+  "ended_utc": "2026-12-11T03:28:38.109119+00:00",
+  "public_deployment": false,
+  "acceptance": "NOT_ACCEPTED",
+  "review": "author",
+  "checks": {
+    "CAP-03/direct": {
+      "status": "PASS",
+      "log": "iso4.log",
+      "matches": [
+        "catalog 34 events supported",
+        "OK search_workspace_files",
+        "OK create_workspace_file",
+        "OK read_workspace_file",
+        "OK run_plugin_calculation",
+        "OK list_ozon_performance_campaigns",
+        "actual campaigns",
+        "OK read_user_tool"
+      ]
+    },
+    "AUTH-02/revoke": {
+      "status": "PASS",
+      "log": "iso4.log",
+      "matches": [
+        "revocation 200, revoked MCP 401",
+        "due tick refused after OAuth revocation",
+        "connection_revoked",
+        "revoked offline refresh rejected",
+        "cabinet revoked only the selected grant"
+      ]
+    },
+    "AUTH-05/read": {
+      "status": "PASS",
+      "log": "iso4.log",
+      "matches": [
+        "key mode enforcement 3 invalid requests rejected",
+        "preserved identity counts and prior scope"
+      ]
+    },
+    "AUTH-06/version": {
+      "status": "PASS",
+      "log": "iso4.log",
+      "matches": [
+        "active changed without new authorization 2"
+      ]
+    },
+    "C/server": {
+      "status": "PASS",
+      "log": "iso4.log",
+      "matches": [
+        "continuous worker executed",
+        "fresh live API tick",
+        "finite run completed once",
+        "stop after next deadline confirmed",
+        "revised schedule pending revocation"
+      ]
+    },
+    "TG-02/deny": {
+      "status": "PASS",
+      "log": "iso4.log",
+      "matches": [
+        "recipient injection rejected before delivery",
+        "operation=telegram code=telegram_not_linked",
+        "Telegram cabinet page 200"
+      ]
+    },
+    "CLOUD-05/reject": {
+      "status": "PASS",
+      "log": "iso4.log",
+      "matches": [
+        "rejected signing key codes [-32602, -32602, -32602, -32602, -32602]",
+        "events/list, signing key boundaries and 8 invalid destinations OK",
+        "OK get_cloud_event_status"
+      ]
+    },
+    "ISO-01": {
+      "status": "PASS",
+      "log": "iso4.log",
+      "matches": [
+        "QA db and env denied",
+        "ISO-01 Chromium 200 total=42",
+        "ISO-01 Direct MCP 42",
+        "\"proc_pid_entries\": []",
+        "\"cgroup_removed\": true"
+      ]
+    },
+    "DATA-04/schema": {
+      "status": "PASS",
+      "log": "rollback2.log",
+      "matches": [
+        "restored candidate backup and checked FK, integrity and rows 38 tables",
+        "seller_plugin_stageidentity columns reordered True lost 0 added 0",
+        "rollback from snapshot unchanged tables 32",
+        "old release schema check passed"
+      ]
+    },
+    "UI-01/02/03/P57": {
+      "status": "PASS",
+      "log": "visual.log",
+      "matches": [
+        "chromium guest 1440 200",
+        "chromium guest 390 200",
+        "chromium Seller 1440 200",
+        "chromium Seller 390 200",
+        "chromium Admin 1440 200",
+        "chromium Admin 390 200",
+        "opera guest 1440 200",
+        "opera guest 390 200",
+        "opera Seller 1440 200",
+        "opera Seller 390 200",
+        "opera Admin 1440 200",
+        "opera Admin 390 200"
+      ]
+    },
+    "RELEASE-GATE-01/incomplete": {
+      "status": "PASS",
+      "log": "final-gate.log",
+      "matches": [
+        "NOT_ACCEPTED a53f7c473a2135fbe641362be2f4c8030aa9ef96 CLOUD-FOLLOWUP,RELEASE-1,TECH 0/79"
+      ]
+    },
+    "TG-02/negative-control-before-final": {
+      "status": "PASS",
+      "log": "mut.log",
+      "matches": [
+        "operation=telegram code=telegram_not_linked",
+        "AssertionError"
+      ]
+    },
+    "CLOUD-05/negative-control-before-final": {
+      "status": "PASS",
+      "log": "probe7.log",
+      "matches": [
+        "rejected signing key codes [-32015, -32015, -32015, -32015, -32015]",
+        "AssertionError"
+      ]
+    },
+    "CAP-03/three-providers": {
+      "status": "PASS",
+      "log": "multi2.log",
+      "matches": [
+        "MCP store permissions 3",
+        "OK list_ozon_performance_campaigns",
+        "OK list_wb_campaigns",
+        "OK read_ozon_fbs_postings",
+        "OK create_workspace_file",
+        "three real pages read"
+      ]
+    },
+    "CAP-03/owner-scope-denied": {
+      "status": "PASS",
+      "log": "multi.log",
+      "matches": [
+        "status=wb_personal_owner_only"
+      ]
+    },
+    "CLOUD-03/sdk": {
+      "status": "PASS",
+      "log": "multi2.log",
+      "matches": [
+        "fresh session search_workspace_files",
+        "fresh session read_workspace_file",
+        "fresh session run_plugin_calculation",
+        "fresh session rule verified after real token refresh",
+        "one-time cabinet confirmation displayed in ru and kk"
+      ]
+    }
+  },
+  "open": {
+    "CAP-03": "ordinary ChatGPT tool selection",
+    "AUTH-05/06": "verified edit permission absent",
+    "CLOUD-03/04/05": "ordinary chat and native subscription, receipt, lifecycle",
+    "TG-01/02": "dedicated bot and bound recipient, actual delivery, unlink, preview",
+    "UI-01/02/03": "owner review of P57"
+  },
+  "direct_mcp_calls": [
+    {
+      "operation": "get_cloud_event_status",
+      "request_id": "987452453b154c85af0c0b5f08d1149c"
+    },
+    {
+      "operation": "run_plugin_calculation",
+      "request_id": "7bf82b5f7f524318acb1ddfeabf3808a"
+    },
+    {
+      "operation": "list_workspace_files",
+      "request_id": "da55d03247ae4d00bddfdffeb38854e1"
+    },
+    {
+      "operation": "list_ozon_performance_campaigns",
+      "request_id": "2a437ae1569b49a79019c10a82f1e341"
+    },
+    {
+      "operation": "create_workspace_file",
+      "request_id": "b0f3bcccec6d4df0a933b719475f17ee"
+    },
+    {
+      "operation": "read_workspace_file",
+      "request_id": "ea5954e30a294220b1c22e396a2681ef"
+    },
+    {
+      "operation": "read_workspace_file",
+      "request_id": "a0653d94ff0b4b42a2c6fcbadc19b46b"
+    },
+    {
+      "operation": "read_workspace_file",
+      "request_id": "956e3c6a7bef471299872df5654ddc9d"
+    },
+    {
+      "operation": "search_workspace_files",
+      "request_id": "8b8e9658c3a34ff4a1f3e7d8d2005bde"
+    },
+    {
+      "operation": "run_plugin_calculation",
+      "request_id": "47b0514acc7b4878937df4b923f5ddc2"
+    },
+    {
+      "operation": "list_plugin_scripts",
+      "request_id": "14dbf85b50f147eb8591a53ca5a70f93"
+    },
+    {
+      "operation": "create_custom_tool",
+      "request_id": "9cc1c27c2d0e43c2a540cb7f35fc21cd"
+    },
+    {
+      "operation": "update_user_tool_draft",
+      "request_id": "c925bf6d29d84a269cf7dbe07e6ee515"
+    },
+    {
+      "operation": "preview_user_tool",
+      "request_id": "a4d3ee9cec71435caeed5c00d89d03c9"
+    },
+    {
+      "operation": "get_telegram_connection_status",
+      "request_id": "91d439a15e234a84a008cf81e9a1ece9"
+    },
+    {
+      "operation": "schedule_saved_calculation",
+      "request_id": "636b74da552e4a6ebf5f8e8dddd34d17"
+    },
+    {
+      "operation": "read_scheduled_calculation",
+      "request_id": "5c94391f11244fd6add10bb0857ff09a"
+    },
+    {
+      "operation": "read_user_tool",
+      "request_id": "dd19330388cf47c789f5f776f905d27d"
+    },
+    {
+      "operation": "read_scheduled_calculation",
+      "request_id": "d796efd09c6a4a4eba421b30ae284d9d"
+    },
+    {
+      "operation": "read_user_tool",
+      "request_id": "9cafec4fbad5480c8a1f7701646c401c"
+    },
+    {
+      "operation": "stop_scheduled_calculation",
+      "request_id": "06bf5a128f4f46b6863d6480a3ef14f1"
+    },
+    {
+      "operation": "update_user_tool_draft",
+      "request_id": "df6cbbeb5ad14bb194ea737b3fe3cdb4"
+    },
+    {
+      "operation": "run_plugin_saved_calculation",
+      "request_id": "6c1076bd2bcf4c32ba144dca7a206161"
+    },
+    {
+      "operation": "create_custom_tool",
+      "request_id": "5ceee966210444a88a4594d01db382b3"
+    },
+    {
+      "operation": "update_user_tool_draft",
+      "request_id": "cb9c37e580a7474eaae7dc634bf8fec2"
+    },
+    {
+      "operation": "schedule_saved_calculation",
+      "request_id": "9c2b8859561c4d46bbef7b5993fb6d0a"
+    },
+    {
+      "operation": "read_scheduled_calculation",
+      "request_id": "9a7a8890a46048d5a7d613c3a3bcdd06"
+    },
+    {
+      "operation": "read_user_tool",
+      "request_id": "d93a3eb2b58748aa9c1093ce374f750a"
+    },
+    {
+      "operation": "read_scheduled_calculation",
+      "request_id": "140d99b49f66423bac890c2f0baa2225"
+    },
+    {
+      "operation": "stop_scheduled_calculation",
+      "request_id": "bde2d33906fb4128a77fb562b4db9457"
+    },
+    {
+      "operation": "read_scheduled_calculation",
+      "request_id": "c5ae9ef1b36c49c7a1b5d3bdfcd9c9bf"
+    },
+    {
+      "operation": "schedule_saved_calculation",
+      "request_id": "c82090a1b2e84cd1a8aed6c969eb9a4d"
+    }
+  ],
+  "completed_ticks": [
+    {
+      "run_id": "c810f5f7-f928-4990-a65f-6bd2742a4531",
+      "revision": 1,
+      "version": 1,
+      "status": "ok",
+      "planned_at": "2026-12-11T03:27:52.320370+00:00",
+      "started_at": "2026-12-11T03:27:53.078836+00:00",
+      "delivery": "none",
+      "sha256": "49585f0075bc21b17eba414f1c2396271b6959c1d3a9deca44218748337f5a8b"
+    },
+    {
+      "run_id": "f4a46bd8-f8d9-4493-8060-cd673a3a00dc",
+      "revision": 1,
+      "version": 1,
+      "status": "ok",
+      "planned_at": "2026-12-11T03:28:02.320370+00:00",
+      "started_at": "2026-12-11T03:28:03.009723+00:00",
+      "delivery": "none",
+      "sha256": "d383557ed25ab9140c7ecdf678aee28f2f76ee7efa41b052dc1f8afbd70de26b"
+    },
+    {
+      "run_id": "361f6b51-8d77-4066-b09d-13e34571e858",
+      "revision": 1,
+      "version": 1,
+      "status": "ok",
+      "planned_at": "2026-12-11T03:28:13.914695+00:00",
+      "started_at": "2026-12-11T03:28:14.205821+00:00",
+      "delivery": "none",
+      "sha256": "02b3d446866121d98f3ddbd065136593ed9cf2458d76784b53c008a65ee1e8b2"
+    }
+  ],
+  "revoked_tick": "406833c4-0f2d-4e2c-83ff-ea14d25dd1ae",
+  "private_logs_sha256": {
+    "iso4.log": "782dc87143b3fa5352bb5b1efbd8ede50968afce89d3ca03b21787f27405576e",
+    "iso01-metadata.json": "9955ea0d4b29471e33d6a02f8db58b2283dc4fd868e71839978d7009b6f83388",
+    "rollback2.log": "a0f55f260e733f39744a168f96bd1ab2a855abfc05b5d40b7ef2bc6cff02fb3f",
+    "visual.log": "a923a32445a2fecb25231f12edc259af5b36749c1efa3d85742d5be248b08770",
+    "final-gate.log": "b7af3ff0f9b09c923345d5194260e400d4137517dee123844c15db1a5ecf0ec4",
+    "mut.log": "d5637851b4f37b30dcfbdead85e63c6f1f565147f08e58872c87135757a5d634",
+    "probe7.log": "9c60b3bfc348f9412198916bf981535bfbbd34860fc57780d8729537981f49ab",
+    "multi.log": "519f44c1641bbd3c0da77e48679137c472c0b782d18eae9004c5de02a56bef89",
+    "multi2.log": "34ec2cbb6b39cd6761e80ba4a82d959b4ee66be8e73d68da653651cb3d0a2402"
+  },
+  "three_provider_session": {
+    "started_utc": "2026-12-11T03:33:10+00:00",
+    "document_sha256": "2e68d2c46e8897cb28d7ab2a500dbd95fc5a0f03532f319a0efdc89c38d67c19",
+    "mcp_receipts": [
+      "MCP store permissions 3 request e12926f48f4045f3b54d0a2e63f72856",
+      "OK list_ozon_performance_campaigns 825d02243c5443efa034977a2d4d8913",
+      "OK list_wb_campaigns 18cdf98fa5354824acddde79d3b4c9a4",
+      "OK read_ozon_fbs_postings 7d2559b1f87a433995087e0400361972",
+      "OK create_workspace_file 24a4edebc7b9453c83651636ad4155a8",
+      "MCP store permissions 3 request 78881bcec6d54e42983ff512d37c9c3c",
+      "fresh session search_workspace_files fa3bce510f6c434792d60133b1240798",
+      "fresh session read_workspace_file 9897a5c12ea14e149d59f6afcca7665c",
+      "fresh session run_plugin_calculation 671c1b8c718e4039821c4595549aa715"
+    ]
+  }
+}

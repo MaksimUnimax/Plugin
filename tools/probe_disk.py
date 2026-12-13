@@ -68,9 +68,9 @@ def grant(s, origin):
         page = s.get(auth, params={
             "client_id": key, "redirect_uri": CALLBACK, "resource": origin + "/mcp",
             "state": state, "response_type": "code", "code_challenge": challenge,
-            "code_challenge_method": "S256", "scope": "sellrum.workspace offline_access",
+            "code_challenge_method": "S256", "scope": "sellrum offline_access",
         }, timeout=8)
-        assert page.status_code == 200 and "Подключать магазин не требуется" in page.text
+        assert page.status_code == 200 and "Подключить к ChatGPT файлы и песочницу Sellrum" in page.text
         approved = s.post(auth, headers={"Origin": origin},
                           data={**HiddenFields(page.text).fields, "allow": "true"},
                           timeout=8, allow_redirects=False)

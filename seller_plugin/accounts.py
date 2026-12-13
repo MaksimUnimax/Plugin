@@ -4,7 +4,7 @@ import logging
 from smtplib import SMTPException
 from datetime import timedelta
 from urllib.parse import urlsplit
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from django import forms
 from django.conf import settings
@@ -25,6 +25,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from .manager_funnel import record_registration_click
 from .models import AccountRequestLimit, CustomerAccount
 
 
@@ -65,10 +66,23 @@ ACCOUNT_WORDS = {
 }
 
 
+def language_revision(session):
+    return session.get("lang_revision", "")
+
+
+def set_language(request, selected):
+    if selected not in ACCOUNT_WORDS:
+        raise ValueError("invalid_language")
+    if selected != request.session.get("lang", "ru"):
+        request.session["lang_revision"] = uuid4().hex
+        request.session["lang"] = selected
+    return selected
+
+
 def language_for(request):
     selected = request.GET.get("lang")
     if selected in ACCOUNT_WORDS:
-        request.session["lang"] = selected
+        set_language(request, selected)
     return request.session.get("lang", "ru")
 
 
@@ -78,8 +92,21 @@ def _context(request, title):
             "title": ACCOUNT_WORDS[lang][title], "signup_enabled": settings.CUSTOMER_SIGNUP_ENABLED}
 
 
+def _request_bucket(operation, identity):
+    return salted_hmac("seller_plugin.account_requests", f"{operation}:{identity}", algorithm="sha256").hexdigest()
+
+
+def request_usage(operation, identity, maximum):
+    now = timezone.now()
+    bucket = _request_bucket(operation, identity)
+    limit = AccountRequestLimit.objects.filter(bucket=bucket, expires_at__gt=now).first()
+    used = limit.count if limit else 0
+    return dict(limit=maximum, used=used, remaining=max(0, maximum-used),
+                resets_at=limit.expires_at.isoformat() if limit else None)
+
+
 def consume_request_budget(operation, identity, maximum, seconds=600):
-    bucket = salted_hmac("seller_plugin.account_requests", f"{operation}:{identity}", algorithm="sha256").hexdigest()
+    bucket = _request_bucket(operation, identity)
     now = timezone.now()
     with transaction.atomic():
         limit, created = AccountRequestLimit.objects.select_for_update().get_or_create(
@@ -160,7 +187,9 @@ def register(request):
                         logger.warning("Account activation mail delivery unavailable")
                         return _page(request, "register", 503, form=form, problem="mail_failed")
             return redirect("register_done")
-        return _page(request, "register", form=form)
+        response = _page(request, "register", form=form)
+    record_registration_click(request)
+    return response
 
 
 @never_cache
@@ -225,6 +254,13 @@ def activate(request):
                     return _page(request, "activate", 400, problem="invalid_link")
                 raise
             request.session.pop("plugin_activation", None)
+            if settings.MANAGER_DATA_ALLOWED:
+                try:
+                    from .manager_engine import registration_event
+                    registration_event(request, account.pk)
+                except Exception:
+                    # Telemetry must never turn an already activated account into an error.
+                    logger.warning("Manager registration event unavailable")
             return redirect("login")
         return _page(request, "activate", form=form)
 

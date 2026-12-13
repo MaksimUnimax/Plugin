@@ -13,7 +13,7 @@ def _application():
     if not settings.CHATGPT_OAUTH_ENABLED:
         return cabinet
 
-    from .direct_mcp import mount_mcp
+    from sellrum_core.server import mount_mcp
     return mount_mcp(cabinet)
 
 

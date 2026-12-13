@@ -1,0 +1,37 @@
+2026-12-13T07:32:55+00:00
+System check identified no issues (0 silenced).
+preserved identity counts and prior scope {'direct': 5}
+discovery AS+MCP 200; unauthenticated MCP 401
+public DCR 201
+key mode enforcement 3 invalid requests rejected
+existing cabinet session consent 200; callback 302 issuer and state match
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request 8e5ef34248fe49aaa74c2016ac979e5b
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 313, 'remaining_bytes': 199999687}
+scripts 1
+READY
+RETURN create_workspace_file 56420549678447339fe1f10dd2077e90 {"file.revision": 1, "file.size": 3388, "file.sha256": "22afeae94674de93d1830dee7026a43281df829b04f98fdd0eadf7bedc2bdc4e", "file.has_previous": false}
+RETURN update_workspace_file ac626521721347cb8b9d469f4fb37992 {"file.revision": 2, "file.size": 3700, "file.sha256": "beb16f2a2f7e477f85a2b5fbdce1e4d600ec1a909b8a5b85492dbde42494023c", "file.has_previous": true}
+REFUSED restore_workspace_file Error executing tool restore_workspace_file: changed_file. Request ID b1defed94a544ecd95d3cb854fdac2da.
+RETURN read_workspace_file 21c94778d95f42c193f75c2947cec928 {"file.revision": 2, "file.size": 3700, "file.sha256": "beb16f2a2f7e477f85a2b5fbdce1e4d600ec1a909b8a5b85492dbde42494023c", "file.has_previous": true, "next_offset": null}
+RETURN search_workspace_files 70cd56cf23134ea7acd53577d23bbe21 {"files.0.revision": 2, "files.0.sha256": "beb16f2a2f7e477f85a2b5fbdce1e4d600ec1a909b8a5b85492dbde42494023c", "next_page": null}
+RETURN export_workspace_data 96461399d360462d8f11de853bfbea11 {"files.0.sha256": "beb16f2a2f7e477f85a2b5fbdce1e4d600ec1a909b8a5b85492dbde42494023c", "mime_type": "application/zip"}
+RETURN create_custom_tool 890af1f435d8433cb3550990a4d8d557 {"slot": 2, "version_counter": 0}
+RETURN update_user_tool_draft 17641897be9145608c89e5b75b884ca7 {"version": 1}
+RETURN get_workspace_overview 2b894205cf14489ea96195bea1be0ad3 {"files": 1, "occupied_slots": [1, 2], "active_schedules": 0}
+REFUSED create_custom_tool Error executing tool create_custom_tool: 1 validation error for create_custom_toolArguments
+slot
+  Input should be less than or equal to 2 [type=less_than_equal
+REFUSED create_custom_tool Error executing tool create_custom_tool: slot_taken. Request ID b4397b4ca95a48e588fac657a548f4f9.
+RETURN run_plugin_calculation 93ec6c4f9b9a4ed2b3c8c7c796f639e0 {"result": {"checks": 98, "groups": 59}, "files": [], "calls": []}
+RETURN run_plugin_saved_calculation 248c7fb10fcd4a9e859d397f105c2005 {"result": {"checks": 98, "groups": 59}, "files": [], "calls": []}
+RETURN update_user_tool_draft 0649d9e120e04a9980b2836f6eeec8a8 {"version": 2}
+REFUSED preview_user_tool Error executing tool preview_user_tool: rejected. Request ID 7a1875ef4eff422cb52d46a483298596.
+RETURN read_user_tool bfeae36382fe427ba7885d9ae0e95360 {"draft_version": 2, "active_version": 1, "last_run_version": 1, "last_run_result": {"checks": 98, "groups": 59}, "version_counter": 2}
+RETURN restore_workspace_file 03988199f42f4981be691cde10e6e899 {"file.revision": 3, "file.size": 3388, "file.sha256": "22afeae94674de93d1830dee7026a43281df829b04f98fdd0eadf7bedc2bdc4e", "file.has_previous": true}
+RETURN run_plugin_saved_calculation a652988064a44c2183261772c3c0628e {"result": {"checks": 86, "groups": 59}, "files": [], "calls": []}
+RETURN read_user_tool e2d24c4907314e1c9dc0245a9e61a0f7 {"draft_version": 2, "active_version": 1, "last_run_version": 1, "last_run_result": {"checks": 86, "groups": 59}, "version_counter": 2}
+RETURN get_workspace_overview 5b5a553d73d14a2e9bdbcfca532f554d {"files": 1, "occupied_slots": [1, 2], "active_schedules": 0}
+receipt verified f63b3db4979b40fa8528bbd7208d0bd6

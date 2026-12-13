@@ -1,0 +1,50 @@
+2026-12-13T07:26:58+00:00
+System check identified no issues (0 silenced).
+preserved identity counts and prior scope {'direct': 5}
+discovery AS+MCP 200; unauthenticated MCP 401
+public DCR 201
+key mode enforcement 3 invalid requests rejected
+existing cabinet session consent 200; callback 302 issuer and state match
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request 0c1dde4fedff453db5f519f98b2881fe
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 313, 'remaining_bytes': 199999687}
+scripts 1
+READY
+RETURN create_custom_tool 88a8ba582d864cb48bc4d05722fc1449 {"slot": 2, "version_counter": 0}
+RETURN update_user_tool_draft ef565df235da40b8b3a9267cc51c4811 {"version": 1}
+RETURN schedule_saved_calculation fc93bafedee0490c866395fdc8743db1 {"active": true, "revision": 1, "version": 1, "next_at": "2026-12-13T07:27:18.864314+00:00", "preview_calls.0.call_id": "d3ebacee762b49d397eca3c9ad458e49"}
+SESSION_CLOSED 21
+WORKERS_STOPPED 2
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request 1a991e663302454ca8ee681e675bf6d1
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 861, 'remaining_bytes': 199999139}
+scripts 2
+READY
+RETURN read_scheduled_calculation de191e7a1de2453aba088f51297dd9f0 {"active": false, "attempts": 1, "version": 1, "revision": 1, "runs.0.run_id": "282a942d-00da-4a6b-b1a6-4269a6811607", "runs.0.status": "ok", "runs.0.version": 1, "runs.0.calls.0.call_id": "cf88a60472eb41ac830a964f7e49ac07", "runs.0.result_file_sha256": "7bb01d111127d8a80813462e7f4f7e5cc8c458e1e27698d0d56f5cbd5ac54837"}
+RETURN update_user_tool_draft b24beba6dbeb4870a9d22068b6934401 {"version": 2}
+RETURN get_workspace_overview 94e24fedc81a4f8faf78da73311d33d4 {"files": 1, "occupied_slots": [1, 2], "active_schedules": 0}
+RETURN preview_user_tool d0394a90963b4180b1d57aa2398ee46a {"result": {"count": "same-A", "previous_version": 1}, "files": [], "calls.0.call_id": "10e8ff035f4f42c4b6ed86ccead3f16a"}
+RETURN get_workspace_overview f567a34219df430b9bc35e288711208b {"files": 1, "occupied_slots": [1, 2], "active_schedules": 0}
+RETURN run_plugin_calculation 87a9e0ab92ce408d96ea18a46eb8c66e {"result": {"count": "same-A", "previous_version": 1}, "files.0.sha256": "same-digest-A", "calls.0.call_id": "a69e7d09126c43d9b64c75224e14d5c6"}
+RETURN run_plugin_saved_calculation 31ba5dbd534e426095424347ba476cfb {"result": {"count": "same-A", "previous_version": 1}, "files.0.sha256": "same-digest-A", "calls.0.call_id": "8b05d26564b14720be861045aaa4eb73"}
+RETURN get_workspace_overview 3511eca514b94213951aebbebfe5cdee {"files": 2, "occupied_slots": [1, 2], "active_schedules": 0}
+RETURN read_scheduled_calculation e9f1564fcf75490bad632c522d184ec4 {"active": false, "revision": 2, "attempts": 1}
+RETURN schedule_saved_calculation 55b76816eab0406dae8c51a7d3c56fe5 {"active": true, "version": 2, "revision": 3, "preview_calls.0.call_id": "8c4f7121c865408b868a5be7756b2733", "next_at": "2026-12-13T07:27:42.614681+00:00"}
+SESSION_CLOSED 21
+WORKERS_STOPPED 2
+MCP schema check 38
+catalog 38 events supported
+MCP store permissions 3 request 69ee7f53b0224888904b76b50142030d
+wire 6b1b53bc6e3b278fc61cbf756c574045cd7085deb5b021a780835b3ff51274f9
+files {'limit_bytes': 200000000, 'used_bytes': 1857, 'remaining_bytes': 199998143}
+scripts 2
+READY
+RETURN read_scheduled_calculation f3cc443df0fa44069dde118ccd86a6d4 {"active": false, "attempts": 1, "version": 2, "revision": 3, "runs.0.run_id": "29687a22-97e6-4673-b0f8-2f60af97b08d", "runs.0.status": "ok", "runs.0.version": 2, "runs.0.calls.0.call_id": "db2707e94bd34767ac949d9100f1519c", "runs.0.result_file_sha256": "a68336e5e076036ba8f8067199df0e2bf59f481c9e91d2c2be26a5acbdbb307d"}
+RETURN read_user_tool 002ee7f59f8948389e90c94301cb9ec2 {"last_run_result": {"count": "same-A", "previous_version": 1}, "last_run_version": 2, "active_version": 2, "backup_version": 1}
+RETURN restore_user_tool_version d5dc3a033d3b4f9d8f07fd5f73499bb4 {"version": 3}
+RETURN read_user_tool f7293849acd0422381d785bc423493a8 {"draft_version": 3, "active_version": 2, "last_run_version": 2}
+receipt verified 4ac65ca712b74d268cf47faac8b9fe9f

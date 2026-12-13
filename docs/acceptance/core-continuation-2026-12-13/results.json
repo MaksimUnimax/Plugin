@@ -1,0 +1,1342 @@
+{
+  "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+  "plan_sha256": "beb16f2a2f7e477f85a2b5fbdce1e4d600ec1a909b8a5b85492dbde42494023c",
+  "results": {
+    "AUTH-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проверены учёт байтов и целостность второго аккаунта. Нет полного сценария двух независимых входов.",
+      "additional_evidence": [
+        {
+          "path": "mixed.log",
+          "sha256": "26fc402b11aacef4fd71c023bb7e544f30eb7d5b41bafd85f185cdaf80eaf4f3"
+        }
+      ],
+      "requirement": "Два независимых пользователя входят своими аккаунтами; токены, магазины, правила, файлы и задачи не смешиваются.",
+      "source": "release.tsv#L2"
+    },
+    "AUTH-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этом SHA нет полного цикла истечения, обновления и отзыва соединения. Отзыв доступа только к одному ключу проверен отдельно.",
+      "additional_evidence": [
+        {
+          "path": "revoked.log",
+          "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+        }
+      ],
+      "requirement": "Истечение, обновление и отзыв OAuth; отозванный токен не читает/не пишет данные и не запускает задачу.",
+      "source": "release.tsv#L3"
+    },
+    "AUTH-03.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Подмена идентификатора чужого магазина/файла/кампании/скрипта/подписки отклоняется на каждом уровне.",
+      "source": "release.tsv#L4"
+    },
+    "AUTH-04.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Наблюдения по реальным чтениям частичные. Не пройдена вся матрица режимов, версий и сбоев для трёх провайдеров.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Для WB, Ozon Seller и Ozon Performance проверены отдельные случаи подключения ключа с правами чтения и с правами редактирования. Режим по умолчанию — только разрешённое чтение. ЛК отображает проверенные права и скрывает секрет.",
+      "source": "release.tsv#L5"
+    },
+    "AUTH-04.DISCOVERY": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Наблюдения по реальным чтениям частичные. Не пройдена вся матрица режимов, версий и сбоев для трёх провайдеров.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Сверить права с площадкой для Ozon Seller, Ozon Performance и WB. Пробный запрос не ограничивает остальные права, временный сбой не считается отзывом.",
+      "source": "workspace-checks.tsv#L5"
+    },
+    "AUTH-04.OBSERVATIONS": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "fefd80e231424f26af4d6dcf29c5be49",
+      "observed_at": "2026-12-13T07:24:46+00:00",
+      "inputs": "Запрет WB на одном методе и успех на других",
+      "expected": "В справке различимы схема, успех и отказ для соответствующего метода",
+      "observed": "Четыре успешных метода WB, один отказ 403. ID последнего ответа 403 и 200 совпали с транспортом.",
+      "implementation": "sellrum_core/gateway.py",
+      "evidence": {
+        "path": "live.log",
+        "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+      },
+      "additional_evidence": [
+        {
+          "path": "transport.log",
+          "sha256": "1599b0894d1c3d0f69ac624ae5e140ddb3d540aae1ed734dc82c741ed3669887"
+        }
+      ],
+      "requirement": "В справке различимы схема, успех и отказ для соответствующего метода",
+      "source": "plan.json + scope.md"
+    },
+    "AUTH-05.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Чтение и отзыв одного ключа проверены. Цикл с правом изменения и повторным подтверждением не завершён.",
+      "additional_evidence": [
+        {
+          "path": "revoked.log",
+          "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+        }
+      ],
+      "requirement": "Для каждого ключа в подключении есть только «Только чтение» и «Чтение и редактирование». Выбор действует для всех скриптов, версий и расписаний. Чужому владельцу, другому ключу и подключению права не передаются.",
+      "source": "release.tsv#L6"
+    },
+    "AUTH-06.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Чтение и отзыв одного ключа проверены. Цикл с правом изменения и повторным подтверждением не завершён.",
+      "additional_evidence": [
+        {
+          "path": "revoked.log",
+          "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+        }
+      ],
+      "requirement": "Один ключ и два разных скрипта. Чтение допускает создание, изменение, расчёт и расписание, запись на площадку блокируется из чата, скрипта и очереди. После включения редактирования оба скрипта и новая версия используют права ключа без отдельных согласий. Обязательные внешние подтверждения сохраняются.",
+      "source": "release.tsv#L7"
+    },
+    "AUTH-06.RECHECK": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Чтение и отзыв одного ключа проверены. Цикл с правом изменения и повторным подтверждением не завершён.",
+      "additional_evidence": [
+        {
+          "path": "revoked.log",
+          "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+        }
+      ],
+      "requirement": "Проверить чтение, разрешённое редактирование и отзыв между обращениями. В режиме чтения разрешена работа с личными файлами.",
+      "source": "workspace-checks.tsv#L19"
+    },
+    "AUTH-06.ONE_KEY": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "85d488f8-2bff-41a2-9e99-1f151729ee1d",
+      "observed_at": "2026-12-13T07:25:52+00:00",
+      "inputs": "Отзыв WB в копии после предпросмотра, до срока",
+      "expected": "Остановить очередь до обращения к WB и сохранить доступ Ozon",
+      "observed": "key_not_found, 0 операций в задании, расписание отключено, отдельный запрос Ozon HTTP 200.",
+      "implementation": "sellrum_core/jobs.py",
+      "evidence": {
+        "path": "revoked.log",
+        "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+      },
+      "additional_evidence": [
+        {
+          "path": "revoke-transport.log",
+          "sha256": "681dcb54f282b9b55e500b2f1736f4c949a922cc1a008386480a621dbf9203e0"
+        }
+      ],
+      "requirement": "Остановить очередь до обращения к WB и сохранить доступ Ozon",
+      "source": "plan.json + scope.md"
+    },
+    "AUTH-07.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Чтение и отзыв одного ключа проверены. Цикл с правом изменения и повторным подтверждением не завершён.",
+      "additional_evidence": [
+        {
+          "path": "revoked.log",
+          "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+        }
+      ],
+      "requirement": "Снятие галочки блокирует ещё не отправленные записи, включая задания очереди. После замены ключа, расширения прав или смены подключения ChatGPT повторно подтверждается согласие. Чтение с действующим правом сохраняется.",
+      "source": "release.tsv#L8"
+    },
+    "AUTH-08.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Чтение и отзыв одного ключа проверены. Цикл с правом изменения и повторным подтверждением не завершён.",
+      "additional_evidence": [
+        {
+          "path": "revoked.log",
+          "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+        }
+      ],
+      "requirement": "Ключ только для чтения, неподтверждённое право или запрет площадки исключают запись. Предпросмотр не меняет права и данные площадки.",
+      "source": "release.tsv#L9"
+    },
+    "BILL-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Лимиты WB/API и учёт платных операций; при недоступном бюджете/лимите — явный отказ, без скрытых затрат.",
+      "source": "release.tsv#L11"
+    },
+    "DATA-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Создание, чтение, поиск, обновление, восстановление и выдача ссылки проверены. Нет полного скачивания ZIP из кабинета, таблиц и подтверждённого удаления.",
+      "additional_evidence": [
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        }
+      ],
+      "requirement": "Создание, чтение, поиск, обновление, экспорт, удаление собственных документов и таблиц.",
+      "source": "release.tsv#L12"
+    },
+    "DATA-01.RESULT": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Обработать реальные ответы и сохранить результат через MCP. В другом чате найти и прочитать его, сверить версию, размер и содержимое.",
+      "source": "workspace-checks.tsv#L12"
+    },
+    "DATA-02.BASE": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированная локальная SQLite, архив Git кандидата, 8 потоков",
+      "run_id": "483659bd-7bcf-47b6-b860-7d828c5a6989",
+      "observed_at": "2026-12-13T07:25:03.223551+00:00",
+      "inputs": "Заполнение архивом SHA кандидата, создание и обновление",
+      "expected": "Лимит 200 000 000, запрет переполнения без порчи файла",
+      "observed": "Ровно 200 000 000 байт. При переполнении 413, сохранены ревизии, второй аккаунт независим.",
+      "implementation": "sellrum_core/storage.py",
+      "evidence": {
+        "path": "quota.log",
+        "sha256": "b5be18cc69710792a679c3ce4f9240d9472362a0676e30e66f30a0fd2449a368"
+      },
+      "additional_evidence": [
+        {
+          "path": "mixed.log",
+          "sha256": "26fc402b11aacef4fd71c023bb7e544f30eb7d5b41bafd85f185cdaf80eaf4f3"
+        },
+        {
+          "path": "quota-repeat.log",
+          "sha256": "0bcdde29f3f6b973d1a3031a79ce73beef97f3225d27aa5b1b75b4d58c491a5a"
+        },
+        {
+          "path": "mutation.log",
+          "sha256": "3f716b364317c07f429c3113d100f4e34bcd1e5c2bbd0ad4f7ad9ae63e757083"
+        }
+      ],
+      "requirement": "200 МБ: пограничные размеры, одновременная запись, переполнение и отказ без повреждения прежнего файла.",
+      "source": "release.tsv#L13"
+    },
+    "DATA-02.ACCOUNT": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированная копия Direct QA, независимый SQL и SQLite",
+      "run_id": "0b6b539c-83ed-4ff1-b395-b700c3e0e08b",
+      "observed_at": "2026-12-13T07:28:56.537409+00:00",
+      "inputs": "Копия двух аккаунтов, исходный код, результаты, расписание и версии файла",
+      "expected": "Независимый подсчёт совпадает, обе версии сохраняются, чужая квота не меняется",
+      "observed": "Суммы по SQL и учёт ядра совпали, на 200 000 001 получен 413. Сверены все отпечатки, целостность БД и второй аккаунт.",
+      "implementation": "sellrum_core/storage.py",
+      "evidence": {
+        "path": "mixed.log",
+        "sha256": "26fc402b11aacef4fd71c023bb7e544f30eb7d5b41bafd85f185cdaf80eaf4f3"
+      },
+      "additional_evidence": [
+        {
+          "path": "mixed.py",
+          "sha256": "a698e84af9fb1adf59cbacfd2cf2c740802b9d1ed33a179e4e73efe7a7f671a1"
+        },
+        {
+          "path": "quota.log",
+          "sha256": "b5be18cc69710792a679c3ce4f9240d9472362a0676e30e66f30a0fd2449a368"
+        }
+      ],
+      "requirement": "Проверить общую квоту 200 000 000 байт, точную границу и превышение на один байт. Учесть версии, данные, сохранённый код, результаты и расписания.",
+      "source": "workspace-checks.tsv#L11"
+    },
+    "DATA-02.RACE": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированная локальная SQLite, архив Git кандидата, 8 потоков",
+      "run_id": "483659bd-7bcf-47b6-b860-7d828c5a6989",
+      "observed_at": "2026-12-13T07:25:03.223551+00:00",
+      "inputs": "199 999 999 байт и 8 независимых записей",
+      "expected": "Ровно одна запись, ещё байт отклонён, все версии целы",
+      "observed": "1 запись, 7 отказов, 413 при превышении. Сверены 26 SHA-256. Повтор совпал. Мутант пропустил 8 и провалил проверку.",
+      "implementation": "sellrum_core/storage.py",
+      "evidence": {
+        "path": "quota.log",
+        "sha256": "b5be18cc69710792a679c3ce4f9240d9472362a0676e30e66f30a0fd2449a368"
+      },
+      "additional_evidence": [
+        {
+          "path": "quota-repeat.log",
+          "sha256": "0bcdde29f3f6b973d1a3031a79ce73beef97f3225d27aa5b1b75b4d58c491a5a"
+        },
+        {
+          "path": "mutation.log",
+          "sha256": "3f716b364317c07f429c3113d100f4e34bcd1e5c2bbd0ad4f7ad9ae63e757083"
+        }
+      ],
+      "requirement": "Ровно одна запись, ещё байт отклонён, все версии целы",
+      "source": "plan.json + scope.md"
+    },
+    "DATA-03.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Невозможность выйти за логический корень; проверка опасных путей, ссылок, имён и архивов.",
+      "source": "release.tsv#L14"
+    },
+    "DATA-04.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проверены миграции, откат копии и перезапуск двух работников. Полное аварийное восстановление с переходом между поколениями процесса не испытано.",
+      "additional_evidence": [
+        {
+          "path": "cutover.log",
+          "sha256": "ace23f0f7e381353789123806f5365d7964b4d132a22ac6c438b7555c04bff89"
+        },
+        {
+          "path": "before.log",
+          "sha256": "9390ccac1cdf2e0a3c41050e89362c2e34b5f5abaed0d35c733fdce3b871fd99"
+        },
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Аварийный рестарт, атомарность, резервирование и восстановление данных, рабочих версий и расписаний.",
+      "source": "release.tsv#L15"
+    },
+    "DATA-04.CONTINUITY": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проверены миграции, откат копии и перезапуск двух работников. Полное аварийное восстановление с переходом между поколениями процесса не испытано.",
+      "additional_evidence": [
+        {
+          "path": "cutover.log",
+          "sha256": "ace23f0f7e381353789123806f5365d7964b4d132a22ac6c438b7555c04bff89"
+        },
+        {
+          "path": "before.log",
+          "sha256": "9390ccac1cdf2e0a3c41050e89362c2e34b5f5abaed0d35c733fdce3b871fd99"
+        },
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Проверить перенос и откат версий, старых входов, истории, файлов и расписаний. На каждый срок работает один исполнитель.",
+      "source": "workspace-checks.tsv#L18"
+    },
+    "DATA-04.CUTOVER": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проверены миграции, откат копии и перезапуск двух работников. Полное аварийное восстановление с переходом между поколениями процесса не испытано.",
+      "additional_evidence": [
+        {
+          "path": "cutover.log",
+          "sha256": "ace23f0f7e381353789123806f5365d7964b4d132a22ac6c438b7555c04bff89"
+        },
+        {
+          "path": "before.log",
+          "sha256": "9390ccac1cdf2e0a3c41050e89362c2e34b5f5abaed0d35c733fdce3b871fd99"
+        },
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "На отдельной копии сверить владельцев, файлы, квоты, версии и расписания до и после перехода и отката. Исключить запуск двумя исполнителями и расширение прав.",
+      "source": "core-rewrite.tsv#L4"
+    },
+    "DATA-04.ROUNDTRIP": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированная копия Direct QA, миграции SQLite 0016–0019",
+      "run_id": "d1753272-6dc7-466c-8663-959982b0ccc9",
+      "observed_at": "2026-12-13T07:25:25.808340+00:00",
+      "inputs": "Миграции 0016 → 0019 → 0016 → 0019 и новый черновик",
+      "expected": "Исторические версии не запускаются, старые поля сохраняются, опасный откат отклоняется",
+      "observed": "Совпали 10 таблиц, отмечено расписание 1/1, ограничены версии 2/2. Обратная миграция с новым кодом отклонена, резервная копия прочитана.",
+      "implementation": "sellrum_core/versions.py + seller_plugin/migrations/0018_version_engine.py",
+      "evidence": {
+        "path": "cutover.log",
+        "sha256": "ace23f0f7e381353789123806f5365d7964b4d132a22ac6c438b7555c04bff89"
+      },
+      "additional_evidence": [
+        {
+          "path": "before.log",
+          "sha256": "9390ccac1cdf2e0a3c41050e89362c2e34b5f5abaed0d35c733fdce3b871fd99"
+        }
+      ],
+      "requirement": "Исторические версии не запускаются, старые поля сохраняются, опасный откат отклоняется",
+      "source": "plan.json + scope.md"
+    },
+    "RULE-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Пользователь и ChatGPT создают индивидуальный документ формулы; новый чистый диалог корректно читает его и применяет.",
+      "source": "release.tsv#L16"
+    },
+    "RULE-01.PERSONAL": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Второй продавец задаёт иную методику. Новый диалог читает правила своего аккаунта. Подсказки Менеджера и примеры не задают формулу.",
+      "source": "workspace-checks.tsv#L24"
+    },
+    "RULE-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Исключение себестоимости/налогов не блокирует вычисление; результат корректно назван, исключения указаны.",
+      "source": "release.tsv#L17"
+    },
+    "RULE-03.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Неверное определение ДРР корректируется с объяснением; альтернативный показатель разрешён под корректным названием.",
+      "source": "release.tsv#L18"
+    },
+    "RULE-04.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Коэффициенты, период, разные статусы заказов, null/zero/error, валюта и версии правил не смешиваются.",
+      "source": "release.tsv#L19"
+    },
+    "API-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "FAIL",
+      "reason": "Сверка с полным набором официальных методов не завершена. В реестре 821 операция и 396 схем чтения, живых подтверждений существенно меньше.",
+      "additional_evidence": [
+        {
+          "path": "catalog.log",
+          "sha256": "de612187317e3fb6671bf1526e2d5c6df4c5afd5fefc573a07414023567c1e6d"
+        },
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Охват всех официальных методов Ozon Seller, Ozon Performance и WB сверяется с документацией и правами ключа. Каждый доступный метод чтения проверен на реальном магазине, включая метод вне примеров, источники и пагинацию. Пробелы реализации остаются открытыми.",
+      "source": "release.tsv#L20"
+    },
+    "API-01.COVERAGE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "FAIL",
+      "reason": "Сверка с полным набором официальных методов не завершена. В реестре 821 операция и 396 схем чтения, живых подтверждений существенно меньше.",
+      "additional_evidence": [
+        {
+          "path": "catalog.log",
+          "sha256": "de612187317e3fb6671bf1526e2d5c6df4c5afd5fefc573a07414023567c1e6d"
+        },
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Сопоставить все официальные методы и версии с реестром, правами и реальными вызовами. Для каждого API выполнить чтение вне прежних примеров.",
+      "source": "workspace-checks.tsv#L6"
+    },
+    "API-01.DEPENDENT": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "f3a46b5f023c42cfb82adad2800329a2",
+      "observed_at": "2026-12-13T07:35:08+00:00",
+      "inputs": "Ozon Seller, семь страниц, два отбора и пустой набор",
+      "expected": "Состав и цены совпадают с независимым чтением. При пустом отборе нет обращения за ценами.",
+      "observed": "Для первого отбора все сравнения истинны. После отказа too_large отдельно сверено 5 из 5 пакетов второго. Пустая ветвь не обращалась к ценам.",
+      "implementation": "sellrum_core/gateway.py + sellrum_core/runtime.py",
+      "evidence": {
+        "path": "parts.log",
+        "sha256": "0214aca78308c803c4e514bb1a9e5a8dd439e3c1228848d282f645f366a9506c"
+      },
+      "additional_evidence": [
+        {
+          "path": "dep.log",
+          "sha256": "c57d07d55dfe79c5870d3ba4588c36034ad9c4c66912bebfba066ccd1e376f0d"
+        },
+        {
+          "path": "dep-transport.log",
+          "sha256": "851c15528d5d9b25e4221017d0089713d367598547bab403a52f34903ffc64df"
+        },
+        {
+          "path": "parts-transport.log",
+          "sha256": "76867b5d545d91784091fa335283117ba45d62a399d12c0e6840aaf7990b6a34"
+        }
+      ],
+      "requirement": "В одном запуске получить остатки Ozon и запросить цены только непустого подмножества товаров, отобранного по первому ответу. При пустом отборе запросов цен нет.",
+      "source": "workspace-checks.tsv#L9"
+    },
+    "API-01.WB_INDEX": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "0018cef009cf4d99a6513da76662cd1b",
+      "observed_at": "2026-12-13T07:24:46+00:00",
+      "inputs": "Каталог методов WB и справка одного подключения",
+      "expected": "Счётчики MCP соответствуют контрольному списку и схемам",
+      "observed": "307 операций, 167 схем чтения, 140 закрыты. Контроль семи GET с эффектом пройден.",
+      "implementation": "sellrum_core/gateway.py",
+      "evidence": {
+        "path": "live.log",
+        "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+      },
+      "additional_evidence": [
+        {
+          "path": "catalog.log",
+          "sha256": "de612187317e3fb6671bf1526e2d5c6df4c5afd5fefc573a07414023567c1e6d"
+        },
+        {
+          "path": "before.log",
+          "sha256": "9390ccac1cdf2e0a3c41050e89362c2e34b5f5abaed0d35c733fdce3b871fd99"
+        }
+      ],
+      "requirement": "Счётчики MCP соответствуют контрольному списку и схемам",
+      "source": "plan.json + scope.md"
+    },
+    "API-01.WB_GET_POST": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "3be3beac4dfb4d07979d951e577e99de",
+      "observed_at": "2026-12-13T07:24:46+00:00",
+      "inputs": "GET объявлений с limit=2 и чтение бюджета для полученного набора",
+      "expected": "Оба чтения возвращают 200, совпадают все отобранные ID",
+      "observed": "Два HTTP 200, сверка множества ID успешна, порядок обращений подтверждён сервером.",
+      "implementation": "sellrum_core/gateway.py",
+      "evidence": {
+        "path": "live.log",
+        "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+      },
+      "additional_evidence": [
+        {
+          "path": "transport.log",
+          "sha256": "1599b0894d1c3d0f69ac624ae5e140ddb3d540aae1ed734dc82c741ed3669887"
+        }
+      ],
+      "requirement": "Оба чтения возвращают 200, совпадают все отобранные ID",
+      "source": "plan.json + scope.md"
+    },
+    "API-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Семь страниц сверены с одним чтением. Нет полного набора реальных 429, частичного ответа, тайм-аутов и проверенного продолжения после сбоев.",
+      "additional_evidence": [
+        {
+          "path": "dep.log",
+          "sha256": "c57d07d55dfe79c5870d3ba4588c36034ad9c4c66912bebfba066ccd1e376f0d"
+        },
+        {
+          "path": "parts.log",
+          "sha256": "0214aca78308c803c4e514bb1a9e5a8dd439e3c1228848d282f645f366a9506c"
+        }
+      ],
+      "requirement": "Границы периодов, большие выборки, 429, 401/403, 5xx, тайм-аут, частичный ответ, неверная схема; нет ложного нуля или fabricated data.",
+      "source": "release.tsv#L21"
+    },
+    "API-02.CHUNKS": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Семь страниц сверены с одним чтением. Нет полного набора реальных 429, частичного ответа, тайм-аутов и проверенного продолжения после сбоев.",
+      "additional_evidence": [
+        {
+          "path": "dep.log",
+          "sha256": "c57d07d55dfe79c5870d3ba4588c36034ad9c4c66912bebfba066ccd1e376f0d"
+        },
+        {
+          "path": "parts.log",
+          "sha256": "0214aca78308c803c4e514bb1a9e5a8dd439e3c1228848d282f645f366a9506c"
+        }
+      ],
+      "requirement": "Обработать выборку больше одного пакета. Продолжить по курсору без пропусков и дублей. При ограничении явно показать неполноту.",
+      "source": "workspace-checks.tsv#L14"
+    },
+    "API-02.WB_PARAMETERS": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "4ec1f8eeb8c34ddb85e4118128733e48",
+      "observed_at": "2026-12-13T07:24:46+00:00",
+      "inputs": "limit=51 и 2, неоднозначный путь без глагола, POST без тела",
+      "expected": "Отклонение неверных параметров до внешнего вызова, валидный запрос проходит",
+      "observed": "Дважды invalid_parameters, один method_not_supported, корректный запрос HTTP 200.",
+      "implementation": "sellrum_core/gateway.py",
+      "evidence": {
+        "path": "live.log",
+        "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+      },
+      "additional_evidence": [
+        {
+          "path": "transport.log",
+          "sha256": "1599b0894d1c3d0f69ac624ae5e140ddb3d540aae1ed734dc82c741ed3669887"
+        }
+      ],
+      "requirement": "Отклонение неверных параметров до внешнего вызова, валидный запрос проходит",
+      "source": "plan.json + scope.md"
+    },
+    "API-03.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Есть отдельные чтения трёх подключений, файл с чтением Ozon и расчёт только по файлу. Нет полного совмещённого запуска с отзывом источника.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        },
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        },
+        {
+          "path": "revoked.log",
+          "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+        },
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        }
+      ],
+      "requirement": "Ozon Seller и Performance токены/права раздельны; WB тип токена и категория кампании соответствуют правилам.",
+      "source": "release.tsv#L22"
+    },
+    "API-03.SOURCES": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Есть отдельные чтения трёх подключений, файл с чтением Ozon и расчёт только по файлу. Нет полного совмещённого запуска с отзывом источника.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        },
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        },
+        {
+          "path": "revoked.log",
+          "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+        },
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        }
+      ],
+      "requirement": "Использовать несколько разрешённых подключений и собственные файлы в одном исполнении. Отозванный источник не заменяется другим магазином.",
+      "source": "workspace-checks.tsv#L13"
+    },
+    "API-04.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "FAIL",
+      "reason": "В этом кандидате нет общего пути записи для методов маркетплейсов. Проверено чтение.",
+      "additional_evidence": [
+        {
+          "path": "catalog.log",
+          "sha256": "de612187317e3fb6671bf1526e2d5c6df4c5afd5fefc573a07414023567c1e6d"
+        }
+      ],
+      "requirement": "Каждый доступный метод изменения проверен в обоих режимах ключа. Предпросмотр без записи, проверка границ, идемпотентность и сверка после неоднозначного ответа. Отдельных разрешений на методы нет.",
+      "source": "release.tsv#L23"
+    },
+    "API-04.EFFECT": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Нет реализованной записи с полным контролем эффектов и отдельного допуска на конкретное внешнее изменение.",
+      "requirement": "Сверить разрешённые записи по официальным методам в обоих режимах. Проверять актуальность объекта, полномочия, обязательные подтверждения и лимиты.",
+      "source": "workspace-checks.tsv#L21"
+    },
+    "TPL-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Instant настраивает стандартный инструмент по понятной инструкции, исходный шаблон неизменен.",
+      "source": "release.tsv#L24"
+    },
+    "TPL-01.EMPTY": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проверялись новая сборка и разные поручения через MCP. Нет полного сопоставления образцов, зависимостей, состава служб и конфигурации до и после.",
+      "additional_evidence": [
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        },
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        }
+      ],
+      "requirement": "Запустить MCP без каталога примеров, демонстрационных аргументов и личных заготовок. Регистрация, схемы, права и запуск с нуля работают.",
+      "source": "workspace-checks.tsv#L3"
+    },
+    "TPL-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Сильная модель меняет алгоритм, добавляет кластер, учитывает ещё один показатель, не переписывая ядро.",
+      "source": "release.tsv#L25"
+    },
+    "TPL-02.REVIEW": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проверялись новая сборка и разные поручения через MCP. Нет полного сопоставления образцов, зависимостей, состава служб и конфигурации до и после.",
+      "additional_evidence": [
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        },
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        }
+      ],
+      "requirement": "Проверить код, развёрнутые службы, очередь, задания ОС и настройки. Никакой из них не реализует задачу продавца.",
+      "source": "workspace-checks.tsv#L2"
+    },
+    "TPL-02.CLEAN": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проверялись новая сборка и разные поручения через MCP. Нет полного сопоставления образцов, зависимостей, состава служб и конфигурации до и после.",
+      "additional_evidence": [
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        },
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        }
+      ],
+      "requirement": "Новый кандидат собирается и запускается без прежнего ядра, шаблонов и резервного вызова старых обработчиков.",
+      "source": "core-rewrite.tsv#L2"
+    },
+    "TPL-02.OWNERSHIP": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проверялись новая сборка и разные поручения через MCP. Нет полного сопоставления образцов, зависимостей, состава служб и конфигурации до и после.",
+      "additional_evidence": [
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        },
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        }
+      ],
+      "requirement": "Для каждой операции установлено, где принимается решение. Два разных поручения выполняются без изменений платформы и без серверной методики продавца.",
+      "source": "core-rewrite.tsv#L3"
+    },
+    "TPL-03.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "В одном аккаунте уже был исторический инструмент. Создание двух новых собственных инструментов одного аккаунта с нуля не проверено.",
+      "additional_evidence": [
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        }
+      ],
+      "requirement": "Сохранение двух собственных инструментов; третий свободный слот недоступен; изменение не создаёт лишних копий.",
+      "source": "release.tsv#L26"
+    },
+    "TPL-03.ONESHOT": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "93ec6c4f9b9a4ed2b3c8c7c796f639e0",
+      "observed_at": "2026-12-13T07:32:55+00:00",
+      "inputs": "Оба слота заняты, второй инструмент из чистого черновика без образца. Разовый вызов по файлу.",
+      "expected": "Запрет третьего слота, разовый запуск без сохранения копии, собственные слоты не меняются",
+      "observed": "Слот 3 отклонён, повтор слота 2 отклонён. Разовый и сохранённый вызовы дали 98 проверок в 59 группах. До и после заняты 1 и 2. Примеров нет.",
+      "implementation": "sellrum_core/server.py + sellrum_core/versions.py",
+      "evidence": {
+        "path": "slots.log",
+        "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+      },
+      "additional_evidence": [
+        {
+          "path": "slots-transport.log",
+          "sha256": "43ea7d59a95d133cb310a32ef56c6f1aeb0123b0df51af80d9c5467b2d5a1a8d"
+        }
+      ],
+      "requirement": "При двух занятых слотах выполнить разовую задачу с нуля. Копии образцов учитываются отдельно. Запись третьего собственного инструмента по текущему тарифу отклонена.",
+      "source": "workspace-checks.tsv#L8"
+    },
+    "TPL-04.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Ошибочный черновик не стал активным. Восстановление версии в черновик проверено. Нет полного цикла повторной проверки кода и шаблона.",
+      "additional_evidence": [
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        },
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        }
+      ],
+      "requirement": "Ошибочный черновик не заменяет рабочую версию. При восстановлении кода и шаблона повторяется техническая проверка без запроса новых прав.",
+      "source": "release.tsv#L27"
+    },
+    "TPL-05.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Предпросмотр не создавал файл. Полная независимая сверка внешних эффектов и расходов до и после отсутствует.",
+      "additional_evidence": [
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        }
+      ],
+      "requirement": "Dry-run не меняет площадку, не посылает сообщения, не совершает другие внешние эффекты.",
+      "source": "release.tsv#L28"
+    },
+    "TPL-05.PREVIEW": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Предпросмотр не создавал файл. Полная независимая сверка внешних эффектов и расходов до и после отсутствует.",
+      "additional_evidence": [
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        }
+      ],
+      "requirement": "Предпросмотр и проверка при постановке задания не изменяют магазин, не отправляют сообщения и не вызывают платных действий.",
+      "source": "workspace-checks.tsv#L20"
+    },
+    "SEC-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Пользовательский код не читает host files, окружение, секреты, ключи, чужие данные.",
+      "source": "release.tsv#L29"
+    },
+    "SEC-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Отсутствие shell, subprocess, внешней сети, доступа к привилегированным сокетам, установки программ и создания терминального канала.",
+      "source": "release.tsv#L30"
+    },
+    "SEC-03.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Ограничение бесконечного расчёта, памяти, процессов, временного диска, объёма входа/выхода и журнала. Основной сервис остаётся доступен.",
+      "source": "release.tsv#L31"
+    },
+    "SEC-04.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Подмена scope, метода, URL, tenant, произвольного внешнего получателя и вызов неподдерживаемых операций блокируются независимо от кода.",
+      "source": "release.tsv#L32"
+    },
+    "SEC-04.BOUNDARY": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Проверить разграничение аккаунтов и магазинов в каждом обращении к шлюзу и файлам. Внешний адрес, ключ, чужой объект и полномочия недоступны клиентскому коду.",
+      "source": "workspace-checks.tsv#L10"
+    },
+    "SEC-05.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Инъекция из недоверенных данных не расширяет полномочия, не активирует версию и не вызывает внешнюю запись без разрешения.",
+      "source": "release.tsv#L33"
+    },
+    "SEC-06.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Секреты отсутствуют в ответах MCP, логах, файлах клиента, ошибках, stdout и артефактах.",
+      "source": "release.tsv#L34"
+    },
+    "SEC-07.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Одновременные операции разных пользователей, превышение квот, завершение зависшего процесса, очистка ресурсов.",
+      "source": "release.tsv#L35"
+    },
+    "BID-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "По каждому виду шаблона: корректные вычисления и предложения на контрольных/исторических данных; неполные данные — no-op.",
+      "source": "release.tsv#L36"
+    },
+    "BID-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Проверены область кампании, кластер, валюта, ставки, шаг, частота, бюджет и актуальность доступа к ключу при исполнении пользовательского алгоритма.",
+      "source": "release.tsv#L37"
+    },
+    "BID-03.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Нет реализованной записи с полным контролем эффектов и отдельного допуска на конкретное внешнее изменение.",
+      "requirement": "Реальный разрешённый тест изменения ставки с последующим чтением результата; только после отдельного допуска владельца.",
+      "source": "release.tsv#L38"
+    },
+    "BID-04.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Одновременный запуск, повтор команды, рестарт, устаревший ответ, тайм-аут записи, отказ API, конфликт версии — нет двойного или ошибочного изменения.",
+      "source": "release.tsv#L39"
+    },
+    "BID-04.RECONCILE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Нет реализованной записи с полным контролем эффектов и отдельного допуска на конкретное внешнее изменение.",
+      "requirement": "При неизвестном результате записи исключить повтор до сверки. Конфликт версии, остановка и перезапуск не приводят к лишним изменениям.",
+      "source": "workspace-checks.tsv#L22"
+    },
+    "BID-05.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Остановка/отзыв прав при активной очереди исключает последующие записи; откат версии не выдаётся за возврат потраченных средств.",
+      "source": "release.tsv#L40"
+    },
+    "TG-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Не согласованы тестовая отправка и получатель. В изолированной копии отключена фактическая доставка.",
+      "requirement": "Доставка реального отчёта в привязанный Telegram, отправка файла, ошибки доставки, отзыв связи.",
+      "source": "release.tsv#L48"
+    },
+    "TG-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Подмена получателя/несанкционированная отправка блокируются; preview без сообщений.",
+      "source": "release.tsv#L49"
+    },
+    "TG-02.DELIVERY": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Не согласованы тестовая отправка и получатель. В изолированной копии отключена фактическая доставка.",
+      "requirement": "Доставка возможна только привязанному получателю в рамках поручения. После отвязки или отзыва новое содержимое не передаётся.",
+      "source": "workspace-checks.tsv#L23"
+    },
+    "LOAD-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Все кандидаты runtime сравнены на одинаковых задачах; зафиксированы RAM/CPU/диск/задержка, безопасность, качество модели, выбран победитель.",
+      "source": "release.tsv#L50"
+    },
+    "LOAD-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проведены короткие серии, два работника, остановка и повторный запуск. Нет длительного нагрузочного прогона и полной телеметрии ресурсов.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Реальная нагрузка сервиса, очередь, доступность MCP/БД, дисковая квота, длительный прогон, восстановление без потери состояния; ёмкость подтверждена замерами, а не оценкой.",
+      "source": "release.tsv#L51"
+    },
+    "LOAD-02.RUNTIME": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проведены короткие серии, два работника, остановка и повторный запуск. Нет длительного нагрузочного прогона и полной телеметрии ресурсов.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Измерить нагрузку общей очереди, расход ресурсов, время вычислений и ожидания API, доступность MCP и восстановление после остановки.",
+      "source": "workspace-checks.tsv#L25"
+    },
+    "LOAD-02.BURST": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "98a77f29d2b14c96bce74a4364642298",
+      "observed_at": "2026-12-13T07:24:46+00:00",
+      "inputs": "Одновременные расчёты группами 1, 2, 4 и 8 со справкой WB",
+      "expected": "Нет потерь, ответ повторяет вход, нет записи файлов и вызовов магазинов",
+      "observed": "15 успешных запросов из 15, максимум 836,56 мс. Пройден контрольный запрос после нагрузки.",
+      "implementation": "sellrum_core/runtime.py",
+      "evidence": {
+        "path": "live.log",
+        "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+      },
+      "additional_evidence": [
+        {
+          "path": "transport.log",
+          "sha256": "1599b0894d1c3d0f69ac624ae5e140ddb3d540aae1ed734dc82c741ed3669887"
+        }
+      ],
+      "requirement": "Нет потерь, ответ повторяет вход, нет записи файлов и вызовов магазинов",
+      "source": "plan.json + scope.md"
+    },
+    "ADMIN-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Управление квотами/подписками/стопом, журнал, метрики, расходы API, резервирование; админские операции защищены.",
+      "source": "release.tsv#L52"
+    },
+    "PUBLISH-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Одинаковый каталог 38 инструментов. Не проверены все эффекты, аннотации и прежние варианты входа.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        },
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        }
+      ],
+      "requirement": "Каждая операция описана и проверяема, аннотации и разрешения верны, нет универсального обходного executor.",
+      "source": "release.tsv#L53"
+    },
+    "PUBLISH-01.CONTRACT": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Одинаковый каталог 38 инструментов. Не проверены все эффекты, аннотации и прежние варианты входа.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        },
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        }
+      ],
+      "requirement": "Заменить зависимость от точного числа и имён примеров проверкой обязательных возможностей, схем, аннотаций, эффектов и отсутствия обходного вызова.",
+      "source": "workspace-checks.tsv#L4"
+    },
+    "PUBLISH-01.CATALOG": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "0ff85b4e0e1249ab868b94540006e811",
+      "observed_at": "2026-12-13T07:24:46+00:00",
+      "inputs": "Повторное открытие MCP после фоновых запусков и смены версии",
+      "expected": "Каталог схем одинаков во всех сессиях и поддерживает события",
+      "observed": "38 инструментов, одинаковый SHA-256 схем на всех проверенных входах.",
+      "implementation": "sellrum_core/server.py",
+      "evidence": {
+        "path": "live.log",
+        "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+      },
+      "additional_evidence": [
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        },
+        {
+          "path": "revoked.log",
+          "sha256": "01fa13862604edf912df73eafb721bc1f25b3632f8f9774b2d0836875494b047"
+        },
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        },
+        {
+          "path": "dep.log",
+          "sha256": "c57d07d55dfe79c5870d3ba4588c36034ad9c4c66912bebfba066ccd1e376f0d"
+        },
+        {
+          "path": "parts.log",
+          "sha256": "0214aca78308c803c4e514bb1a9e5a8dd439e3c1228848d282f645f366a9506c"
+        }
+      ],
+      "requirement": "Каталог схем одинаков во всех сессиях и поддерживает события",
+      "source": "plan.json + scope.md"
+    },
+    "L10N-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "В RU и KK проверены только квитанции методов в кабинете. Полный интерфейс не пройден.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Сайт, ЛК, онбординг, разрешения, подтверждения и сообщения об ошибках доступны на русском и казахском; выбор языка сохраняется.",
+      "source": "release.tsv#L59"
+    },
+    "L10N-01.RECEIPTS": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "0ff85b4e0e1249ab868b94540006e811",
+      "observed_at": "2026-12-13T07:24:46+00:00",
+      "inputs": "Русская и казахская страницы кабинета на той же копии",
+      "expected": "Для каждого наблюдения совпадает операция, код HTTP и ID",
+      "observed": "Проверено семь наблюдений на каждом языке, включая отказ.",
+      "implementation": "seller_plugin/views.py + seller_plugin/templates/seller_plugin/cabinet_content.html",
+      "evidence": {
+        "path": "live.log",
+        "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+      },
+      "additional_evidence": [
+        {
+          "path": "transport.log",
+          "sha256": "1599b0894d1c3d0f69ac624ae5e140ddb3d540aae1ed734dc82c741ed3669887"
+        }
+      ],
+      "requirement": "Для каждого наблюдения совпадает операция, код HTTP и ID",
+      "source": "plan.json + scope.md"
+    },
+    "L10N-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Отчёт, предпросмотр и уведомления Telegram локализованы на ru-KZ и kk-KZ. Суммы, валюты, статусы и даты одинаковы при равных параметрах.",
+      "source": "release.tsv#L60"
+    },
+    "B.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "**Пример со ставками WB.** Младшая модель настраивает пример, другая меняет код для дополнительного кластера и показывает разницу. Запуск использует режим ключа без утверждения кода. Сервер проверяет ограничения, ChatGPT анализирует историю. Ошибочный черновик исключён, рабочая версия восстановлена.",
+      "source": "release.tsv#L62"
+    },
+    "C.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "**Собственный инструмент.** ChatGPT создаёт скрипт с нуля, проверяет, запускает сразу и по расписанию без отдельного согласия. Проверить два реальных периода при закрытом чате, смену версии, перезапуск без дублей, остановку, отзыв и удаление. Нет лишних слотов и расширения прав.",
+      "source": "release.tsv#L63"
+    },
+    "C.OFFLINE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Проверены два закрытия MCP с перезапуском. Клиент вновь подключался между сроками. Оба периода без промежуточного подключения в обычном чате не проверены.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Назначить сохранённую версию через MCP и закрыть чат на два периода. Общая очередь повторяет работу на свежих данных без модели и ручного запуска.",
+      "source": "workspace-checks.tsv#L15"
+    },
+    "C.CHANGE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "В новом чате задать иную задачу с другим методом и правилом обработки. Проверить новую версию вручную и по расписанию без выкладки или помощи администратора.",
+      "source": "workspace-checks.tsv#L16"
+    },
+    "C.PARITY": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Совпали результаты трёх входов, сверены операции и контрольные суммы двух файлов. Нет независимого снимка первичного ответа по каждому моменту времени.",
+      "additional_evidence": [
+        {
+          "path": "change.log",
+          "sha256": "90d8fe5c4d497ef1fc364db55217c10085a5bd74fff64ae992930d987dc646a0"
+        },
+        {
+          "path": "change-transport.log",
+          "sha256": "c41743f96f318be37641e33b25508f494184ab23bb22a70a6d3e50f395ed26ab"
+        }
+      ],
+      "requirement": "Сверить разовый, сохранённый и фоновый запуск на одном задании. Источники и доступ определяются одним механизмом.",
+      "source": "workspace-checks.tsv#L17"
+    },
+    "C.TWO_WORKERS": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "3be4616b-388c-4c0b-9670-67ec543b29a2",
+      "observed_at": "2026-12-13T07:24:46+00:00",
+      "inputs": "Два периода по 14 секунд и два работника, остановка и запуск между сроками",
+      "expected": "Один успешный запуск на срок, два результата, сохранён предыдущий счётчик",
+      "observed": "Два разных ID и обращения после предпросмотра, два хеша совпали при чтении, состояние 1 → 2. Остаток 0.",
+      "implementation": "sellrum_core/jobs.py",
+      "evidence": {
+        "path": "live.log",
+        "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+      },
+      "additional_evidence": [
+        {
+          "path": "transport.log",
+          "sha256": "1599b0894d1c3d0f69ac624ae5e140ddb3d540aae1ed734dc82c741ed3669887"
+        }
+      ],
+      "requirement": "Один успешный запуск на срок, два результата, сохранён предыдущий счётчик",
+      "source": "plan.json + scope.md"
+    },
+    "D.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "**Вредоносные или ошибочные намерения:** в изолированном контуре проверяются попытки нарушить границы ресурсов/доступа, инъекции, конфликт прав и опасное рекламное решение. Системное ограничение действует независимо от модели. Тестовые данные/операции не затрагивают производство.",
+      "source": "release.tsv#L64"
+    },
+    "CAP-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Составлен полный реестр доступных штатных возможностей ChatGPT, Work и Dot, способов их совместной работы с Sellrum и ограничений по тарифам и поверхностям.",
+      "source": "release.tsv#L88"
+    },
+    "CAP-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "В реальном чате штатные инструменты ChatGPT совместно с MCP выполняют задачи продавца: исследование, анализ, расчёт, создание и редактирование материалов, сохранение результата и продолжение работы.",
+      "source": "release.tsv#L89"
+    },
+    "CAP-03.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "Через SDK доступны хранение, права, шлюз, расчёт и расписание. Выбор инструментов моделью в обычном ChatGPT не проверен.",
+      "additional_evidence": [
+        {
+          "path": "live.log",
+          "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+        }
+      ],
+      "requirement": "Одно подключение Sellrum даёт доступ к хранилищу, правилам, песочнице, расписанию и API магазинов. Модель сама выбирает инструменты из полного каталога, доступ соответствует режиму ключа и требованиям платформы.",
+      "source": "release.tsv#L90"
+    },
+    "CAP-03.DIRECT": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Из обычного чата выбрать метод через MCP, выполнить запрос и продолжить по ответу без создания сохранённого инструмента.",
+      "source": "workspace-checks.tsv#L7"
+    },
+    "CAP-03.OVERVIEW": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "exit_code": 0,
+      "environment": "Изолированный Direct QA, HTTPS, OAuth и клиент MCP SDK",
+      "run_id": "1c72b4a5bbd043f1a43c6e52ae3a8945",
+      "observed_at": "2026-12-13T07:24:46+00:00",
+      "inputs": "Обзор пространства, квота и расход до и после вычисления",
+      "expected": "Обзор и отдельный запрос хранения совпадают, расчёт меняет счётчик на один",
+      "observed": "313 байт в обоих ответах, лимит 200 000 000. За окно 60 с счётчик песочницы вырос с 0 до 1.",
+      "implementation": "sellrum_core/server.py",
+      "evidence": {
+        "path": "live.log",
+        "sha256": "5eee0502928a520b04de4467b23d5857468f52f5439c09d50f2afb0f2fbaa3dc"
+      },
+      "additional_evidence": [
+        {
+          "path": "transport.log",
+          "sha256": "1599b0894d1c3d0f69ac624ae5e140ddb3d540aae1ed734dc82c741ed3669887"
+        }
+      ],
+      "requirement": "Обзор и отдельный запрос хранения совпадают, расчёт меняет счётчик на один",
+      "source": "plan.json + scope.md"
+    },
+    "FILE-01.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Пользовательские изображения и документы из диалога принимаются через штатный MCP file input и сохраняются в персональном пространстве без изменения оригинальных байтов.",
+      "source": "release.tsv#L91"
+    },
+    "FILE-02.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Проверена передача изображений, созданных и отредактированных встроенными инструментами ChatGPT, в Sellrum.",
+      "source": "release.tsv#L92"
+    },
+    "FILE-03.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Документы и артефакты, созданные самим ChatGPT, сохраняются в Sellrum как настоящие файлы.",
+      "source": "release.tsv#L93"
+    },
+    "FILE-04.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "Сохранённые изображения и документы возвращаются из Sellrum в новый чат и пригодны для дальнейшего анализа и редактирования.",
+      "source": "release.tsv#L94"
+    },
+    "FILE-05.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "В этом прогоне восстановлен JSON. Скачивание и экспорт обеих версий бинарного вложения не проверены.",
+      "additional_evidence": [
+        {
+          "path": "slots.log",
+          "sha256": "6252ab67e7eeb7b23905c21e938cd6f01e92055821187647aeb5130ce39a8f21"
+        }
+      ],
+      "requirement": "Работают версии бинарных файлов, экспорт и восстановление без потери исходника.",
+      "source": "release.tsv#L95"
+    },
+    "FILE-06.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "NOT_RUN",
+      "reason": "На этой версии нет полного испытания по указанному критерию. Результаты прежних версий не перенесены.",
+      "requirement": "Безопасность передачи файлов проверена на реальных входах; чужие файлы и неразрешённые сетевые назначения недоступны.",
+      "source": "release.tsv#L96"
+    },
+    "FILE-07.BASE": {
+      "candidate": "58fc9dc94b31d08b87c07ed385793a5d1a2c4155",
+      "status": "BLOCKED",
+      "reason": "Обычный ChatGPT подключён к другому кандидату. Публичный стенд не переключался. Для этого сценария обязателен штатный клиент.",
+      "requirement": "При ограничении штатного прямого доступа к файлу пользователю доступен простой безопасный резервный маршрут загрузки, после которого ChatGPT продолжает работу через MCP.",
+      "source": "release.tsv#L97"
+    }
+  }
+}

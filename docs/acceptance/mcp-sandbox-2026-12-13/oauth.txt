@@ -1,0 +1,22 @@
+2026-12-13T08:23:14+00:00
+System check identified no issues (0 silenced).
+discovery AS+MCP 200; unauthenticated MCP 401
+public DCR 201
+key authority displayed in both cabinet languages
+MCP schema check 30
+token 200, cabinet pending to verified, MCP returned 7114112b06f74d75ab1aadb2fbfa64de
+offline access advertised and consented in ru and kk; refresh without browser cookies
+MCP schema check 30
+cabinet and MCP agree on the selected store and key authority in ru and kk
+MCP schema check 30
+MCP schema check 30
+AUTH-02 overlap get_plugin_permissions 200
+AUTH-02 overlap get_workspace_overview 200
+AUTH-02 overlap list_workspace_files 200
+AUTH-02 joined receipts c420b1d6e0654f4fb127227df87b3ba6 2ac6416f21c34aba8568c368d4114527 c15e9bd2fb924cb895a110566fc42d63
+AUTH-02 revoke latest blocked all 3 access tokens
+AUTH-02 revoke previous blocked both
+AUTH-02 refresh replay rejected immediately, family blocked
+AUTH-02 overlap get_plugin_permissions 200
+AUTH-02 overlap get_workspace_overview 200
+AUTH-02 expired overlap rejected, live grant unaffected

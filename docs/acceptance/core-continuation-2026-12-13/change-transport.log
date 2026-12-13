@@ -1,0 +1,34 @@
+request=0c1dde4fedff453db5f519f98b2881fe action=permissions status=ok
+request=4143b1da57b64c98bd93e06ff26c1c37 action=list status=ok
+request=97e5595a11ef42b38eb76233b2f6f9ee action=list status=ok
+request=88a8ba582d864cb48bc4d05722fc1449 action=create status=ok
+request=ef565df235da40b8b3a9267cc51c4811 action=draft status=ok
+provider=wb op=GET /api/advert/v1/config call=d3ebacee762b49d397eca3c9ad458e49
+request=fc93bafedee0490c866395fdc8743db1 action=schedule status=ok
+provider=wb op=GET /api/advert/v1/config call=cf88a60472eb41ac830a964f7e49ac07
+request=1a991e663302454ca8ee681e675bf6d1 action=permissions status=ok
+request=ef93d8e77e8e478885dfd063229497f6 action=list status=ok
+request=3e0291626f9343edb75293ddf887854c action=list status=ok
+request=de191e7a1de2453aba088f51297dd9f0 action=history status=ok
+request=b24beba6dbeb4870a9d22068b6934401 action=draft status=ok
+request=94e24fedc81a4f8faf78da73311d33d4 action=overview status=ok
+provider=ozon_seller op=/v1/roles call=10e8ff035f4f42c4b6ed86ccead3f16a
+request=d0394a90963b4180b1d57aa2398ee46a action=preview status=ok
+request=f567a34219df430b9bc35e288711208b action=overview status=ok
+provider=ozon_seller op=/v1/roles call=a69e7d09126c43d9b64c75224e14d5c6
+request=87a9e0ab92ce408d96ea18a46eb8c66e action=once status=ok
+provider=ozon_seller op=/v1/roles call=8b05d26564b14720be861045aaa4eb73
+request=31ba5dbd534e426095424347ba476cfb action=run status=ok
+request=3511eca514b94213951aebbebfe5cdee action=overview status=ok
+request=e9f1564fcf75490bad632c522d184ec4 action=history status=ok
+provider=ozon_seller op=/v1/roles call=8c4f7121c865408b868a5be7756b2733
+request=55b76816eab0406dae8c51a7d3c56fe5 action=schedule status=ok
+provider=ozon_seller op=/v1/roles call=db2707e94bd34767ac949d9100f1519c
+request=69ee7f53b0224888904b76b50142030d action=permissions status=ok
+request=ba929466ee1f414b9598973b2f688b01 action=list status=ok
+request=d615f5b7842e4c278fa51fe0fcc49479 action=list status=ok
+request=f3cc443df0fa44069dde118ccd86a6d4 action=history status=ok
+request=002ee7f59f8948389e90c94301cb9ec2 action=task status=ok
+request=d5dc3a033d3b4f9d8f07fd5f73499bb4 action=restore status=ok
+request=f7293849acd0422381d785bc423493a8 action=task status=ok
+request=4ac65ca712b74d268cf47faac8b9fe9f action=connection status=ok

@@ -10,10 +10,15 @@ from django.db.models import F, Sum
 from ..models import PersonalScript, ScriptSchedule, ScriptVersion, WorkspaceFile, WorkspaceQuota
 
 
-class DiskError(Exception):
-    def __init__(self, code, status=422):
+class Fault(Exception):
+    def __init__(self, code, status=409):
         self.code, self.status = code, status
         super().__init__(code)
+
+
+class DiskError(Fault):
+    def __init__(self, code, status=422):
+        super().__init__(code, status)
 
 
 def can_manage_quota(user):

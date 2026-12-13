@@ -1,0 +1,19 @@
+2026-12-13T08:23:36+00:00
+System check identified no issues (0 silenced).
+public DCR 201
+key authority displayed in both cabinet languages
+MCP schema check 30
+MCP store permissions 0 request 16b0c5619698476180db2904799b531a
+wire 19cc304a2297fcfd5f5781a8cfbcc7f167bbfb3677586b3d968fb045bad81e76
+RETURN create_workspace_file f8104e7efbb249b3a5c4ec01a1efaf7b {"file.sha256": "32a0ae1b2a790bf8f29689ff102468f6e5de0f7442d3f755862b31588497185d", "file.size": 621}
+RETURN run_plugin_calculation 9ae7efb7c0784acb9189e20ce4d4814e {"result": {"file": {"name": "copy.md", "pending": true, "size": 621}, "keys": []}, "files.0.sha256": "32a0ae1b2a790bf8f29689ff102468f6e5de0f7442d3f755862b31588497185d", "files.0.size": 621}
+RETURN read_workspace_file a35c6612bd294eb093c521686ca941d0 {"file.sha256": "32a0ae1b2a790bf8f29689ff102468f6e5de0f7442d3f755862b31588497185d"}
+RETURN run_plugin_calculation 36e979e29bac4d36b23e7007c4a24c60 {"result": {"reply": {"body": null, "error": "preview_offline", "http_status": null, "ok": false}, "saved": {"name": "preview.md", "pending": true, "size": 7}}, "files": [], "calls": []}
+REFUSED run_plugin_calculation Error executing tool run_plugin_calculation: result_object_required. Request ID 3051413fb3db4892a42b41296336424f.
+RETURN run_plugin_calculation 22b63116941441cc802a416a64336aba {"result": {"count": 2, "sha256": "32a0ae1b2a790bf8f29689ff102468f6e5de0f7442d3f755862b31588497185d"}, "files": [], "calls": []}
+RETURN get_workspace_overview 7d64c1c4e1994daf8bde3127ecae6863 {"files": 2, "storage.used_bytes": 1242}
+RETURN create_custom_tool fe65f9d2792f4709aa3309cf97375a7b {"slot": 1}
+RETURN update_user_tool_draft 0f7454a3b9a9477cb327901f298bb8c7 {"version": 1}
+RETURN preview_user_tool 589b2412d856474d9eaee29e540b0318 {"result": {"name": "32a0ae1b2a790bf8f29689ff102468f6e5de0f7442d3f755862b31588497185d"}}
+RETURN run_plugin_saved_calculation e6d1e5ffde1d42e6936232e7c1ec24de {"result": {"name": "32a0ae1b2a790bf8f29689ff102468f6e5de0f7442d3f755862b31588497185d"}}
+receipt verified 94a4c53011bc4898b9962a0a97bb0a6a

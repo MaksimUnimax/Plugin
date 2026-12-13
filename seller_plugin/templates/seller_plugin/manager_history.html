@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ lang }}" data-appearance="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ words.heading }}</title>
+<link rel="stylesheet" href="/public-site/assets/layout.css">
+<link rel="stylesheet" href="/public-site/assets/manager-admin.css">
+</head>
+<body class="octo-admin">
+<main>
+<nav><a href="/?lang={{ lang }}">{{ words.about }}</a></nav>
+<h1>{{ words.heading }}</h1>
+{% if result %}<p role="status">{{ result }}</p>{% endif %}
+{% if data_allowed %}
+<p>{{ words.details }}</p>
+<p><a href="{% url 'manager_history_export' %}">{{ words.export }}</a></p>
+<form method="post" action="{% url 'manager_history_delete' %}?lang={{ lang }}">
+{% csrf_token %}
+<label><input type="checkbox" name="confirmed" value="1" required> {{ words.confirm }}</label>
+<button type="submit">{{ words.delete }}</button>
+</form>
+{% else %}
+<p>{{ words.disabled }}</p>
+{% endif %}
+</main>
+</body>
+</html>

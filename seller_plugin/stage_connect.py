@@ -19,7 +19,6 @@ from requests.exceptions import RequestException
 
 from . import permissions
 from .accounts import language_for
-from .market_access import name_for
 from .models import CustomerAccount, StageIdentity, StoreKey
 from .store_scope import number_from_form, store_scope_choices
 
@@ -42,16 +41,14 @@ WORDS = {
         "connect": "Подключить ChatGPT", "revoke": "Отозвать подключение",
         "verify_email": "Для подключения подтвердите почту в Plugin.",
         "stores": "Магазины и права",
-        "choose_stores": "Выберите подключения, которые будут доступны ChatGPT. Без магазинов доступны файлы и расчёты.",
-        "allow_read": "Разрешить чтение",
-        "allow_write": "Разрешить редактирование через этот ключ скриптами ChatGPT",
+        "choose_stores": "Выберите подключения, которые будут доступны ChatGPT. Подключая ключ, вы разрешаете ChatGPT использовать все его права, включая изменение данных, если оно доступно ключу. Чтобы ограничить доступ, измените права ключа на площадке. Без магазинов доступны файлы и расчёты.",
+        "use_key": "Подключить ключ",
         "no_stores": "В кабинете пока нет подключённых магазинов.",
         "save_scope": "Сохранить доступ к магазинам",
         "invalid_stage_scope": "Проверьте выбранные магазины и отметки прав.",
         "changed_stage_scope": "Область доступа изменилась. Обновите страницу и повторите выбор.",
-        "changed_key": "Ключ или его права изменились. Повторите выбор для новой версии ключа.",
+        "changed_key": "Ключ заменён. Повторите выбор для новой версии ключа.",
         "key_not_found": "Одно из выбранных подключений недоступно.",
-        "unverified_write": "Для этого ключа право редактирования не подтверждено.",
         "stage_link_required": "Подтвердите подключение ChatGPT заново.",
         "invalid": "Срок подтверждения истёк или запрос недействителен. Начните подключение заново.",
         "conflict": "Эта учётная запись MCP Hub Stage уже связана с другим кабинетом.",
@@ -71,16 +68,14 @@ WORDS = {
         "connect": "ChatGPT қосу", "revoke": "Қосылымды қайтарып алу",
         "verify_email": "Қосу үшін Plugin поштасын растаңыз.",
         "stores": "Дүкендер және рұқсаттар",
-        "choose_stores": "ChatGPT қол жеткізе алатын қосылымдарды таңдаңыз. Дүкенсіз де файлдар мен есептер қолжетімді.",
-        "allow_read": "Оқуға рұқсат беру",
-        "allow_write": "ChatGPT скрипттеріне осы кілт арқылы өңдеуге рұқсат беру",
+        "choose_stores": "ChatGPT қол жеткізе алатын қосылымдарды таңдаңыз. Кілтті қосу арқылы ChatGPT-ге оның барлық рұқсатын, соның ішінде кілтке берілген деректерді өзгерту құқығын пайдалануға келісесіз. Қолжетімділікті шектеу үшін маркетплейсте кілттің рұқсаттарын өзгертіңіз. Дүкенсіз де файлдар мен есептер қолжетімді.",
+        "use_key": "Кілтті қосу",
         "no_stores": "Жеке кабинетте қосылған дүкендер әзірге жоқ.",
         "save_scope": "Дүкендерге берілген рұқсаттарды сақтау",
         "invalid_stage_scope": "Таңдалған дүкендер мен рұқсаттарды тексеріңіз.",
         "changed_stage_scope": "Қолжетімділік өзгерді. Бетті жаңартып, қайта таңдаңыз.",
-        "changed_key": "Кілт немесе оның рұқсаттары өзгерді. Кілттің жаңа нұсқасы үшін қайта таңдаңыз.",
+        "changed_key": "Кілт ауыстырылды. Кілттің жаңа нұсқасы үшін қайта таңдаңыз.",
         "key_not_found": "Таңдалған қосылымдардың бірі қолжетімсіз.",
-        "unverified_write": "Бұл кілттің өңдеу рұқсаты расталмаған.",
         "stage_link_required": "ChatGPT қосылымын қайта растаңыз.",
         "invalid": "Растау мерзімі өтті немесе сұрау жарамсыз. Қосуды қайта бастаңыз.",
         "conflict": "Бұл MCP Hub Stage аккаунты басқа кабинетке байланыстырылған.",
@@ -108,20 +103,12 @@ def _page(request, error=None, status=200):
     identity = StageIdentity.objects.filter(
         owner_id=request.user.pk, issuer=settings.STAGE_OIDC_ISSUER, channel=StageIdentity.Channel.STAGE,
     ).only("last_mcp_call_at", "scope_revision").first()
-    state = "unlinked"
-    if identity is not None:
-        state = "linked" if identity.last_mcp_call_at else "pending"
+    state = identity.connection_status if identity is not None else "unlinked"
     selected = {grant.key_id: grant for grant in identity.store_grants.all()} if identity else {}
     stores = []
     for key in StoreKey.objects.filter(owner_id=request.user.pk).defer("sealed").order_by("provider", "label", "pk"):
         grant = selected.get(key.pk)
-        writes = key.capabilities.get("writes", [])
-        stores.append({
-            "key": key, "selected": grant is not None,
-            "editable": bool(grant and grant.key_revision == key.revision and
-                             any(operation in grant.actions for operation in writes)),
-            "writes": [name_for(action, lang) for action in writes],
-        })
+        stores.append({"key": key, "selected": bool(grant and grant.key_revision == key.revision)})
     return render(request, "seller_plugin/stage_connection.html", {
         "lang": lang, "title": t["title"], "t": t, "error": t.get(error),
         "identity": identity, "connection_state": state, "connection_status": t[state],

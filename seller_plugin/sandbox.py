@@ -1,10 +1,10 @@
 """Run a calculation through the local socket without passing account data."""
 
-from functools import wraps
+from functools import partial, wraps
 from hmac import compare_digest
 import json
 import logging
-import socket
+from sellrum_core.runtime import run_calculation
 
 from django import forms
 from django.conf import settings
@@ -20,6 +20,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import permissions
 from .accounts import consume_request_budget, language_for
+from .manager_funnel import record_member_milestone
 from .models import StageIdentity
 
 
@@ -74,24 +75,6 @@ class CalculationForm(forms.Form):
         return upload.read().decode("utf-8-sig")
 
 
-def calculate(address, envelope):
-    with socket.socket(socket.AF_UNIX) as client:
-        client.settimeout(7)
-        client.connect(address)
-        client.sendall(envelope)
-        client.shutdown(socket.SHUT_WR)
-        with client.makefile("rb") as response:
-            payload = response.read(MAX_REPLY_BYTES + 1)
-    if len(payload) > MAX_REPLY_BYTES:
-        raise ValueError("Invalid sandbox reply size")
-    reply = json.loads(payload)
-    if not isinstance(reply, dict) or not (
-        isinstance(reply.get("result"), dict) or isinstance(reply.get("error"), str)
-    ):
-        raise ValueError("Invalid sandbox reply")
-    return reply
-
-
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -107,7 +90,6 @@ def sandbox(request):
         form = CalculationForm(
             request.POST if request.method == "POST" else None,
             request.FILES if request.method == "POST" else None,
-            initial={"source": 'result = {"total": data["a"] + data["b"]}', "data": '{"a": 8, "b": 5}'},
         )
         for field in form.fields:
             form.fields[field].label = words[field]
@@ -148,7 +130,10 @@ def chat_calculation(request):
     return _calculation_response(request, connection.owner_id)
 
 
-def record_stage_success(view):
+def record_stage_success(view=None, *, business_operation=None):
+    if view is None:
+        return partial(record_stage_success, business_operation=business_operation)
+
     @wraps(view)
     def wrapped(request, *args, **kwargs):
         response = view(request, *args, **kwargs)
@@ -162,6 +147,10 @@ def record_stage_success(view):
             except DatabaseError:
                 # A telemetry failure must not turn an already applied mutation into a retriable error.
                 LOG.warning("Could not update Stage connection activity")
+            subject = str(request._stage_owner_id)
+            record_member_milestone("mcp_connection_verified", subject, {"channel": "mcp_stage"})
+            if business_operation is not None:
+                record_member_milestone("first_business_task_success", subject, {"operation": business_operation})
         return response
     return wrapped
 
@@ -195,8 +184,8 @@ def authenticate_stage(request):
     ).values_list("pk", "owner_id").first()
     if identity is None:
         raise permissions.AccessDenied("stage_link_required", 403)
-    request._stage_identity_id, owner_id = identity
-    return owner_id
+    request._stage_identity_id, request._stage_owner_id = identity
+    return request._stage_owner_id
 
 
 def read_calculation_fields(request, keys):
@@ -221,29 +210,3 @@ def _calculation_response(request, owner_id):
         return JsonResponse({"error": error.code}, status=error.http_status)
     problem, result, status = run_calculation(owner_id, values["source"], values["data"])
     return JsonResponse({"error": problem} if problem else {"result": result}, status=status)
-
-
-def run_calculation(owner_id, source, data):
-    address = settings.SANDBOX_SOCKET
-    if not address:
-        return "unavailable", None, 503
-    if not consume_request_budget("sandbox", owner_id, 30, 60):
-        return "limit", None, 429
-    if not isinstance(source, str) or not source or not isinstance(data, dict):
-        return "bad_input", None, 422
-    try:
-        envelope = json.dumps({"source": source, "input": data}, ensure_ascii=False, allow_nan=False).encode()
-        if len(source.encode()) > MAX_SOURCE_BYTES or len(envelope) > MAX_REQUEST_BYTES:
-            return "too_large", None, 422
-    except (ValueError, RecursionError):
-        return "bad_input", None, 422
-    try:
-        reply = calculate(address, envelope)
-    except (OSError, ValueError):
-        return "unavailable", None, 503
-    if "error" in reply:
-        error = reply["error"]
-        if error not in {"step_limit", "output_limit", "result_object_required"}:
-            error = "rejected"
-        return error, None, 422
-    return None, reply["result"], 200

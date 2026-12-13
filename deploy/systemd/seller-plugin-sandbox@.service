@@ -22,5 +22,5 @@ MemoryMax=64M
 MemorySwapMax=0
 TasksMax=16
 CPUQuota=100%
-RuntimeMaxSec=5s
+RuntimeMaxSec=95s
 Slice=seller-plugin-sandbox.slice
