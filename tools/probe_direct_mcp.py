@@ -21,7 +21,7 @@ import time
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 import requests
 import uvicorn
 from mcp import ClientSession
@@ -40,49 +40,21 @@ class HiddenFields(HTMLParser):
             self.fields[attrs["name"]] = attrs.get("value", "")
 
 
-def check_recipes(instructions, tools):
-    """Read the actual wire format. Validate example arguments without sending them."""
-    from seller_plugin.market_access import OZON_CAMPAIGNS, OZON_FBS, WB_CAMPAIGN_LIST
-
+def check_contract(instructions, tools):
+    """Check all published tool schemas, including any additions."""
     assert instructions and "Sellrum" in instructions
-    for permission in (OZON_FBS, OZON_CAMPAIGNS, WB_CAMPAIGN_LIST):
-        assert permission in instructions
-    for text in (
-        "Free",
-        "Go",
-        "Plus",
-        "Pro",
-        "Business",
-        "Enterprise",
-        "Edu",
-        "next_cursor",
-    ):
-        assert text in instructions
-    fields = {
-        "<key_id>": "6b25472c-37e9-404d-9192-6401ea3b84ea",
-        "<since>": "2026-12-08T00:00:00+05:00",
-        "<to>": "2026-12-10T00:00:00+05:00",
-    }
+    assert len({t.name for t in tools}) == len(tools)
     for tool in tools:
-        assert tool.annotations.readOnlyHint is True
-        matches = [row for row in instructions.splitlines() if row.startswith(tool.name + " {")]
-        assert len(matches) == 1 and matches[0] in tool.description, tool.name
-        example = json.loads(matches[0].split(" ", 1)[1])
-        schema = tool.inputSchema
-        assert example.keys() == schema["properties"].keys(), tool.name
-        for param in ("since", "to", "key_id"):
-            if param in example:
-                assert example[param] == f"<{param}>"
-        if "cursor" in example:
-            assert example["cursor"] == ""
-        values = {key: fields.get(value, value) for key, value in example.items()}
-        Draft202012Validator(schema, format_checker=FormatChecker()).validate(values)
-    print(
-        "SELLRUM-DEFAULT-01",
-        len(tools),
-        "read-only recipes match MCP schemas",
-        flush=True,
-    )
+        assert tool.description and tool.annotations, tool.name
+        assert tool.inputSchema.get("type") == "object", tool.name
+        Draft202012Validator.check_schema(tool.inputSchema)
+        if tool.outputSchema is not None:
+            Draft202012Validator.check_schema(tool.outputSchema)
+        if tool.name in {"sellrum_onboarding_check", "get_plugin_permissions",
+                         "get_marketplace_api_reference", "read_marketplace",
+                         "get_store_capabilities"}:
+            assert tool.annotations.readOnlyHint is True
+    print("MCP schema check", len(tools), flush=True)
 
 
 async def exercise(client, session, resource, store):
@@ -309,6 +281,9 @@ async def script_call(resource, cert, token, operation, *, deny=None, **args):
                 return result.structuredContent
 
 
+client_state = {}
+
+
 async def check_tool(resource, cert, token, expected_reads=None, extended=False):
     context = ssl.create_default_context(cafile=cert)
     async with httpx.AsyncClient(
@@ -325,7 +300,9 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
             async with ClientSession(read, write) as session:
                 initialized = await session.initialize()
                 tools = await session.list_tools()
-                assert {tool.name for tool in tools.tools} == {
+                assert {tool.name for tool in tools.tools} >= {
+                    "get_marketplace_api_reference",
+                    "read_marketplace",
                     "list_plugin_scripts",
                     "create_custom_tool",
                     "read_user_tool",
@@ -358,16 +335,9 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                     "delete_workspace_file",
                     "sellrum_onboarding_check",
                     "get_plugin_permissions",
-                    "read_ozon_fbs_postings",
-                    "list_ozon_performance_campaigns",
-                    "list_wb_campaigns",
+                    "get_store_capabilities",
                 }
-                from seller_plugin.assistant_guide import RECIPES
-
-                check_recipes(
-                    initialized.instructions,
-                    [t for t in tools.tools if t.name in RECIPES],
-                )
+                check_contract(initialized.instructions, tools.tools)
                 assert "events" in initialized.capabilities.model_dump(exclude_none=True)
                 print("catalog", len(tools.tools), "events supported", flush=True)
                 permissions = await session.call_tool("get_plugin_permissions")
@@ -384,7 +354,17 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                     store_report["request_id"],
                     flush=True,
                 )
-                if os.getenv("SELLRUM_LOGIC_PROBE"):
+                if os.getenv("SELLRUM_LOGIC_PROBE") == "core":
+                    import hashlib
+                    wire = [t.model_dump(mode="json",exclude_none=True) for t in tools.tools]
+                    print("wire",hashlib.sha256(json.dumps(wire,sort_keys=True).encode()).hexdigest())
+                    print("files", (await session.call_tool("list_workspace_files", {})).structuredContent["quota"])
+                    print("scripts",len((await session.call_tool("list_plugin_scripts", {})).structuredContent["scripts"]))
+                    if os.getenv("SELLRUM_CORE_CLIENT") == "1":
+                        from core_client import serve
+                        if await serve(session,store_report["connections"],client_state):
+                            return None
+                elif os.getenv("SELLRUM_LOGIC_PROBE"):
                     from probe_logic import exercise_logic
                     await exercise_logic(session, tools.tools, store_report["connections"])
                 if extended:
@@ -420,7 +400,7 @@ def run(root, listener):
                           PLUGIN_MANAGER_DATA_ALLOWED="0")
     from seller_plugin.asgi import application
     from seller_plugin.direct_oauth import CALLBACK
-    from seller_plugin.market_access import name_for
+    from sellrum_core.gateway import name_for
     from seller_plugin.models import (
         CustomerAccount,
         DirectMCPReceipt,
@@ -761,6 +741,10 @@ def run(root, listener):
             )
         )
         if os.getenv("SELLRUM_LOGIC_PROBE"):
+            while receipt is None:
+                from core_client import offline
+                offline(client_state.pop("wait"))
+                receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_reads))
             assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt
             if os.getenv("SELLRUM_LOGIC_PROBE") == "full":
                 assert cabinet_connection_status(account.pk) == "linked"

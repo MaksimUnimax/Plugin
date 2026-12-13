@@ -17,7 +17,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from . import permissions
 from .accounts import ACCOUNT_WORDS, CabinetAuthenticationForm, allow_login, language_for
-from .market_access import WB_TOKEN_ERRORS, VerificationError, name_for
+from sellrum_core.gateway import WB_TOKEN_ERRORS, VerificationError, name_for
 from .models import ChatConnection, Consent, Provider, StoreKey
 
 

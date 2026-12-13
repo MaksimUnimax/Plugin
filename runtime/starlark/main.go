@@ -1,109 +1,147 @@
-// Command starlark-runner executes a calculation inside the Stage sandbox.
+// A fresh unprivileged process handles one framed Sellrum calculation.
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"errors"
-	"io"
+	"fmt"
 	"os"
 	"time"
 
-	starlarkjson "go.starlark.net/lib/json"
+	sj "go.starlark.net/lib/json"
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
 )
 
-const (
-	inputLimit  = 128 * 1024
-	sourceLimit = 16 * 1024
-	outputLimit = 16 * 1024
-	maxSteps    = 200_000
-)
+type session struct {
+	reader    *bufio.Reader
+	writer    *json.Encoder
+	thread    *starlark.Thread
+	timer     *time.Timer
+	started   time.Time
+	remaining time.Duration
+	calls     int
+}
+type message map[string]any
 
-type request struct {
-	Source string          `json:"source"`
-	Input  json.RawMessage `json:"input"`
+func (s *session) frame(max int) ([]byte, error) {
+	var b []byte
+	for {
+		part, err := s.reader.ReadSlice('\n')
+		if len(b)+len(part) > max+1 {
+			return nil, errors.New("frame_limit")
+		}
+		b = append(b, part...)
+		if err == bufio.ErrBufferFull {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		return bytes.TrimSpace(b), nil
+	}
 }
 
-type response struct {
-	Result json.RawMessage `json:"result,omitempty"`
-	Error  string          `json:"error,omitempty"`
+func (s *session) convert(fn string, v starlark.Value) (starlark.Value, error) {
+	return starlark.Call(s.thread, sj.Module.Members[fn], starlark.Tuple{v}, nil)
+}
+func (s *session) resume() {
+	s.started = time.Now()
+	s.timer = time.AfterFunc(s.remaining, func() { s.thread.Cancel("compute limit") })
+}
+func (s *session) request(_ *starlark.Thread, f *starlark.Builtin, args starlark.Tuple, kw []starlark.Tuple) (starlark.Value, error) {
+	s.calls++
+	if len(kw) > 0 || s.calls > 32 {
+		return nil, errors.New("bad call")
+	}
+	data, err := s.convert("encode", starlark.NewList([]starlark.Value(args)))
+	if err != nil {
+		return nil, err
+	}
+	a, ok := starlark.AsString(data)
+	if !ok || len(a) > 128<<10 {
+		return nil, errors.New("arguments")
+	}
+	if !s.timer.Stop() {
+		return nil, errors.New("compute limit")
+	}
+	s.remaining -= time.Since(s.started)
+	if s.remaining <= 0 {
+		return nil, errors.New("compute limit")
+	}
+	if err = s.writer.Encode(message{"call": f.Name(), "args": json.RawMessage(a)}); err != nil {
+		return nil, err
+	}
+	reply, err := s.frame(2 << 20)
+	if err != nil {
+		return nil, err
+	}
+	s.resume()
+	v, err := s.convert("decode", starlark.String(reply))
+	if err == nil {
+		v.Freeze()
+	}
+	return v, err
+}
+
+func (s *session) execute() message {
+	fail := func(code string) message { return message{"error": code} }
+	if os.Geteuid() == 0 {
+		return fail("unprivileged_process_required")
+	}
+	var req struct {
+		Protocol int
+		Source   string
+		Input    json.RawMessage
+	}
+	line, err := s.frame(128 << 10)
+	if err != nil || json.Unmarshal(line, &req) != nil || req.Protocol != 2 || len(req.Source) == 0 || len(req.Source) > 16<<10 {
+		return fail("bad_input")
+	}
+	s.thread = &starlark.Thread{Name: "sellrum", Print: func(*starlark.Thread, string) {}}
+	s.thread.SetMaxExecutionSteps(200000)
+	s.remaining = 2 * time.Second
+	s.resume()
+	defer func() { s.timer.Stop() }()
+	value, err := s.convert("decode", starlark.String(req.Input))
+	if _, ok := value.(*starlark.Dict); err != nil || !ok {
+		return fail("bad_input")
+	}
+	value.Freeze()
+	env := starlark.StringDict{"data": value, "json": sj.Module}
+	for _, name := range []string{"market", "file_read", "file_save"} {
+		env[name] = starlark.NewBuiltin(name, s.request)
+	}
+	vars, err := starlark.ExecFileOptions(&syntax.FileOptions{}, s.thread, "workspace.star", req.Source, env)
+	if err != nil {
+		if s.thread.ExecutionSteps() >= 200000 {
+			return fail("step_limit")
+		}
+		return fail("rejected")
+	}
+	result, ok := vars["result"].(*starlark.Dict)
+	if !ok {
+		return fail("result_object_required")
+	}
+	data, err := s.convert("encode", result)
+	if err != nil {
+		return fail("result_not_json")
+	}
+	answer, ok := starlark.AsString(data)
+	if !ok || len(answer) > 16<<10 {
+		return fail("output_limit")
+	}
+	return message{"result": json.RawMessage(answer)}
 }
 
 func main() {
-	var reply response
-	if os.Geteuid() == 0 {
-		reply.Error = "unprivileged_process_required"
-	} else {
-		body, err := io.ReadAll(io.LimitReader(os.Stdin, inputLimit+1))
-		if err != nil || len(body) > inputLimit {
-			reply.Error = "input_limit"
-		} else {
-			reply = evaluate(body)
-		}
-	}
-	if err := json.NewEncoder(os.Stdout).Encode(reply); err != nil {
+	deadline := time.AfterFunc(90*time.Second, func() { os.Exit(1) })
+	defer deadline.Stop()
+	s := session{reader: bufio.NewReader(os.Stdin), writer: json.NewEncoder(os.Stdout)}
+	if err := s.writer.Encode(s.execute()); err != nil {
+		fmt.Fprintln(os.Stderr, "output unavailable")
 		os.Exit(1)
 	}
-	if reply.Error != "" {
-		os.Exit(1)
-	}
-}
-
-func evaluate(body []byte) response {
-	var req request
-	decoder := json.NewDecoder(bytes.NewReader(body))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&req); err != nil || decoder.Decode(new(any)) != io.EOF ||
-		len(req.Source) == 0 || len(req.Source) > sourceLimit {
-		return response{Error: "invalid_request"}
-	}
-
-	thread := &starlark.Thread{
-		Name:  "calculation",
-		Print: func(_ *starlark.Thread, _ string) {},
-		Load: func(_ *starlark.Thread, _ string) (starlark.StringDict, error) {
-			return nil, errors.New("modules are disabled")
-		},
-	}
-	thread.SetMaxExecutionSteps(maxSteps)
-	timeout := time.AfterFunc(2*time.Second, func() { thread.Cancel("time limit") })
-	defer timeout.Stop()
-
-	input, err := starlark.Call(
-		thread, starlarkjson.Module.Members["decode"], starlark.Tuple{starlark.String(req.Input)}, nil,
-	)
-	if err != nil {
-		return response{Error: "invalid_input"}
-	}
-	if _, ok := input.(*starlark.Dict); !ok {
-		return response{Error: "invalid_input"}
-	}
-	input.Freeze()
-	program, err := starlark.ExecFileOptions(
-		&syntax.FileOptions{}, thread, "calculation.star", req.Source,
-		starlark.StringDict{"data": input},
-	)
-	if err != nil {
-		if thread.ExecutionSteps() >= maxSteps {
-			return response{Error: "step_limit"}
-		}
-		return response{Error: "execution_rejected"}
-	}
-	result, ok := program["result"].(*starlark.Dict)
-	if !ok {
-		return response{Error: "result_object_required"}
-	}
-	encoded, err := starlark.Call(
-		thread, starlarkjson.Module.Members["encode"], starlark.Tuple{result}, nil,
-	)
-	if err != nil {
-		return response{Error: "result_not_json"}
-	}
-	output, ok := starlark.AsString(encoded)
-	if !ok || len(output) > outputLimit {
-		return response{Error: "output_limit"}
-	}
-	return response{Result: json.RawMessage(output)}
 }

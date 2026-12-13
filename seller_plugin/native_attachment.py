@@ -13,7 +13,7 @@ from time import monotonic
 from urllib.parse import parse_qs, urljoin, urlsplit
 from zipfile import BadZipFile, ZipFile
 
-from . import workspace
+from sellrum_core import storage as workspace
 from .workspace_contract import MAX_NATIVE_ATTACHMENTS
 
 _PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"

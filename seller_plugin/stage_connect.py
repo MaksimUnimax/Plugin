@@ -19,7 +19,7 @@ from requests.exceptions import RequestException
 
 from . import permissions
 from .accounts import language_for
-from .market_access import name_for
+from sellrum_core.gateway import name_for
 from .models import CustomerAccount, StageIdentity, StoreKey
 from .store_scope import number_from_form, store_scope_choices
 

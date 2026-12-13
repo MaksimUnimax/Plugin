@@ -16,9 +16,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .accounts import language_for, consume_request_budget
-from .automation import Invalid, check_link
+from sellrum_core.context import Fault as Invalid, check_link
 from .models import TelegramBinding, TelegramNotice, ScriptSchedule
-from .workspace import get_file
+from sellrum_core.storage import get_file
 
 
 def status(owner):

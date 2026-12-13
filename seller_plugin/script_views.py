@@ -10,7 +10,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import permissions, work_scripts
+from . import permissions
+from sellrum_core import versions as work_scripts
 from .accounts import language_for
 from .models import ScriptVersion
 from .sandbox import WORDS as SANDBOX_WORDS, authenticate_stage, read_calculation_fields, record_stage_success
@@ -110,7 +111,7 @@ def _detail(request, script_id, error=None):
     context["draft_number"] = draft.number if draft else 0
     context["editor_source"] = draft.source if draft else active.source if active else ""
     context["script"] = script
-    from .automation import receipts
+    from sellrum_core.jobs import receipts
     context["scheduled_runs"] = receipts(script.ticks)
     if draft and draft.checked_at:
         context["preview"] = json.dumps(draft.preview_result, ensure_ascii=False, indent=2)

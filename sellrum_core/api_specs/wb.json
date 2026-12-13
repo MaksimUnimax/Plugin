@@ -1,0 +1,45 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/v1/seller-info",
+    "name": "Продавец",
+    "input": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "effect": "read"
+  },
+  {
+    "method": "GET",
+    "path": "/adv/v1/promotion/count",
+    "name": "Кампании по типам и статусам",
+    "input": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "effect": "read"
+  },
+  {
+    "method": "GET",
+    "path": "/api/advert/v3/adverts",
+    "name": "Рекламные кампании",
+    "input": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "next": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      },
+      "additionalProperties": false
+    },
+    "effect": "read"
+  }
+]

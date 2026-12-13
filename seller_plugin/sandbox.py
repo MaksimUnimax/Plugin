@@ -4,7 +4,7 @@ from functools import partial, wraps
 from hmac import compare_digest
 import json
 import logging
-import socket
+from sellrum_core.runtime import run_calculation
 
 from django import forms
 from django.conf import settings
@@ -75,24 +75,6 @@ class CalculationForm(forms.Form):
         return upload.read().decode("utf-8-sig")
 
 
-def calculate(address, envelope):
-    with socket.socket(socket.AF_UNIX) as client:
-        client.settimeout(7)
-        client.connect(address)
-        client.sendall(envelope)
-        client.shutdown(socket.SHUT_WR)
-        with client.makefile("rb") as response:
-            payload = response.read(MAX_REPLY_BYTES + 1)
-    if len(payload) > MAX_REPLY_BYTES:
-        raise ValueError("Invalid sandbox reply size")
-    reply = json.loads(payload)
-    if not isinstance(reply, dict) or not (
-        isinstance(reply.get("result"), dict) or isinstance(reply.get("error"), str)
-    ):
-        raise ValueError("Invalid sandbox reply")
-    return reply
-
-
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -108,7 +90,6 @@ def sandbox(request):
         form = CalculationForm(
             request.POST if request.method == "POST" else None,
             request.FILES if request.method == "POST" else None,
-            initial={"source": 'result = {"total": data["a"] + data["b"]}', "data": '{"a": 8, "b": 5}'},
         )
         for field in form.fields:
             form.fields[field].label = words[field]
@@ -229,29 +210,3 @@ def _calculation_response(request, owner_id):
         return JsonResponse({"error": error.code}, status=error.http_status)
     problem, result, status = run_calculation(owner_id, values["source"], values["data"])
     return JsonResponse({"error": problem} if problem else {"result": result}, status=status)
-
-
-def run_calculation(owner_id, source, data):
-    address = settings.SANDBOX_SOCKET
-    if not address:
-        return "unavailable", None, 503
-    if not consume_request_budget("sandbox", owner_id, 30, 60):
-        return "limit", None, 429
-    if not isinstance(source, str) or not source or not isinstance(data, dict):
-        return "bad_input", None, 422
-    try:
-        envelope = json.dumps({"source": source, "input": data}, ensure_ascii=False, allow_nan=False).encode()
-        if len(source.encode()) > MAX_SOURCE_BYTES or len(envelope) > MAX_REQUEST_BYTES:
-            return "too_large", None, 422
-    except (ValueError, RecursionError):
-        return "bad_input", None, 422
-    try:
-        reply = calculate(address, envelope)
-    except (OSError, ValueError):
-        return "unavailable", None, 503
-    if "error" in reply:
-        error = reply["error"]
-        if error not in {"step_limit", "output_limit", "result_object_required"}:
-            error = "rejected"
-        return error, None, 422
-    return None, reply["result"], 200

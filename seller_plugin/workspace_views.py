@@ -18,7 +18,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import native_attachment, permissions, workspace as store
+from . import native_attachment, permissions
+from sellrum_core import storage as store
 from .accounts import language_for
 from .models import StageIdentity
 from .sandbox import authenticate_stage, record_stage_success
@@ -203,7 +204,7 @@ def _export_link(owner, identity, selection):
 
 def _export_link_current(owner, identity):
     if settings.CHATGPT_OAUTH_ENABLED:
-        from .automation import check_link, Invalid
+        from sellrum_core.context import check_link, Fault as Invalid
         try:
             check_link(owner, identity)
             return

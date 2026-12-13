@@ -250,6 +250,7 @@ class Checkout(models.Model):
 
 
 class ScriptSchedule(models.Model):
+    engine = models.PositiveSmallIntegerField(default=1)
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     identity = models.ForeignKey(StageIdentity, on_delete=models.CASCADE)
     script = models.OneToOneField(PersonalScript, on_delete=models.CASCADE)
@@ -272,6 +273,7 @@ class ScriptSchedule(models.Model):
 
 
 class ScriptTick(models.Model):
+    operations = models.JSONField(default=list)
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     script = models.ForeignKey(PersonalScript, related_name="ticks", on_delete=models.CASCADE)
     schedule = models.ForeignKey(ScriptSchedule, null=True, on_delete=models.SET_NULL)

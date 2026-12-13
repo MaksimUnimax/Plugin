@@ -19,7 +19,8 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.debug import sensitive_variables, sensitive_post_parameters
 
-from . import manager_engine as engine, manager_sources as sources, manager_reporting, workspace
+from . import manager_engine as engine, manager_sources as sources, manager_reporting
+from sellrum_core import storage as workspace
 from .accounts import language_for
 from .models import (ManagerConfig, ManagerConversation, ManagerAttempt, ManagerSourceCredential,
                      ManagerAdminAudit, ManagerSupportTicket, ManagerEvent, WorkspaceQuota)

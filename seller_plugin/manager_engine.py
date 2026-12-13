@@ -25,7 +25,7 @@ from .models import (ManagerConfig, ManagerConversation, ManagerTurn, ManagerAtt
                      ManagerEvent, ManagerSupportTicket, ManagerAdminAudit,
                      StoreKey, StageIdentity, ChatConnection)
 from .public_site import PAGES
-from .workspace import quota
+from sellrum_core.storage import quota
 
 LOG = logging.getLogger(__name__)
 

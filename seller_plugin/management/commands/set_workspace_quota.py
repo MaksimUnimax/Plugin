@@ -3,7 +3,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from seller_plugin.models import WorkspaceQuota
-from seller_plugin.workspace import lock_owner, quota
+from sellrum_core.storage import lock_owner, quota
 
 
 class Command(BaseCommand):

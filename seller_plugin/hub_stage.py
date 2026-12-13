@@ -13,7 +13,6 @@ from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field, ValidationError
 
-from .market_mcp import register_market_reads
 from .mcp_permission_types import PermissionsReport, ScopedPermissionsReport
 from .workspace_mcp import register_workspace
 
@@ -372,7 +371,6 @@ def main():
     def register_tools(mcp, operations):
         if args.self_service_calculations:
             register_stage_permissions(mcp, args.calculation_port, service_token, auth.issuer)
-            register_market_reads(mcp, args.calculation_port, service_token, auth.issuer)
         else:
             register_permissions(mcp, operations)
         if calculation_enabled:

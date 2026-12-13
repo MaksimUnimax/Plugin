@@ -22,7 +22,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from .accounts import consume_request_budget
-from .automation import Invalid, check_link
+from sellrum_core.context import Fault as Invalid, check_link
 from .models import EventSubscription, EventDelivery, PersonalScript
 from .permissions import AccessDenied, _cipher
 
@@ -255,13 +255,8 @@ def deliver():
         if job is None or job.script_id != tick.script_id:
             raise Invalid("inactive")
         check_link(job.script.owner_id, sub.identity_id)
-        if job.store_id:
-            from .automation import key_for
-
-            try:
-                key_for(job.script.owner_id, sub.identity_id, job.store_id, job.store_revision)
-            except AccessDenied:
-                raise Invalid("inactive") from None
+        if job.engine != 2:
+            raise Invalid("inactive")
         if (
             job.identity_id != sub.identity_id
             or sub.expires <= timezone.now()

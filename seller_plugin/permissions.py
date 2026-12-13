@@ -13,7 +13,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .manager_funnel import record_verified_shop
-from .market_access import READ_PROVIDER, WRITE_PROVIDER, discover
+from sellrum_core.gateway import WRITE_PROVIDER, discover
 from .models import ChatConnection, Consent, PermissionEvent, StageIdentity, StageStoreGrant, StoreKey
 
 
@@ -335,22 +335,3 @@ def stage_effective_permissions(owner_id, identity_id, key_id):
     if grant is None:
         raise AccessDenied("key_not_found", 404)
     return _stage_permission(grant)
-
-
-def stage_read_key(owner_id, identity_id, key_id, operation, *, revision=None):
-    # Capture grant, owner, capability, revision and encrypted credentials in one
-    # query. Rechecks exclude the blob and reject rotation during a provider call.
-    grants = _stage_store_grants(owner_id, identity_id).filter(key_id=key_id)
-    if revision is not None:
-        grants = grants.defer("key__sealed")
-    grant = grants.first()
-    if grant is None:
-        raise AccessDenied("key_not_found", 404)
-    key = grant.key
-    if grant.key_revision != key.revision:
-        raise AccessDenied("changed_key", 409)
-    if READ_PROVIDER.get(operation) != key.provider or operation not in key.capabilities.get("reads", []):
-        raise AccessDenied("unverified_read")
-    if revision is not None and key.revision != revision:
-        raise AccessDenied("changed_key", 409)
-    return key
