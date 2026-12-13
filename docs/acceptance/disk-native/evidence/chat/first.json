@@ -1,0 +1,120 @@
+{
+  "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+  "environment": "Sellrum Disk QA",
+  "manifest_sha256": "da0522e47fe616e02caa30b0b9008aeb00abeb806c9798376873dd16e880880f",
+  "manifest_files": 71,
+  "client": "ChatGPT",
+  "install_report": {
+    "oauth": true,
+    "password_prompt": false,
+    "disk_tools": 15,
+    "delete_fields": [
+      "file_id",
+      "revision"
+    ]
+  },
+  "first_chat": {
+    "limit_bytes": 200000000,
+    "used_before": 0,
+    "used_after": 48,
+    "remaining_after": 199999952,
+    "reported_calls": 4,
+    "matched_once": 4,
+    "other_downloads_in_window": 1,
+    "retries_verified": false
+  },
+  "storage_readback": {
+    "files": 1,
+    "revision": 1,
+    "bytes": 48,
+    "previous_bytes": 0,
+    "sha256": "23fac239f42e3096166b17e6716c92562456f2e22443f76dc45129ebd51aa359",
+    "matches_expected_utf8": true
+  },
+  "work_download": {
+    "bytes": 48,
+    "sha256": "23fac239f42e3096166b17e6716c92562456f2e22443f76dc45129ebd51aa359",
+    "bytewise_match": true
+  },
+  "quota_trial": {
+    "command": "set_workspace_quota",
+    "before": 200000000,
+    "after": 201000000,
+    "other_limits_before": [
+      200000000,
+      200000000,
+      200000000
+    ],
+    "read_back": {
+      "read_at": "2026-12-13T11:14:38.943444+00:00",
+      "current": {
+        "limit_bytes": 201000000,
+        "used_bytes": 48,
+        "remaining_bytes": 200999952
+      },
+      "other_qa_accounts": 3,
+      "other_limits": [
+        200000000,
+        200000000,
+        200000000
+      ]
+    },
+    "work_read_back": {
+      "limit_bytes": 201000000,
+      "used_bytes": 48,
+      "remaining_bytes": 200999952
+    },
+    "restore_scheduled_for": "2026-12-13T18:30:00+05:00"
+  },
+  "receipts": [
+    {
+      "at": "2026-12-13T16:10:45+05:00",
+      "disk": "list",
+      "status": "ok",
+      "source": "ChatGPT",
+      "request_id_sha256": "d88185047560b7852b62847bbcd88150336abcde2c7c37214cae6248a2127071"
+    },
+    {
+      "at": "2026-12-13T16:10:49+05:00",
+      "disk": "create",
+      "status": "ok",
+      "source": "ChatGPT",
+      "request_id_sha256": "36e72a388c79e6b443583a65ae11caf084706e191d67b513a70fd1bd0983d23c"
+    },
+    {
+      "at": "2026-12-13T16:10:51+05:00",
+      "disk": "read",
+      "status": "ok",
+      "source": "ChatGPT",
+      "request_id_sha256": "ca813f2419894fb1073ebed293dd69d55d5ad7e589311b64e2b81e114fba3e1a"
+    },
+    {
+      "at": "2026-12-13T16:10:54+05:00",
+      "disk": "download",
+      "status": "ok",
+      "source": "unattributed",
+      "request_id_sha256": "eee5fa55fea7c10167609e445e661ab8680d141e12747bbeb12e16a6d8ff272a"
+    },
+    {
+      "at": "2026-12-13T16:11:05+05:00",
+      "disk": "download",
+      "status": "ok",
+      "source": "ChatGPT",
+      "request_id_sha256": "d60ecdfed41268b000e63c8b4e837a3c68979d38b8d85b6c32b9c59b16e84a11"
+    },
+    {
+      "at": "2026-12-13T16:13:14+05:00",
+      "disk": "download",
+      "status": "ok",
+      "source": "Work",
+      "request_id_sha256": "923bfcfbe5a7378afb7fc6c60fc825ab9a631b1429de00b0717a2b6f1d7679bc"
+    },
+    {
+      "at": "2026-12-13T16:14:48+05:00",
+      "disk": "quota",
+      "status": "ok",
+      "source": "Work",
+      "request_id_sha256": "a29b00ea72e92a301f8c929e096a75f31b4d2d37aec6869edb0f37910a7caceb"
+    }
+  ]
+}
