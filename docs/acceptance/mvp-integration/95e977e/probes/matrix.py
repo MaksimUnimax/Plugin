@@ -27,7 +27,8 @@ for p in sorted((here/'public').glob('*.json')):
  if p.stem.endswith('_before'):continue
  assert r['candidate']==candidate and r['tree']=='0489b6434f1db40feab9532af53b3384c7df3870'
  catalog[p.stem]=r
-assert len(catalog)==32
+assert len(catalog)==34
+subprocess.run(['python3',str(here.parent/'l10n-01/verify_switch.py')],check=True)
 subprocess.run(['python3',str(here/'probes/fresh_check.py')],check=True)
 lang=catalog['language']
 assert lang['exit_code']==1 and lang['observations'][-1]['status']=='FAIL'
@@ -63,7 +64,7 @@ add('DATA-01.RESULT',B,'race',disk,'Сохранение результата и
 add('DATA-02 DATA-02.ACCOUNT',P,'quota verify disk control mutation core',disk,'Архив Git, два аккаунта, один свободный байт и 8 конкурирующих записей','1 запись, 7 отказов, превышение на байт 413, 26 файлов без повреждений. Отдельно учтены версии, код, расписание и результаты.')
 add('DATA-03',N,'disk race',disk,'Файлы и ZIP','Есть проверка владельца и экспорта. Полный набор проверок имён, путей и архива отсутствует.')
 add('DATA-04',P,'atomic recovery_4s cutover',jobs,'Обрыв процесса до commit, восстановление из SQLite backup и возврат двух рабочих очередей','Незавершённые изменения четырёх объектов отменены. Подтверждены восемь сроков в аварийном тесте и 24 в отдельном восстановлении. Файлы, квоты и версии прочитаны заново.')
-add('DATA-04.CONTINUITY',N,'cutover recovery_4s atomic cycle',jobs,'Перенос и проверка планировщика','Пройдены откат схемы, перенос новых расписаний и восстановление. Не доказана непрерывность старых входов и истории двух поколений на общей целевой площадке.')
+add('DATA-04.CONTINUITY',P,'scheduled_switch continuity cutover recovery_4s atomic cycle',jobs,'95e977e → 49d428f → 95e977e, один вход, два файла и два процесса очереди на каждом этапе','Три отдельных срока по 10 секунд, по одной квитанции и одному архиву. Четвёртый запуск после остановки отсутствует. История, версии, квота, оба UUID и контрольные суммы совпали после переключения и отката. Результат ограничен проверенной парой версий.')
 add('DATA-04.CUTOVER',P,'cutover discovery verify','tools/check_core_cutover.py','Копия QA 0016 → 0019 → 0016 → 0019','Сверены 10 таблиц, владельцы и квоты. Две старые версии и одно расписание не допускаются к исполнению. Возврат после нового черновика отклонён. Проверена копия.')
 add('RULE-01 RULE-01.PERSONAL RULE-02 RULE-03 RULE-04 A',B,'',doc,'Продавец и новый чат со своими правилами','Нужна приёмка с поручением продавца в обычном ChatGPT. Встроенные формулы не поставляются.')
 add('API-01 API-01.COVERAGE API-01.DEPENDENT API-02 API-02.CHUNKS API-03 API-03.SOURCES',N,'discovery',gw,'Три живые проверки на копии QA','Связь установлена. Нужны квитанции фактических запросов этого сценария из программы клиента. Отдельного каталога методов нет.')
@@ -119,6 +120,7 @@ for parent,children in plan['cases'].items():
     record={'status':status}
     where='Easyscript, Full QA HTTPS' if 'full_qa' in ids[:1] else 'Easyscript, отдельная база'
     if ids and ids[0] in ('native','cloud','office','images','relink_kk','diagnose','fresh'):where={'fresh':'Full QA · новый обычный чат и Work','native':'Full QA · Dot, обычный ChatGPT и Work','cloud':'Full QA · Work Cloud','office':'Full QA · ChatGPT Work','images':'Full QA · ChatGPT Work','diagnose':'Full QA · Chrome и Opera','relink_kk':'Full QA · отдельный аккаунт, HTTPS и DCR'}[ids[0]]
+    if ids and ids[0]=='scheduled_switch':where='Easyscript, временная база с переключением 95e977e → 49d428f → 95e977e'
     if status==P:
         assert ids and all(catalog[item]['exit_code']==0 for item in ids)
         receipt=dict(path=files[0],sha256=digest(here/files[0]))
@@ -167,7 +169,7 @@ for k in ['versions','load','cycle','revoke']:
  commands[k]=('SELLRUM_REVOKE_COPY=1 ' if k=='revoke' else '')+'python tools/probe_direct_mcp.py < "$R/'+k+'.jsonl"'
 for k,port in [('core',19255),('shell',19254)]:
  commands[k]=f'python tools/test_manager_{k}.py --django-python "$PY" --evidence "$R/{k}" --port {port}'
-commands.update(fresh='python -B probes/fresh_check.py плюс штатный поиск и выдача в отдельном чате',language='python -Bu ../l10n-01/check.py',relink_kk='python -B -u probes/relink_kk.py',diagnose='python -B -u probes/diagnose.py',native='Dot OAuth → ChatGPT → Work → журнал и кабинет',cloud='subscribe_to_events → schedule_saved_calculation → Work Cloud → update_subscription',office='probes/artifacts.py generate и check, save_attached_file(s), download_workspace_file',images='ImageGen → save_attached_files → read_workspace_file по 16 КиБ → cmp')
+commands.update(continuity='python -Bu ../l10n-01/continuity.py FIXTURES',scheduled_switch='python -Bu ../l10n-01/scheduled_switch.py FIXTURES',fresh='python -B probes/fresh_check.py плюс штатный поиск и выдача в отдельном чате',language='python -Bu ../l10n-01/check.py',relink_kk='python -B -u probes/relink_kk.py',diagnose='python -B -u probes/diagnose.py',native='Dot OAuth → ChatGPT → Work → журнал и кабинет',cloud='subscribe_to_events → schedule_saved_calculation → Work Cloud → update_subscription',office='probes/artifacts.py generate и check, save_attached_file(s), download_workspace_file',images='ImageGen → save_attached_files → read_workspace_file по 16 КиБ → cmp')
 for key,item in catalog.items():
  path='public/'+key+'.json'
  aux.append(dict(run=key,command=commands[key],run_id=item['run_id'],started=item['time'],exit_code=item['exit_code'],candidate=item['candidate'],path=path,sha256=digest(here/path)))

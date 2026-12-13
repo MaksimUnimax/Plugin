@@ -1,0 +1,729 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "transition": [
+    "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+    "49d428f739b6b737cea8de203e2aa4c123da8072",
+    "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02"
+  ],
+  "time": "2026-12-13T13:34:25.372621+00:00",
+  "run_id": "bbfff992c8bc435baf15fc29b8702922",
+  "exit_code": 0,
+  "log_sha256": "971af8a906bfb319320e5df4cc303ed55f613b835836bec9d005f82b39f99ebc",
+  "probe_sha256": "31593e6e2f6e684bd08f48e9e16ca2ebafb925d3458f2a344061426ff3c1bde2",
+  "journal": [
+    "request_id=495bc9ead15647dc81b55f62028db00a action=connection status=ok",
+    "request_id=04f61f568a2b4979803c703b5adc1361 action=create status=ok",
+    "request_id=8334a01206204b40b6cb828984415057 action=create status=ok",
+    "request_id=a5ee9565923f4ead904f48386b384bb2 action=quota status=ok",
+    "request_id=fd6a0aaa75e04e70a63ff8b25c4989df action=list status=ok",
+    "request_id=c85a7e41e7334da68687e0d6f7241b98 action=download status=ok",
+    "request_id=fa6ce7d331fd4e3687a1e047bdbceb2f action=download status=ok",
+    "request_id=b40604e464ea410c91cd20672584d88e action=create status=ok",
+    "request_id=a96be56ef9bf4ce39ef8c2e1b01331ce action=draft status=ok",
+    "request_id=d480692a3273414b94692fbc89dd9cf2 action=schedule status=ok",
+    "request_id=aee2653605454c80976c54e6cf699459 action=history status=ok",
+    "request_id=1edf4717c01d4e718fccde9657c6b6af action=history status=ok",
+    "request_id=c474e0677a05438ba40c5d3420643706 action=read status=ok",
+    "request_id=a5bdcfd1ea1d4a1ea3afffaee97838fc action=quota status=ok",
+    "request_id=a4962545c96c464bae7999d83a03a2ac action=connection status=ok",
+    "request_id=673f68c20b2140208e8c774e1468dee0 action=list status=ok",
+    "request_id=e3f653af92c242a491748f7d0230b040 action=download status=ok",
+    "request_id=a504ccd968324f06810e8eef47da3be4 action=download status=ok",
+    "request_id=e5fd7b926387448d9d6be7e2c075c83c action=history status=ok",
+    "request_id=d1ce4ca7f6094584be9bd4d1000020cb action=quota status=ok",
+    "request_id=d9bfcc0ecd944ec7b446b90559d0d17d action=history status=ok",
+    "request_id=02193a12cf4b4ad1a64833a7446668e4 action=read status=ok",
+    "request_id=b9cf37fa3ccd4cb6b51ba2a248d0a33a action=quota status=ok",
+    "request_id=5a7428cc85864da4af20dbc72c8e69db action=connection status=ok",
+    "request_id=42078441a7a848f18c8fc51ac8f874a4 action=list status=ok",
+    "request_id=49ceb08c476c4c22927cb84387735c1c action=download status=ok",
+    "request_id=7f7a8f4549604355acf346b205182a0a action=download status=ok",
+    "request_id=e7e04f7ef5314b17b62c3eca7b0f9bba action=history status=ok",
+    "request_id=e3a7b66a18324087b6da94d086ef09e4 action=quota status=ok",
+    "request_id=d827bc833e694935beaf600c7aa823a5 action=history status=ok",
+    "request_id=6847bb1025264abeb944f79267e4bcbc action=read status=ok",
+    "request_id=f5f51b3d90804d5f923e7329ebf9fc04 action=quota status=ok",
+    "request_id=eead8bbb0f004bf6b49f1471115e98cd action=stop status=ok",
+    "request_id=1451cbf12d21442497602384f0102f41 action=history status=ok",
+    "request_id=e819bf01f2434943aac0767c9f96ba60 action=quota status=ok",
+    "request_id=d1f59fdbbb8b46169d0531d7f170d00d action=read status=ok",
+    "request_id=b0228297302848c9ba7eae5a458051c5 action=read status=ok",
+    "request_id=3f7703fe18f34638ba8c76dd08c87c1f action=read status=ok"
+  ],
+  "observations": [
+    {
+      "time": "2026-12-13T13:34:25.372621+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "version",
+      "ref": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+      "stage": 0,
+      "template": "9bd6b63171095d03f52e33b5b82dc76a08fb1bfbb4be2b71e87074fccaca0e56"
+    },
+    {
+      "time": "2026-12-13T13:34:26.527107+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "worker",
+      "pid": 1703460,
+      "port": 52959
+    },
+    {
+      "time": "2026-12-13T13:34:27.939995+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "sellrum_onboarding_check",
+      "client": "0",
+      "status": "ok",
+      "receipt": "495bc9ead15647dc81b55f62028db00a"
+    },
+    {
+      "time": "2026-12-13T13:34:28.079237+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "create_workspace_file",
+      "client": "0",
+      "status": "ok",
+      "receipt": "04f61f568a2b4979803c703b5adc1361",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 5344,
+        "remaining_bytes": 199994656
+      },
+      "id": "f5c6ab6d-18b8-4281-9ad1-7d93b4df54bb",
+      "revision": 1,
+      "size": 5344,
+      "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737"
+    },
+    {
+      "time": "2026-12-13T13:34:28.159195+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "create_workspace_file",
+      "client": "0",
+      "status": "ok",
+      "receipt": "8334a01206204b40b6cb828984415057",
+      "created": true,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 58588,
+        "remaining_bytes": 199941412
+      },
+      "id": "80adf2a4-be79-449b-92bc-1d9b32a2f962",
+      "revision": 1,
+      "size": 53244,
+      "sha256": "9fb0acd33eba2152d78645bff775ef5cc8d52b138906dced014f3631af428bdb"
+    },
+    {
+      "time": "2026-12-13T13:34:28.227208+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "get_storage_usage",
+      "client": "0",
+      "status": "ok",
+      "receipt": "a5ee9565923f4ead904f48386b384bb2",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199941412,
+      "used_bytes": 58588
+    },
+    {
+      "time": "2026-12-13T13:34:28.272700+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "list_workspace_files",
+      "client": "0",
+      "status": "ok",
+      "receipt": "fd6a0aaa75e04e70a63ff8b25c4989df",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 58588,
+        "remaining_bytes": 199941412
+      },
+      "count": 2
+    },
+    {
+      "time": "2026-12-13T13:34:28.319604+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "download_workspace_file",
+      "client": "0",
+      "status": "ok",
+      "receipt": "c85a7e41e7334da68687e0d6f7241b98",
+      "revision": 1,
+      "size": 5344,
+      "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737"
+    },
+    {
+      "time": "2026-12-13T13:34:28.348476+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "download_workspace_file",
+      "client": "0",
+      "status": "ok",
+      "receipt": "fa6ce7d331fd4e3687a1e047bdbceb2f",
+      "revision": 1,
+      "size": 53244,
+      "sha256": "9fb0acd33eba2152d78645bff775ef5cc8d52b138906dced014f3631af428bdb"
+    },
+    {
+      "time": "2026-12-13T13:34:28.394787+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "create_custom_tool",
+      "client": "0",
+      "status": "ok",
+      "receipt": "b40604e464ea410c91cd20672584d88e"
+    },
+    {
+      "time": "2026-12-13T13:34:28.441701+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "update_user_tool_draft",
+      "client": "0",
+      "status": "ok",
+      "receipt": "a96be56ef9bf4ce39ef8c2e1b01331ce"
+    },
+    {
+      "time": "2026-12-13T13:34:28.575092+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "schedule_saved_calculation",
+      "client": "0",
+      "status": "ok",
+      "receipt": "d480692a3273414b94692fbc89dd9cf2",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T13:34:28.621789+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_scheduled_calculation",
+      "client": "0",
+      "status": "ok",
+      "receipt": "aee2653605454c80976c54e6cf699459",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T13:34:28.622933+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "executors",
+      "pids": [
+        1703514,
+        1703515
+      ]
+    },
+    {
+      "time": "2026-12-13T13:34:41.655651+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_scheduled_calculation",
+      "client": "history-0",
+      "status": "ok",
+      "receipt": "1edf4717c01d4e718fccde9657c6b6af",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T13:34:41.703843+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_workspace_file",
+      "client": "history-0",
+      "status": "ok",
+      "receipt": "c474e0677a05438ba40c5d3420643706",
+      "id": "e5ec9664-470a-47ef-b03b-e7071d8d6964",
+      "revision": 1,
+      "size": 272,
+      "sha256": "6ab59597871e88bfd2af4ed373087b799365fb63ef618e40e42bd64363fb162c"
+    },
+    {
+      "time": "2026-12-13T13:34:41.751525+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "get_storage_usage",
+      "client": "history-0",
+      "status": "ok",
+      "receipt": "a5bdcfd1ea1d4a1ea3afffaee97838fc",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199940417,
+      "used_bytes": 59583
+    },
+    {
+      "time": "2026-12-13T13:34:41.751644+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "tick",
+      "stage": 0,
+      "ref": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+      "planned_at": "2026-12-13T13:34:38.460970+00:00",
+      "actual": {
+        "run_id": "4a09d6bb-0a33-4b56-b80e-aa847fad4c3e",
+        "revision": 1,
+        "version": 1,
+        "planned_at": "2026-12-13T13:34:38.460970+00:00",
+        "started_at": "2026-12-13T13:34:39.215720+00:00",
+        "completed_at": "2026-12-13T13:34:39.340769+00:00",
+        "status": "ok",
+        "sha256": "c6b1a2cb353e7aa2c989746995c30bfc769d32fdbfce67721178c3986d651108",
+        "delivery": "none",
+        "result_file_id": "e5ec9664-470a-47ef-b03b-e7071d8d6964",
+        "result_file_sha256": "6ab59597871e88bfd2af4ed373087b799365fb63ef618e40e42bd64363fb162c",
+        "calls": []
+      },
+      "quota": 59583,
+      "archived_bytes": 272,
+      "sequence": 1
+    },
+    {
+      "time": "2026-12-13T13:34:41.761102+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "workers_closed",
+      "codes": [
+        -15,
+        -15
+      ]
+    },
+    {
+      "time": "2026-12-13T13:34:41.809797+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "verified",
+      "stage": 0,
+      "ref": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+      "ids": [
+        "f5c6ab6d-18b8-4281-9ad1-7d93b4df54bb",
+        "80adf2a4-be79-449b-92bc-1d9b32a2f962"
+      ],
+      "bytes": 58588,
+      "tools": 37,
+      "catalog": "17859afe5ebff174c3679c83aa4370dd964ccb84b9804b259302d09cb0e1dea0",
+      "lang": "kk",
+      "href": "/about/"
+    },
+    {
+      "time": "2026-12-13T13:34:42.024220+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "shutdown",
+      "pid": 1703460,
+      "code": -15
+    },
+    {
+      "time": "2026-12-13T13:34:42.024614+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "version",
+      "ref": "49d428f739b6b737cea8de203e2aa4c123da8072",
+      "stage": 1,
+      "template": "b5f9ae0d319e9aa2031b2dd056eabf746efe617ba3a6d37d210300f405a1fb63"
+    },
+    {
+      "time": "2026-12-13T13:34:43.178064+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "worker",
+      "pid": 1703560,
+      "port": 52959
+    },
+    {
+      "time": "2026-12-13T13:34:43.282708+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "sellrum_onboarding_check",
+      "client": "1",
+      "status": "ok",
+      "receipt": "a4962545c96c464bae7999d83a03a2ac"
+    },
+    {
+      "time": "2026-12-13T13:34:43.375609+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "list_workspace_files",
+      "client": "1",
+      "status": "ok",
+      "receipt": "673f68c20b2140208e8c774e1468dee0",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 59583,
+        "remaining_bytes": 199940417
+      },
+      "count": 3
+    },
+    {
+      "time": "2026-12-13T13:34:43.421692+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "download_workspace_file",
+      "client": "1",
+      "status": "ok",
+      "receipt": "e3f653af92c242a491748f7d0230b040",
+      "revision": 1,
+      "size": 5344,
+      "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737"
+    },
+    {
+      "time": "2026-12-13T13:34:43.449983+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "download_workspace_file",
+      "client": "1",
+      "status": "ok",
+      "receipt": "a504ccd968324f06810e8eef47da3be4",
+      "revision": 1,
+      "size": 53244,
+      "sha256": "9fb0acd33eba2152d78645bff775ef5cc8d52b138906dced014f3631af428bdb"
+    },
+    {
+      "time": "2026-12-13T13:34:43.497643+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_scheduled_calculation",
+      "client": "1",
+      "status": "ok",
+      "receipt": "e5fd7b926387448d9d6be7e2c075c83c",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T13:34:43.544691+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "get_storage_usage",
+      "client": "1",
+      "status": "ok",
+      "receipt": "d1ce4ca7f6094584be9bd4d1000020cb",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199940417,
+      "used_bytes": 59583
+    },
+    {
+      "time": "2026-12-13T13:34:43.546299+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "executors",
+      "pids": [
+        1703567,
+        1703568
+      ]
+    },
+    {
+      "time": "2026-12-13T13:34:51.602183+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_scheduled_calculation",
+      "client": "history-1",
+      "status": "ok",
+      "receipt": "d9bfcc0ecd944ec7b446b90559d0d17d",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T13:34:51.649765+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_workspace_file",
+      "client": "history-1",
+      "status": "ok",
+      "receipt": "02193a12cf4b4ad1a64833a7446668e4",
+      "id": "71dee5a8-9b71-4810-adb4-80e7dbd5adee",
+      "revision": 1,
+      "size": 272,
+      "sha256": "fc7b5076ae00e3d9020ee762d1c71522aac43f2510124aeeb53ef043e263baef"
+    },
+    {
+      "time": "2026-12-13T13:34:51.698296+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "get_storage_usage",
+      "client": "history-1",
+      "status": "ok",
+      "receipt": "b9cf37fa3ccd4cb6b51ba2a248d0a33a",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199940145,
+      "used_bytes": 59855
+    },
+    {
+      "time": "2026-12-13T13:34:51.698393+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "tick",
+      "stage": 1,
+      "ref": "49d428f739b6b737cea8de203e2aa4c123da8072",
+      "planned_at": "2026-12-13T13:34:48.460970+00:00",
+      "actual": {
+        "run_id": "641582a4-b09c-40db-8971-15ac34825dc4",
+        "revision": 1,
+        "version": 1,
+        "planned_at": "2026-12-13T13:34:48.460970+00:00",
+        "started_at": "2026-12-13T13:34:49.137921+00:00",
+        "completed_at": "2026-12-13T13:34:49.252593+00:00",
+        "status": "ok",
+        "sha256": "ecf5ef6809e642aeb276dda77275377f457b20603a85c2a654d10092b7686429",
+        "delivery": "none",
+        "result_file_id": "71dee5a8-9b71-4810-adb4-80e7dbd5adee",
+        "result_file_sha256": "fc7b5076ae00e3d9020ee762d1c71522aac43f2510124aeeb53ef043e263baef",
+        "calls": []
+      },
+      "quota": 59855,
+      "archived_bytes": 544,
+      "sequence": 2
+    },
+    {
+      "time": "2026-12-13T13:34:51.706330+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "workers_closed",
+      "codes": [
+        -15,
+        -15
+      ]
+    },
+    {
+      "time": "2026-12-13T13:34:51.755174+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "verified",
+      "stage": 1,
+      "ref": "49d428f739b6b737cea8de203e2aa4c123da8072",
+      "ids": [
+        "f5c6ab6d-18b8-4281-9ad1-7d93b4df54bb",
+        "80adf2a4-be79-449b-92bc-1d9b32a2f962"
+      ],
+      "bytes": 58588,
+      "tools": 37,
+      "catalog": "17859afe5ebff174c3679c83aa4370dd964ccb84b9804b259302d09cb0e1dea0",
+      "lang": "kk",
+      "href": "/kk/about/"
+    },
+    {
+      "time": "2026-12-13T13:34:51.919487+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "shutdown",
+      "pid": 1703560,
+      "code": -15
+    },
+    {
+      "time": "2026-12-13T13:34:51.919906+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "version",
+      "ref": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+      "stage": 2,
+      "template": "9bd6b63171095d03f52e33b5b82dc76a08fb1bfbb4be2b71e87074fccaca0e56"
+    },
+    {
+      "time": "2026-12-13T13:34:53.071779+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "worker",
+      "pid": 1703606,
+      "port": 52959
+    },
+    {
+      "time": "2026-12-13T13:34:53.213787+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "sellrum_onboarding_check",
+      "client": "2",
+      "status": "ok",
+      "receipt": "5a7428cc85864da4af20dbc72c8e69db"
+    },
+    {
+      "time": "2026-12-13T13:34:53.306743+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "list_workspace_files",
+      "client": "2",
+      "status": "ok",
+      "receipt": "42078441a7a848f18c8fc51ac8f874a4",
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 59855,
+        "remaining_bytes": 199940145
+      },
+      "count": 4
+    },
+    {
+      "time": "2026-12-13T13:34:53.353700+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "download_workspace_file",
+      "client": "2",
+      "status": "ok",
+      "receipt": "49ceb08c476c4c22927cb84387735c1c",
+      "revision": 1,
+      "size": 5344,
+      "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737"
+    },
+    {
+      "time": "2026-12-13T13:34:53.381896+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "download_workspace_file",
+      "client": "2",
+      "status": "ok",
+      "receipt": "7f7a8f4549604355acf346b205182a0a",
+      "revision": 1,
+      "size": 53244,
+      "sha256": "9fb0acd33eba2152d78645bff775ef5cc8d52b138906dced014f3631af428bdb"
+    },
+    {
+      "time": "2026-12-13T13:34:53.428739+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_scheduled_calculation",
+      "client": "2",
+      "status": "ok",
+      "receipt": "e7e04f7ef5314b17b62c3eca7b0f9bba",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T13:34:53.499361+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "get_storage_usage",
+      "client": "2",
+      "status": "ok",
+      "receipt": "e3a7b66a18324087b6da94d086ef09e4",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199940145,
+      "used_bytes": 59855
+    },
+    {
+      "time": "2026-12-13T13:34:53.500433+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "executors",
+      "pids": [
+        1703613,
+        1703614
+      ]
+    },
+    {
+      "time": "2026-12-13T13:35:01.614760+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_scheduled_calculation",
+      "client": "history-2",
+      "status": "ok",
+      "receipt": "d827bc833e694935beaf600c7aa823a5",
+      "revision": 1
+    },
+    {
+      "time": "2026-12-13T13:35:01.662086+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_workspace_file",
+      "client": "history-2",
+      "status": "ok",
+      "receipt": "6847bb1025264abeb944f79267e4bcbc",
+      "id": "52b48744-bb65-4559-929a-c1f14fd9ade5",
+      "revision": 1,
+      "size": 272,
+      "sha256": "ccd7c5afb76a75d5be72a0d27173a1d7be36266f3f4595c5bbcb127ddcbd9d12"
+    },
+    {
+      "time": "2026-12-13T13:35:01.708786+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "get_storage_usage",
+      "client": "history-2",
+      "status": "ok",
+      "receipt": "f5f51b3d90804d5f923e7329ebf9fc04",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199939873,
+      "used_bytes": 60127
+    },
+    {
+      "time": "2026-12-13T13:35:01.708895+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "tick",
+      "stage": 2,
+      "ref": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+      "planned_at": "2026-12-13T13:34:58.460970+00:00",
+      "actual": {
+        "run_id": "261f521e-ce89-49e1-a907-30111e77fcbd",
+        "revision": 1,
+        "version": 1,
+        "planned_at": "2026-12-13T13:34:58.460970+00:00",
+        "started_at": "2026-12-13T13:34:59.045571+00:00",
+        "completed_at": "2026-12-13T13:34:59.198257+00:00",
+        "status": "ok",
+        "sha256": "d9bda03aaa4d56d37c02e9067696d9b03bfd1d936daf46774f8fcabc0978ed57",
+        "delivery": "none",
+        "result_file_id": "52b48744-bb65-4559-929a-c1f14fd9ade5",
+        "result_file_sha256": "ccd7c5afb76a75d5be72a0d27173a1d7be36266f3f4595c5bbcb127ddcbd9d12",
+        "calls": []
+      },
+      "quota": 60127,
+      "archived_bytes": 816,
+      "sequence": 3
+    },
+    {
+      "time": "2026-12-13T13:35:01.756907+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "stop_scheduled_calculation",
+      "client": "history-2",
+      "status": "ok",
+      "receipt": "eead8bbb0f004bf6b49f1471115e98cd",
+      "revision": 2
+    },
+    {
+      "time": "2026-12-13T13:35:11.507720+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_scheduled_calculation",
+      "client": "history-2",
+      "status": "ok",
+      "receipt": "1451cbf12d21442497602384f0102f41",
+      "revision": 2
+    },
+    {
+      "time": "2026-12-13T13:35:11.553636+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "get_storage_usage",
+      "client": "history-2",
+      "status": "ok",
+      "receipt": "e819bf01f2434943aac0767c9f96ba60",
+      "limit_bytes": 200000000,
+      "remaining_bytes": 199939873,
+      "used_bytes": 60127
+    },
+    {
+      "time": "2026-12-13T13:35:11.553765+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "stop_verified",
+      "fourth_due": "2026-12-13T13:35:08.460970+00:00",
+      "attempts": 3,
+      "active": false,
+      "remaining": 1,
+      "revision": 2
+    },
+    {
+      "time": "2026-12-13T13:35:11.599829+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_workspace_file",
+      "client": "history-2",
+      "status": "ok",
+      "receipt": "d1f59fdbbb8b46169d0531d7f170d00d",
+      "id": "52b48744-bb65-4559-929a-c1f14fd9ade5",
+      "revision": 1,
+      "size": 272,
+      "sha256": "ccd7c5afb76a75d5be72a0d27173a1d7be36266f3f4595c5bbcb127ddcbd9d12"
+    },
+    {
+      "time": "2026-12-13T13:35:11.645714+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_workspace_file",
+      "client": "history-2",
+      "status": "ok",
+      "receipt": "b0228297302848c9ba7eae5a458051c5",
+      "id": "71dee5a8-9b71-4810-adb4-80e7dbd5adee",
+      "revision": 1,
+      "size": 272,
+      "sha256": "fc7b5076ae00e3d9020ee762d1c71522aac43f2510124aeeb53ef043e263baef"
+    },
+    {
+      "time": "2026-12-13T13:35:11.691967+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "read_workspace_file",
+      "client": "history-2",
+      "status": "ok",
+      "receipt": "3f7703fe18f34638ba8c76dd08c87c1f",
+      "id": "e5ec9664-470a-47ef-b03b-e7071d8d6964",
+      "revision": 1,
+      "size": 272,
+      "sha256": "6ab59597871e88bfd2af4ed373087b799365fb63ef618e40e42bd64363fb162c"
+    },
+    {
+      "time": "2026-12-13T13:35:11.699622+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "workers_closed",
+      "codes": [
+        -15,
+        -15
+      ]
+    },
+    {
+      "time": "2026-12-13T13:35:11.749009+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "verified",
+      "stage": 2,
+      "ref": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+      "ids": [
+        "f5c6ab6d-18b8-4281-9ad1-7d93b4df54bb",
+        "80adf2a4-be79-449b-92bc-1d9b32a2f962"
+      ],
+      "bytes": 58588,
+      "tools": 37,
+      "catalog": "17859afe5ebff174c3679c83aa4370dd964ccb84b9804b259302d09cb0e1dea0",
+      "lang": "kk",
+      "href": "/about/"
+    },
+    {
+      "time": "2026-12-13T13:35:11.913241+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "shutdown",
+      "pid": 1703606,
+      "code": -15
+    },
+    {
+      "time": "2026-12-13T13:35:11.913420+00:00",
+      "run": "bbfff992c8bc435baf15fc29b8702922",
+      "step": "result",
+      "status": "PASS"
+    }
+  ]
+}
