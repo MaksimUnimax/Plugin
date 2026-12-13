@@ -27,7 +27,10 @@ for p in sorted((here/'public').glob('*.json')):
  if p.stem.endswith('_before'):continue
  assert r['candidate']==candidate and r['tree']=='0489b6434f1db40feab9532af53b3384c7df3870'
  catalog[p.stem]=r
-assert len(catalog)==30
+assert len(catalog)==31
+lang=catalog['language']
+assert lang['exit_code']==1 and lang['observations'][-1]['status']=='FAIL'
+assert {(x['browser'],x['lang'],x['article'],x['back'],x['disk'],x['connection']) for x in lang['observations'] if x['step']=='roundtrip'}=={('/usr/bin/'+exe,l,'ru','ru','ru','ru') for exe in ['google-chrome','opera'] for l in ['ru','kk']}
 subprocess.run(['python3',str(here/'probes/native_check.py')],check=True)
 meta={}
 def add(cases,status,files,impl,inputs,detail):
@@ -85,7 +88,7 @@ add('PUBLISH-02',N,'wire','catalog-draft','Манифесты и 5 + 3 сцен�
 add('PUBLISH-03 MIG-05',B,'',doc,'Независимая установка','Нужна публикация в каталоге и контрольный клиент.')
 add('KZ-01 KZ-02 KZ-03 DUAL-01 RELEASE-02',B,'',doc,'Целевая площадка Казахстана','Домен sellerrum.kz вернул NXDOMAIN. Нужны DNS владельца, проверка размещения, передачи данных и согласованный выпуск общей версии.')
 add('RELEASE-01',B,'full_qa',doc,'Порядок первого выпуска','Решением владельца Easyscript оставлен для QA. Публичный запуск перенесён на Казахстан через каталог. Строка сохранена для истории.')
-add('L10N-01',N,'parity shell discovery',ui,'Chrome RU и Opera KK','Проверены страницы кабинета, выбор языка, конфликт слота и права ключа. Не пройдена полная таблица переводов и ошибок.')
+add('L10N-01','FAIL','language parity shell discovery','seller_plugin/templates/seller_plugin/cabinet.html','Chrome и Opera, RU и KK, кабинет → о сервисе → кабинет → файлы → подключение','На 95e977e в обоих браузерах ссылка Sellrum туралы ведёт на /about/. После возврата язык сеанса изменяется с kk на ru. Две подписи остались русскими. Исправление проверять на своей версии.')
 add('ONBOARD-03 ONBOARD-04',P,'native onboarding full_qa',auth,'Dot в облачном Chrome, OAuth Primary, пять вызовов из обычного ChatGPT и пять отдельных из Work','Пустой аккаунт без магазинов, DCR и активный доступ. Совпали ID, время, состояние linked и показания обеих поверхностей. Параметры OAuth вручную не потребовались.')
 add('ONBOARD-01',B,'native discovery',auth,'Новая регистрация с подключением магазинов','Вход по приглашению выполнен. Магазины на Full QA не подключены. Нужна проверка самостоятельной регистрации с магазинами на обеих локалях.')
 add('ONBOARD-02',N,'native onboarding',auth,'Независимая установка','Установка по приглашению и реальные обращения прошли. Открыты самостоятельный маршрут без приглашения и сравнение числа шагов.')
@@ -161,7 +164,7 @@ for k in ['versions','load','cycle','revoke']:
  commands[k]=('SELLRUM_REVOKE_COPY=1 ' if k=='revoke' else '')+'python tools/probe_direct_mcp.py < "$R/'+k+'.jsonl"'
 for k,port in [('core',19255),('shell',19254)]:
  commands[k]=f'python tools/test_manager_{k}.py --django-python "$PY" --evidence "$R/{k}" --port {port}'
-commands.update(relink_kk='python -B -u probes/relink_kk.py',diagnose='python -B -u probes/diagnose.py',native='Dot OAuth → ChatGPT → Work → журнал и кабинет',cloud='subscribe_to_events → schedule_saved_calculation → Work Cloud → update_subscription',office='probes/artifacts.py generate и check, save_attached_file(s), download_workspace_file',images='ImageGen → save_attached_files → read_workspace_file по 16 КиБ → cmp')
+commands.update(language='python -Bu ../l10n-01/check.py',relink_kk='python -B -u probes/relink_kk.py',diagnose='python -B -u probes/diagnose.py',native='Dot OAuth → ChatGPT → Work → журнал и кабинет',cloud='subscribe_to_events → schedule_saved_calculation → Work Cloud → update_subscription',office='probes/artifacts.py generate и check, save_attached_file(s), download_workspace_file',images='ImageGen → save_attached_files → read_workspace_file по 16 КиБ → cmp')
 for key,item in catalog.items():
  path='public/'+key+'.json'
  aux.append(dict(run=key,command=commands[key],run_id=item['run_id'],started=item['time'],exit_code=item['exit_code'],candidate=item['candidate'],path=path,sha256=digest(here/path)))

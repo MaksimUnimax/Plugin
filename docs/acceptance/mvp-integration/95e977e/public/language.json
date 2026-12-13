@@ -1,0 +1,165 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "time": "2026-12-13T13:18:45.400290+00:00",
+  "run_id": "091c84546ba04bf685c782840783074a",
+  "exit_code": 1,
+  "observations": [
+    {
+      "time": "2026-12-13T13:18:45.400290+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "worker",
+      "pid": 1692808,
+      "port": 48101
+    },
+    {
+      "time": "2026-12-13T13:18:47.585940+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "roundtrip",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "kk",
+      "toggle": "Кабинет",
+      "support": "Поддержка",
+      "route": "/about/",
+      "article": "ru",
+      "back": "ru",
+      "disk": "ru",
+      "connection": "ru",
+      "wrong": [
+        "toggle",
+        "support",
+        "route",
+        "article",
+        "back",
+        "disk",
+        "connection"
+      ]
+    },
+    {
+      "time": "2026-12-13T13:18:48.404221+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "catalog",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "kk",
+      "checked": 8
+    },
+    {
+      "time": "2026-12-13T13:18:49.047440+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "roundtrip",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "ru",
+      "toggle": "Кабинет",
+      "support": "Поддержка",
+      "route": "/about/",
+      "article": "ru",
+      "back": "ru",
+      "disk": "ru",
+      "connection": "ru",
+      "wrong": []
+    },
+    {
+      "time": "2026-12-13T13:18:50.290965+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "catalog",
+      "browser": "/usr/bin/google-chrome",
+      "lang": "ru",
+      "checked": 8
+    },
+    {
+      "time": "2026-12-13T13:18:52.448498+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "roundtrip",
+      "browser": "/usr/bin/opera",
+      "lang": "kk",
+      "toggle": "Кабинет",
+      "support": "Поддержка",
+      "route": "/about/",
+      "article": "ru",
+      "back": "ru",
+      "disk": "ru",
+      "connection": "ru",
+      "wrong": [
+        "toggle",
+        "support",
+        "route",
+        "article",
+        "back",
+        "disk",
+        "connection"
+      ]
+    },
+    {
+      "time": "2026-12-13T13:18:53.302248+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "catalog",
+      "browser": "/usr/bin/opera",
+      "lang": "kk",
+      "checked": 8
+    },
+    {
+      "time": "2026-12-13T13:18:53.871939+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "roundtrip",
+      "browser": "/usr/bin/opera",
+      "lang": "ru",
+      "toggle": "Кабинет",
+      "support": "Поддержка",
+      "route": "/about/",
+      "article": "ru",
+      "back": "ru",
+      "disk": "ru",
+      "connection": "ru",
+      "wrong": []
+    },
+    {
+      "time": "2026-12-13T13:18:55.195314+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "catalog",
+      "browser": "/usr/bin/opera",
+      "lang": "ru",
+      "checked": 8
+    },
+    {
+      "time": "2026-12-13T13:18:55.712200+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "shutdown",
+      "pid": 1692808,
+      "code": -15
+    },
+    {
+      "time": "2026-12-13T13:18:55.712358+00:00",
+      "run": "091c84546ba04bf685c782840783074a",
+      "step": "result",
+      "status": "FAIL",
+      "differences": [
+        [
+          "/usr/bin/google-chrome",
+          "kk",
+          [
+            "toggle",
+            "support",
+            "route",
+            "article",
+            "back",
+            "disk",
+            "connection"
+          ]
+        ],
+        [
+          "/usr/bin/opera",
+          "kk",
+          [
+            "toggle",
+            "support",
+            "route",
+            "article",
+            "back",
+            "disk",
+            "connection"
+          ]
+        ]
+      ]
+    }
+  ]
+}
