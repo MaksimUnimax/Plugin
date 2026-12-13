@@ -1,0 +1,14 @@
+2026-12-13T08:23:16+00:00
+System check identified no issues (0 silenced).
+public DCR 201
+key authority displayed in both cabinet languages
+duplicate or replaced store rejected
+MCP schema check 30
+MCP store permissions 3 request cd978f5331b84704b79a038c23c2640a
+wire 19cc304a2297fcfd5f5781a8cfbcc7f167bbfb3677586b3d968fb045bad81e76
+RETURN get_store_capabilities 7431c52b7de14d18947e3c0a2b0f3795 {"authority": "marketplace_key", "current": true}
+provider=ozon_seller call=9c9f6eb0097a4673b6f4952b47ee69ff status=200
+RETURN marketplace_request 16ad5160253e470487c2c48a7ba9c98d {"ok": true, "http_status": 200, "encoding": "json"}
+provider=ozon_seller call=a7caee1029a349cb8f738712228c9fd0 status=200
+RETURN run_plugin_calculation 8989092099fd4c7dbad059dfa72b06b8 {"result": {"connections": 3, "ok": true, "status": 200}, "calls.0.http_status": 200}
+receipt verified 4357e0a018c5488db30aad41060e99b7
