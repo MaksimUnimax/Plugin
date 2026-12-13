@@ -18,6 +18,7 @@ FROZEN_REGISTERS = {
     "baseline.tsv": "c3d8fbeb8952326fbefc833195fa3ed79eff9880ed771512b4f482df7f6cf8c9",
     "release.tsv": "c1a43c7b0c2d0f3f298a76bbc3d876c124cab369fff8f389c3aa4082796860cf",
 }
+WORKSPACE_CHECKS_SHA256 = "49aa917a99d9eb79c16adf39ce4f99bd067868a1d5c1b87de72a22194b8fc6be"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}
@@ -44,6 +45,35 @@ def read_registry():
         return {row["id"]: row for row in csv.DictReader(stream, delimiter="\t")}
 
 
+def workspace_checks(rows, gates):
+    """The TECH supplement adds cases without changing the owner-approved baseline."""
+    if "TECH" not in gates:
+        return {}
+    path = ROOT / "docs" / "acceptance" / "workspace-checks.tsv"
+    require(file_digest(path) == WORKSPACE_CHECKS_SHA256, "Frozen workspace checks changed")
+    by_parent = {}
+    with path.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            case = row["id"]
+            parent, _, name = case.partition(".")
+            require(name and parent in rows and "TECH" in rows[parent]["gate"].split(","),
+                    f"Invalid TECH workspace check: {case}")
+            checks = by_parent.setdefault(parent, {})
+            require(case not in checks, f"Duplicate workspace check: {case}")
+            checks[case] = row["criterion"]
+    require(by_parent, "Empty workspace checks")
+    return by_parent
+
+
+def minimum_plan(candidate, required, workspace):
+    """A starting point only. Keep the parent checks and add all candidate-specific cases."""
+    return {
+        "candidate": candidate,
+        "register_sha256": FROZEN_REGISTERS["release.tsv"],
+        "cases": {key: [key + ".BASE", *workspace.get(key, {})] for key in required},
+    }
+
+
 def unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -63,7 +93,7 @@ def require_candidate(candidate):
     require(check.returncode == 0 and check.stdout.strip() == "commit", f"Unknown candidate: {candidate}")
 
 
-def read_plan(path, expected_digest, candidate, required_ids):
+def read_plan(path, expected_digest, candidate, required_ids, workspace):
     require(expected_digest and DIGEST.fullmatch(expected_digest), "Provide the independently frozen plan SHA-256")
     require(file_digest(path) == expected_digest, "Plan differs from the frozen SHA-256")
     document = read_json(path)
@@ -78,6 +108,10 @@ def read_plan(path, expected_digest, candidate, required_ids):
             require(isinstance(check, str) and check.startswith(requirement + "."), f"{requirement}: invalid check ID")
             require(check not in seen, f"Duplicate planned check: {check}")
             seen.add(check)
+        extra = set(workspace.get(requirement, {}))
+        missing = extra.difference(checks)
+        require(not missing, f"{requirement}: missing workspace checks: {', '.join(sorted(missing))}")
+        require(set(checks) - extra, f"{requirement}: workspace checks cannot replace the original criterion")
     return cases
 
 
@@ -123,6 +157,8 @@ def main():
     parser.add_argument("--plan", type=Path, help="Frozen candidate plan of required check IDs")
     parser.add_argument("--plan-sha256", help="Plan digest captured before implementation")
     parser.add_argument("--results", type=Path, help="Candidate evidence manifest in its evidence directory")
+    parser.add_argument("--print-plan", action="store_true",
+                        help="Print a starting plan with base requirements and mandatory cases, without accepting it")
     args = parser.parse_args()
     try:
         require_candidate(args.candidate)
@@ -134,18 +170,25 @@ def main():
         require(required, "No mandatory requirements selected")
         require(bool(args.plan) == bool(args.plan_sha256), "A frozen plan needs both its path and SHA-256")
         require(not args.results or args.plan, "Results require a frozen plan")
-        cases = read_plan(args.plan, args.plan_sha256, args.candidate, set(required)) if args.plan else {}
+        workspace = workspace_checks(rows, gates)
+        if args.print_plan:
+            require(not (args.plan or args.results), "Generate a plan separately from validation")
+            print(json.dumps(minimum_plan(args.candidate, required, workspace), ensure_ascii=False, indent=2))
+            return 0
+        cases = (read_plan(args.plan, args.plan_sha256, args.candidate, set(required), workspace)
+                 if args.plan else {})
         results = read_results(args.results, args.candidate, args.plan_sha256, cases) if args.results else {}
         passed = 0
         for requirement, row in required.items():
-            checks = cases.get(requirement, [requirement])
+            extra = workspace.get(requirement, {})
+            checks = cases.get(requirement, [requirement, *extra])
             pending = {case: results.get(case, {"status": "NOT_RUN"}) for case in checks}
             pending = {case: result for case, result in pending.items() if result["status"] != "PASS"}
             if not pending:
                 passed += 1
                 continue
             for case, result in pending.items():
-                detail = result.get("reason", row["criterion"])
+                detail = result.get("reason", extra.get(case, row["criterion"]))
                 print(f'{result["status"]} {case} {detail}')
         accepted = passed == len(required)
         print(f'{("ACCEPTED" if accepted else "NOT_ACCEPTED")} {args.candidate} '
