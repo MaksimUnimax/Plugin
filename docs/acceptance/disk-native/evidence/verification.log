@@ -1,0 +1,14 @@
+DATA-01.catalog PASS
+DATA-01.files PASS
+DATA-01.ownership PASS
+DATA-01.restart PASS
+DATA-01.oauth PASS
+DATA-01.chat BLOCKED Для проверки в обычном ChatGPT требуется доступная из чата сборка 4ba72fd. Публичный QA оставлен на a53f7c4 по решению владельца.
+DATA-02.admin PASS
+DATA-02.limit PASS
+DATA-02.parallel PASS
+DATA-02.mutation PASS
+DATA-02.chat BLOCKED Для проверки в обычном ChatGPT требуется доступная из чата сборка 4ba72fd. Публичный QA оставлен на a53f7c4 по решению владельца.
+verified receipts 112 cases {'PASS': 9, 'BLOCKED': 2}
+DATA-01 OPEN
+DATA-02 OPEN

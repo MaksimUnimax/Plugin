@@ -1,0 +1,9 @@
+diff --git a/seller_plugin/disk/ledger.py b/seller_plugin/disk/ledger.py
+index 8d81a0a..6656e05 100644
+--- a/seller_plugin/disk/ledger.py
++++ b/seller_plugin/disk/ledger.py
+@@ -73,3 +73,3 @@ def write_budget(account):
+         after = usage(account)
+-        if after > before and after > capacity(account):
++        if after > before and after >= capacity(account):
+             raise DiskError("quota_exceeded", 413)

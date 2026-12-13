@@ -1,0 +1,158 @@
+{
+  "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+  "plan_sha256": "616268ce7d374d0154333f8ad9a007a70d40178d4e7d70f4a7bc0991b12f8827",
+  "results": {
+    "DATA-01.catalog": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+      "exit_code": 0,
+      "environment": "Easyscript / временная SQLite / HTTPS loopback",
+      "run_id": "bfdbff6d43624685b3d1805302c42311",
+      "inputs": "OAuth DCR + PKCE, два аккаунта без магазинов, HTTPS",
+      "expected": "Вход без магазина, только диск и проверка подключения. Нет вызовов площадок.",
+      "observed": "В MCP опубликовано 16 команд, включая подключение и квоту. Доступ без магазинов, команд площадок нет.",
+      "observed_at": "2026-12-13T10:42:00+00:00",
+      "evidence": {
+        "path": "oauth.log",
+        "sha256": "085483fcefd3a685b7f68ffd51aac892bfb603af0ad90e2aa2f978d95ba13d91"
+      }
+    },
+    "DATA-01.files": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+      "exit_code": 0,
+      "environment": "Easyscript / временная SQLite / HTTPS loopback",
+      "run_id": "8a420b2d3b8744dab54242ee45a8848d",
+      "inputs": "Документы из git, разные MCP-сессии",
+      "expected": "Список, создание, повтор, поиск, чтение, обновление и скачивание двух версий с верными хешами, переименование, восстановление, ZIP, удаление обеих копий по ID и актуальной ревизии без кода из кабинета, сохранность соседнего файла",
+      "observed": "Проверены создание, повтор, обновление, сверка обеих копий, поиск, восстановление, ZIP и работа с кабинетом. Удаление по ID и ревизии освободило 998 байт. Из 1 311 байт осталось 313. Повтор, чужой ID и устаревшая версия отклонены.",
+      "observed_at": "2026-12-13T10:41:59.141052+00:00",
+      "evidence": {
+        "path": "disk.jsonl",
+        "sha256": "1efad8e03a4966869c8fe67f2cea464384eb63c925d90aa9b7b7b0b4605111e7"
+      }
+    },
+    "DATA-01.ownership": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+      "exit_code": 0,
+      "environment": "Easyscript / временная SQLite / HTTPS loopback",
+      "run_id": "8a420b2d3b8744dab54242ee45a8848d",
+      "inputs": "Второй QA-аккаунт, те же ID",
+      "expected": "Список и поиск пусты, нет доступа по известному ID, данные владельца целы, путь к системному файлу недопустим",
+      "observed": "Пустые список и поиск у B. Семь запросов к объекту A отклонены. Исходный документ A и квоты сверены после отказов.",
+      "observed_at": "2026-12-13T10:41:59.141052+00:00",
+      "evidence": {
+        "path": "disk.jsonl",
+        "sha256": "1efad8e03a4966869c8fe67f2cea464384eb63c925d90aa9b7b7b0b4605111e7"
+      }
+    },
+    "DATA-01.restart": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+      "exit_code": 0,
+      "environment": "Easyscript / временная SQLite / HTTPS loopback",
+      "run_id": "8a420b2d3b8744dab54242ee45a8848d",
+      "inputs": "Новый процесс с сохранённой БД",
+      "expected": "Владелец видит исходные байты, старое имя после переименования отсутствует",
+      "observed": "В другом процессе после остановки первого получены исходные байты. После переименования поиск старого имени пуст.",
+      "observed_at": "2026-12-13T10:41:59.141052+00:00",
+      "evidence": {
+        "path": "disk.jsonl",
+        "sha256": "1efad8e03a4966869c8fe67f2cea464384eb63c925d90aa9b7b7b0b4605111e7"
+      }
+    },
+    "DATA-01.oauth": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+      "exit_code": 0,
+      "environment": "Easyscript / временная SQLite / HTTPS loopback",
+      "run_id": "bfdbff6d43624685b3d1805302c42311",
+      "inputs": "Штатный вход, продление и отзыв",
+      "expected": "Согласие на диск, отзыв отключает доступ, RU и KK",
+      "observed": "DCR, вход без магазина, проверка диска, обновление подключения и отзыв. Отозванное подключение получает 401, второе работает. RU и KK. При повторном прогоне совпали все 8 квитанций.",
+      "observed_at": "2026-12-13T10:42:00+00:00",
+      "evidence": {
+        "path": "oauth.log",
+        "sha256": "085483fcefd3a685b7f68ffd51aac892bfb603af0ad90e2aa2f978d95ba13d91"
+      }
+    },
+    "DATA-01.chat": {
+      "status": "BLOCKED",
+      "reason": "Для проверки в обычном ChatGPT требуется доступная из чата сборка 4ba72fd. Публичный QA оставлен на a53f7c4 по решению владельца."
+    },
+    "DATA-02.admin": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+      "exit_code": 0,
+      "environment": "Easyscript / временная SQLite / HTTPS loopback",
+      "run_id": "8a420b2d3b8744dab54242ee45a8848d",
+      "inputs": "Два клиента и администратор в Chromium",
+      "expected": "Лимит 200000000, изменение только A, чтение B, отклонение неверной суммы, сохранение после обновления",
+      "observed": "В Chromium 151 изменён лимит A. У B осталось 200000000. Проверены повторное чтение, сброс, отказ неадминистратору и устаревшей форме.",
+      "observed_at": "2026-12-13T10:41:59.141052+00:00",
+      "evidence": {
+        "path": "disk.jsonl",
+        "sha256": "1efad8e03a4966869c8fe67f2cea464384eb63c925d90aa9b7b7b0b4605111e7"
+      }
+    },
+    "DATA-02.limit": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+      "exit_code": 0,
+      "environment": "Easyscript / временная SQLite / HTTPS loopback",
+      "run_id": "8a420b2d3b8744dab54242ee45a8848d",
+      "inputs": "Размер оригинала, граница, один дополнительный байт",
+      "expected": "Запись ровно до лимита, переполнение не изменяет текущую и предыдущую копии, после повышения проходит",
+      "observed": "478 + 1 байт приняты при квоте 479. Ещё байт отклонён. Обе копии сохранены, повышение лимита и повтор записи прошли.",
+      "observed_at": "2026-12-13T10:41:59.141052+00:00",
+      "evidence": {
+        "path": "disk.jsonl",
+        "sha256": "1efad8e03a4966869c8fe67f2cea464384eb63c925d90aa9b7b7b0b4605111e7"
+      }
+    },
+    "DATA-02.parallel": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+      "exit_code": 0,
+      "environment": "Easyscript / временная SQLite / HTTPS loopback",
+      "run_id": "8a420b2d3b8744dab54242ee45a8848d",
+      "inputs": "Две параллельные записи, остаток на одну",
+      "expected": "Ровно одна проходит, сумма в пределах квоты",
+      "observed": "Запросы пересеклись на 48370735 нс. Одна запись принята, другая отклонена. Использовано 4511 байт из 4511.",
+      "observed_at": "2026-12-13T10:41:59.141052+00:00",
+      "evidence": {
+        "path": "disk.jsonl",
+        "sha256": "1efad8e03a4966869c8fe67f2cea464384eb63c925d90aa9b7b7b0b4605111e7"
+      }
+    },
+    "DATA-02.mutation": {
+      "status": "PASS",
+      "kind": "live",
+      "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+      "exit_code": 0,
+      "environment": "Easyscript / временная SQLite / HTTPS loopback",
+      "run_id": "cf4dd2577cc8463fb412b15833d664f7",
+      "inputs": "Изолированное изменение условия сравнения",
+      "expected": "Граничный тест обнаруживает отказ на точном пределе, на неизменённой сборке проходит",
+      "observed": "В отдельной копии проверка обнаружила отказ на 479-м байте. На неизменённой сборке он принят. Код выхода проверки изменённой копии 1 подтверждён.",
+      "observed_at": "2026-12-13T10:42:20.365054+00:00",
+      "evidence": {
+        "path": "mutation.jsonl",
+        "sha256": "ad3b6ef30bbd4bf43138c2a3e9bb7cd136501305a60592c3f723db3449ad20de"
+      }
+    },
+    "DATA-02.chat": {
+      "status": "BLOCKED",
+      "reason": "Для проверки в обычном ChatGPT требуется доступная из чата сборка 4ba72fd. Публичный QA оставлен на a53f7c4 по решению владельца."
+    }
+  }
+}

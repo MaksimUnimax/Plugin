@@ -1,0 +1,18 @@
+started_utc 2026-12-13T10:42:18+00:00
+loopback anonymous 302 /login/
+loopback cabinet-link present
+loopback authenticated ru 200
+loopback authenticated kk 200
+https-enabled anonymous 302 /login/
+https-enabled cabinet-link present
+https-enabled authenticated ru 200
+https-enabled localized onboarding guide ru
+https-enabled authenticated kk 200
+https-enabled localized onboarding guide kk
+https-enabled /chat/connect/return/ 404
+https-enabled /internal/stage/access/ 404
+https-enabled setup-only POST 405
+https-disabled anonymous 404 -
+https-disabled cabinet-link absent
+https-disabled authenticated ru 404
+https-disabled authenticated kk 404

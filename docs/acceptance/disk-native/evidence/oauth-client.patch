@@ -1,0 +1,6 @@
+--- a/tools/probe_direct_mcp.py
++++ b/tools/probe_direct_mcp.py
+@@ -347,2 +347,3 @@
+         verified = cabinet("connected", new_receipt)
++        print("reconnected MCP returned", new_receipt, flush=True)
+         assert DirectMCPReceipt.objects.filter(owner=account).count() == count_before + 1

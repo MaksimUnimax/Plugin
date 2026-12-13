@@ -1,0 +1,25 @@
+2026-12-13T10:42:00+00:00
+System check identified no issues (0 silenced).
+discovery AS+MCP 200; unauthenticated MCP 401
+public DCR 201
+existing cabinet session consent 200; callback 302 issuer and state match
+tools ['create_workspace_file', 'delete_workspace_file', 'download_workspace_file', 'export_workspace_data', 'get_storage_usage', 'list_workspace_files', 'read_workspace_file', 'rename_workspace_file', 'restore_workspace_file', 'save_attached_file', 'save_attached_files', 'save_attached_pdf', 'save_attached_png', 'search_workspace_files', 'sellrum_onboarding_check', 'update_workspace_file']
+disk receipt bfdbff6d43624685b3d1805302c42311
+token 200, cabinet pending to verified, MCP returned cfab95edac8f4920b38c87b888d74a7f
+offline access advertised and consented in ru and kk; refresh without browser cookies
+tools ['create_workspace_file', 'delete_workspace_file', 'download_workspace_file', 'export_workspace_data', 'get_storage_usage', 'list_workspace_files', 'read_workspace_file', 'rename_workspace_file', 'restore_workspace_file', 'save_attached_file', 'save_attached_files', 'save_attached_pdf', 'save_attached_png', 'search_workspace_files', 'sellrum_onboarding_check', 'update_workspace_file']
+disk receipt d19b7ff73f8c4b1f8833b9d3808fc0b0
+workspace grant visible in ru and kk
+cabinet self-check prompt and diagnostic guidance present in ru and kk
+refresh 200, cabinet updated in kk, second cabinet isolated, MCP returned 9f515a15fe54473284646b84dea0d653
+revocation 200, revoked MCP 401, cabinet unlinked
+consent denial 302 (access_denied)
+same client reauthorized, previous receipt hidden pending a new call
+tools ['create_workspace_file', 'delete_workspace_file', 'download_workspace_file', 'export_workspace_data', 'get_storage_usage', 'list_workspace_files', 'read_workspace_file', 'rename_workspace_file', 'restore_workspace_file', 'save_attached_file', 'save_attached_files', 'save_attached_pdf', 'save_attached_png', 'search_workspace_files', 'sellrum_onboarding_check', 'update_workspace_file']
+disk receipt 9ab05b347b984badabbaffb7c0480c49
+reconnected MCP returned d7a3c443d2654143864216601794e735
+revoked offline refresh rejected; selected access token received 401
+tools ['create_workspace_file', 'delete_workspace_file', 'download_workspace_file', 'export_workspace_data', 'get_storage_usage', 'list_workspace_files', 'read_workspace_file', 'rename_workspace_file', 'restore_workspace_file', 'save_attached_file', 'save_attached_files', 'save_attached_pdf', 'save_attached_png', 'search_workspace_files', 'sellrum_onboarding_check', 'update_workspace_file']
+disk receipt ae63d387f9c046618d364123c0d94386
+cabinet revoked only the selected grant; second grant returned 3754b44443414985a3c7d4fd7d3e7519
+one-time cabinet confirmation displayed in ru and kk
