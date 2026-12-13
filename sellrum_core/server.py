@@ -23,7 +23,7 @@ from seller_plugin.direct_oauth import SCOPE
 from seller_plugin.event_transport import event_app
 from seller_plugin.workspace_contract import EXPORT_NAME, EXPORT_LINK_SECONDS
 from seller_plugin.workspace_mcp import register_file_tools
-from . import gateway, jobs, runtime, storage, versions
+from . import files, gateway, jobs, runtime, storage, versions
 from .context import Context, Fault
 
 LOG = logging.getLogger("seller_plugin.direct_mcp")
@@ -76,7 +76,7 @@ def file_call(ctx, receipt, action, values):
             return dict(files=items, quota=quota) if bulk else dict(**items[0], quota=quota)
     with storage.change(owner):
         ctx.check()
-        return workspace_views._dispatch(owner, action, values)
+        return files.apply(owner, action, values)
 
 
 def install(mcp):
@@ -224,17 +224,14 @@ def install(mcp):
         return await invoke("telegram_status",lambda c:telegram.status(c.owner))
 
     @mcp.tool(annotations=REMOTE)
-    async def send_telegram_notification(request_key: UUID, text: str, file_id: UUID | None=None) -> dict[str,Any]:
+    async def send_telegram_notification(request_key: UUID, text: str = Field(min_length=1, max_length=4096), file_id: UUID | None=None) -> dict[str,Any]:
         """Deliver to the linked recipient. Reuse the request key on retry."""
         return await invoke("send",lambda c:telegram.send(c.owner,c.identity,request_key,text,file_id))
 
     @mcp.tool(annotations=LOCAL)
     async def get_cloud_event_status() -> dict[str, Any]:
         """Show live event subscriptions and delivery state for this connection."""
-        from seller_plugin.models import EventSubscription
-        from django.utils.timezone import now
-        return await invoke("events",lambda c:{"subscriptions":list(EventSubscription.objects.filter(
-            identity_id=c.identity,expires__gt=now()).values("id","expires"))})
+        return await invoke("events", jobs.cloud_status)
 
     for tool in mcp._tool_manager.list_tools():
         model = tool.fn_metadata.arg_model

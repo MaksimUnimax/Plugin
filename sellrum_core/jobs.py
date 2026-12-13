@@ -14,6 +14,14 @@ from .runtime import Invocation
 LOG = logging.getLogger("seller_plugin.direct_mcp")
 
 
+def cloud_status(ctx):
+    subscriptions = EventSubscription.objects.filter(identity_id=ctx.identity, expires__gt=timezone.now())
+    deliveries = EventDelivery.objects.filter(subscription__identity_id=ctx.identity).order_by("-pk")[:20]
+    return {"event":"script.completed",
+            "subscriptions":[{"id":s.pk, "expires":s.expires.isoformat()} for s in subscriptions],
+            "deliveries":[{"run_id":str(d.tick_id), "attempts":d.attempts, "status":d.status} for d in deliveries]}
+
+
 def receipts(rows):
     out = []
     for row in rows.order_by("-started_at")[:20]:

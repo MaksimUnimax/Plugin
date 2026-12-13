@@ -115,152 +115,13 @@ async def exercise(client, session, resource, store):
     assert cloud["event"] == "script.completed" and not cloud["subscriptions"] and not cloud["deliveries"]
     listing = await invoke("list_workspace_files")
     assert "quota" in listing
-    report = await invoke("list_ozon_performance_campaigns", key_id=store)
-    states = [x["state"] for x in report["campaigns"]]
-    assert states
-    print("actual campaigns", len(states), flush=True)
-    rule = json.dumps({"states": states, "source": report["request_id"]}, separators=(",", ":"))
-    saved = await invoke(
-        "create_workspace_file",
-        name="observations-" + uuid4().hex + ".json",
-        content=rule,
-    )
-    file_id = saved["file"]["id"]
-    chunks = []
-    offset = 0
-    while True:
-        piece = await invoke("read_workspace_file", file_id=file_id, offset=offset)
-        chunks.append(piece["content"])
-        offset = piece["next_offset"]
-        if offset is None:
-            break
-    assert "".join(chunks) == rule
-    assert (await invoke("search_workspace_files", query=saved["file"]["name"]))["files"][0]["id"] == file_id
-    check = await invoke(
-        "run_plugin_calculation",
-        source='result = {"rows": len(data["states"])}',
-        data=json.loads(rule),
-    )
-    assert check["result"]["rows"] == len(states)
-    scripts = await invoke("list_plugin_scripts")
-    slot = next(s for s in (1, 2) if s not in [x["slot"] for x in scripts["scripts"]])
-    sc = await invoke("create_custom_tool", label="Число кампаний Ozon", slot=slot)
-    sid = sc["id"]
-    code = 'result = {"count": len(data["document"]["states"]), "next": data.get("sequence", 0)}'
-    ver = (await invoke("update_user_tool_draft", script_id=sid, source=code, expected_draft=0))["version"]
-    data = {"document": json.loads(rule)}
-    checked = await invoke("preview_user_tool", script_id=sid, version=ver, data=data)
-    assert checked["result"]["count"] == len(states)
-    assert not (await invoke("get_telegram_connection_status"))["linked"]
-    await denied(
-        "send_telegram_notification",
-        request_key=str(uuid4()),
-        text="Sellrum",
-        chat_id=0,
-    )
-    await denied("send_telegram_notification", request_key=str(uuid4()), text="Sellrum")
-    params = dict(script_id=sid, version=ver, interval_seconds=10, inputs={}, file_id=file_id)
-    job = await invoke("schedule_saved_calculation", **params)
-    await denied("schedule_saved_calculation", **params)
-    for n in (1, 2):
-        seconds = datetime.fromisoformat(job["next_at"]).timestamp() - time.time()
-        await asyncio.sleep(max(0, seconds) + 0.2)
-
-        async def run_worker():
-            proc = await asyncio.create_subprocess_exec(
-                sys.executable, "-m", "django", "run_sellrum_jobs", "--once"
-            )
-            assert await proc.wait() == 0
-
-        await asyncio.gather(run_worker(), run_worker())
-        job = await invoke("read_scheduled_calculation", schedule_id=job["schedule_id"])
-        print("ticks", job["runs"], flush=True)
-        assert len(job["runs"]) == n and job["runs"][0]["status"] == "ok"
-        actual = await invoke("read_user_tool", script_id=sid)
-        assert actual["last_run_result"] == {"count": len(states), "next": n}
-    stopped = await invoke(
-        "stop_scheduled_calculation",
-        schedule_id=job["schedule_id"],
-        revision=job["revision"],
-    )
-    assert not stopped["active"]
-    await denied(
-        "stop_scheduled_calculation",
-        schedule_id=job["schedule_id"],
-        revision=job["revision"],
-    )
-    new = await invoke(
-        "update_user_tool_draft",
-        script_id=sid,
-        source=code.replace(
-            'len(data["document"]["states"])',
-            'len({v: True for v in data["document"]["states"]})',
-        ),
-    )
-    run = await invoke("run_plugin_saved_calculation", script_id=sid, version=new["version"], data=data)
-    assert run["result"]["count"] == len(set(states))
-    print("active changed without new authorization", new["version"], flush=True)
-    other = await invoke("create_custom_tool", label="Статусы в работающих кампаниях", slot=3 - slot)
-    different = 'result = {"observed": len(data["market"]["campaigns"]), "complete": data["complete"]}'
-    fresh = await invoke(
-        "update_user_tool_draft",
-        script_id=other["id"],
-        source=different,
-        expected_draft=0,
-    )
-    second = await invoke(
-        "schedule_saved_calculation",
-        script_id=other["id"],
-        version=fresh["version"],
-        interval_seconds=10,
-        inputs={"market_fields": ["state"]},
-        key_id=store,
-        max_runs=1,
-    )
-    assert second["remaining"] == 1
-    worker = await asyncio.create_subprocess_exec(sys.executable, "-m", "django", "run_sellrum_jobs")
-    try:
-        await asyncio.sleep(10.3)
-        for _ in range(15):
-            second_log = await invoke("read_scheduled_calculation", schedule_id=second["schedule_id"])
-            if second_log["runs"] and second_log["runs"][0]["status"] != "running":
-                break
-            await asyncio.sleep(0.5)
-        assert worker.returncode is None
-        print("continuous worker executed", second_log["runs"], flush=True)
-    finally:
-        if worker.returncode is None:
-            worker.terminate()
-        await worker.wait()
-    assert len(second_log["runs"]) == 1 and second_log["runs"][0]["status"] == "ok", second_log["runs"]
-    check = await invoke("read_user_tool", script_id=other["id"])
-    print("fresh live API tick", check["last_run_result"], flush=True)
-    assert check["last_run_result"] == {"observed": len(states), "complete": True}
-    assert not second_log["active"] and second_log["remaining"] == 0 and second_log["next_at"] is None
-    assert second_log["inputs"] == {"market_fields": ["state"]}
-    await asyncio.sleep(10.3)
-    await run_worker()
-    final = await invoke("read_scheduled_calculation", schedule_id=second["schedule_id"])
-    assert final["runs"] == second_log["runs"]
-    print("finite run completed once and did not repeat after worker restart", flush=True)
-    await invoke(
-        "stop_scheduled_calculation",
-        schedule_id=second["schedule_id"],
-        revision=second["revision"],
-    )
-    first_log = await invoke("read_scheduled_calculation", schedule_id=job["schedule_id"])
-    assert len(first_log["runs"]) == 2 and not first_log["active"]
-    print("stop after next deadline confirmed", flush=True)
-    revised = await invoke(
-        "schedule_saved_calculation",
-        script_id=sid,
-        version=new["version"],
-        expected_revision=stopped["revision"],
-        interval_seconds=10,
-        file_id=file_id,
-    )
-    assert revised["active"] and revised["version"] == 2 and revised["revision"] == 3
-    print("revised schedule pending revocation", revised["schedule_id"], flush=True)
+    # The caller supplies its task through the test client. Test fixtures never
+    # dictate the method, source, order or arguments of a seller operation.
+    from core_client import serve
+    grants = (await invoke("get_plugin_permissions"))["connections"]
+    assert not await serve(session, grants, client_state)
+    jobs = (await invoke("list_scheduled_calculations"))["schedules"]
+    assert any(job["revision"] == 3 and job["active"] for job in jobs)
 
 
 async def script_call(resource, cert, token, operation, *, deny=None, **args):
@@ -354,7 +215,7 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                     store_report["request_id"],
                     flush=True,
                 )
-                if os.getenv("SELLRUM_LOGIC_PROBE") == "core":
+                if os.getenv("SELLRUM_LOGIC_PROBE") in {"core","full"}:
                     import hashlib
                     wire = [t.model_dump(mode="json",exclude_none=True) for t in tools.tools]
                     print("wire",hashlib.sha256(json.dumps(wire,sort_keys=True).encode()).hexdigest())
@@ -365,8 +226,7 @@ async def check_tool(resource, cert, token, expected_reads=None, extended=False)
                         if await serve(session,store_report["connections"],client_state):
                             return None
                 elif os.getenv("SELLRUM_LOGIC_PROBE"):
-                    from probe_logic import exercise_logic
-                    await exercise_logic(session, tools.tools, store_report["connections"])
+                    raise ValueError("use core or full with the MCP client")
                 if extended:
                     await exercise(client, session, resource, next(iter(expected_reads)))
                 received = await session.call_tool("sellrum_onboarding_check")
@@ -442,6 +302,7 @@ def run(root, listener):
                 )
     call_command("check", verbosity=0)
     call_command("migrate", verbosity=0)
+    call_command("makemigrations", check=True, dry_run=True, verbosity=0)
     password = secrets.token_urlsafe(32)
     selected = None
     if donor:
@@ -469,6 +330,16 @@ def run(root, listener):
             # Clear only the new, private test copy of previous Direct receipts.
             assert Path(os.environ["PLUGIN_DB_PATH"]).parent == root
             DirectMCPReceipt.objects.filter(owner=account).delete()
+        if os.getenv("SELLRUM_REFRESH_COPY") == "1":
+            from django.conf import settings
+            from seller_plugin.permissions import refresh_key
+            assert Path(settings.DATABASES["default"]["NAME"]).resolve()==(root/"cabinet.sqlite3").resolve()
+            for row in StoreKey.objects.filter(owner=account).defer("sealed"):
+                refreshed = refresh_key(account.pk, row.pk, row.revision)
+                stored = StoreKey.objects.defer("sealed").get(pk=row.pk)
+                assert refreshed.capabilities == stored.capabilities
+                print("REFRESH",row.provider,"observed",len(stored.capabilities["paths"]),
+                      "reads",len(stored.capabilities["reads"]),flush=True)
         account.set_password(password)
         account.save(update_fields=["password"])
         selected = StoreKey.objects.filter(owner=account).defer("sealed").order_by("provider", "pk").first()
@@ -905,7 +776,7 @@ def run(root, listener):
             assert len(old_runs) == 3
             resume = asyncio.run(script_call(
                 resource, cert, new_link["access_token"], "schedule_saved_calculation",
-                script_id=sid, version=2, interval_seconds=10, file_id=str(future.file_id),
+                script_id=sid, version=2, interval_seconds=10, inputs=future.inputs,
             ))
             assert resume["schedule_id"] != str(future.pk)
             time.sleep(max(0, datetime.fromisoformat(resume["next_at"]).timestamp() - time.time()) + 0.25)
@@ -966,7 +837,7 @@ def run(root, listener):
             deleting = dict(script_id=sid, expected_version=history["version_counter"], confirm_label=history["label"])
             use_sibling("delete_user_tool", **{**deleting, "expected_version": 1}, deny="changed_version")
             use_sibling("delete_user_tool", **{**deleting, "confirm_label": ""}, deny="label_mismatch")
-            active = use_sibling("schedule_saved_calculation", script_id=sid, file_id=str(future.file_id),
+            active = use_sibling("schedule_saved_calculation", script_id=sid, inputs=future.inputs,
                                  version=2, interval_seconds=10)
             deleted = use_sibling("delete_user_tool", **deleting)
             assert deleted["deleted"] == sid

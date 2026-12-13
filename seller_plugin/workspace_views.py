@@ -1,11 +1,10 @@
 """Authenticated browser and Stage HTTP entry points for workspace files."""
 
-import base64
 from io import BytesIO
 import json
 import logging
 from urllib.parse import urlencode
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
@@ -20,10 +19,11 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from . import native_attachment, permissions
 from sellrum_core import storage as store
+from sellrum_core.files import apply as file_operation
 from .accounts import language_for
 from .models import StageIdentity
 from .sandbox import authenticate_stage, record_stage_success
-from .workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME, MAX_INLINE_DOWNLOAD_BYTES
+from .workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME
 
 LOG = logging.getLogger(__name__)
 EXPORT_SALT = "plugin.workspace.export"
@@ -262,107 +262,6 @@ def export_files(request):
     return response
 
 
-def _parse_field(body, key, kind, minimum=0, maximum=1_000_000):
-    value = body.get(key)
-    if type(value) is not kind:
-        raise _bad()
-    size = value if kind is int else len(value)
-    if not minimum <= size <= maximum:
-        raise _bad()
-    return value
-
-
-def _file_id(body):
-    try:
-        return UUID(_parse_field(body, "file_id", str, 36, 36))
-    except ValueError:
-        raise _bad() from None
-
-
-def _payload(body):
-    content = _parse_field(body, "content", str, maximum=(store.MCP_WRITE_BYTES + 2) // 3 * 4)
-    encoding = body.get("encoding", "utf8")
-    try:
-        if encoding == "utf8":
-            data = content.encode("utf-8")
-        elif encoding == "base64":
-            data = base64.b64decode(content, validate=True)
-        else:
-            raise _bad()
-    except ValueError:
-        raise _bad() from None
-    if len(data) > store.MCP_WRITE_BYTES:
-        raise store.WorkspaceProblem("file_too_large", 413)
-    return data
-
-
-def _read_chunk(row, body):
-    offset = _parse_field(body, "offset", int, maximum=store.MAX_FILE_BYTES)
-    size = _parse_field(body, "size", int, 1, store.MCP_READ_BYTES)
-    chunk = row.content[offset:offset + size]
-    end = offset + len(chunk)
-    try:
-        content, encoding = chunk.decode("utf-8"), "utf8"
-    except UnicodeDecodeError:
-        content, encoding = base64.b64encode(chunk).decode("ascii"), "base64"
-    return {"file": store.metadata(row), "content": content, "encoding": encoding,
-            "offset": offset, "next_offset": end if end < row.size else None}
-
-
-def _inline_download(owner, file_id, copy):
-    if copy not in ("current", "previous"):
-        raise _bad()
-    previous = copy == "previous"
-    version = store.get_file(owner, file_id)
-    size = version.previous_size if previous else version.size
-    digest = version.previous_digest if previous else version.digest
-    if not digest:
-        raise store.WorkspaceProblem("no_previous", 409)
-    if size > MAX_INLINE_DOWNLOAD_BYTES:
-        raise store.WorkspaceProblem("file_too_large", 413)
-    row = store.get_file(owner, file_id, content=not previous, previous=previous)
-    store._expected(row, version.revision)
-    content = bytes(row.previous_content if previous else row.content)
-    mime_type = "application/octet-stream"
-    for candidate, (extensions, _) in native_attachment._ATTACHMENT_TYPES.items():
-        if row.name.lower().endswith(extensions) and native_attachment._matches_format(content, candidate):
-            mime_type = candidate
-            break
-    return {"id": str(row.pk), "name": row.name, "copy": copy, "revision": row.revision,
-            "size": size, "sha256": digest, "mime_type": mime_type,
-            "data": base64.b64encode(content).decode("ascii")}
-
-
-def _dispatch(owner, action, body):
-    if action == "list":
-        query = _parse_field(body, "query", str, maximum=120)
-        page = _parse_field(body, "page", int, 1)
-        files, more = store.list_files(owner, query.strip(), page)
-        return {"files": [store.metadata(row) for row in files], "quota": store.quota(owner),
-                "next_page": page + 1 if more else None}
-    if action == "create":
-        row, created = store.create_file(owner, _parse_field(body, "name", str, 1, 255), _payload(body))
-        return {"file": store.metadata(row), "created": created, "quota": store.quota(owner)}
-    file_id = _file_id(body)
-    if action == "read":
-        return _read_chunk(store.get_file(owner, file_id, content=True), body)
-    if action == "download":
-        return _inline_download(owner, file_id, body.get("copy", "current"))
-    revision = _parse_field(body, "revision", int, 1, 2147483647)
-    if action == "update":
-        row = store.update_file(owner, file_id, revision, _payload(body))
-    elif action == "rename":
-        row = store.rename_file(owner, file_id, revision, _parse_field(body, "name", str, 1, 255))
-    elif action == "restore":
-        row = store.restore_file(owner, file_id, revision)
-    elif action == "delete":
-        result = store.delete_file(owner, file_id, revision, _parse_field(body, "confirmation", str, 1, 512))
-        return {**result, "quota": store.quota(owner)}
-    else:
-        raise _bad()
-    return {"file": store.metadata(row), "quota": store.quota(owner)}
-
-
 @csrf_exempt  # Accept only the dedicated credential from the authenticated local Stage gateway.
 @never_cache
 @require_POST
@@ -395,7 +294,7 @@ def stage_files(request):
             "import_attachment": None, "import_attachment_batch": None,
         }
         if not isinstance(action, str) or action not in attachment_actions:
-            return JsonResponse(_dispatch(owner, action, body))
+            return JsonResponse(file_operation(owner, action, body))
         identity_id = request._stage_identity_id
         receipt = request.headers.get("X-Plugin-Request-ID", "")
         batch = action == "import_attachment_batch"
