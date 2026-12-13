@@ -614,6 +614,28 @@ def run(root, listener):
         if os.getenv("SELLRUM_LOGIC_PROBE"):
             while receipt is None:
                 from core_client import offline
+                if os.getenv("SELLRUM_REVOKE_COPY") == "1":
+                    from django.conf import settings
+                    from seller_plugin.models import ScriptSchedule, ScriptTick
+                    assert Path(settings.DATABASES["default"]["NAME"]).resolve()==(root/"cabinet.sqlite3").resolve()
+                    assert origin.startswith("https://127.0.0.1:")
+                    future = ScriptSchedule.objects.get(script__owner=account, engine=2, enabled=True)
+                    assert future.next_at.timestamp() > time.time()
+                    print("schedule created", future.pk, "due", future.next_at.isoformat(), flush=True)
+                    response = request("POST", auth_meta["revocation_endpoint"],
+                                       data={"token":tokens["access_token"], "client_id":client["client_id"],
+                                             "token_type_hint":"access_token"})
+                    assert response.status_code == 200 and future.next_at.timestamp() > time.time()
+                    print("revoked test connection", datetime.now(timezone.utc).isoformat(), flush=True)
+                    offline(client_state.pop("wait"))
+                    assert future.next_at.timestamp() < time.time()
+                    tick = ScriptTick.objects.get(schedule_id=future.pk, revision=future.revision)
+                    future.refresh_from_db()
+                    print("after revocation", tick.pk, tick.status, "operations", len(tick.operations),
+                          "enabled", future.enabled, flush=True)
+                    assert tick.status == "connection_revoked" and not future.enabled
+                    assert not tick.operations and not tick.result_hash and not tick.result_file_id
+                    return
                 offline(client_state.pop("wait"))
                 receipt = asyncio.run(check_tool(resource, cert, tokens["access_token"], expected_reads))
             assert DirectMCPReceipt.objects.get(owner=account).request_id.hex == receipt
