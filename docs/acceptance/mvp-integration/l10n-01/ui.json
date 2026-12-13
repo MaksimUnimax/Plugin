@@ -1,0 +1,225 @@
+{
+  "run_id": "ui-9f24c82",
+  "utc": "2026-12-13T13:22:52.861555+00:00",
+  "baseline": "9f24c828379f165b839930da6872b63b4c42a2bc",
+  "scope": "partial UI smoke; no live model or marketplace calls; not full acceptance",
+  "observations": [
+    {
+      "id": "UI-P1-01",
+      "case": "django check",
+      "status": "PASS",
+      "observed": "System check identified no issues (0 silenced)."
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "/about/",
+      "status": "PASS",
+      "observed": "HTTP 200"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "/about/install",
+      "status": "PASS",
+      "observed": "HTTP 200"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "/about/seller-analytics",
+      "status": "PASS",
+      "observed": "HTTP 200"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "/about/accounting",
+      "status": "PASS",
+      "observed": "HTTP 200"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "/about/cards",
+      "status": "PASS",
+      "observed": "HTTP 200"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "/about/infographics",
+      "status": "PASS",
+      "observed": "HTTP 200"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "/about/profit",
+      "status": "PASS",
+      "observed": "HTTP 200"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "/about/capabilities",
+      "status": "PASS",
+      "observed": "HTTP 200"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "guest workspace access",
+      "status": "PASS",
+      "observed": "HTTP 302"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "Chromium guest shell",
+      "status": "PASS",
+      "observed": "public panel, model disabled"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "real registration and activation",
+      "status": "PASS",
+      "observed": "file mail transport and actual account activation"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium authenticated shell",
+      "status": "PASS",
+      "observed": "http://127.0.0.1:32921/"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium manager title",
+      "status": "PASS",
+      "observed": "shared manager panel"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium actual form and disabled model",
+      "status": "PASS",
+      "observed": "original connection form, no generation"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium theme",
+      "status": "PASS",
+      "observed": "dark"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium mobile chat",
+      "status": "PASS",
+      "observed": "chat panel"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium mobile cabinet",
+      "status": "PASS",
+      "observed": "cabinet form"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium no horizontal overflow",
+      "status": "PASS",
+      "observed": "390px viewport"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium kk cabinet",
+      "status": "PASS",
+      "observed": "language preserved"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium ru cabinet",
+      "status": "PASS",
+      "observed": "language preserved"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Chromium logout returns public",
+      "status": "PASS",
+      "observed": "member UI inaccessible after logout"
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "Opera guest shell",
+      "status": "PASS",
+      "observed": "public panel, model disabled"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera authenticated shell",
+      "status": "PASS",
+      "observed": "http://127.0.0.1:32921/"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera manager title",
+      "status": "PASS",
+      "observed": "shared manager panel"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera actual form and disabled model",
+      "status": "PASS",
+      "observed": "original connection form, no generation"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera theme",
+      "status": "PASS",
+      "observed": "dark"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera mobile chat",
+      "status": "PASS",
+      "observed": "chat panel"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera mobile cabinet",
+      "status": "PASS",
+      "observed": "cabinet form"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera no horizontal overflow",
+      "status": "PASS",
+      "observed": "390px viewport"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera kk cabinet",
+      "status": "PASS",
+      "observed": "language preserved"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera ru cabinet",
+      "status": "PASS",
+      "observed": "language preserved"
+    },
+    {
+      "id": "UI-P1-02",
+      "case": "Opera logout returns public",
+      "status": "PASS",
+      "observed": "member UI inaccessible after logout"
+    },
+    {
+      "id": "UI-P1-03",
+      "case": "feature off guest redirects",
+      "status": "PASS",
+      "observed": "HTTP 302"
+    },
+    {
+      "id": "UI-P1-03",
+      "case": "feature off public URL",
+      "status": "PASS",
+      "observed": "HTTP 404"
+    },
+    {
+      "id": "UI-P1-03",
+      "case": "legacy real login and form",
+      "status": "PASS",
+      "observed": "original cabinet available"
+    }
+  ],
+  "failure": null
+}

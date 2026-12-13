@@ -1,0 +1,95 @@
+run	id	status	case
+shell-free	UI-P1-01	PASS	django check
+shell-free	UI-P1-01	PASS	/about/
+shell-free	UI-P1-01	PASS	/about/install
+shell-free	UI-P1-01	PASS	/about/seller-analytics
+shell-free	UI-P1-01	PASS	/about/accounting
+shell-free	UI-P1-01	PASS	/about/cards
+shell-free	UI-P1-01	PASS	/about/infographics
+shell-free	UI-P1-01	PASS	/about/profit
+shell-free	UI-P1-01	PASS	/about/capabilities
+shell-free	UI-P1-01	PASS	guest workspace access
+shell-free	UI-P1-01	PASS	Chromium guest shell
+shell-free	UI-P1-01	PASS	real registration and activation
+shell-free	UI-P1-02	PASS	Chromium authenticated shell
+shell-free	UI-P1-02	PASS	Chromium manager title
+shell-free	UI-P1-02	PASS	Chromium actual form and disabled model
+shell-free	UI-P1-02	PASS	Chromium theme
+shell-free	UI-P1-02	PASS	Chromium mobile chat
+shell-free	UI-P1-02	PASS	Chromium mobile cabinet
+shell-free	UI-P1-02	PASS	Chromium no horizontal overflow
+shell-free	UI-P1-02	PASS	Chromium kk cabinet
+shell-free	UI-P1-02	PASS	Chromium ru cabinet
+shell-free	UI-P1-02	PASS	Chromium logout returns public
+shell-free	UI-P1-01	PASS	Opera guest shell
+shell-free	UI-P1-02	PASS	Opera authenticated shell
+shell-free	UI-P1-02	PASS	Opera manager title
+shell-free	UI-P1-02	PASS	Opera actual form and disabled model
+shell-free	UI-P1-02	PASS	Opera theme
+shell-free	UI-P1-02	PASS	Opera mobile chat
+shell-free	UI-P1-02	PASS	Opera mobile cabinet
+shell-free	UI-P1-02	PASS	Opera no horizontal overflow
+shell-free	UI-P1-02	PASS	Opera kk cabinet
+shell-free	UI-P1-02	PASS	Opera ru cabinet
+shell-free	UI-P1-02	PASS	Opera logout returns public
+shell-free	UI-P1-03	PASS	feature off guest redirects
+shell-free	UI-P1-03	PASS	feature off public URL
+shell-free	UI-P1-03	PASS	legacy real login and form
+core-free	MGR-P2-02	PASS	existing account survives migration
+core-free	MGR-P2-02	PASS	django check
+core-free	MGR-P2-02	PASS	migration definition
+core-free	MGR-P2-02	PASS	guest state
+core-free	MGR-P2-02	PASS	guest cannot access admin
+core-free	MGR-P2-02	PASS	guest cannot read account state
+core-free	MGR-P2-02	PASS	CSRF missing
+core-free	MGR-P2-02	PASS	consent missing
+core-free	MGR-P2-02	PASS	generation closed
+core-free	MGR-P2-02	PASS	no model attempt on refusal
+core-free	MGR-P2-03	PASS	support confirmation required
+core-free	MGR-P2-03	PASS	actual support form
+core-free	MGR-P2-03	PASS	support repeat
+core-free	MGR-P2-03	PASS	support changed duplicate refused
+core-free	MGR-P2-03	PASS	guest cannot read member ticket
+core-free	MGR-P2-03	PASS	existing registration and login with guest claim
+core-free	MGR-P2-03	PASS	adoption requires confirmation
+core-free	MGR-P2-03	PASS	adopt guest conversation
+core-free	MGR-P2-03	PASS	own ticket after adoption
+core-free	MGR-P2-03	PASS	actual own account state
+core-free	MGR-P2-03	PASS	member admin access denied
+core-free	MGR-P2-03	PASS	member admin POST denied
+core-free	MGR-P2-03	PASS	other account ticket denied
+core-free	MGR-P2-03	PASS	other account cannot adopt
+core-free	MGR-P2-03	PASS	other account history isolated
+core-free	MGR-P2-03	PASS	logout revokes ticket access
+core-free	MGR-P2-04	PASS	admin page real login
+core-free	MGR-P2-04	PASS	save source selection disabled
+core-free	MGR-P2-04	PASS	persisted config separate read
+core-free	MGR-P2-04	PASS	stale config rejected
+core-free	MGR-P2-04	PASS	generation cannot be enabled without deployment grant
+core-free	MGR-P2-04	PASS	actual source status deepseek-api
+core-free	MGR-P2-04	PASS	actual source status openrouter-api
+core-free	MGR-P2-04	PASS	actual source status codex-subscription
+core-free	MGR-P2-04	PASS	empty API credential rejected
+core-free	MGR-P2-04	PASS	admin resolves actual ticket
+core-free	MGR-P2-04	PASS	client reads changed status
+core-free	MGR-P2-06	PASS	real customer appears in admin
+core-free	MGR-P2-06	PASS	client cannot change administrative quota
+core-free	MGR-P2-06	PASS	quota confirmation required
+core-free	MGR-P2-06	PASS	admin saves real workspace quota
+core-free	MGR-P2-06	PASS	customer sees quota through existing workspace core
+core-free	MGR-P2-06	PASS	quota independent DB read
+core-free	MGR-P2-06	PASS	stale quota change refused
+core-free	MGR-P2-06	PASS	second account quota unchanged
+core-free	MGR-P2-06	PASS	restore test quota
+core-free	MGR-P2-06	PASS	restored quota readback
+core-free	MGR-P2-07	PASS	action confirmation required
+core-free	MGR-P2-07	PASS	unissued action refused
+core-free	MGR-P2-07	PASS	arbitrary action/URL cannot be supplied
+core-free	MGR-P2-07	PASS	no fabricated model action or expense
+core-free	MGR-P2-05	PASS	events reconcile with SQLite
+core-free	MGR-P2-05	PASS	unknown tokens and cost not zero
+core-free	MGR-P2-05	PASS	test traffic excluded from public report
+core-free	MGR-P2-05	PASS	admin audit recorded
+core-free	MGR-P2-05	PASS	Chromium admin mobile no document overflow
+core-free	MGR-P2-05	PASS	Opera real admin page
+core-free	MGR-P2-05	PASS	Opera admin mobile no document overflow

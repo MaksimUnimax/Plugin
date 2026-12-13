@@ -1,0 +1,148 @@
+{
+  "candidate": "95e977e1ca5a1e01ae72c4c071c8ad2e99615d02",
+  "tree": "0489b6434f1db40feab9532af53b3384c7df3870",
+  "exit_code": 0,
+  "run_id": "aebc46a655f0414fbc515fb3c3485d6b",
+  "time": "2026-12-13T13:21:56.737914+00:00",
+  "observations": {
+    "source": "Обычный новый чат, ответ передан владельцем. Квитанции Work и системный журнал получены отдельно.",
+    "chat": {
+      "commands": [
+        "search_workspace_files",
+        "download_workspace_file"
+      ],
+      "receipts": [
+        "aebc46a655f0414fbc515fb3c3485d6b",
+        "8cde926a0fe247b6a0951f66f77b5aab"
+      ],
+      "name": "Sellrum-CLOUD-04-95e977e.xlsx",
+      "id": "de4a24c1-ae4b-493e-a361-b4e97ec2ce63",
+      "revision": 1,
+      "copy": "current",
+      "size": 5344,
+      "sha256": "bc365692c9b21afb08b7f4e9a0bf54b8060797f6b43b52025b259c0e1c9f7737",
+      "sheets": [
+        "CLOUD-04"
+      ],
+      "range": "A1:B8",
+      "rows": [
+        [
+          "Показатель",
+          "Значение"
+        ],
+        [
+          "Сборка",
+          "95e977e"
+        ],
+        [
+          "Версия",
+          "1"
+        ],
+        [
+          "Запуск",
+          "1"
+        ],
+        [
+          "Размер в байтах",
+          "478"
+        ],
+        [
+          "Плановое время UTC",
+          "2026-12-13T12:59:26.506235+00:00"
+        ],
+        [
+          "Статус",
+          "ok"
+        ],
+        [
+          "Идентификатор запуска",
+          "4d5bc170-c5a2-4192-9b0d-bd64848b740f"
+        ]
+      ]
+    },
+    "journal": [
+      "2026-12-13T13:21:56.737914+00:00 aebc46a655f0414fbc515fb3c3485d6b list ok",
+      "2026-12-13T13:22:00.464354+00:00 430383909151451098fbc5cc579d3f4a download ok",
+      "2026-12-13T13:23:58.798226+00:00 8cde926a0fe247b6a0951f66f77b5aab download ok"
+    ],
+    "unattributed": [
+      "430383909151451098fbc5cc579d3f4a"
+    ],
+    "after": {
+      "observed": "2026-12-13T13:24:58.766072+00:00",
+      "request_id": "8cde926a0fe247b6a0951f66f77b5aab",
+      "time": "2026-12-13T13:23:58.792806+00:00",
+      "linked_at": "2026-12-13T12:51:45.726631+00:00",
+      "status": "linked",
+      "current_in_cabinet": true,
+      "dcr": true,
+      "workspace_active": true,
+      "stores": 0,
+      "quota": {
+        "limit_bytes": 200000000,
+        "used_bytes": 5344,
+        "remaining_bytes": 199994656
+      },
+      "files": 1,
+      "scripts": 0,
+      "schedules": 0
+    },
+    "png": {
+      "source": "UI-P1-02 · Opera-member-mobile.png · 9f24c82 · вторичный файл испытания, без данных продавца",
+      "uploaded": {
+        "file": {
+          "id": "562dc603-11a1-4ee3-8d01-72a245f6ece9",
+          "name": "Sellrum-FILE-04.png",
+          "revision": 1,
+          "sha256": "9fb0acd33eba2152d78645bff775ef5cc8d52b138906dced014f3631af428bdb",
+          "size": 53244,
+          "updated_at": "2026-12-13T13:26:35.538307+00:00",
+          "previous_size": 0,
+          "has_previous": false
+        },
+        "created": true,
+        "mime_type": "image/png",
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 58588,
+          "remaining_bytes": 199941412
+        },
+        "request_id": "d2bd49a64a0d4175b2074736e4a0953e"
+      },
+      "returned": {
+        "id": "562dc603-11a1-4ee3-8d01-72a245f6ece9",
+        "name": "Sellrum-FILE-04.png",
+        "copy": "current",
+        "revision": 1,
+        "size": 53244,
+        "sha256": "9fb0acd33eba2152d78645bff775ef5cc8d52b138906dced014f3631af428bdb",
+        "mime_type": "image/png",
+        "request_id": "e1c731c4110145b1a49ac217d8b03bd0",
+        "identical": true
+      },
+      "after": {
+        "observed": "2026-12-13T13:26:44.014330+00:00",
+        "request_id": "e1c731c4110145b1a49ac217d8b03bd0",
+        "time": "2026-12-13T13:26:42.091223+00:00",
+        "linked_at": "2026-12-13T12:51:45.726631+00:00",
+        "status": "linked",
+        "current_in_cabinet": true,
+        "dcr": true,
+        "workspace_active": true,
+        "stores": 0,
+        "quota": {
+          "limit_bytes": 200000000,
+          "used_bytes": 58588,
+          "remaining_bytes": 199941412
+        },
+        "files": 2,
+        "scripts": 0,
+        "schedules": 0
+      },
+      "journal": [
+        "2026-12-13T13:26:35.552097+00:00 d2bd49a64a0d4175b2074736e4a0953e import_attachment ok",
+        "2026-12-13T13:26:42.094724+00:00 e1c731c4110145b1a49ac217d8b03bd0 download ok"
+      ]
+    }
+  }
+}

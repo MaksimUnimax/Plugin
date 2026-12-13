@@ -1,0 +1,22 @@
+{
+  "run_id": "regression-9f24c82",
+  "utc": "2026-12-13T13:22:05.898166+00:00",
+  "baseline": "9f24c828379f165b839930da6872b63b4c42a2bc",
+  "scope": "partial UI smoke; no live model or marketplace calls; not full acceptance",
+  "observations": [
+    {
+      "id": "UI-P1-01",
+      "case": "django check",
+      "status": "PASS",
+      "observed": "System check identified no issues (0 silenced)."
+    },
+    {
+      "id": "UI-P1-01",
+      "case": "/about/",
+      "status": "FAIL",
+      "observed": "HTTP 404"
+    }
+  ],
+  "failure": "AssertionError: UI-P1-01: /about/: HTTP 404",
+  "server": "Error: That port is already in use."
+}

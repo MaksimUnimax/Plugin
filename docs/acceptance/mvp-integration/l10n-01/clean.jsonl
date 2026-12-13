@@ -1,0 +1,11 @@
+{"time": "2026-12-13T13:21:51.094015+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "worker", "pid": 1696029, "port": 53965}
+{"time": "2026-12-13T13:21:53.567848+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "roundtrip", "browser": "/usr/bin/google-chrome", "lang": "kk", "toggle": "Жеке кабинет", "support": "Қолдау", "route": "/kk/about/", "article": "kk", "back": "kk", "disk": "kk", "connection": "kk", "wrong": []}
+{"time": "2026-12-13T13:21:54.540341+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "catalog", "browser": "/usr/bin/google-chrome", "lang": "kk", "checked": 8}
+{"time": "2026-12-13T13:21:55.329744+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "roundtrip", "browser": "/usr/bin/google-chrome", "lang": "ru", "toggle": "Кабинет", "support": "Поддержка", "route": "/about/", "article": "ru", "back": "ru", "disk": "ru", "connection": "ru", "wrong": []}
+{"time": "2026-12-13T13:21:56.364523+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "catalog", "browser": "/usr/bin/google-chrome", "lang": "ru", "checked": 8}
+{"time": "2026-12-13T13:21:58.779184+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "roundtrip", "browser": "/usr/bin/opera", "lang": "kk", "toggle": "Жеке кабинет", "support": "Қолдау", "route": "/kk/about/", "article": "kk", "back": "kk", "disk": "kk", "connection": "kk", "wrong": []}
+{"time": "2026-12-13T13:21:59.730355+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "catalog", "browser": "/usr/bin/opera", "lang": "kk", "checked": 8}
+{"time": "2026-12-13T13:22:00.558356+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "roundtrip", "browser": "/usr/bin/opera", "lang": "ru", "toggle": "Кабинет", "support": "Поддержка", "route": "/about/", "article": "ru", "back": "ru", "disk": "ru", "connection": "ru", "wrong": []}
+{"time": "2026-12-13T13:22:01.617047+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "catalog", "browser": "/usr/bin/opera", "lang": "ru", "checked": 8}
+{"time": "2026-12-13T13:22:02.080540+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "shutdown", "pid": 1696029, "code": -15}
+{"time": "2026-12-13T13:22:02.080800+00:00", "run": "3cc9617e8afb48ffb20debf2feb833e0", "step": "result", "status": "PASS", "differences": []}

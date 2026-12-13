@@ -27,7 +27,8 @@ for p in sorted((here/'public').glob('*.json')):
  if p.stem.endswith('_before'):continue
  assert r['candidate']==candidate and r['tree']=='0489b6434f1db40feab9532af53b3384c7df3870'
  catalog[p.stem]=r
-assert len(catalog)==31
+assert len(catalog)==32
+subprocess.run(['python3',str(here/'probes/fresh_check.py')],check=True)
 lang=catalog['language']
 assert lang['exit_code']==1 and lang['observations'][-1]['status']=='FAIL'
 assert {(x['browser'],x['lang'],x['article'],x['back'],x['disk'],x['connection']) for x in lang['observations'] if x['step']=='roundtrip'}=={('/usr/bin/'+exe,l,'ru','ru','ru','ru') for exe in ['google-chrome','opera'] for l in ['ru','kk']}
@@ -98,7 +99,9 @@ add('MIG-01 MIG-02 MIG-03 MIG-04 MIG-06 MIG-07 MIG-08 MIG-09 MIG-10',B,'cutover 
 add('CAP-01',N,'',doc,'Возможности поверхностей','Нет полного актуального реестра с проверкой каждой поверхности.')
 add('FILE-02',P,'images',disk,'Оригинал и правка в генераторе ChatGPT Work, пакет из двух PNG','Оба PNG возвращены по частям. Имена, размеры, содержимое и SHA-256 совпали. Оба тестовых изображения убраны после проверки.')
 add('FILE-03',P,'office cloud',disk,'Реальная квитанция CLOUD-04 в PDF, DOCX, XLSX, PPTX, TXT, CSV, JSON из Work','Прямой ввод через MCP и выдача оригиналов. Открыты все 7 документов, сверены 49 полей, байты и SHA-256. Суммарно 97 041 байт.')
-add('FILE-01 FILE-04 FILE-07',B,'office images binary',disk,'Оригиналы от пользователя и новый чат','Подтверждена передача из Work. Нужны пользовательские вложения и чтение в новом обычном чате с нативным клиентом.')
+add('FILE-01',B,'office images binary',disk,'Оригиналы от пользователя','Есть документы и изображения из Work. Нет серии исходных пользовательских вложений всех требуемых форматов.')
+add('FILE-04',B,'fresh office cloud',disk,'Новый обычный чат, созданная в Work таблица XLSX и контрольный PNG','Сверены 7 полей, SHA-256 и обе заявленные квитанции XLSX. В журнале ещё одна выдача без установленного источника. Нужна проверка изображения в новом чате и доступности после истечения исходной ссылки.')
+add('FILE-07',B,'fresh office images',disk,'Повторный ввод пользовательского оригинала','XLSX открыт через прямую выдачу. Резервный путь с оригиналом и повторным прикреплением пользователем ещё не пройден.')
 add('FILE-06',N,'race disk',disk,'Проверки доступа и целостности','Отдельные проверки прав и целостности пройдены. Набор проверок входных файлов из разных аккаунтов не завершён.')
 add('FILE-05',P,'race binary',disk,'PDF из Git, PNG двух браузеров, TSV. Два конкурента на одну ревизию','Для каждого формата одно обновление и один конфликт. ZIP сверены, восстановлены исходники, после перезапуска верны обе версии. Итог 0 байт.')
 assert set(meta)=={c.removesuffix('.BASE') for children in plan['cases'].values() for c in children}
@@ -115,7 +118,7 @@ for parent,children in plan['cases'].items():
     first=catalog[ids[0]] if ids else None
     record={'status':status}
     where='Easyscript, Full QA HTTPS' if 'full_qa' in ids[:1] else 'Easyscript, отдельная база'
-    if ids and ids[0] in ('native','cloud','office','images','relink_kk','diagnose'):where={'native':'Full QA · Dot, обычный ChatGPT и Work','cloud':'Full QA · Work Cloud','office':'Full QA · ChatGPT Work','images':'Full QA · ChatGPT Work','diagnose':'Full QA · Chrome и Opera','relink_kk':'Full QA · отдельный аккаунт, HTTPS и DCR'}[ids[0]]
+    if ids and ids[0] in ('native','cloud','office','images','relink_kk','diagnose','fresh'):where={'fresh':'Full QA · новый обычный чат и Work','native':'Full QA · Dot, обычный ChatGPT и Work','cloud':'Full QA · Work Cloud','office':'Full QA · ChatGPT Work','images':'Full QA · ChatGPT Work','diagnose':'Full QA · Chrome и Opera','relink_kk':'Full QA · отдельный аккаунт, HTTPS и DCR'}[ids[0]]
     if status==P:
         assert ids and all(catalog[item]['exit_code']==0 for item in ids)
         receipt=dict(path=files[0],sha256=digest(here/files[0]))
@@ -164,7 +167,7 @@ for k in ['versions','load','cycle','revoke']:
  commands[k]=('SELLRUM_REVOKE_COPY=1 ' if k=='revoke' else '')+'python tools/probe_direct_mcp.py < "$R/'+k+'.jsonl"'
 for k,port in [('core',19255),('shell',19254)]:
  commands[k]=f'python tools/test_manager_{k}.py --django-python "$PY" --evidence "$R/{k}" --port {port}'
-commands.update(language='python -Bu ../l10n-01/check.py',relink_kk='python -B -u probes/relink_kk.py',diagnose='python -B -u probes/diagnose.py',native='Dot OAuth → ChatGPT → Work → журнал и кабинет',cloud='subscribe_to_events → schedule_saved_calculation → Work Cloud → update_subscription',office='probes/artifacts.py generate и check, save_attached_file(s), download_workspace_file',images='ImageGen → save_attached_files → read_workspace_file по 16 КиБ → cmp')
+commands.update(fresh='python -B probes/fresh_check.py плюс штатный поиск и выдача в отдельном чате',language='python -Bu ../l10n-01/check.py',relink_kk='python -B -u probes/relink_kk.py',diagnose='python -B -u probes/diagnose.py',native='Dot OAuth → ChatGPT → Work → журнал и кабинет',cloud='subscribe_to_events → schedule_saved_calculation → Work Cloud → update_subscription',office='probes/artifacts.py generate и check, save_attached_file(s), download_workspace_file',images='ImageGen → save_attached_files → read_workspace_file по 16 КиБ → cmp')
 for key,item in catalog.items():
  path='public/'+key+'.json'
  aux.append(dict(run=key,command=commands[key],run_id=item['run_id'],started=item['time'],exit_code=item['exit_code'],candidate=item['candidate'],path=path,sha256=digest(here/path)))
