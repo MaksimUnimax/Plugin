@@ -1,0 +1,236 @@
+{
+  "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+  "environment": "Sellrum Disk QA",
+  "client": "ChatGPT",
+  "date": "2026-12-13",
+  "build": {
+    "candidate": "4ba72fd327b0192f61217c7379592bd56734402d",
+    "files_checked": 71,
+    "manifest_sha256": "da0522e47fe616e02caa30b0b9008aeb00abeb806c9798376873dd16e880880f"
+  },
+  "prior_evidence": {
+    "path": "first.json",
+    "sha256": "3958adacdb93f5ffd9ade85d8666a6c069cf924571c9983325e905bebf6f93c5"
+  },
+  "report": {
+    "source": "Отчёт второго чата от владельца, пункты 3–7 и итоговая таблица. Начальные ID не переданы.",
+    "file_id_sha256": "1de1d75448dace5f3e91f30ecb69d4bebf3a9f687c5c63ad0742cfb5238c2fcd",
+    "revision_at_creation": 1,
+    "revision_after_update": 2,
+    "revision_after_rename": 3,
+    "delete_fields": [
+      "file_id",
+      "revision"
+    ],
+    "deleted_revision": 3,
+    "post_delete_hits": 0,
+    "current": {
+      "bytes": 90,
+      "sha256": "a27d9432df80d7baf0fd01e6f7fe8df8d008bbac0594f248f682fe6eb7ad6016"
+    },
+    "previous": {
+      "bytes": 48,
+      "sha256": "23fac239f42e3096166b17e6716c92562456f2e22443f76dc45129ebd51aa359"
+    },
+    "content_check": "SHA-256 и длина пересчитаны по обоим текстам UTF-8 из отчёта. Между строками один LF, в конце LF нет. Скачанные вторым чатом байты отдельно не передавались.",
+    "quota_bytes": {
+      "limit": 201000000,
+      "used": [
+        48,
+        138,
+        138,
+        0
+      ],
+      "remaining": [
+        200999952,
+        200999862,
+        200999862,
+        201000000
+      ],
+      "steps": [
+        "before",
+        "update",
+        "rename",
+        "delete"
+      ]
+    }
+  },
+  "reconciliation": {
+    "reported_calls": 12,
+    "journal_events": 13,
+    "provided_ids": 9,
+    "matched_once": 9,
+    "by_sequence_only": 3,
+    "unattributed_downloads": 1,
+    "successful_deletes": 1,
+    "failed_events": 0,
+    "reported_retries": 0,
+    "retries_verified": false,
+    "journal_scope": "Все строки журнала Disk QA с request_id и disk в окне 16:18:20–16:19:17 UTC+5. Операция list объединяет список и поиск. Идентификаторы хешированы в UTF-8. У журнала нет полей диалога, файла и версии копии."
+  },
+  "receipts": [
+    {
+      "at": "2026-12-13T16:18:20+05:00",
+      "disk": "quota",
+      "status": "ok",
+      "request_id_sha256": "bb730c96d105ca79ef3529e624ab58c614436875aef4eb3dfd933163a0b284e7",
+      "report_step": "initial_quota",
+      "match": "sequence_only"
+    },
+    {
+      "at": "2026-12-13T16:18:22+05:00",
+      "disk": "list",
+      "status": "ok",
+      "request_id_sha256": "e641491fb4bb9326d3630c422520cbc6a6890c7dab7d7be45832d74f9b177255",
+      "report_step": "initial_search",
+      "match": "sequence_only"
+    },
+    {
+      "at": "2026-12-13T16:18:24+05:00",
+      "disk": "read",
+      "status": "ok",
+      "request_id_sha256": "131dce9a933ded039ced179360b2d8c1f0b0a498bffefa7f0ee9c4761395fc38",
+      "report_step": "initial_read",
+      "match": "sequence_only"
+    },
+    {
+      "at": "2026-12-13T16:18:30+05:00",
+      "disk": "update",
+      "status": "ok",
+      "request_id_sha256": "cce1eb58f3750bea625ae72bd4caaa39430e0086fe743c7153e8f8ab0d41cb1f",
+      "report_step": "update",
+      "match": "report_id"
+    },
+    {
+      "at": "2026-12-13T16:18:39+05:00",
+      "disk": "rename",
+      "status": "ok",
+      "request_id_sha256": "f89db2b7fc290430cc7277aa6ef47e2afa0f715013919717331ebb1b5cf6b145",
+      "report_step": "rename",
+      "match": "report_id"
+    },
+    {
+      "at": "2026-12-13T16:18:42+05:00",
+      "disk": "list",
+      "status": "ok",
+      "request_id_sha256": "42ec02e354d59ac535bde3ac93509f54f682da709bf9333536734d4fcd1ef1be",
+      "report_step": "search",
+      "match": "report_id"
+    },
+    {
+      "at": "2026-12-13T16:18:45+05:00",
+      "disk": "read",
+      "status": "ok",
+      "request_id_sha256": "efd60127ac487684a101f23db7b35e99c2931fa4dd7ac54b80752c82f6fab205",
+      "report_step": "read",
+      "match": "report_id"
+    },
+    {
+      "at": "2026-12-13T16:18:47+05:00",
+      "disk": "download",
+      "status": "ok",
+      "request_id_sha256": "e1d6cf7948e113e495055cdd99564cc3cca60180ab1adbb1b74cadcb940636b2",
+      "report_step": null,
+      "match": "unattributed"
+    },
+    {
+      "at": "2026-12-13T16:18:55+05:00",
+      "disk": "download",
+      "status": "ok",
+      "request_id_sha256": "fcc9710e3aa09d2c118fa675e6802609a5f91d29d8404e1259e49290fe7b6af3",
+      "report_step": "current",
+      "match": "report_id"
+    },
+    {
+      "at": "2026-12-13T16:18:57+05:00",
+      "disk": "download",
+      "status": "ok",
+      "request_id_sha256": "f27d20883c9a4ff70b1b382a4372d38d16b1768445b541e581920363bbc6c43b",
+      "report_step": "previous",
+      "match": "report_id"
+    },
+    {
+      "at": "2026-12-13T16:19:13+05:00",
+      "disk": "delete",
+      "status": "ok",
+      "request_id_sha256": "9a0b0cfc52ab6aba6d1d2db3fc3d7fa8599b732a04aa4229b74b8bf683292a2e",
+      "report_step": "delete",
+      "match": "report_id"
+    },
+    {
+      "at": "2026-12-13T16:19:15+05:00",
+      "disk": "list",
+      "status": "ok",
+      "request_id_sha256": "f4ac05a60a1829d1937adfd6d2969d1546ce0278947bd99f1657b0affddb7b66",
+      "report_step": "search_after",
+      "match": "report_id"
+    },
+    {
+      "at": "2026-12-13T16:19:17+05:00",
+      "disk": "quota",
+      "status": "ok",
+      "request_id_sha256": "17db71f368e303d6b4d1206c47d9f7ed54a789cf6d88c9b9d671e5561510103c",
+      "report_step": "quota_after",
+      "match": "report_id"
+    }
+  ],
+  "after_delete": {
+    "read_at": "2026-12-13T11:23:27.216805+00:00",
+    "limit_bytes": 201000000,
+    "overrides": 1,
+    "other_limits": [
+      200000000,
+      200000000,
+      200000000
+    ],
+    "files": 0,
+    "file_bytes": 0,
+    "uuid_matches": 0,
+    "stores": 0,
+    "scripts": 0
+  },
+  "quota_restoration": {
+    "before": {
+      "read_at": "2026-12-13T11:24:38.242762+00:00",
+      "limit_bytes": 201000000,
+      "overrides": 1,
+      "other_limits": [
+        200000000,
+        200000000,
+        200000000
+      ],
+      "files": 0,
+      "file_bytes": 0,
+      "uuid_matches": 0,
+      "stores": 0,
+      "scripts": 0
+    },
+    "at": "2026-12-13T16:24:38.673786+05:00",
+    "method": "Запуск подготовленной службы сброса после теста. Проверка аккаунта и ожидаемой квоты 201000000. Повторный запуск таймером на 18:30 отменён.",
+    "exit_code": 0,
+    "database_readback": {
+      "read_at": "2026-12-13T11:24:45.238296+00:00",
+      "limit_bytes": 200000000,
+      "overrides": 0,
+      "other_limits": [
+        200000000,
+        200000000,
+        200000000
+      ],
+      "files": 0,
+      "file_bytes": 0,
+      "uuid_matches": 0,
+      "stores": 0,
+      "scripts": 0
+    },
+    "independent_work_mcp": {
+      "limit_bytes": 200000000,
+      "used_bytes": 0,
+      "remaining_bytes": 200000000,
+      "at": "2026-12-13T16:24:50+05:00",
+      "disk": "quota",
+      "status": "ok",
+      "request_id_sha256": "3db5175f9f09ebc2f06c5be4ba62027f4026e4b5efeab8a00fa69b1dd5e342aa"
+    }
+  }
+}
