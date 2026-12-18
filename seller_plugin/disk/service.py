@@ -117,12 +117,6 @@ def _apply(disk, identity, action, args, documents):
     if documents is not None:
         files = disk.attach(documents)
         return dict(files=files) if action == "import_attachment_batch" else files[0]
-    if action in ("transfer_view", "transfer_upload"):
-        from . import transfer
-        if action == "transfer_upload":
-            return transfer.authorize_upload(disk, identity, args)
-        key = None if args.get("file_id") is None else _key(args["file_id"])
-        return transfer.present(disk, identity, key, args.get("copy", "current"))
     if action == "list":
         page = _integer(args.get("page", 1), 1, 1_000_000)
         items, more = disk.listing(_string(args.get("query", ""), 120, 0), page)
@@ -165,7 +159,7 @@ def execute(owner, identity, action, args, receipt, authorize, record=None):
             response = quota(owner)
         else:
             response = _apply(disk, identity, action, args, documents)
-            if action not in ("download", "export", "read", "transfer_view", "transfer_upload"):
+            if action not in ("download", "export", "read"):
                 response["quota"] = quota(owner)
         if record:
             record()

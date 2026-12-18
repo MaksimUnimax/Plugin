@@ -26,16 +26,16 @@
       "sha256": "c7aa0b5cc9925318fd02dcb96a046f84f0d9fb0640596025e44301946af8fce0"
     },
     "docs/WORKSPACE-CONTRACT.md": {
-      "bytes": 478,
-      "sha256": "91341de3ee7cb9bc2041c46a6ae0bb2a2dd7dc62e9237ea480a203b8667dfd0c"
+      "bytes": 1181,
+      "sha256": "87980c25adfcdcc8e3c03b6f6a84fdd7e7bd5ad8bbe7e7b6c5671b63b4845458"
     },
     "docs/RELEASE-PLAN.md": {
-      "bytes": 28628,
-      "sha256": "1dc06a62c8af752ba4d6d6e963b9874676551457afa9293fb542c8289b77861e"
+      "bytes": 28751,
+      "sha256": "632543eca3d8ae8ab3ff40d58c8e0d13cbc72e40de288bcdf6874c5c9998bca3"
     },
     "docs/RELEASE-RUNBOOK.md": {
-      "bytes": 20071,
-      "sha256": "a22ce6a562cd709f8b330fa91e2f068281019d284d5e6894791104dcb3542d8d"
+      "bytes": 20028,
+      "sha256": "2adeaea3f1bfc3d5b27b3ccdf11995f1206089c019cecacbfe9715b3820db0ff"
     },
     "docs/PRIVATE-MCP.md": {
       "bytes": 6158,

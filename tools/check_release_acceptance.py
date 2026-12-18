@@ -14,9 +14,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN_REGISTERS = {
-    # Original baseline (654e933) and owner revision 1.5 of the release criteria.
+    # Original baseline (654e933) and owner revision 1.6 of the release criteria.
     "baseline.tsv": "c3d8fbeb8952326fbefc833195fa3ed79eff9880ed771512b4f482df7f6cf8c9",
-    "release.tsv": "c1a43c7b0c2d0f3f298a76bbc3d876c124cab369fff8f389c3aa4082796860cf",
+    "release.tsv": "ed19d5bbbcb45e97d8d472db74094e85399bbab961d521ad11f3ab3fdd5851e3",
 }
 WORKSPACE_CHECKS_SHA256 = "49aa917a99d9eb79c16adf39ce4f99bd067868a1d5c1b87de72a22194b8fc6be"
 CORE_CHECKS_SHA256 = "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"

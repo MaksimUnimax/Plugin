@@ -1,11 +1,12 @@
-"""SR15-208 additive API release. Run --stage and --apply separately as root."""
+"""SR15 checks shared by the signup and chat-only releases.
+
+The 208 deployment entry point is retired. health(True) checks only the
+previous release during preflight or rollback. health(False) checks OAuth.
+"""
 
 import json
-import os
-import shutil
 import sqlite3
 import subprocess
-import sys
 import time
 from contextlib import closing
 from hashlib import sha256
@@ -170,125 +171,3 @@ def health(new):
         except (ValueError, KeyError, subprocess.SubprocessError):
             time.sleep(0.25)
     raise RuntimeError("HTTPS readiness")
-
-
-def stage():
-    require(not (target / "app").exists(), "stage exists")
-    shutil.copytree(
-        base / "app",
-        target / "app",
-        symlinks=True,
-        ignore=shutil.ignore_patterns("__pycache__"),
-    )
-    shutil.copy2(base / "dependency.sha256", target / "dependency.sha256")
-    run(
-        "patch",
-        "--batch",
-        "--fuzz=0",
-        "-p1",
-        "-i",
-        str(target / "transfer.patch"),
-        cwd=target / "app",
-    )
-    for f in ("seller_plugin/disk/transfer.py", "seller_plugin/disk/transfer.html"):
-        (target / "app" / f).chmod(0o644)
-    for f in (
-        "seller_plugin/asgi.py",
-        "seller_plugin/disk/service.py",
-        "seller_plugin/workspace_views.py",
-        "sellrum_core/server.py",
-    ):
-        (target / "app" / f).chmod((base / "app" / f).stat().st_mode & 0o777)
-    for path in (target / "app").rglob("*.py"):
-        compile(path.read_bytes(), str(path), "exec")
-
-
-def switch():
-    health(False)
-    original = digest(config)
-    require(shutil.disk_usage(db.parent).free > db.stat().st_size * 3, "backup space")
-    before = snapshot()
-    require(
-        set(run("systemctl", "show", api, "-p", "ConsistsOf", "--value").split())
-        == {*companions, socket},
-        "different dependency set",
-    )
-    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as live:
-        require(idle(live) == before, "schema changed")
-    new_config = "[Service]\nWorkingDirectory=" + str(target / "app") + "\n"
-    pending = target / "96-transfer.conf"
-    pending.write_text(new_config)
-    pending.chmod(0o644)
-    os.link(pending, override)
-    try:
-        run("systemctl", "daemon-reload")
-        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as live:
-            require(idle(live) == before, "new work")
-        print("Switch", time.time(), flush=True)
-        run("systemctl", "restart", api)
-        health(True)
-        services(target)
-        require(digest(config) == original, "proxy configuration drift")
-        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as live:
-            require(
-                before
-                == live.execute(
-                    "SELECT app,name FROM django_migrations ORDER BY app,name"
-                ).fetchall(),
-                "unexpected migration",
-            )
-        print("Verified", time.time(), flush=True)
-    except BaseException:
-        require(
-            override.samefile(pending) and override.read_text() == new_config,
-            "override drift",
-        )
-        override.unlink()
-        run("systemctl", "daemon-reload")
-        if (
-            Path(
-                "/proc",
-                run("systemctl", "show", api, "-p", "MainPID", "--value"),
-                "cwd",
-            ).resolve()
-            != base / "app"
-        ):
-            run("systemctl", "restart", api)
-        health(False)
-        services(base)
-        print("Returned to previous version", flush=True)
-        raise
-
-
-def main():
-    require(
-        os.geteuid() == 0 and Path(__file__).resolve().parent == target,
-        "release location",
-    )
-    os.umask(0o077)
-    require(sys.argv[1:] in (["--stage"], ["--apply"]), "expected --stage or --apply")
-    require(not os.path.lexists(override) and not backup.exists(), "already switched")
-    require(
-        digest(override.with_name("95-workspace-release.conf"))
-        == "7355161f8d59fe0f9b3038cc0dacfd48066d6652745c63ebc7a81b8240f9ff60",
-        "service config drift",
-    )
-    services(base)
-    manifest(base, "4c583de06c8fe40406bbd2895f7e2ddd9bd3643e8ba9ece4d32191e8bc7ef0a8")
-    require(
-        digest(target / "transfer.patch")
-        == "378a43bf946fc5ffa97dd31c32b47b636bfc8069a141d9e33ed938bff8ab7940",
-        "release patch",
-    )
-    if sys.argv[1] == "--stage":
-        stage()
-    manifest(target, "5314177819328d6abcdbabbbf62b27699214c54b41530f2a6b9ebba1d0893fb2")
-    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as live:
-        idle(live)
-    print("Preflight passed", flush=True)
-    if sys.argv[1] == "--apply":
-        switch()
-
-
-if __name__ == "__main__":
-    main()
