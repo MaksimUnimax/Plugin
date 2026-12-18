@@ -1,4 +1,4 @@
-"""Authenticated HTTPS resources for the ordinary MCP download tool."""
+"""Resolve the same private original via HTTPS and MCP resources/read."""
 
 from urllib.parse import urlsplit
 
@@ -6,7 +6,7 @@ from asgiref.sync import async_to_sync
 from django.conf import settings
 from django.core import signing
 from django.http import HttpResponse
-from django.urls import path, reverse
+from django.urls import Resolver404, path, resolve, reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
@@ -41,6 +41,58 @@ def original_url(row, identity, copy):
     )
 
 
+def _permitted(owner, identity, key, revision, copy, proof):
+    if copy not in ("previous", "current"):
+        return False
+    try:
+        version = _signer(owner, identity, key, revision, copy).unsign(
+            proof, max_age=EXPORT_LINK_SECONDS
+        )
+    except signing.BadSignature:
+        return False
+    return version == "v1" and workspace_link_active(owner, identity)
+
+
+def _open(disk, identity, key, revision, copy, proof):
+    """Return a checked snapshot. Its recipient owns the stream."""
+    row = disk.get(key, revision=revision)
+    stream = blocks.snapshot(row, copy == "previous")
+    try:
+        mime = native_attachment.detect_type(row.name, stream)
+        stream.seek(0)
+        disk.get(key, revision=revision)
+        if not _permitted(disk.owner, identity, key, revision, copy, proof):
+            raise DiskError("resource_unavailable", 404)
+        return row.name, mime, stream
+    except BaseException:
+        stream.close()
+        raise
+
+
+def read_original(disk, identity, uri):
+    """A resource URI is a local selector, never a network destination."""
+    if not settings.CHATGPT_OAUTH_ENABLED or not isinstance(uri, str):
+        raise DiskError("resource_unavailable", 404)
+    parts = urlsplit(uri)
+    if parts.scheme != "https" or uri != settings.PUBLIC_ORIGIN + parts.path:
+        raise DiskError("resource_unavailable", 404)
+    try:
+        match = resolve(parts.path)
+    except (Resolver404, ValueError):
+        raise DiskError("resource_unavailable", 404) from None
+    if match.func is not original:
+        raise DiskError("resource_unavailable", 404)
+    fields = match.captured_kwargs
+    if not _permitted(disk.owner, identity, **fields):
+        raise DiskError("resource_unavailable", 404)
+    _, mime, stream = _open(disk, identity, **fields)
+    with stream:
+        data = stream.read()
+    if not _permitted(disk.owner, identity, **fields):
+        raise DiskError("resource_unavailable", 404)
+    return {"content": data, "mime_type": mime}
+
+
 def _reader(request, verifier, key, revision, copy, proof):
     # A missing/invalid bearer must never downgrade to an ambient login.
     if "Authorization" in request.headers:
@@ -66,13 +118,7 @@ def _reader(request, verifier, key, revision, copy, proof):
         return None
 
     for identity in identities:
-        try:
-            version = _signer(owner, identity, key, revision, copy).unsign(
-                proof, max_age=EXPORT_LINK_SECONDS
-            )
-        except signing.BadSignature:
-            continue
-        if version == "v1" and workspace_link_active(owner, identity):
+        if _permitted(owner, identity, key, revision, copy, proof):
             return owner, identity
     return None
 
@@ -96,17 +142,9 @@ def original(request, key, revision, copy, proof, verifier):
     disk = Disk(owner)
     stream = None
     try:
-        row = disk.get(key, revision=revision)
-        stream = blocks.snapshot(row, copy == "previous")
-        mime = native_attachment.detect_type(row.name, stream)
-        stream.seek(0)
-        # Revalidate after the potentially slow snapshot. Never serve a
-        # replacement or a partial file from an interrupted read.
-        disk.get(key, revision=revision)
-        if not workspace_link_active(owner, identity):
-            return HttpResponse(status=404)
+        name, mime, stream = _open(disk, identity, key, revision, copy, proof)
         response = DiskResponse(
-            stream, as_attachment=True, filename=row.name, content_type=mime
+            stream, as_attachment=True, filename=name, content_type=mime
         )
         response["X-Content-Type-Options"] = "nosniff"
         response["Content-Security-Policy"] = "default-src 'none'; sandbox"

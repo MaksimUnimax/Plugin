@@ -3,10 +3,13 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.lowlevel.helper_types import ReadResourceContents
+from mcp.shared.exceptions import McpError
 from mcp.types import (
     BlobResourceContents,
     CallToolResult,
     EmbeddedResource,
+    ErrorData,
     ResourceLink,
     ToolAnnotations,
 )
@@ -52,6 +55,25 @@ def _private(value, parse):
 
 Single = Annotated[Original, WrapValidator(_private)]
 Multiple = Annotated[list[Original], Field(min_length=1), WrapValidator(_private)]
+
+
+def publish_direct(server, send):
+    """Direct OAuth server only. Do not replace resources on the shared hub."""
+    publish(server, send)
+
+    # Dynamic, account-private links do not belong in a global resource list.
+    # Use the SDK's protocol handler to return a per-file MIME type and receipt.
+    @server._mcp_server.read_resource()
+    async def read_resource(uri):
+        try:
+            data = await send("read_resource", uri=str(uri))
+        except ToolError:
+            # Do not echo the signed request path, even for an unknown resource.
+            raise McpError(ErrorData(code=-32002, message="Resource unavailable")) from None
+        return [ReadResourceContents(
+            content=data["content"], mime_type=data["mime_type"],
+            meta={"request_id": data["request_id"]},
+        )]
 
 
 def publish(server, send):

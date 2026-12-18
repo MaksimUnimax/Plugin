@@ -170,6 +170,7 @@ LOGGING = {
     "loggers": {
         "django.server": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
         "django.request": {"filters": ["safe_account_links"]},
+        "django.security.csrf": {"filters": ["safe_account_links"]},
         "seller_plugin.workspace_admin": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
         "seller_plugin.direct_mcp": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
     },

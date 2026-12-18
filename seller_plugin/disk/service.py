@@ -129,6 +129,9 @@ def _apply(disk, identity, action, args, documents):
         return dict(files=list(map(describe, items)), next_page=page + 1 if more else None)
     if action == "export":
         return _zip(disk, identity, args.get("file_ids"))
+    if action == "read_resource":
+        from .resource import read_original
+        return read_original(disk, identity, args.get("uri"))
     if action == "create":
         with _inline(args) as stream:
             item, fresh = disk.create(_string(args.get("name"), 255), stream)
@@ -166,7 +169,7 @@ def execute(owner, identity, action, args, receipt, authorize, record=None):
             response = quota(owner)
         else:
             response = _apply(disk, identity, action, args, documents)
-            if action not in ("download", "export", "read"):
+            if action not in ("download", "export", "read", "read_resource"):
                 response["quota"] = quota(owner)
         if record:
             record()

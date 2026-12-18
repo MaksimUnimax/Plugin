@@ -3,6 +3,8 @@
 import asyncio
 import base64
 import hashlib
+import logging
+import re
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -11,9 +13,22 @@ import probe_workspace_quota as p
 from django.urls import reverse
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+from pydantic import AnyUrl
 
 from seller_plugin.models import StageIdentity
 from seller_plugin.workspace_contract import EXPORT_LINK_SECONDS
+
+
+class CheckPrivatePaths(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.masked = set()
+
+    def emit(self, record):
+        message = record.getMessage()
+        if "/mcp/files/" in message:
+            assert "/mcp/files/[redacted]" in message, "original path in log"
+            self.masked.add(record.name)
 
 
 async def expect_denied(client, url, **kw):
@@ -22,6 +37,24 @@ async def expect_denied(client, url, **kw):
         r.status_code,
         len(r.content),
     )
+
+
+async def denied_read(client, uri, *, unauthenticated=False):
+    response = await client.post(
+        "/mcp",
+        headers={"Accept": "application/json, text/event-stream"},
+        json={"jsonrpc": "2.0", "id": 1, "method": "resources/read", "params": {"uri": uri}},
+    )
+    assert uri not in response.text
+    proof = urlsplit(uri).path.rsplit("/", 1)[-1]
+    if proof:
+        assert proof not in response.text
+    if unauthenticated:
+        assert response.status_code == 401
+    else:
+        assert response.status_code == 200 and "result" not in response.json()
+        error = response.json()["error"]
+        assert error["code"] == -32002 and error["message"] == "Resource unavailable"
 
 
 async def exercise(
@@ -36,6 +69,18 @@ async def exercise(
     ]
     assert tool.inputSchema["properties"]["delivery"]["default"] == "embedded"
     receipts = set()
+
+    async def read_link(uri, raw):
+        response = await session.read_resource(AnyUrl(uri))
+        (item,) = response.contents
+        assert str(item.uri) == uri
+        assert item.mimeType == ("application/pdf" if raw.startswith(b"%PDF-") else "image/png")
+        rid = item.meta["request_id"]
+        assert re.fullmatch(r"[a-f0-9]{32}", rid) and rid not in receipts
+        receipts.add(rid)
+        actual = base64.b64decode(item.blob, validate=True)
+        assert actual == raw, ("wrong resource bytes", len(actual), len(raw))
+        print("resources/read", rid, len(actual), hashlib.sha256(actual).hexdigest())
 
     async def call(name, /, **kwargs):
         result = await session.call_tool(name, kwargs)
@@ -111,6 +156,9 @@ async def exercise(
     created = await call("create_workspace_file", name=name, **payload(old))
     key = created.structuredContent["file"]["id"]
     ref1 = await make_ref(key, 1, "current", old, name)
+    await read_link(ref1, old)
+    await denied_read(anon, ref1, unauthenticated=True)
+    await denied_read(unrelated, ref1)
     await check_get(owner, ref1, old, name)
     if png_only:
         await check_get(api, ref1, old, name)
@@ -118,6 +166,7 @@ async def exercise(
         await expect_denied(second, ref1)
         await expect_denied(unrelated, ref1)
         await call("delete_workspace_file", file_id=key, revision=1)
+        await denied_read(api, ref1)
         await expect_denied(api, ref1)
         await expect_denied(owner, ref1)
         assert (await call("get_storage_usage")).structuredContent["used_bytes"] == 0
@@ -128,6 +177,7 @@ async def exercise(
     if expiry_only:
         assert 0 < EXPORT_LINK_SECONDS <= 5
         await asyncio.sleep(EXPORT_LINK_SECONDS + 1)
+        await denied_read(api, ref1)
         await expect_denied(owner, ref1)
         await expect_denied(api, ref1)
         print("PASS expiry, local lifetime", EXPORT_LINK_SECONDS)
@@ -143,6 +193,7 @@ async def exercise(
         and "no_previous" in missing.content[0].text
     )
     await call("update_workspace_file", file_id=key, revision=1, **payload(now))
+    await denied_read(api, ref1)
     await expect_denied(owner, ref1)
     await expect_denied(api, ref1)
     before = (await call("get_storage_usage")).structuredContent
@@ -150,6 +201,8 @@ async def exercise(
     current = await make_ref(key, 2, "current", now, name)
     previous = await make_ref(key, 2, "previous", old, name)
     for uri, raw in ((current, now), (previous, old)):
+        await read_link(uri, raw)
+        await denied_read(unrelated, uri)
         await check_get(owner, uri, raw, name)
         await check_get(api, uri, raw, name)
         await expect_denied(anon, uri)
@@ -157,10 +210,22 @@ async def exercise(
         await expect_denied(unrelated, uri)
         await expect_denied(owner, uri, headers={"Authorization": "Bearer invalid"})
         await expect_denied(owner, uri + "?copy=previous")
-        assert (await api.post(uri)).status_code in (403, 405)
+        assert (await api.post(uri)).status_code == 403
     await expect_denied(owner, current.replace("/current/", "/previous/"))
     await expect_denied(owner, current[:-1] + ("a" if current[-1] != "a" else "b"))
     await expect_denied(owner, current.replace("/2/current/", "/1/current/"))
+    for changed in (
+        current.replace("/current/", "/previous/"),
+        current.replace("/2/current/", "/1/current/"),
+        current + "a",
+        current + "?copy=previous",
+        current + "#fragment",
+        current.replace(p.origin, "https://example.invalid"),
+        current.replace("https:", "http:"),
+        p.origin + "/workspace/",
+    ):
+        assert changed != current
+        await denied_read(api, changed)
     print(
         "PASS both owners, authorization, grant, method, selection and stale revision"
     )
@@ -177,11 +242,17 @@ async def exercise(
             owner_id=1, channel=StageIdentity.Channel.DIRECT
         )
     ).subject
+    async with p.client() as sibling:
+        await p.mcp_auth(owner, sibling)
+        assert sibling.headers["Authorization"] != api.headers["Authorization"]
+        await denied_read(sibling, current)
+    print("PASS protocol read for both copies, private grant, foreign URL and tampering")
     r = await owner.post(
         reverse("chatgpt_revoke", args=[family]),
         headers={"Origin": p.origin, "X-CSRFToken": owner.cookies["csrftoken"]},
     )
     assert r.status_code == 302, r.status_code
+    await denied_read(api, current, unauthenticated=True)
     await expect_denied(owner, current)
     await expect_denied(api, current)
     print("PASS revoked grant", len(receipts))
@@ -195,6 +266,9 @@ async def main():
     await life.send_input({"type": "lifespan.startup"})
     assert (await life.receive_output())["type"] == "lifespan.startup.complete"
     try:
+        audit = CheckPrivatePaths()
+        for logger in ("django.request", "django.security.csrf"):
+            logging.getLogger(logger).addHandler(audit)
         async with (
             p.client() as c,
             p.client() as api,
@@ -216,7 +290,13 @@ async def main():
                 await exercise(
                     c, api, other, unrelated, anon, session, first, second, expiry_only
                 )
+                assert "django.request" in audit.masked
+                if "--png" not in sys.argv and not expiry_only:
+                    assert "django.security.csrf" in audit.masked
+                print("PASS private paths", sorted(audit.masked))
     finally:
+        for logger in ("django.request", "django.security.csrf"):
+            logging.getLogger(logger).removeHandler(audit)
         await life.send_input({"type": "lifespan.shutdown"})
         await life.receive_output()
 

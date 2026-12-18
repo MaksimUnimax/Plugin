@@ -29,7 +29,7 @@ from .models import DirectMCPReceipt, StageIdentity
 from .disk.ledger import DiskError
 from .disk.files import Disk
 from .disk.service import execute
-from .disk.tools import publish
+from .disk.tools import publish_direct
 
 
 LOG = logging.getLogger(__name__)
@@ -183,7 +183,7 @@ def mount_mcp(cabinet):
         return {"status": "connected", "request_id": request_id.hex}
 
     read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
-    publish(server, _request)
+    publish_direct(server, _request)
 
     @server.tool(annotations=read, structured_output=True)
     async def get_storage_usage() -> dict[str, Any]:

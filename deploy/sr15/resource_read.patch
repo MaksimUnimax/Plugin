@@ -1,0 +1,204 @@
+--- a/seller_plugin/disk/resource.py
++++ b/seller_plugin/disk/resource.py
+@@ -1,4 +1,4 @@
+-"""Authenticated HTTPS resources for the ordinary MCP download tool."""
++"""Resolve the same private original via HTTPS and MCP resources/read."""
+ 
+ from urllib.parse import urlsplit
+ 
+@@ -6,7 +6,7 @@
+ from django.conf import settings
+ from django.core import signing
+ from django.http import HttpResponse
+-from django.urls import path, reverse
++from django.urls import Resolver404, path, resolve, reverse
+ from django.views.decorators.cache import never_cache
+ from django.views.decorators.http import require_safe
+ 
+@@ -41,6 +41,58 @@
+     )
+ 
+ 
++def _permitted(owner, identity, key, revision, copy, proof):
++    if copy not in ("previous", "current"):
++        return False
++    try:
++        version = _signer(owner, identity, key, revision, copy).unsign(
++            proof, max_age=EXPORT_LINK_SECONDS
++        )
++    except signing.BadSignature:
++        return False
++    return version == "v1" and workspace_link_active(owner, identity)
++
++
++def _open(disk, identity, key, revision, copy, proof):
++    """Return a checked snapshot. Its recipient owns the stream."""
++    row = disk.get(key, revision=revision)
++    stream = blocks.snapshot(row, copy == "previous")
++    try:
++        mime = native_attachment.detect_type(row.name, stream)
++        stream.seek(0)
++        disk.get(key, revision=revision)
++        if not _permitted(disk.owner, identity, key, revision, copy, proof):
++            raise DiskError("resource_unavailable", 404)
++        return row.name, mime, stream
++    except BaseException:
++        stream.close()
++        raise
++
++
++def read_original(disk, identity, uri):
++    """A resource URI is a local selector, never a network destination."""
++    if not settings.CHATGPT_OAUTH_ENABLED or not isinstance(uri, str):
++        raise DiskError("resource_unavailable", 404)
++    parts = urlsplit(uri)
++    if parts.scheme != "https" or uri != settings.PUBLIC_ORIGIN + parts.path:
++        raise DiskError("resource_unavailable", 404)
++    try:
++        match = resolve(parts.path)
++    except (Resolver404, ValueError):
++        raise DiskError("resource_unavailable", 404) from None
++    if match.func is not original:
++        raise DiskError("resource_unavailable", 404)
++    fields = match.captured_kwargs
++    if not _permitted(disk.owner, identity, **fields):
++        raise DiskError("resource_unavailable", 404)
++    _, mime, stream = _open(disk, identity, **fields)
++    with stream:
++        data = stream.read()
++    if not _permitted(disk.owner, identity, **fields):
++        raise DiskError("resource_unavailable", 404)
++    return {"content": data, "mime_type": mime}
++
++
+ def _reader(request, verifier, key, revision, copy, proof):
+     # A missing/invalid bearer must never downgrade to an ambient login.
+     if "Authorization" in request.headers:
+@@ -66,13 +118,7 @@
+         return None
+ 
+     for identity in identities:
+-        try:
+-            version = _signer(owner, identity, key, revision, copy).unsign(
+-                proof, max_age=EXPORT_LINK_SECONDS
+-            )
+-        except signing.BadSignature:
+-            continue
+-        if version == "v1" and workspace_link_active(owner, identity):
++        if _permitted(owner, identity, key, revision, copy, proof):
+             return owner, identity
+     return None
+ 
+@@ -96,17 +142,9 @@
+     disk = Disk(owner)
+     stream = None
+     try:
+-        row = disk.get(key, revision=revision)
+-        stream = blocks.snapshot(row, copy == "previous")
+-        mime = native_attachment.detect_type(row.name, stream)
+-        stream.seek(0)
+-        # Revalidate after the potentially slow snapshot. Never serve a
+-        # replacement or a partial file from an interrupted read.
+-        disk.get(key, revision=revision)
+-        if not workspace_link_active(owner, identity):
+-            return HttpResponse(status=404)
++        name, mime, stream = _open(disk, identity, key, revision, copy, proof)
+         response = DiskResponse(
+-            stream, as_attachment=True, filename=row.name, content_type=mime
++            stream, as_attachment=True, filename=name, content_type=mime
+         )
+         response["X-Content-Type-Options"] = "nosniff"
+         response["Content-Security-Policy"] = "default-src 'none'; sandbox"
+--- a/seller_plugin/disk/service.py
++++ b/seller_plugin/disk/service.py
+@@ -129,6 +129,9 @@
+         return dict(files=list(map(describe, items)), next_page=page + 1 if more else None)
+     if action == "export":
+         return _zip(disk, identity, args.get("file_ids"))
++    if action == "read_resource":
++        from .resource import read_original
++        return read_original(disk, identity, args.get("uri"))
+     if action == "create":
+         with _inline(args) as stream:
+             item, fresh = disk.create(_string(args.get("name"), 255), stream)
+@@ -166,7 +169,7 @@
+             response = quota(owner)
+         else:
+             response = _apply(disk, identity, action, args, documents)
+-            if action not in ("download", "export", "read"):
++            if action not in ("download", "export", "read", "read_resource"):
+                 response["quota"] = quota(owner)
+         if record:
+             record()
+--- a/seller_plugin/disk/tools.py
++++ b/seller_plugin/disk/tools.py
+@@ -3,10 +3,13 @@
+ from uuid import UUID
+ 
+ from mcp.server.fastmcp.exceptions import ToolError
++from mcp.server.lowlevel.helper_types import ReadResourceContents
++from mcp.shared.exceptions import McpError
+ from mcp.types import (
+     BlobResourceContents,
+     CallToolResult,
+     EmbeddedResource,
++    ErrorData,
+     ResourceLink,
+     ToolAnnotations,
+ )
+@@ -52,6 +55,25 @@
+ 
+ Single = Annotated[Original, WrapValidator(_private)]
+ Multiple = Annotated[list[Original], Field(min_length=1), WrapValidator(_private)]
++
++
++def publish_direct(server, send):
++    """Direct OAuth server only. Do not replace resources on the shared hub."""
++    publish(server, send)
++
++    # Dynamic, account-private links do not belong in a global resource list.
++    # Use the SDK's protocol handler to return a per-file MIME type and receipt.
++    @server._mcp_server.read_resource()
++    async def read_resource(uri):
++        try:
++            data = await send("read_resource", uri=str(uri))
++        except ToolError:
++            # Do not echo the signed request path, even for an unknown resource.
++            raise McpError(ErrorData(code=-32002, message="Resource unavailable")) from None
++        return [ReadResourceContents(
++            content=data["content"], mime_type=data["mime_type"],
++            meta={"request_id": data["request_id"]},
++        )]
+ 
+ 
+ def publish(server, send):
+--- a/seller_plugin/settings.py
++++ b/seller_plugin/settings.py
+@@ -168,6 +168,7 @@
+     "loggers": {
+         "django.server": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
+         "django.request": {"filters": ["safe_account_links"]},
++        "django.security.csrf": {"filters": ["safe_account_links"]},
+         "seller_plugin.workspace_admin": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
+         "seller_plugin.direct_mcp": {"handlers": ["safe_server"], "level": "INFO", "propagate": False},
+     },
+--- a/sellrum_core/server.py
++++ b/sellrum_core/server.py
+@@ -25,7 +25,7 @@
+ 
+ from seller_plugin import service_stats, telegram
+ from seller_plugin.disk.service import execute as disk_execute
+-from seller_plugin.disk.tools import publish
++from seller_plugin.disk.tools import publish_direct
+ from seller_plugin.event_transport import event_app
+ from seller_plugin.accounts import request_usage
+ from seller_plugin.direct_identity import CabinetAccessToken, CabinetTokenVerifier, _record_receipt
+@@ -135,7 +135,7 @@
+     async def workspace_request(action, **fields):
+         return await invoke(action, disk_execute, fields)
+ 
+-    publish(mcp, workspace_request)
++    publish_direct(mcp, workspace_request)
+ 
+     @mcp.tool(annotations=LOCAL)
+     async def sellrum_onboarding_check() -> dict[str, Any]:
