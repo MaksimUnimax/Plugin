@@ -14,13 +14,15 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN_REGISTERS = {
-    # Original baseline (654e933) and owner revision 1.6 of the release criteria.
+    # Original baseline (654e933) and owner revision 1.5 of the release criteria.
     "baseline.tsv": "c3d8fbeb8952326fbefc833195fa3ed79eff9880ed771512b4f482df7f6cf8c9",
-    "release.tsv": "ed19d5bbbcb45e97d8d472db74094e85399bbab961d521ad11f3ab3fdd5851e3",
+    "release.tsv": "c1a43c7b0c2d0f3f298a76bbc3d876c124cab369fff8f389c3aa4082796860cf",
 }
 WORKSPACE_CHECKS_SHA256 = "49aa917a99d9eb79c16adf39ce4f99bd067868a1d5c1b87de72a22194b8fc6be"
 CORE_CHECKS_SHA256 = "b66fea944fd4aaac38332e3980582f74b939e9f01130cb58b18cd69cb556c909"
 KEY_ACCESS_SHA256 = "208c2563e541f4ed463679b94c7451e5d38e7797723f4de1d6cefe87ab85c7d8"
+CHAT_FILES_SHA256 = "b9fcd450bbaca634040a63e6e6def4a8bf70a40fca15f8e50b793da0deac32ff"
+CHAT_FILE_IDS = frozenset(f"FILE-{n:02}" for n in range(1, 8))
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}
@@ -56,6 +58,16 @@ def read_registry():
     for key, criterion in key_access_criteria().items():
         if "." not in key:
             rows[key]["criterion"] = criterion
+    # Owner amendment, 18 December 2026. Preserve stages, statuses and frozen IDs.
+    path = directory / "chat-files.tsv"
+    require(file_digest(path) == CHAT_FILES_SHA256, "Chat file amendment changed")
+    with path.open(encoding="utf-8", newline="") as stream:
+        updated = list(csv.DictReader(stream, delimiter="\t"))
+    require(len(updated) == len(CHAT_FILE_IDS) and {r["id"] for r in updated} == CHAT_FILE_IDS,
+            "Incomplete chat file amendment")
+    for item in updated:
+        for field in ("criterion", "applicability"):
+            rows[item["id"]][field] = item[field]
     return rows
 
 
@@ -87,6 +99,7 @@ def minimum_plan(candidate, required, workspace):
     return {
         "candidate": candidate,
         "register_sha256": FROZEN_REGISTERS["release.tsv"],
+        **({"chat_files_sha256": CHAT_FILES_SHA256} if CHAT_FILE_IDS.intersection(required) else {}),
         "cases": {key: [key + ".BASE", *workspace.get(key, {})] for key in required},
     }
 
@@ -116,6 +129,9 @@ def read_plan(path, expected_digest, candidate, required_ids, workspace):
     document = read_json(path)
     require(document["candidate"] == candidate, "Plan belongs to another candidate")
     require(document["register_sha256"] == FROZEN_REGISTERS["release.tsv"], "Plan uses another release register")
+    if CHAT_FILE_IDS.intersection(required_ids):
+        require(document.get("chat_files_sha256") == CHAT_FILES_SHA256,
+                "Plan does not cover the current chat file amendment")
     cases = document["cases"]
     require(set(cases) == required_ids, "Plan does not cover exactly the selected mandatory requirements")
     seen = set()

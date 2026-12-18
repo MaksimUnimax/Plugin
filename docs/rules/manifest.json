@@ -30,12 +30,12 @@
       "sha256": "87980c25adfcdcc8e3c03b6f6a84fdd7e7bd5ad8bbe7e7b6c5671b63b4845458"
     },
     "docs/RELEASE-PLAN.md": {
-      "bytes": 28751,
-      "sha256": "632543eca3d8ae8ab3ff40d58c8e0d13cbc72e40de288bcdf6874c5c9998bca3"
+      "bytes": 28855,
+      "sha256": "7340bc26896d1dd56e44a64900b6f49f16cd55043ee3bf11ec51de3e4675c492"
     },
     "docs/RELEASE-RUNBOOK.md": {
-      "bytes": 20028,
-      "sha256": "2adeaea3f1bfc3d5b27b3ccdf11995f1206089c019cecacbfe9715b3820db0ff"
+      "bytes": 20668,
+      "sha256": "1046dfd27f34bcbcab799546386d7c91fe2b9e3db73ad95bb9cc92cee6b521e5"
     },
     "docs/PRIVATE-MCP.md": {
       "bytes": 6158,
