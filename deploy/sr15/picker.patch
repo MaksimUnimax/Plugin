@@ -1,0 +1,151 @@
+--- a/seller_plugin/disk/transfer.py
++++ b/seller_plugin/disk/transfer.py
+@@ -293,26 +293,29 @@
+ 
+     from mcp.types import CallToolResult, TextContent, ToolAnnotations
+ 
+-    uri = "ui://sellrum/original-v1.html"
++    uri = "ui://sellrum/original-v2.html"
+     domain = settings.PUBLIC_ORIGIN
+     csp = {"connectDomains": [domain], "resourceDomains": []}
+ 
+-    @server.resource(
+-        uri,
+-        mime_type="text/html;profile=mcp-app",
+-        meta={
+-            "ui": {"domain": domain, "csp": csp},
+-            "openai/widgetCSP": {
+-                "connect_domains": [domain],
+-                "resource_domains": [],
+-                "redirect_domains": [domain],
+-            },
+-        },
+-    )
+     async def transfer_panel() -> str:
+         """Choose a local original or retrieve the selected Sellrum revision."""
+         html = Path(__file__).with_name("transfer.html").read_text(encoding="utf-8")
+         return html.replace("__SELLRUM_ORIGIN__", dumps(domain).replace("<", r"\u003c"))
++
++    # Older tool catalogs can still request v1. Both serve the same current UI.
++    for address in (uri, "ui://sellrum/original-v1.html"):
++        server.resource(
++            address,
++            mime_type="text/html;profile=mcp-app",
++            meta={
++                "ui": {"domain": domain, "csp": csp},
++                "openai/widgetCSP": {
++                    "connect_domains": [domain],
++                    "resource_domains": [],
++                    "redirect_domains": [domain],
++                },
++            },
++        )(transfer_panel)
+ 
+     def panel(data):
+         proof = data.pop("_proof")
+--- a/seller_plugin/disk/transfer.html
++++ b/seller_plugin/disk/transfer.html
+@@ -16,8 +16,11 @@
+ button,a{font:inherit;font-weight:550;border-radius:22px;border:1px solid var(--line);color:inherit;
+ background:transparent;padding:9px 16px;cursor:pointer;text-decoration:none}
+ button:disabled{opacity:.5;cursor:default}
++#picker{display:block;width:100%;margin-top:12px;font:inherit;color:inherit;cursor:pointer}
++#picker::file-selector-button{font:inherit;font-weight:550;margin-inline-end:10px;padding:9px 14px;
++border-radius:22px;border:1px solid var(--line);color:inherit;background:transparent;cursor:pointer}
+ #go{background:#08775e;color:white;border:1px solid #08775e}
+-button:focus-visible,a:focus-visible{outline:2px solid #249fcb;outline-offset:2px}
++button:focus-visible,a:focus-visible,#picker:focus-visible{outline:2px solid #249fcb;outline-offset:2px}
+ [hidden]{display:none!important}
+ </style>
+ <header><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+@@ -25,10 +28,9 @@
+ <h1 id="title">…</h1>
+ <p id="note"></p>
+ <div id="facts" hidden><strong id="name"></strong><br><small id="size"></small><span id="hash"></span></div>
+-<input id="picker" hidden type="file">
++<template id="upload-control"><input id="picker" type="file" aria-describedby="note"></template>
+ <footer>
+-<button type="button" id="pick" hidden></button>
+-<button type="button" id="go" hidden></button>
++<button type="button" id="go" disabled hidden></button>
+ <a id="device" hidden target="_blank" rel="noopener noreferrer"></a>
+ </footer>
+ <p id="notice" role="status" aria-live="polite"></p>
+@@ -36,7 +38,8 @@
+ "use strict";
+ const base = __SELLRUM_ORIGIN__;
+ const el = id => document.getElementById(id);
+-const pick = el("pick"), go = el("go"), picker = el("picker"), device = el("device");
++const control = el("upload-control"), picker = control.content.querySelector("input");
++const go = el("go"), device = el("device");
+ const notice = text => {el("notice").textContent = text;};
+ let locale = window.openai?.locale || navigator.language;
+ const t = (ru, kk) => locale.toLowerCase().startsWith("kk") ? kk : ru;
+@@ -66,16 +69,17 @@
+   document.documentElement.lang = t("ru","kk");
+   el("title").textContent = sending ? t("Оригинал с устройства","Құрылғыдағы түпнұсқа") :
+     t("Получить оригинал","Түпнұсқаны алу");
+-  pick.textContent = t("Выбрать файл","Файл таңдау");
+   go.textContent = sending ? t("Сохранить в Sellrum","Sellrum-да сақтау") :
+     t("Передать в ChatGPT","ChatGPT-ге жіберу");
+-  pick.hidden = !sending;
+   go.hidden = false;
+   go.disabled = sending;
+   if (sending) {
++    picker.setAttribute("aria-label",t("Выбрать файл","Файл таңдау"));
++    control.replaceWith(picker);
+     el("note").textContent = t("Выберите файл на устройстве. После подтверждения он попадёт на ваш диск без преобразования.",
+       "Файлды құрылғыдан таңдаңыз. Растаған соң ол дискіңізге өзгеріссіз сақталады.");
+   } else {
++    control.remove();
+     display(card);
+     const target = new URL(card.device_url);
+     if (target.origin === base && target.pathname.startsWith("/workspace/")) {
+@@ -118,13 +122,22 @@
+         .observe(document.body);
+     }).catch(globals);
+ }
+-pick.onclick = () => picker.click();
+-picker.onchange = () => {
++picker.addEventListener("click", () => {
++  notice(t("Ожидаю выбор файла…","Файл таңдау күтілуде…"));
++}, {passive:true});
++function selectionChanged() {
+   selected = picker.files[0];
+   go.disabled = !selected;
+-  if (selected) display(selected);
+-  notice("");
+-};
++  if (selected) {
++    display(selected);
++    notice(t("Файл выбран. Нажмите «Сохранить в Sellrum».","Файл таңдалды. «Sellrum-да сақтау» түймесін басыңыз."));
++  } else {
++    el("facts").hidden = true;
++    notice(t("Файл не выбран.","Файл таңдалмады."));
++  }
++}
++picker.addEventListener("change", selectionChanged);
++picker.addEventListener("cancel", selectionChanged);
+ async function hash(file) {
+   const digest = await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+   return Array.from(new Uint8Array(digest),n => n.toString(16).padStart(2,"0")).join("");
+@@ -175,8 +188,8 @@
+     size:card.size,sha256:card.sha256,request_id:receipt,fileId:result.fileId});
+ }
+ go.onclick = async () => {
+-  if (running || finished) return;
+-  running = pick.disabled = go.disabled = true;
++  if (!card || running || finished || (card.mode === "upload" && !selected)) return;
++  running = picker.disabled = go.disabled = true;
+   notice(t("Передача и проверка SHA-256…","Жіберу және SHA-256 тексеру…"));
+   try {
+     if (card.mode === "upload") await send(selected);
+@@ -193,7 +206,7 @@
+       "Жіберілгені расталмады. Қайталау алдында тексеріңіз."));
+   } finally {
+     running = false;
+-    go.disabled = pick.disabled = finished;
++    go.disabled = picker.disabled = finished;
+   }
+ };
+ </script>

@@ -293,26 +293,29 @@ def install(server, send):
 
     from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
-    uri = "ui://sellrum/original-v1.html"
+    uri = "ui://sellrum/original-v2.html"
     domain = settings.PUBLIC_ORIGIN
     csp = {"connectDomains": [domain], "resourceDomains": []}
 
-    @server.resource(
-        uri,
-        mime_type="text/html;profile=mcp-app",
-        meta={
-            "ui": {"domain": domain, "csp": csp},
-            "openai/widgetCSP": {
-                "connect_domains": [domain],
-                "resource_domains": [],
-                "redirect_domains": [domain],
-            },
-        },
-    )
     async def transfer_panel() -> str:
         """Choose a local original or retrieve the selected Sellrum revision."""
         html = Path(__file__).with_name("transfer.html").read_text(encoding="utf-8")
         return html.replace("__SELLRUM_ORIGIN__", dumps(domain).replace("<", r"\u003c"))
+
+    # Older tool catalogs can still request v1. Both serve the same current UI.
+    for address in (uri, "ui://sellrum/original-v1.html"):
+        server.resource(
+            address,
+            mime_type="text/html;profile=mcp-app",
+            meta={
+                "ui": {"domain": domain, "csp": csp},
+                "openai/widgetCSP": {
+                    "connect_domains": [domain],
+                    "resource_domains": [],
+                    "redirect_domains": [domain],
+                },
+            },
+        )(transfer_panel)
 
     def panel(data):
         proof = data.pop("_proof")
