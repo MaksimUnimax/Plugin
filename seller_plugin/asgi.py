@@ -14,7 +14,8 @@ def _application():
         return cabinet
 
     from .direct_mcp import mount_mcp
-    return mount_mcp(cabinet)
+    from .disk.transfer import wrap
+    return wrap(mount_mcp(cabinet))
 
 
 application = _application()

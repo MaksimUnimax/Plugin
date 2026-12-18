@@ -192,7 +192,8 @@ def file_detail(request, file_id):
 def file_download(request, file_id):
     previous = request.GET.get("copy") == "previous"
     try:
-        row = Disk(request.user.pk).get(file_id)
+        revision = _integer(request.GET["revision"], default=0) if "revision" in request.GET else None
+        row = Disk(request.user.pk).get(file_id, revision=revision)
         data = blocks.snapshot(row, previous)
     except DiskError as error:
         raise Http404 from error

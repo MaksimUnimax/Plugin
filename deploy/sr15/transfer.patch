@@ -1,0 +1,645 @@
+--- a/seller_plugin/asgi.py
++++ b/seller_plugin/asgi.py
+@@ -14,7 +14,8 @@
+         return cabinet
+ 
+     from sellrum_core.server import mount_mcp
+-    return mount_mcp(cabinet)
++    from .disk.transfer import wrap
++    return wrap(mount_mcp(cabinet))
+ 
+ 
+ application = _application()
+--- a/seller_plugin/disk/service.py
++++ b/seller_plugin/disk/service.py
+@@ -117,6 +117,12 @@
+     if documents is not None:
+         files = disk.attach(documents)
+         return dict(files=files) if action == "import_attachment_batch" else files[0]
++    if action in ("transfer_view", "transfer_upload"):
++        from . import transfer
++        if action == "transfer_upload":
++            return transfer.authorize_upload(disk, identity, args)
++        key = None if args.get("file_id") is None else _key(args["file_id"])
++        return transfer.present(disk, identity, key, args.get("copy", "current"))
+     if action == "list":
+         page = _integer(args.get("page", 1), 1, 1_000_000)
+         items, more = disk.listing(_string(args.get("query", ""), 120, 0), page)
+@@ -159,7 +165,7 @@
+             response = quota(owner)
+         else:
+             response = _apply(disk, identity, action, args, documents)
+-            if action not in ("download", "export", "read"):
++            if action not in ("download", "export", "read", "transfer_view", "transfer_upload"):
+                 response["quota"] = quota(owner)
+         if record:
+             record()
+--- /dev/null
++++ b/seller_plugin/disk/transfer.py
+@@ -0,0 +1,379 @@
++"""Private, revision-bound binary transfers for the Sellrum file picker.
++
++Only the widget receives a short-lived proof. The public RPC result and the URL
++never carry it. A PUT can only create the exact file selected by the user.
++"""
++
++import logging
++from asyncio import to_thread
++from hashlib import sha256
++from tempfile import TemporaryFile
++from urllib.parse import urlencode, urlsplit
++from uuid import uuid4
++
++from asgiref.sync import sync_to_async
++from django.conf import settings
++from django.core import signing
++from django.db import connections
++from django.urls import reverse
++from starlette.requests import ClientDisconnect, Request
++from starlette.responses import JSONResponse, Response
++
++from .. import native_attachment
++from ..workspace_contract import EXPORT_LINK_SECONDS
++from . import blocks
++from .files import Disk, describe, filename
++from .ledger import DiskError, locked, quota
++
++LOG = logging.getLogger("seller_plugin.direct_mcp")
++SALT = "sellrum.file-transfer.v1"
++SCHEME = "Sellrum-Transfer "
++PRIVATE = {
++    "Cache-Control": "private, no-store",
++    "X-Content-Type-Options": "nosniff",
++    "Referrer-Policy": "no-referrer",
++    "Vary": "Origin, Authorization",
++}
++
++
++def widget_origin():
++    # OpenAI hashes the exact registered URL, including its path and trailing slash.
++    tag = sha256(settings.CHATGPT_MCP_URL.encode()).hexdigest()[:32]
++    return f"https://mcp-endpoint-{tag}.web-sandbox.oaiusercontent.com"
++
++
++def _active(owner, identity):
++    from ..direct_oauth import workspace_link_active
++
++    if not workspace_link_active(owner, identity):
++        raise DiskError("transfer_unavailable", 403)
++
++
++def _signed(owner, identity, method, **fields):
++    return signing.dumps(
++        dict(
++            owner=owner,
++            identity=identity,
++            method=method,
++            audience=settings.CHATGPT_MCP_URL,
++            **fields,
++        ),
++        salt=SALT,
++    )
++
++
++def _claims(token, method):
++    try:
++        data = signing.loads(token, salt=SALT, max_age=EXPORT_LINK_SECONDS)
++    except (signing.BadSignature, ValueError, TypeError):
++        raise DiskError("transfer_unavailable", 403) from None
++    if data["method"] != method or data["audience"] != settings.CHATGPT_MCP_URL:
++        raise DiskError("transfer_unavailable", 403)
++    _active(data["owner"], data["identity"])
++    return data
++
++
++def present(disk, identity, key, copy):
++    _active(disk.owner, identity)
++    if copy not in ("previous", "current"):
++        raise DiskError("invalid_request")
++    if key is None:
++        if copy != "current":
++            raise DiskError("invalid_request")
++        return {"mode": "upload", "_proof": _signed(disk.owner, identity, "select")}
++    row = disk.get(key)
++    old = copy == "previous"
++    size, digest = (
++        (row.previous_size, row.previous_digest) if old else (row.size, row.digest)
++    )
++    if not digest:
++        raise DiskError("no_previous", 409)
++    params = {"copy": copy, "revision": row.revision}
++    target = reverse("workspace_download", kwargs={"file_id": key})
++    return dict(
++        mode="download",
++        id=str(key),
++        name=row.name,
++        size=size,
++        sha256=digest,
++        **params,
++        device_url=settings.PUBLIC_ORIGIN + target + "?" + urlencode(params),
++        _proof=_signed(
++            disk.owner, identity, "GET", id=str(key), digest=digest, **params
++        ),
++    )
++
++
++def authorize_upload(disk, identity, args):
++    card = _claims(args["card"], "select")
++    if (card["owner"], card["identity"]) != (disk.owner, identity):
++        raise DiskError("transfer_unavailable", 403)
++    name = filename(args["name"])
++    size, digest = args["size"], args["sha256"]
++    if (
++        type(size) is not int
++        or size < 0
++        or len(digest) != 64
++        or any(c not in "0123456789abcdef" for c in digest)
++    ):
++        raise DiskError("invalid_request")
++    existing = disk.rows.filter(name=name).first()
++    if existing is not None:
++        if existing.digest != digest or existing.size != size:
++            raise DiskError("name_taken", 409)
++    elif size > quota(disk.owner)["remaining_bytes"]:
++        raise DiskError("quota_exceeded", 413)
++    return {
++        "mode": "upload",
++        "name": name,
++        "size": size,
++        "sha256": digest,
++        "_proof": _signed(
++            disk.owner, identity, "PUT", name=name, size=size, digest=digest
++        ),
++    }
++
++
++def _open(token):
++    c = _claims(token, "GET")
++    row = Disk(c["owner"]).get(c["id"], revision=c["revision"])
++    old = c["copy"] == "previous"
++    if (row.previous_digest if old else row.digest) != c["digest"]:
++        raise DiskError("changed_file", 409)
++    file = blocks.snapshot(row, old)
++    try:
++        mime = native_attachment.detect_type(row.name, file)
++        file.seek(0)
++        _claims(token, "GET")
++        return file, row.previous_size if old else row.size, mime
++    except BaseException:
++        file.close()
++        raise
++
++
++def _commit(token, file):
++    c = _claims(token, "PUT")
++    with locked(c["owner"]):
++        _claims(token, "PUT")
++        row, created = Disk(c["owner"]).create(c["name"], file)
++        if row.digest != c["digest"] or row.size != c["size"]:
++            raise DiskError("transfer_mismatch", 422)
++        _claims(token, "PUT")
++        return {"file": describe(row), "created": created, "quota": quota(c["owner"])}
++
++
++@sync_to_async(thread_sensitive=False)
++def _db(fn, *args):
++    try:
++        return fn(*args)
++    finally:
++        connections.close_all()
++
++
++async def _put(request, token):
++    c = await _db(_claims, token, "PUT")
++    declared = request.headers.get("content-length")
++    if declared is not None and declared != str(c["size"]):
++        raise DiskError("transfer_mismatch", 422)
++    digest, count = sha256(), 0
++    with TemporaryFile() as output:
++        async for part in request.stream():
++            count += len(part)
++            if count > c["size"]:
++                raise DiskError("transfer_mismatch", 422)
++            digest.update(part)
++            await to_thread(output.write, part)
++        if count != c["size"] or digest.hexdigest() != c["digest"]:
++            raise DiskError("transfer_mismatch", 422)
++        return await _db(_commit, token, output)
++
++
++async def _get(request, token, headers, send):
++    stream, size, mime = await _db(_open, token)
++    with stream:
++        headers.update(
++            {
++                "Content-Length": str(size),
++                "Content-Type": mime,
++                "Content-Disposition": "attachment",
++            }
++        )
++        await send(
++            {
++                "type": "http.response.start",
++                "status": 200,
++                "headers": Response(headers=headers).raw_headers,
++            }
++        )
++        while part := await to_thread(stream.read, blocks.BLOCK):
++            await send({"type": "http.response.body", "body": part, "more_body": True})
++        await send({"type": "http.response.body", "body": b""})
++
++
++def wrap(application):
++    """Use the existing unbounded /workspace/ ingress. Never accept a session cookie as proof."""
++    path = reverse("workspace")
++    origin = widget_origin()
++    host = urlsplit(settings.PUBLIC_ORIGIN).netloc
++
++    async def dispatch(scope, receive, send):
++        if scope["type"] != "http" or scope["path"] != path:
++            return await application(scope, receive, send)
++        request = Request(scope, receive)
++        auth = request.headers.get("authorization", "")
++        if request.method not in ("OPTIONS", "PUT") and not auth.startswith(SCHEME):
++            return await application(scope, receive, send)
++        if (
++            scope["scheme"] != "https"
++            or request.headers.get("host") != host
++            or request.headers.getlist("origin") != [origin]
++        ):
++            return await Response(status_code=403, headers=PRIVATE)(
++                scope, receive, send
++            )
++        headers = {
++            **PRIVATE,
++            "Access-Control-Allow-Origin": origin,
++            "Access-Control-Expose-Headers": "X-Request-ID",
++        }
++        if request.method == "OPTIONS":
++            headers.update(
++                {
++                    "Access-Control-Allow-Methods": "GET, PUT",
++                    "Access-Control-Allow-Headers": "Authorization, Content-Type",
++                }
++            )
++            return await Response(status_code=204, headers=headers)(
++                scope, receive, send
++            )
++        receipt = uuid4().hex
++        headers["X-Request-ID"] = receipt
++        try:
++            if (
++                not auth.startswith(SCHEME)
++                or len(request.headers.getlist("authorization")) != 1
++                or "content-encoding" in request.headers
++            ):
++                raise DiskError("transfer_unavailable", 403)
++            token = auth[len(SCHEME) :]
++            if request.method == "GET":
++                await _get(request, token, headers, send)
++                LOG.info("request_id=%s action=transfer_get status=ok", receipt)
++                return
++            if (
++                request.method != "PUT"
++                or request.headers.get("content-type") != "application/octet-stream"
++            ):
++                raise DiskError("invalid_request", 400)
++            result = await _put(request, token)
++        except ClientDisconnect:
++            LOG.info("request_id=%s action=transfer status=disconnected", receipt)
++            return
++        except DiskError as error:
++            LOG.info("request_id=%s action=transfer status=%s", receipt, error.code)
++            return await JSONResponse(
++                {"error": error.code, "request_id": receipt},
++                error.status,
++                headers=headers,
++            )(scope, receive, send)
++        LOG.info("request_id=%s action=transfer_put status=ok", receipt)
++        return await JSONResponse(dict(**result, request_id=receipt), headers=headers)(
++            scope, receive, send
++        )
++
++    return dispatch
++
++
++def install(server, send):
++    """Only direct OAuth servers publish the app. No grant reaches model content."""
++    from json import dumps
++    from pathlib import Path
++    from typing import Literal
++    from uuid import UUID
++
++    from mcp.types import CallToolResult, TextContent, ToolAnnotations
++
++    uri = "ui://sellrum/original-v1.html"
++    domain = settings.PUBLIC_ORIGIN
++    csp = {"connectDomains": [domain], "resourceDomains": []}
++
++    @server.resource(
++        uri,
++        mime_type="text/html;profile=mcp-app",
++        meta={
++            "ui": {"domain": domain, "csp": csp},
++            "openai/widgetCSP": {
++                "connect_domains": [domain],
++                "resource_domains": [],
++                "redirect_domains": [domain],
++            },
++        },
++    )
++    async def transfer_panel() -> str:
++        """Choose a local original or retrieve the selected Sellrum revision."""
++        html = Path(__file__).with_name("transfer.html").read_text(encoding="utf-8")
++        return html.replace("__SELLRUM_ORIGIN__", dumps(domain).replace("<", r"\u003c"))
++
++    def panel(data):
++        proof = data.pop("_proof")
++        text = (
++            "Choose a file and confirm in the Sellrum card. No upload has been made."
++            if data["mode"] == "upload"
++            else "Use the Sellrum card to retrieve the selected revision. No bytes transferred yet."
++        )
++        return CallToolResult(
++            content=[TextContent(type="text", text=text)],
++            structuredContent=data,
++            _meta={"sellrumProof": proof},
++        )
++
++    @server.tool(
++        annotations=ToolAnnotations(
++            readOnlyHint=True,
++            destructiveHint=False,
++            openWorldHint=False,
++            idempotentHint=True,
++        ),
++        structured_output=False,
++        meta={
++            "ui": {"resourceUri": uri},
++            "openai/outputTemplate": uri,
++            "openai/widgetAccessible": True,
++        },
++    )
++    async def open_workspace_transfer(
++        file_id: UUID | None = None, copy: Literal["current", "previous"] = "current"
++    ) -> CallToolResult:
++        """Open the original-file card. Omit file_id to choose a file directly on the device.
++        With file_id, offer that copy for download or transfer to ChatGPT without inline binary data.
++        The user must confirm in the card. Opening it does not save or download a file.
++        """
++        return panel(
++            await send(
++                "transfer_view", file_id=str(file_id) if file_id else None, copy=copy
++            )
++        )
++
++    @server.tool(
++        annotations=ToolAnnotations(
++            readOnlyHint=False,
++            destructiveHint=False,
++            openWorldHint=False,
++            idempotentHint=True,
++        ),
++        structured_output=False,
++        meta={
++            "ui": {"visibility": ["app"]},
++            "openai/visibility": "private",
++            "openai/widgetAccessible": True,
++        },
++    )
++    async def prepare_workspace_upload(
++        card: str, name: str, size: int, sha256: str
++    ) -> CallToolResult:
++        """Authorize only the user-selected file for creation in the same Sellrum account."""
++        return panel(
++            await send(
++                "transfer_upload", card=card, name=name, size=size, sha256=sha256
++            )
++        )
+--- /dev/null
++++ b/seller_plugin/disk/transfer.html
+@@ -0,0 +1,200 @@
++<!doctype html>
++<html lang="ru">
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Sellrum</title>
++<style>
++:root{color-scheme:light dark;font:15px/1.45 system-ui,sans-serif;--line:color-mix(in srgb,currentColor 18%,transparent)}
++*{box-sizing:border-box}
++body{margin:0;padding:16px;overflow-wrap:anywhere}
++header{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
++svg{color:#16876b}h1{font-size:20px;letter-spacing:-.4px;margin:12px 0 4px}
++p{margin:6px 0}#note,small{opacity:.79}#notice{white-space:pre-wrap;font-size:14px}
++#facts{padding:10px 0;border-block:1px solid var(--line);margin:14px 0}
++#hash{display:block;font:12px/1.5 monospace;padding-top:5px}
++footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
++button,a{font:inherit;font-weight:550;border-radius:22px;border:1px solid var(--line);color:inherit;
++background:transparent;padding:9px 16px;cursor:pointer;text-decoration:none}
++button:disabled{opacity:.5;cursor:default}
++#go{background:#08775e;color:white;border:1px solid #08775e}
++button:focus-visible,a:focus-visible{outline:2px solid #249fcb;outline-offset:2px}
++[hidden]{display:none!important}
++</style>
++<header><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
++<path d="M3 16v4h18v-4M7 8l5-5 5 5M12 3v12"/></svg>Sellrum</header>
++<h1 id="title">…</h1>
++<p id="note"></p>
++<div id="facts" hidden><strong id="name"></strong><br><small id="size"></small><span id="hash"></span></div>
++<input id="picker" hidden type="file">
++<footer>
++<button type="button" id="pick" hidden></button>
++<button type="button" id="go" hidden></button>
++<a id="device" hidden target="_blank" rel="noopener noreferrer"></a>
++</footer>
++<p id="notice" role="status" aria-live="polite"></p>
++<script>
++"use strict";
++const base = __SELLRUM_ORIGIN__;
++const el = id => document.getElementById(id);
++const pick = el("pick"), go = el("go"), picker = el("picker"), device = el("device");
++const notice = text => {el("notice").textContent = text;};
++let locale = window.openai?.locale || navigator.language;
++const t = (ru, kk) => locale.toLowerCase().startsWith("kk") ? kk : ru;
++const pending = new Map();
++let number = 0, card, proof, selected, running = false, finished = false, ready = false;
++function post(method, params, id) {
++  window.parent.postMessage({jsonrpc:"2.0", method, params, ...(id ? {id} : {})}, "*");
++}
++function ask(method, params) {
++  return new Promise((resolve,reject) => {
++    pending.set(++number,{resolve,reject});
++    post(method,params,number);
++  });
++}
++function display(f) {
++  el("facts").hidden = false;
++  el("name").textContent = f.name;
++  el("size").textContent = f.size.toLocaleString(locale)+" "+t("байт","байт")+
++    (f.revision ? " · rev "+f.revision+" · "+f.copy : "");
++  el("hash").textContent = f.sha256 ? "SHA-256 "+f.sha256 : "";
++}
++function render(data, meta) {
++  if (card || !data?.mode || !meta?.sellrumProof) return;
++  card = data;
++  proof = meta.sellrumProof;
++  const sending = card.mode === "upload";
++  document.documentElement.lang = t("ru","kk");
++  el("title").textContent = sending ? t("Оригинал с устройства","Құрылғыдағы түпнұсқа") :
++    t("Получить оригинал","Түпнұсқаны алу");
++  pick.textContent = t("Выбрать файл","Файл таңдау");
++  go.textContent = sending ? t("Сохранить в Sellrum","Sellrum-да сақтау") :
++    t("Передать в ChatGPT","ChatGPT-ге жіберу");
++  pick.hidden = !sending;
++  go.hidden = false;
++  go.disabled = sending;
++  if (sending) {
++    el("note").textContent = t("Выберите файл на устройстве. После подтверждения он попадёт на ваш диск без преобразования.",
++      "Файлды құрылғыдан таңдаңыз. Растаған соң ол дискіңізге өзгеріссіз сақталады.");
++  } else {
++    display(card);
++    const target = new URL(card.device_url);
++    if (target.origin === base && target.pathname.startsWith("/workspace/")) {
++      device.href = target.href;
++      device.textContent = t("Скачать через кабинет","Кабинеттен жүктеу");
++      device.hidden = false;
++    }
++    go.hidden = typeof window.openai?.uploadFile !== "function";
++    el("note").textContent = go.hidden ? t("В этом клиенте доступна загрузка через кабинет Sellrum.",
++      "Бұл қолданбада Sellrum кабинеті арқылы жүктеуге болады.") :
++      t("Передача создаст копию в ChatGPT. Для скачивания на устройство войдите в свой кабинет Sellrum.",
++      "Көшірме ChatGPT-ге жіберіледі. Құрылғыға жүктеу үшін Sellrum кабинетіне кіріңіз.");
++  }
++  notice("");
++}
++function globals() {
++  const host = window.openai;
++  const meta = host?.toolResponseMetadata;
++  render(host?.toolOutput,meta?.mcp_tool_result?._meta ?? meta);
++}
++window.addEventListener("message",event => {
++  const msg = event.data;
++  if (event.source !== parent || msg?.jsonrpc !== "2.0") return;
++  if (msg.method === "ui/notifications/tool-result") render(msg.params.structuredContent,msg.params._meta);
++  const item = pending.get(msg.id);
++  if (!item || msg.method) return;
++  pending.delete(msg.id);
++  if (msg.error) item.reject(new Error("bridge"));
++  else item.resolve(msg.result);
++});
++window.addEventListener("openai:set_globals",globals);
++globals();
++if (window.parent !== window) {
++  ask("ui/initialize",{appInfo:{name:"Sellrum",version:"1.0.0"},appCapabilities:{},protocolVersion:"2026-01-26"})
++    .then(result => {
++      ready = true;
++      locale = result.hostContext?.locale || locale;
++      post("ui/notifications/initialized",{});
++      new ResizeObserver(() => post("ui/notifications/size-changed",{height:document.body.offsetHeight}))
++        .observe(document.body);
++    }).catch(globals);
++}
++pick.onclick = () => picker.click();
++picker.onchange = () => {
++  selected = picker.files[0];
++  go.disabled = !selected;
++  if (selected) display(selected);
++  notice("");
++};
++async function hash(file) {
++  const digest = await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
++  return Array.from(new Uint8Array(digest),n => n.toString(16).padStart(2,"0")).join("");
++}
++async function transfer(method, token, body) {
++  if (!token) throw new Error("grant");
++  const headers = {Authorization:"Sellrum-Transfer "+token};
++  if (body) headers["Content-Type"]="application/octet-stream";
++  const r = await fetch(base+"/workspace/",{method,headers,body,credentials:"omit",redirect:"error",
++    referrerPolicy:"no-referrer",cache:"no-store"});
++  if (!r.ok) throw new Error((await r.json()).error);
++  return r;
++}
++function report(data) {
++  finished = true;
++  const text = JSON.stringify(data);
++  if (ready) ask("ui/update-model-context",{content:[{type:"text",text}]}).catch(()=>{});
++  if (window.openai?.setWidgetState) {
++    Promise.resolve(window.openai.setWidgetState({modelContent:text})).catch(()=>{});
++  }
++}
++async function send(file) {
++  const digest = await hash(file);
++  const args = {card:proof,name:file.name,size:file.size,sha256:digest};
++  const r = ready ? await ask("tools/call",{name:"prepare_workspace_upload",arguments:args}) :
++    await window.openai.callTool("prepare_workspace_upload",args);
++  if (r?.isError) throw new Error(r.content?.[0]?.text?.split(".")[0]);
++  const ticket = r?._meta?.sellrumProof ?? r?.toolResponseMetadata?.sellrumProof;
++  const result = await (await transfer("PUT",ticket,file)).json();
++  const saved = result.file;
++  if (saved.sha256 !== digest || saved.size !== file.size) throw new Error("transfer_mismatch");
++  display({...saved,copy:"current"});
++  notice((result.created ? t("Сохранено","Сақталды") : t("Уже на диске","Дискіде бар"))+
++    " · "+saved.id+"\nrequest_id "+result.request_id);
++  report({action:"sellrum_upload",...result});
++}
++async function receive() {
++  const r = await transfer("GET",proof);
++  const blob = await r.blob();
++  if (blob.size !== card.size || await hash(blob) !== card.sha256) throw new Error("transfer_mismatch");
++  const file = new File([blob],card.name,{type:blob.type});
++  const result = await window.openai.uploadFile(file,{library:true});
++  if (!result?.fileId) throw new Error("chatgpt");
++  const receipt = r.headers.get("X-Request-ID");
++  notice(t("Байты сверены и переданы в ChatGPT","Байттар тексеріліп, ChatGPT-ге жіберілді")+
++    "\nrequest_id "+receipt);
++  report({action:"sellrum_to_chatgpt",id:card.id,copy:card.copy,revision:card.revision,
++    size:card.size,sha256:card.sha256,request_id:receipt,fileId:result.fileId});
++}
++go.onclick = async () => {
++  if (running || finished) return;
++  running = pick.disabled = go.disabled = true;
++  notice(t("Передача и проверка SHA-256…","Жіберу және SHA-256 тексеру…"));
++  try {
++    if (card.mode === "upload") await send(selected);
++    else await receive();
++  } catch (e) {
++    const errors = {
++      quota_exceeded:t("Недостаточно места на диске.","Дискіде бос орын жеткіліксіз."),
++      name_taken:t("На диске уже есть другой файл с этим именем.","Дискіде осы атаумен басқа файл бар."),
++      transfer_mismatch:t("Размер или SHA-256 не совпадает.","Көлемі немесе SHA-256 сәйкес келмейді."),
++      changed_file:t("Редакция изменилась. Выберите файл заново.","Нұсқа өзгерді. Файлды қайта таңдаңыз."),
++      transfer_unavailable:t("Нет доступа. Откройте новую карточку.","Рұқсат жоқ. Жаңа карточканы ашыңыз.")
++    };
++    notice(errors[e.message] || t("Нет подтверждения передачи. Проверьте место назначения перед повтором.",
++      "Жіберілгені расталмады. Қайталау алдында тексеріңіз."));
++  } finally {
++    running = false;
++    go.disabled = pick.disabled = finished;
++  }
++};
++</script>
++</html>
+--- a/seller_plugin/workspace_views.py
++++ b/seller_plugin/workspace_views.py
+@@ -205,7 +205,8 @@
+ def file_download(request, file_id):
+     previous = request.GET.get("copy") == "previous"
+     try:
+-        row = Disk(request.user.pk).get(file_id)
++        revision = _integer(request.GET["revision"], default=0) if "revision" in request.GET else None
++        row = Disk(request.user.pk).get(file_id, revision=revision)
+         data = blocks.snapshot(row, previous)
+     except DiskError as error:
+         raise Http404 from error
+--- a/sellrum_core/server.py
++++ b/sellrum_core/server.py
+@@ -135,7 +135,9 @@
+     async def workspace_request(action, **fields):
+         return await invoke(action, disk_execute, fields)
+ 
++    from seller_plugin.disk.transfer import install as install_transfer
+     publish(mcp, workspace_request)
++    install_transfer(mcp, workspace_request)
+ 
+     @mcp.tool(annotations=LOCAL)
+     async def sellrum_onboarding_check() -> dict[str, Any]:

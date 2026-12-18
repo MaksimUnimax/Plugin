@@ -183,7 +183,9 @@ def mount_mcp(cabinet):
         return {"status": "connected", "request_id": request_id.hex}
 
     read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
+    from .disk.transfer import install
     publish(server, _request)
+    install(server, _request)
 
     @server.tool(annotations=read, structured_output=True)
     async def get_storage_usage() -> dict[str, Any]:
