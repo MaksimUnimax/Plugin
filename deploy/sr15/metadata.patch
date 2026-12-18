@@ -1,0 +1,92 @@
+--- a/seller_plugin/disk/tools.py
++++ b/seller_plugin/disk/tools.py
+@@ -3,11 +3,15 @@
+ from uuid import UUID
+ 
+ from mcp.server.fastmcp.exceptions import ToolError
+-from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, ToolAnnotations
+-from pydantic import ConfigDict, Field, ValidationError, WrapValidator
++from mcp.types import (
++    BlobResourceContents,
++    CallToolResult,
++    EmbeddedResource,
++    ToolAnnotations,
++)
++from pydantic import BaseModel, ConfigDict, Field, ValidationError, WrapValidator
+ from typing_extensions import NotRequired, TypedDict
+ 
+-
+ Name = Annotated[str, Field(min_length=1, max_length=255)]
+ Version = Annotated[int, Field(strict=True, ge=1, le=2147483647)]
+ Page = Annotated[int, Field(ge=1, le=1_000_000)]
+@@ -15,6 +19,20 @@
+ Reply = dict[str, Any]
+ 
+ 
++class DownloadMetadata(BaseModel):
++    """Describe the selected copy. File bytes stay in the single MCP resource."""
++
++    model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
++    id: str
++    name: str
++    selected_copy: Literal["previous", "current"] = Field(alias="copy")
++    revision: int = Field(ge=1)
++    size: int = Field(ge=0)
++    sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
++    mime_type: str
++    request_id: str = Field(pattern=r"^[a-f0-9]{32}$")
++
++
+ class Original(TypedDict):
+     __pydantic_config__ = ConfigDict(extra="forbid", hide_input_in_errors=True)
+     file_id: str
+@@ -36,12 +54,12 @@
+ 
+ 
+ def publish(server, send):
+-    def command(*, writes=False, destructive=False, attachment=None, binary=False):
++    def command(*, writes=False, destructive=False, attachment=None):
+         # The attachment source is a private ChatGPT file, never an arbitrary URL.
+         hints = ToolAnnotations(readOnlyHint=not writes, destructiveHint=destructive,
+                                 openWorldHint=False, idempotentHint=not writes or bool(attachment))
+         info = {"openai/fileParams": [attachment]} if attachment else None
+-        return server.tool(annotations=hints, structured_output=not binary, meta=info)
++        return server.tool(annotations=hints, structured_output=True, meta=info)
+ 
+     @command()
+     async def list_workspace_files(page: Page = 1) -> Reply:
+@@ -91,8 +109,10 @@
+         """Prepare a short-lived ZIP link for the selected revisions. The owner signs in to download it."""
+         return await send("export", file_ids=list(map(str, file_ids)))
+ 
+-    @command(binary=True)
+-    async def download_workspace_file(file_id: UUID, copy: Literal["previous", "current"] = "current") -> CallToolResult:
++    @command()
++    async def download_workspace_file(
++        file_id: UUID, copy: Literal["previous", "current"] = "current"
++    ) -> Annotated[CallToolResult, DownloadMetadata]:
+         """Download the selected original in one response with its size and SHA-256."""
+         info = await send("download", copy=copy, file_id=str(file_id))
+         binary = BlobResourceContents(blob=info.pop("data"), mimeType=info["mime_type"],
+@@ -101,7 +121,7 @@
+ 
+     @command(writes=True, attachment="file")
+     async def save_attached_file(file: Single) -> Reply:
+-        """Store the bytes supplied by ChatGPT for one attachment. ChatGPT may have converted the file before transfer."""
++        """Store the supplied attachment as received. For an original PNG or PDF use the format-specific tool."""
+         return await send("import_attachment", file=file)
+ 
+     @command(writes=True, attachment="files")
+@@ -111,10 +131,10 @@
+ 
+     @command(writes=True, attachment="file")
+     async def save_attached_pdf(file: Single) -> Reply:
+-        """Import an attached PDF as an unmodified file."""
++        """Save an original PDF. Reject other formats. Use the original attachment, not a rendered preview."""
+         return await send("import_pdf", file=file)
+ 
+     @command(writes=True, attachment="file")
+     async def save_attached_png(file: Single) -> Reply:
+-        """Import an attached PNG as an unmodified file."""
++        """Save an original PNG. Reject a converted WebP or any other format. Do not convert an image back to PNG."""
+         return await send("import_png", file=file)

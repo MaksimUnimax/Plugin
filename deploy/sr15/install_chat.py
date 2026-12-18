@@ -80,15 +80,17 @@ def chat_only():
     check(not any((app / "seller_plugin/disk").glob("transfer*.pyc")), "stale bytecode")
 
 
-def live_checks():
+def live_checks(destination=target, check_removal=True):
     release.health(False)
-    release.services(target)
+    release.services(destination)
     pid = run("systemctl", "show", release.api, "-p", "MainPID", "--value")
     check(
         b"PLUGIN_CUSTOMER_SIGNUP_ENABLED=1"
         in Path("/proc", pid, "environ").read_bytes().split(b"\0"),
         "registration",
     )
+    if not check_removal:
+        return
     origin = "https://" + release.domain
     tag = release.sha256((origin + "/mcp").encode()).hexdigest()[:32]
     headers = run(
@@ -123,49 +125,56 @@ def live_checks():
     print("Old widget preflight removed, HTTPS", status, flush=True)
 
 
-def switch():
-    release.health(True)
-    original = config_state()
+def switch(
+    previous=prior,
+    destination=target,
+    drop_in=override,
+    *,
+    had_widget=True,
+    state=config_state,
+):
+    release.health(had_widget)
+    original = state()
     check(
         shutil.disk_usage(release.db.parent).free > release.db.stat().st_size * 3,
         "backup space",
     )
     before = release.snapshot()
-    pending = target / override.name
-    contents = f"[Service]\nWorkingDirectory={target}/app\n"
+    pending = destination / drop_in.name
+    contents = f"[Service]\nWorkingDirectory={destination}/app\n"
     pending.write_text(contents)
     pending.chmod(0o644)
     restarting = False
-    os.link(pending, override)
+    os.link(pending, drop_in)
     try:
         run("systemctl", "daemon-reload")
-        check(config_state() == original, "service configuration")
+        check(state() == original, "service configuration")
         check(
             run("systemctl", "show", release.api, "-p", "WorkingDirectory", "--value")
-            == str(target / "app"),
+            == str(destination / "app"),
             "service path",
         )
         check(database() == before, "new work")
         print("Idle, switching", time.time(), flush=True)
         restarting = True
         run("systemctl", "restart", release.api)
-        live_checks()
-        check(original == config_state(), "proxy or signup change")
+        live_checks(destination, check_removal=had_widget)
+        check(original == state(), "proxy or signup change")
         check(database(idle=False) == before, "unexpected migration")
-        run("sha256sum", "--quiet", "-c", "../site.sha256", cwd=target / "app")
+        run("sha256sum", "--quiet", "-c", "../site.sha256", cwd=destination / "app")
         print("Verified", time.time(), flush=True)
     except BaseException:
         check(
-            override.samefile(pending) and override.read_text() == contents,
-            "override drift",
+            drop_in.samefile(pending) and drop_in.read_text() == contents,
+            "drop_in drift",
         )
-        override.unlink()
+        drop_in.unlink()
         run("systemctl", "daemon-reload")
         if restarting:
             run("systemctl", "restart", release.api)
-        release.health(True)
-        release.services(prior)
-        print("Returned to 210", flush=True)
+        release.health(had_widget)
+        release.services(previous)
+        print("Returned to", previous.name, flush=True)
         raise
 
 
