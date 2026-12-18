@@ -7,12 +7,10 @@ from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, To
 from pydantic import ConfigDict, Field, ValidationError, WrapValidator
 from typing_extensions import NotRequired, TypedDict
 
-from ..workspace_contract import MAX_EXPORT_FILES, MAX_NATIVE_ATTACHMENTS
 
 Name = Annotated[str, Field(min_length=1, max_length=255)]
 Version = Annotated[int, Field(strict=True, ge=1, le=2147483647)]
 Page = Annotated[int, Field(ge=1, le=1_000_000)]
-Content = Annotated[str, Field(max_length=174764)]
 Encoding = Literal["utf8", "base64"]
 Reply = dict[str, Any]
 
@@ -34,8 +32,7 @@ def _private(value, parse):
 
 
 Single = Annotated[Original, WrapValidator(_private)]
-Multiple = Annotated[list[Original], Field(min_length=2, max_length=MAX_NATIVE_ATTACHMENTS),
-                     WrapValidator(_private)]
+Multiple = Annotated[list[Original], Field(min_length=1), WrapValidator(_private)]
 
 
 def publish(server, send):
@@ -57,20 +54,20 @@ def publish(server, send):
         return await send("list", page=page, query=query)
 
     @command()
-    async def read_workspace_file(file_id: UUID, offset: Annotated[int, Field(ge=0, le=8388608)] = 0,
-                                  size: Annotated[int, Field(ge=1, le=16384)] = 16384) -> Reply:
-        """Read bytes as UTF-8 or base64. Continue at next_offset until it is null."""
+    async def read_workspace_file(file_id: UUID, offset: Annotated[int, Field(ge=0)] = 0,
+                                  size: Annotated[int, Field(ge=1)] | None = None) -> Reply:
+        """Read the current copy or any byte range as UTF-8 or base64. Omit size to read to EOF."""
         return await send("read", file_id=str(file_id), offset=offset, size=size)
 
     @command(writes=True)
-    async def create_workspace_file(name: Name, content: Content, encoding: Encoding = "utf8") -> Reply:
-        """Create a file of up to 128 KiB. Repeating the same name and data returns the existing file."""
+    async def create_workspace_file(name: Name, content: str, encoding: Encoding = "utf8") -> Reply:
+        """Create a file within the account quota. Repeating the same name and data returns the existing file."""
         return await send("create", content=content, encoding=encoding, name=name)
 
     @command(writes=True)
-    async def update_workspace_file(file_id: UUID, revision: Version, content: Content,
+    async def update_workspace_file(file_id: UUID, revision: Version, content: str,
                                     encoding: Encoding = "utf8") -> Reply:
-        """Write up to 128 KiB to the specified revision. The preceding copy counts toward storage."""
+        """Replace the specified revision within the account quota. The preceding copy counts toward storage."""
         return await send("update", revision=revision, file_id=str(file_id), encoding=encoding, content=content)
 
     @command(writes=True)
@@ -89,13 +86,13 @@ def publish(server, send):
         return await send("delete", revision=revision, file_id=str(file_id))
 
     @command()
-    async def export_workspace_data(file_ids: Annotated[list[UUID], Field(min_length=1, max_length=MAX_EXPORT_FILES)]) -> Reply:
+    async def export_workspace_data(file_ids: Annotated[list[UUID], Field(min_length=1)]) -> Reply:
         """Prepare a short-lived ZIP link for the selected revisions. The owner signs in to download it."""
         return await send("export", file_ids=list(map(str, file_ids)))
 
     @command(binary=True)
     async def download_workspace_file(file_id: UUID, copy: Literal["previous", "current"] = "current") -> CallToolResult:
-        """Download either copy as a binary resource with SHA-256, up to 128 KiB."""
+        """Download the selected original in one response with its size and SHA-256."""
         info = await send("download", copy=copy, file_id=str(file_id))
         binary = BlobResourceContents(blob=info.pop("data"), mimeType=info["mime_type"],
                                       uri=f"sellrum://workspace/files/{file_id}?copy={copy}")
@@ -108,7 +105,7 @@ def publish(server, send):
 
     @command(writes=True, attachment="files")
     async def save_attached_files(files: Multiple) -> Reply:
-        """Store two to four original ChatGPT attachments together. All files must fit and validate."""
+        """Store ChatGPT attachments together within the account quota. All files must fit and validate."""
         return await send("import_attachment_batch", files=files)
 
     @command(writes=True, attachment="file")

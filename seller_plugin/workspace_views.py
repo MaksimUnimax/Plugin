@@ -1,13 +1,14 @@
 """Authenticated browser and Stage HTTP entry points for workspace files."""
 
-from io import BytesIO
+from asyncio import to_thread
 import json
 import logging
 from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.core import signing
+from django.utils import timezone
+from django.core.files.uploadhandler import StopUpload, TemporaryFileUploadHandler
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
@@ -15,13 +16,14 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import permissions
-from .disk.files import Disk, MAX_FILE_BYTES
+from .disk.files import Disk
+from .disk import blocks
 from .disk.ledger import DiskError, quota
-from .disk.service import EXPORT_SALT, execute
+from .disk.service import execute
 from .accounts import language_for
-from .models import StageIdentity
+from .models import StageIdentity, WorkspaceExport
 from .sandbox import authenticate_stage, record_stage_success
-from .workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME
+from .workspace_contract import EXPORT_NAME
 
 LOG = logging.getLogger(__name__)
 
@@ -33,17 +35,16 @@ WORDS = {
         "search": "Поиск по имени и тексту", "next": "Далее", "previous": "Назад",
         "empty": "Файлы не найдены.", "download": "Скачать", "backup": "Предыдущая копия",
         "export": "Скачать выбранные файлы в ZIP",
-        "invalid_export_selection": "Выберите от 1 до 50 файлов для скачивания.",
-        "export_too_large": "Общий размер выбранных файлов должен быть не больше 64 МиБ.",
+        "invalid_export_selection": "Выберите файлы для скачивания.",
         "export_unavailable": "Выгрузка недоступна. Выберите файлы заново.",
         "file_in_use": "Файл связан с сохранённым заданием.",
         "file_missing": "Один из выбранных файлов недоступен.",
         "replace": "Заменить содержимое", "rename": "Переименовать", "restore": "Восстановить",
         "delete": "Удалить", "approve": "Подтверждаю удаление файла и предыдущей копии",
-        "revision": "Версия", "size": "Размер, байт", "max_size": "До 8 МиБ на файл",
+        "revision": "Версия", "size": "Размер, байт", "export_all": "Скачать все файлы в ZIP",
         "bad_name": "Проверьте название файла.", "name_taken": "Файл с таким названием уже есть.",
         "changed_file": "Версия изменилась. Проверьте файл и повторите действие.",
-        "file_too_large": "Файл больше 8 МиБ.", "quota_exceeded": "В хранилище недостаточно места.",
+        "quota_exceeded": "В хранилище недостаточно места.",
         "confirmation_required": "Подтвердите удаление.", "no_previous": "Предыдущей копии нет.",
         "invalid_request": "Проверьте данные формы.",
     },
@@ -54,31 +55,49 @@ WORDS = {
         "search": "Атауы және мәтіні бойынша іздеу", "next": "Келесі", "previous": "Алдыңғы",
         "empty": "Файлдар табылмады.", "download": "Жүктеп алу", "backup": "Алдыңғы көшірме",
         "export": "Таңдалған файлдарды ZIP ретінде жүктеп алу",
-        "invalid_export_selection": "Жүктеп алу үшін 1–50 файл таңдаңыз.",
-        "export_too_large": "Таңдалған файлдардың жалпы көлемі 64 МиБ-тан аспауы керек.",
+        "invalid_export_selection": "Жүктеп алу үшін файлдарды таңдаңыз.",
         "export_unavailable": "Жүктеп алу қолжетімсіз. Файлдарды қайта таңдаңыз.",
         "file_in_use": "Файл сақталған тапсырмамен байланысты.",
         "file_missing": "Таңдалған файлдардың бірі қолжетімсіз.",
         "replace": "Мазмұнын ауыстыру", "rename": "Атауын өзгерту", "restore": "Қалпына келтіру",
         "delete": "Жою", "approve": "Файлды және алдыңғы көшірмені жоюды растаймын",
-        "revision": "Нұсқа", "size": "Өлшемі, байт", "max_size": "Бір файлға 8 МиБ дейін",
+        "revision": "Нұсқа", "size": "Өлшемі, байт", "export_all": "Барлық файлдарды ZIP ретінде жүктеу",
         "bad_name": "Файл атауын тексеріңіз.", "name_taken": "Бұл атаумен файл бар.",
         "changed_file": "Нұсқа өзгерді. Файлды тексеріп, әрекетті қайталаңыз.",
-        "file_too_large": "Файл 8 МиБ-тан үлкен.", "quota_exceeded": "Қоймада орын жеткіліксіз.",
+        "quota_exceeded": "Қоймада орын жеткіліксіз.",
         "confirmation_required": "Жоюды растаңыз.", "no_previous": "Алдыңғы көшірме жоқ.",
         "invalid_request": "Пішін деректерін тексеріңіз.",
     },
 }
 
 
-def limit_multipart(get_response):
+class DiskUpload(TemporaryFileUploadHandler):
+    """Bound the upload by account capacity. Headers and multipart boundaries are free."""
+    def receive_data_chunk(self, raw_data, start):
+        if start + len(raw_data) > self.request.disk_capacity:
+            self.request.over_quota = True
+            raise StopUpload()
+        return super().receive_data_chunk(raw_data, start)
+
+
+def workspace_uploads(get_response):
     def respond(request):
-        if request.content_type == "multipart/form-data":
-            length = _integer(request.META.get("CONTENT_LENGTH"))
-            if length is None or length > MAX_FILE_BYTES + 256 * 1024:
-                return HttpResponse(WORDS[language_for(request)]["file_too_large"], status=413)
+        if request.content_type == "multipart/form-data" and request.path_info.startswith("/workspace/"):
+            if not request.user.is_authenticated:
+                return HttpResponse(status=403)
+            request.disk_capacity = Disk(request.user.pk).transfer_capacity()
+            request.upload_handlers = [DiskUpload(request)]
         return get_response(request)
     return respond
+
+
+class DiskResponse(FileResponse):
+    """Keep the original lazy FileResponse path for WSGI and stream under ASGI too."""
+    block_size = blocks.BLOCK
+
+    async def __aiter__(self):
+        while part := await to_thread(self.file_to_stream.read, self.block_size):
+            yield part
 
 
 def _integer(value, *, default=None):
@@ -93,11 +112,11 @@ def _bad():
 
 def _upload(request, field):
     upload = request.FILES.get(field)
+    if getattr(request, "over_quota", False):
+        raise DiskError("quota_exceeded", 413)
     if upload is None:
         raise _bad()
-    if upload.size > MAX_FILE_BYTES:
-        raise DiskError("file_too_large", 413)
-    return upload.name, upload.read()
+    return upload.name, upload
 
 
 def _context(request, error=None):
@@ -173,14 +192,12 @@ def file_detail(request, file_id):
 def file_download(request, file_id):
     previous = request.GET.get("copy") == "previous"
     try:
-        row = Disk(request.user.pk).get(file_id, current=not previous, previous=previous)
+        row = Disk(request.user.pk).get(file_id)
+        data = blocks.snapshot(row, previous)
     except DiskError as error:
         raise Http404 from error
-    data = row.previous_content if previous else row.content
-    if data is None:
-        raise Http404
     name = f"previous-{row.name}" if previous else row.name
-    response = FileResponse(BytesIO(data), as_attachment=True, filename=name,
+    response = DiskResponse(data, as_attachment=True, filename=name,
                             content_type="application/octet-stream")
     response["X-Content-Type-Options"] = "nosniff"
     return response
@@ -206,20 +223,23 @@ def export_files(request):
     identity = None
     try:
         if request.method == "POST":
-            files = Disk(owner).selection(request.POST.getlist("file_ids"))
+            if request.POST.get("all") == "yes":
+                files = list(Disk(owner).rows)
+                if not files:
+                    raise DiskError("invalid_export_selection")
+            else:
+                files = Disk(owner).selection(request.POST.getlist("file_ids"))
         else:
-            try:
-                ticket = request.GET.get("ticket", "")
-                if not ticket or len(ticket) > 8192:
-                    raise signing.BadSignature
-                claim = signing.loads(ticket, salt=EXPORT_SALT, max_age=EXPORT_LINK_SECONDS)
-            except signing.BadSignature:
-                raise DiskError("export_unavailable", 404) from None
-            if claim["owner"] != owner:
+            ticket = request.GET.get("ticket", "")
+            if len(ticket) != 32 or any(ch not in "0123456789abcdef" for ch in ticket):
                 raise DiskError("export_unavailable", 404)
-            identity = claim["identity"]
+            claim = WorkspaceExport.objects.filter(
+                pk=ticket, identity__owner_id=owner, expires__gt=timezone.now()).first()
+            if claim is None:
+                raise DiskError("export_unavailable", 404)
+            identity = claim.identity_id
             _export_link_current(owner, identity)
-            revisions = claim["revisions"]
+            revisions = claim.revisions
             files = Disk(owner).selection(list(revisions))
             if any(row.revision != revisions[str(row.pk)] for row in files):
                 raise DiskError("changed_file", 409)
@@ -234,7 +254,7 @@ def export_files(request):
         return render(request, "seller_plugin/workspace_export_error.html",
                       _context(request, problem), status=problem.status)
 
-    response = FileResponse(archive, as_attachment=True, filename=EXPORT_NAME, content_type="application/zip")
+    response = DiskResponse(archive, as_attachment=True, filename=EXPORT_NAME, content_type="application/zip")
     response["X-Content-Type-Options"] = "nosniff"
     response["Referrer-Policy"] = "no-referrer"
     receipt = uuid4().hex
@@ -252,11 +272,8 @@ def stage_files(request):
         owner = authenticate_stage(request)
         if request.content_type != "application/json":
             raise _bad()
-        payload = request.read(256 * 1024 + 1)
-        if len(payload) > 256 * 1024:
-            raise DiskError("file_too_large", 413)
         try:
-            body = json.loads(payload)
+            body = json.load(request)
         except (ValueError, RecursionError):
             raise _bad() from None
         if not isinstance(body, dict):

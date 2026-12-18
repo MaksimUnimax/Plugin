@@ -11,7 +11,6 @@
   <label for="workspace-name">{{ t.name }}</label>
   <input type="text" id="workspace-name" name="name" maxlength="255" placeholder="{{ t.name }}">
   <button type="submit">{{ t.upload }}</button>
-  <small>{{ t.max_size }}</small>
 </form>
 <form method="post">
   {% csrf_token %}
@@ -30,6 +29,7 @@
     {% endfor %}
   </ul>
   <button type="submit">{{ t.export }}</button>
+  <button type="submit" name="all" value="yes">{{ t.export_all }}</button>
 </form>
 {% else %}
 <p>{{ t.empty }}</p>

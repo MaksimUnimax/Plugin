@@ -1,25 +1,28 @@
 """Protocol boundary for a single authenticated file operation."""
 from base64 import b64decode, b64encode
+from contextlib import contextmanager, nullcontext
+from datetime import timedelta
+from io import BytesIO
+from tempfile import TemporaryFile
 from urllib.parse import urlencode
 from uuid import UUID
 
 from django.conf import settings
-from django.core import signing
+from django.utils import timezone
 from django.urls import reverse
 
 from .. import native_attachment
-from ..workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME, MAX_INLINE_DOWNLOAD_BYTES
-from .files import Disk, MAX_FILE_BYTES, describe
+from ..workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME
+from ..models import WorkspaceExport
+from . import blocks
+from .files import Disk, describe
 from .ledger import DiskError, locked, quota
 
-EXPORT_SALT = "plugin.workspace.export"
-READ_BYTES = 16 << 10
-WRITE_BYTES = 128 << 10
 IMPORTS = {"import_png": "image/png", "import_pdf": "application/pdf", "import_attachment": None}
 
 
-def _integer(value, low=1, high=2**31 - 1):
-    if type(value) is not int or not low <= value <= high:
+def _integer(value, low=1, high=None):
+    if type(value) is not int or value < low or (high is not None and value > high):
         raise DiskError("invalid_request")
     return value
 
@@ -37,28 +40,38 @@ def _key(value):
         raise DiskError("invalid_request") from None
 
 
-def _bytes(args):
-    text = _string(args.get("content"), 4 * ((WRITE_BYTES + 2) // 3), 0)
-    try:
-        match args.get("encoding", "utf8"):
-            case "base64":
-                blob = b64decode(text, validate=True)
-            case "utf8":
-                blob = text.encode()
-            case _:
-                raise DiskError("invalid_request")
-    except ValueError:
-        raise DiskError("invalid_request") from None
-    if len(blob) > WRITE_BYTES:
-        raise DiskError("file_too_large", 413)
-    return blob
+@contextmanager
+def _inline(args):
+    """Decode bounded slices of the SDK string without building a second full copy."""
+    text = args.get("content")
+    encoding = args.get("encoding", "utf8")
+    if not isinstance(text, str) or encoding not in ("utf8", "base64"):
+        raise DiskError("invalid_request")
+    with TemporaryFile() as stream:
+        try:
+            # Base64 groups are four characters. Padding can only end the last group.
+            width = 4 * (blocks.BLOCK // 3)
+            for start in range(0, len(text), width):
+                part = text[start:start + width]
+                if encoding == "utf8":
+                    stream.write(part.encode())
+                else:
+                    if start + width < len(text) and "=" in part:
+                        raise DiskError("invalid_request")
+                    stream.write(b64decode(part, validate=True))
+        except ValueError:
+            raise DiskError("invalid_request") from None
+        stream.seek(0)
+        yield stream
 
 
 def _part(disk, key, args):
-    start = _integer(args.get("offset", 0), 0, MAX_FILE_BYTES)
-    count = _integer(args.get("size", READ_BYTES), 1, READ_BYTES)
-    row = disk.get(key, current=True)
-    data = bytes(row.content[start:start + count])
+    start = _integer(args.get("offset", 0), 0)
+    count = args.get("size")
+    if count is not None:
+        count = _integer(count)
+    row = disk.get(key)
+    data = b"" if start >= row.size else b"".join(blocks.parts(row, start=start, count=count))
     stop = start + len(data)
     try:
         payload = dict(content=data.decode(), encoding="utf8")
@@ -75,19 +88,25 @@ def _download(disk, key, version):
     size, digest = (row.previous_size, row.previous_digest) if old else (row.size, row.digest)
     if not digest:
         raise DiskError("no_previous", 409)
-    if size > MAX_INLINE_DOWNLOAD_BYTES:
-        raise DiskError("file_too_large", 413)
-    data = bytes(row.previous_content if old else row.content)
-    return dict(id=str(key), name=row.name, copy=version, revision=row.revision, size=size,
-                sha256=digest, data=b64encode(data).decode(),
-                mime_type=native_attachment.detect_type(row.name, data))
+    with blocks.snapshot(row, old) as stream:
+        mime = native_attachment.detect_type(row.name, stream)
+        stream.seek(0)
+        # One MCP embedded resource. Only the transfer encoding belongs in JSON.
+        encoded = BytesIO()
+        while part := stream.read(blocks.BLOCK):
+            encoded.write(b64encode(part))
+        return dict(id=str(key), name=row.name, copy=version, revision=row.revision, size=size,
+                    sha256=digest, data=encoded.getvalue().decode("ascii"), mime_type=mime)
 
 
 def _zip(disk, identity, selection):
     items = disk.selection(selection)
-    revisions = {str(f.pk): f.revision for f in items}
-    ticket = signing.dumps(dict(owner=disk.owner, revisions=revisions, identity=identity),
-                           salt=EXPORT_SALT, compress=True)
+    now = timezone.now()
+    WorkspaceExport.objects.filter(expires__lte=now).delete()
+    ticket = WorkspaceExport.objects.create(
+        identity_id=identity, revisions={str(f.pk): f.revision for f in items},
+        expires=now + timedelta(seconds=EXPORT_LINK_SECONDS),
+    ).pk.hex
     target = settings.PUBLIC_ORIGIN + reverse("workspace_export")
     return dict(download_url=target + "?" + urlencode(dict(ticket=ticket)), filename=EXPORT_NAME,
                 expires_in_seconds=EXPORT_LINK_SECONDS, mime_type="application/zip",
@@ -105,7 +124,8 @@ def _apply(disk, identity, action, args, documents):
     if action == "export":
         return _zip(disk, identity, args.get("file_ids"))
     if action == "create":
-        item, fresh = disk.create(_string(args.get("name"), 255), _bytes(args))
+        with _inline(args) as stream:
+            item, fresh = disk.create(_string(args.get("name"), 255), stream)
         return dict(file=describe(item), created=fresh)
     key = _key(args.get("file_id"))
     if action == "read":
@@ -117,7 +137,8 @@ def _apply(disk, identity, action, args, documents):
     if action == "rename":
         value = _string(args.get("name"), 255)
     if action == "update":
-        value = _bytes(args)
+        with _inline(args) as stream:
+            return dict(file=describe(disk.change(key, version, action, stream)))
     changed = disk.change(key, version, action, value)
     return dict(deleted=changed) if action == "delete" else dict(file=describe(changed))
 
@@ -126,17 +147,18 @@ def execute(owner, identity, action, args, receipt, authorize, record=None):
     """Fetch originals before locking. Revalidate the grant and commit the receipt with the data."""
     if not isinstance(action, str) or not isinstance(args, dict):
         raise DiskError("invalid_request")
-    documents = None
-    if action in IMPORTS:
-        documents = [native_attachment.read_attachment(args.get("file"), IMPORTS[action], receipt)]
-    elif action == "import_attachment_batch":
-        documents = native_attachment.read_attachment_batch(args.get("files"), receipt)
-    with locked(owner):
+    disk = Disk(owner)
+    pending = nullcontext(None)
+    if action in IMPORTS or action == "import_attachment_batch":
+        authorize()
+        offered = args.get("files") if action == "import_attachment_batch" else [args.get("file")]
+        pending = native_attachment.originals(disk, offered, receipt, IMPORTS.get(action))
+    with pending as documents, locked(owner):
         authorize()
         if action == "quota":
             response = quota(owner)
         else:
-            response = _apply(Disk(owner), identity, action, args, documents)
+            response = _apply(disk, identity, action, args, documents)
             if action not in ("download", "export", "read"):
                 response["quota"] = quota(owner)
         if record:

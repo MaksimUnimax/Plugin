@@ -285,10 +285,23 @@ def change(page, amount, used, reset=False):
 
 def ledger(db, owner_id):
     with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as dbconn:
-        rows = dbconn.execute("SELECT content, previous_content, revision FROM seller_plugin_workspacefile "
+        def copy(key, digest):
+            if not digest:
+                return b""
+            result = bytearray()
+            for offset, chunk in dbconn.execute(
+                "SELECT offset, data FROM seller_plugin_workspaceblock "
+                "WHERE file_id=? AND digest=? ORDER BY offset", (key, digest)
+            ):
+                assert offset == len(result)
+                result.extend(chunk)
+            assert sha256(result).hexdigest() == digest
+            return bytes(result)
+
+        rows = dbconn.execute("SELECT id, digest, previous_digest, revision FROM seller_plugin_workspacefile "
                               "WHERE owner_id=? ORDER BY name", (owner_id,)).fetchall()
         assert not dbconn.execute("SELECT count(*) FROM seller_plugin_storekey").fetchone()[0]
-        return [(bytes(a), bytes(b or b""), rev) for a, b, rev in rows]
+        return [(copy(key, a), copy(key, b), rev) for key, a, b, rev in rows]
 
 
 def exercise(root, sock, origin, admin, accounts, credentials, pw):

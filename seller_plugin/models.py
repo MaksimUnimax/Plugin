@@ -138,11 +138,10 @@ class WorkspaceFile(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     name = models.CharField(max_length=255)
-    content = models.BinaryField()
     size = models.PositiveBigIntegerField()
     digest = models.CharField(max_length=64)
     text_indexed = models.BooleanField(default=False)
-    previous_content = models.BinaryField(null=True)
+    previous_text_indexed = models.BooleanField(default=False)
     previous_size = models.PositiveBigIntegerField(default=0)
     previous_digest = models.CharField(max_length=64, blank=True)
     revision = models.PositiveIntegerField(default=1)
@@ -152,6 +151,27 @@ class WorkspaceFile(models.Model):
         constraints = [
             models.UniqueConstraint(fields=("owner", "name"), name="unique_workspace_filename"),
         ]
+
+
+class WorkspaceBlock(models.Model):
+    """Bytes of one version, addressed only through its owner-scoped file."""
+    file = models.ForeignKey(WorkspaceFile, on_delete=models.CASCADE)
+    digest = models.CharField(max_length=64)
+    offset = models.PositiveBigIntegerField()
+    data = models.BinaryField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("file", "digest", "offset"), name="unique_workspace_block"),
+        ]
+
+
+class WorkspaceExport(models.Model):
+    """Short-lived server-side selection. No file contents or bearer credentials."""
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    identity = models.ForeignKey(StageIdentity, on_delete=models.CASCADE)
+    revisions = models.JSONField()
+    expires = models.DateTimeField(db_index=True)
 
 
 class PersonalScript(models.Model):

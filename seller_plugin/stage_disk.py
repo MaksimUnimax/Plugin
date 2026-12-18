@@ -4,7 +4,6 @@ import httpx
 from mcp.server.fastmcp.exceptions import ToolError
 
 from .disk.tools import publish
-from .workspace_contract import MAX_EXPORT_FILES, MAX_NATIVE_ATTACHMENTS
 
 
 def register_workspace(mcp, cabinet_port, service_token, issuer):
@@ -16,11 +15,10 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         "file_in_use": "This file is referenced by saved work.",
         "file_missing": "File unavailable for this account.",
         "quota_exceeded": "Workspace quota exceeded.",
-        "file_too_large": "File exceeds the size limit for this tool.",
         "changed_file": "File revision changed. Read the current revision.",
         "name_taken": "This workspace already has a file with that name.",
         "bad_name": "Use a filename without a directory or control characters.",
-        "attachment_batch_size": f"Attach between 2 and {MAX_NATIVE_ATTACHMENTS} files.",
+        "attachment_batch_size": "Attach one or more files.",
         "attachment_not_png": "Attach the original PNG file.",
         "attachment_not_jpeg": "Attach the original JPEG file.",
         "attachment_not_webp": "Attach the original WebP file.",
@@ -35,8 +33,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
         "attachment_link_unavailable": "Attach the original file again to obtain a fresh link.",
         "attachment_download_failed": "The original attachment could not be downloaded.",
         "no_previous": "No previous copy is available.",
-        "invalid_export_selection": f"Select 1 to {MAX_EXPORT_FILES} distinct file IDs.",
-        "export_too_large": "The selected files exceed the total size limit for ZIP downloads.",
+        "invalid_export_selection": "Select distinct file IDs.",
         "invalid_request": "Invalid workspace request.",
     }
 
