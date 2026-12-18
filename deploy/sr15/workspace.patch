@@ -1,0 +1,1602 @@
+diff --git a/requirements.txt b/requirements.txt
+index b89022c..f3ef251 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -6,3 +6,4 @@ django-oauth-toolkit==3.4.2
+ mcp==1.30.0
+ jsonschema>=4.22,<5
+ uvicorn>=0.56,<1
++ijson==3.6.0
+diff --git a/seller_plugin/disk/blocks.py b/seller_plugin/disk/blocks.py
+new file mode 100644
+index 0000000..06316a2
+--- /dev/null
++++ b/seller_plugin/disk/blocks.py
+@@ -0,0 +1,110 @@
++"""Versioned file storage. A block is an I/O unit, never an upload limit."""
++from codecs import getincrementaldecoder
++from hashlib import sha256
++from io import BytesIO
++from tempfile import TemporaryFile
++from unicodedata import normalize
++
++from ..models import WorkspaceBlock
++from .ledger import DiskError
++
++BLOCK = 768 * 1024
++
++
++def source(data):
++    if isinstance(data, (bytes, bytearray, memoryview)):
++        return BytesIO(data)
++    data.seek(0)
++    return data
++
++
++def scan(stream, budget):
++    """Fingerprint a seekable upload without accepting more than the net budget."""
++    digest = sha256()
++    decoder = getincrementaldecoder("utf-8")()
++    size = 0
++    while True:
++        part = stream.read(min(BLOCK, budget - size + 1))
++        if not part:
++            break
++        size += len(part)
++        if size > budget:
++            raise DiskError("quota_exceeded", 413)
++        digest.update(part)
++        if decoder is not None:
++            try:
++                if b"\0" in part:
++                    decoder = None
++                else:
++                    decoder.decode(part)
++            except UnicodeDecodeError:
++                decoder = None
++    stream.seek(0)
++    return size, digest.hexdigest(), decoder is not None and not decoder.getstate()[0]
++
++
++def save(row, stream):
++    """Called under the owner write lock, with the final quota verified at commit."""
++    check = sha256()
++    offset = 0
++    while data := stream.read(BLOCK):
++        if offset + len(data) > row.size:
++            raise DiskError("changed_file", 409)
++        WorkspaceBlock.objects.create(file=row, digest=row.digest, offset=offset, data=data)
++        check.update(data)
++        offset += len(data)
++    if offset != row.size or check.hexdigest() != row.digest:
++        raise DiskError("changed_file", 409)
++
++
++def parts(row, previous=False, start=0, count=None):
++    """Read only overlapping blocks. Verify continuity and the hash on full reads."""
++    digest = row.previous_digest if previous else row.digest
++    size = row.previous_size if previous else row.size
++    if not digest:
++        raise DiskError("no_previous", 409)
++    end = size if count is None else min(size, start + count)
++    full = start == 0 and end == size
++    check = sha256()
++    offset = start
++    blocks = WorkspaceBlock.objects.filter(
++        file_id=row.pk, digest=digest, offset__gt=start - BLOCK, offset__lt=end,
++    ).order_by("offset").values_list("offset", "data")
++    for pos, raw in blocks.iterator(chunk_size=1):
++        if pos > offset:
++            raise DiskError("changed_file", 409)
++        if pos + len(raw) <= start:
++            continue
++        data = bytes(raw)[offset - pos:end - pos]
++        offset += len(data)
++        if full:
++            check.update(data)
++        yield data
++    if offset < end or (full and check.hexdigest() != digest):
++        raise DiskError("changed_file", 409)
++
++
++def snapshot(row, previous=False):
++    """Detach a verified version from the database before serving a slow client."""
++    output = TemporaryFile()
++    try:
++        for part in parts(row, previous):
++            output.write(part)
++        output.seek(0)
++        return output
++    except BaseException:
++        output.close()
++        raise
++
++
++def contains(row, needle):
++    if not row.text_indexed:
++        return False
++    decoder = getincrementaldecoder("utf-8")()
++    tail = ""
++    for data in parts(row):
++        text = normalize("NFC", tail + decoder.decode(data))
++        if needle in text.casefold():
++            return True
++        tail = text[-len(needle)-1:]
++    return False
+diff --git a/seller_plugin/disk/files.py b/seller_plugin/disk/files.py
+index 859903f..ea4072d 100644
+--- a/seller_plugin/disk/files.py
++++ b/seller_plugin/disk/files.py
+@@ -1,18 +1,16 @@
+ """File operations on the signed-in account. File names never become host paths."""
+ from dataclasses import dataclass
+-from hashlib import sha256
+ from tempfile import TemporaryFile
+ from unicodedata import category, normalize
+ from uuid import UUID
+ from zipfile import ZipFile
+ 
+-from django.db.models import BinaryField, Case, F, When
++from django.db import connection
+ 
+ from ..models import ScriptSchedule, WorkspaceFile
+-from ..workspace_contract import MAX_EXPORT_BYTES, MAX_EXPORT_FILES
+-from .ledger import DiskError, locked, write_budget
++from . import blocks
++from .ledger import DiskError, capacity, locked, quota, write_budget
+ 
+-MAX_FILE_BYTES = 8 << 20
+ PAGE = 50
+ 
+ 
+@@ -31,26 +29,8 @@ def describe(row):
+                 previous_size=row.previous_size, has_previous=bool(row.previous_digest))
+ 
+ 
+-def _text(data):
+-    if b"\0" in data:
+-        return None
+-    try:
+-        return data.decode()
+-    except UnicodeDecodeError:
+-        return None
+-
+-
+-def _assign(row, data):
+-    if len(data) > MAX_FILE_BYTES:
+-        raise DiskError("file_too_large", 413)
+-    row.content = data
+-    row.size = len(data)
+-    row.digest = sha256(data).hexdigest()
+-    row.text_indexed = _text(data) is not None
+-
+-
+ def _keys(values):
+-    if not isinstance(values, list) or not 1 <= len(values) <= MAX_EXPORT_FILES:
++    if not isinstance(values, list) or not values:
+         raise DiskError("invalid_export_selection")
+     try:
+         parsed = {UUID(value) for value in values if isinstance(value, str) and len(value) == 36}
+@@ -69,13 +49,13 @@ class Disk:
+     def rows(self):
+         return WorkspaceFile.objects.filter(owner_id=self.owner).order_by("name", "pk")
+ 
+-    def get(self, key, *, revision=None, current=False, previous=False):
+-        query = self.rows
+-        if not current:
+-            query = query.defer("content")
+-        if not previous:
+-            query = query.defer("previous_content")
+-        item = query.filter(pk=key).first()
++    def transfer_capacity(self):
++        # Even with a lowered quota the client may retry a file already stored.
++        largest = self.rows.order_by("-size").values_list("size", flat=True).first()
++        return max(capacity(self.owner), largest or 0)
++
++    def get(self, key, *, revision=None):
++        item = self.rows.filter(pk=key).first()
+         if item is None:
+             raise DiskError("file_missing", 404)
+         if revision is not None and (type(revision) is not int or item.revision != revision):
+@@ -85,47 +65,51 @@ class Disk:
+     def listing(self, query, page):
+         skip = (page - 1) * PAGE
+         needle = normalize("NFC", query.strip()).casefold()
+-        rows = self.rows.defer("previous_content", "content")
++        rows = self.rows
+         if not needle:
+             batch = list(rows[skip:skip + PAGE + 1])
+         else:
+-            # Stream searchable bytes without keeping blobs or issuing one query per match.
+-            searchable = Case(When(text_indexed=True, then=F("content")), output_field=BinaryField())
+-            stream = self.rows.values_list("pk", "name", searchable).iterator(chunk_size=1)
+             keys = []
+-            for key, name, data in stream:
+-                if needle not in name.casefold():
+-                    if not data or needle not in normalize("NFC", _text(bytes(data)) or "").casefold():
+-                        continue
++            for row in rows.iterator(chunk_size=PAGE):
++                if needle not in row.name.casefold() and not blocks.contains(row, needle):
++                    continue
+                 if skip:
+                     skip -= 1
+                 else:
+-                    keys.append(key)
++                    keys.append(row.pk)
+                     if len(keys) > PAGE:
+                         break
+             batch = list(rows.filter(pk__in=keys))
+         return batch[:PAGE], len(batch) > PAGE
+ 
+-    def _insert(self, name, data):
+-        proposed = WorkspaceFile(owner_id=self.owner, name=filename(name))
+-        _assign(proposed, data)
+-        existing = self.rows.filter(name=proposed.name).defer("previous_content", "content").first()
+-        if not existing:
+-            proposed.save(force_insert=True)
+-            return proposed, True
+-        if existing.digest != proposed.digest:
+-            raise DiskError("name_taken", 409)
+-        return existing, False
++    def _insert(self, name, data, remaining):
++        name = filename(name)
++        existing = self.rows.filter(name=name).first()
++        stream = blocks.source(data)
++        # Exact retries are free even if the administrator lowered the quota.
++        size, digest, indexed = blocks.scan(stream, max(remaining, existing.size if existing else 0))
++        if existing:
++            if existing.digest != digest:
++                raise DiskError("name_taken", 409)
++            return existing, False
++        row = WorkspaceFile.objects.create(
++            owner_id=self.owner, name=name, size=size, digest=digest, text_indexed=indexed,
++        )
++        blocks.save(row, stream)
++        return row, True
+ 
+     def create(self, name, data):
+         with write_budget(self.owner):
+-            return self._insert(name, data)
++            return self._insert(name, data, quota(self.owner)["remaining_bytes"])
+ 
+     def attach(self, documents):
+         with write_budget(self.owner):
+             result = []
++            remaining = quota(self.owner)["remaining_bytes"]
+             for name, data, mime in documents:
+-                row, fresh = self._insert(name, data)
++                row, fresh = self._insert(name, data, remaining)
++                if fresh:
++                    remaining -= row.size
+                 result.append(dict(file=describe(row), created=fresh, mime_type=mime))
+             return result
+ 
+@@ -134,8 +118,7 @@ class Disk:
+             raise DiskError("invalid_request")
+         charged = operation == "update"
+         with (write_budget if charged else locked)(self.owner):
+-            row = self.get(key, revision=revision, current=operation in ("update", "restore"),
+-                           previous=operation == "restore")
++            row = self.get(key, revision=revision)
+             if operation == "delete":
+                 # In schema 0012 a cascade would delete history outside the requested file.
+                 if ScriptSchedule.objects.filter(file_id=row.pk).exists():
+@@ -153,16 +136,29 @@ class Disk:
+                 row.name = name
+                 fields = ["name"]
+             elif operation in ("update", "restore"):
++                old = row.size, row.digest, row.text_indexed
++                obsolete = row.previous_digest
+                 if operation == "restore":
+-                    if row.previous_content is None:
++                    if not obsolete:
+                         raise DiskError("no_previous", 409)
+-                    value = bytes(row.previous_content)
+-                elif value == row.content:
+-                    return row
+-                row.previous_content, row.previous_size, row.previous_digest = row.content, row.size, row.digest
+-                _assign(row, value)
+-                fields = ["previous_content", "previous_digest", "previous_size",
+-                          "content", "digest", "size", "text_indexed"]
++                    row.size, row.digest, row.text_indexed = (
++                        row.previous_size, row.previous_digest, row.previous_text_indexed)
++                else:
++                    stream = blocks.source(value)
++                    available = quota(self.owner)["remaining_bytes"] + row.previous_size
++                    proposed = blocks.scan(stream, max(available, row.size))
++                    if proposed[1] == row.digest:
++                        return row
++                    if proposed[0] > available:
++                        raise DiskError("quota_exceeded", 413)
++                    row.size, row.digest, row.text_indexed = proposed
++                    if row.digest != obsolete:
++                        if obsolete:
++                            row.workspaceblock_set.filter(digest=obsolete).delete()
++                        blocks.save(row, stream)
++                row.previous_size, row.previous_digest, row.previous_text_indexed = old
++                fields = ["previous_text_indexed", "previous_digest", "previous_size",
++                          "digest", "size", "text_indexed"]
+             else:
+                 raise DiskError("invalid_request")
+             row.revision += 1
+@@ -170,21 +166,25 @@ class Disk:
+             return row
+ 
+     def selection(self, values):
+-        ids = _keys(values)
+-        items = list(self.rows.filter(pk__in=ids).defer("content", "previous_content"))
++        ids = list(_keys(values))
++        # Query batches follow the database driver's parameter budget.
++        batch = max(1, (connection.features.max_query_params or (len(ids) + 1)) - 1)
++        items = []
++        for start in range(0, len(ids), batch):
++            items.extend(self.rows.filter(pk__in=ids[start:start + batch]))
+         if len(items) != len(ids):
+             raise DiskError("file_missing", 404)
+-        if sum(item.size for item in items) > MAX_EXPORT_BYTES:
+-            raise DiskError("export_too_large", 413)
+-        return items
++        return sorted(items, key=lambda row: (row.name, row.pk))
+ 
+     def archive(self, items):
+         out = TemporaryFile()
+         try:
+-            with ZipFile(out, mode="w") as archive:
++            with ZipFile(out, mode="w", allowZip64=True) as archive:
+                 for ref in items:
+-                    row = self.get(ref.pk, revision=ref.revision, current=True)
+-                    archive.writestr(filename(row.name), bytes(row.content))
++                    row = self.get(ref.pk, revision=ref.revision)
++                    with archive.open(filename(row.name), "w", force_zip64=True) as entry:
++                        for part in blocks.parts(row):
++                            entry.write(part)
+             out.seek(0)
+             return out
+         except BaseException:
+diff --git a/seller_plugin/disk/service.py b/seller_plugin/disk/service.py
+index 0884c96..468ca66 100644
+--- a/seller_plugin/disk/service.py
++++ b/seller_plugin/disk/service.py
+@@ -1,25 +1,28 @@
+ """Protocol boundary for a single authenticated file operation."""
+ from base64 import b64decode, b64encode
++from contextlib import contextmanager, nullcontext
++from datetime import timedelta
++from io import BytesIO
++from tempfile import TemporaryFile
+ from urllib.parse import urlencode
+ from uuid import UUID
+ 
+ from django.conf import settings
+-from django.core import signing
++from django.utils import timezone
+ from django.urls import reverse
+ 
+ from .. import native_attachment
+-from ..workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME, MAX_INLINE_DOWNLOAD_BYTES
+-from .files import Disk, MAX_FILE_BYTES, describe
++from ..workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME
++from ..models import WorkspaceExport
++from . import blocks
++from .files import Disk, describe
+ from .ledger import DiskError, locked, quota
+ 
+-EXPORT_SALT = "plugin.workspace.export"
+-READ_BYTES = 16 << 10
+-WRITE_BYTES = 128 << 10
+ IMPORTS = {"import_png": "image/png", "import_pdf": "application/pdf", "import_attachment": None}
+ 
+ 
+-def _integer(value, low=1, high=2**31 - 1):
+-    if type(value) is not int or not low <= value <= high:
++def _integer(value, low=1, high=None):
++    if type(value) is not int or value < low or (high is not None and value > high):
+         raise DiskError("invalid_request")
+     return value
+ 
+@@ -37,28 +40,38 @@ def _key(value):
+         raise DiskError("invalid_request") from None
+ 
+ 
+-def _bytes(args):
+-    text = _string(args.get("content"), 4 * ((WRITE_BYTES + 2) // 3), 0)
+-    try:
+-        match args.get("encoding", "utf8"):
+-            case "base64":
+-                blob = b64decode(text, validate=True)
+-            case "utf8":
+-                blob = text.encode()
+-            case _:
+-                raise DiskError("invalid_request")
+-    except ValueError:
+-        raise DiskError("invalid_request") from None
+-    if len(blob) > WRITE_BYTES:
+-        raise DiskError("file_too_large", 413)
+-    return blob
++@contextmanager
++def _inline(args):
++    """Decode bounded slices of the SDK string without building a second full copy."""
++    text = args.get("content")
++    encoding = args.get("encoding", "utf8")
++    if not isinstance(text, str) or encoding not in ("utf8", "base64"):
++        raise DiskError("invalid_request")
++    with TemporaryFile() as stream:
++        try:
++            # Base64 groups are four characters. Padding can only end the last group.
++            width = 4 * (blocks.BLOCK // 3)
++            for start in range(0, len(text), width):
++                part = text[start:start + width]
++                if encoding == "utf8":
++                    stream.write(part.encode())
++                else:
++                    if start + width < len(text) and "=" in part:
++                        raise DiskError("invalid_request")
++                    stream.write(b64decode(part, validate=True))
++        except ValueError:
++            raise DiskError("invalid_request") from None
++        stream.seek(0)
++        yield stream
+ 
+ 
+ def _part(disk, key, args):
+-    start = _integer(args.get("offset", 0), 0, MAX_FILE_BYTES)
+-    count = _integer(args.get("size", READ_BYTES), 1, READ_BYTES)
+-    row = disk.get(key, current=True)
+-    data = bytes(row.content[start:start + count])
++    start = _integer(args.get("offset", 0), 0)
++    count = args.get("size")
++    if count is not None:
++        count = _integer(count)
++    row = disk.get(key)
++    data = b"" if start >= row.size else b"".join(blocks.parts(row, start=start, count=count))
+     stop = start + len(data)
+     try:
+         payload = dict(content=data.decode(), encoding="utf8")
+@@ -75,19 +88,25 @@ def _download(disk, key, version):
+     size, digest = (row.previous_size, row.previous_digest) if old else (row.size, row.digest)
+     if not digest:
+         raise DiskError("no_previous", 409)
+-    if size > MAX_INLINE_DOWNLOAD_BYTES:
+-        raise DiskError("file_too_large", 413)
+-    data = bytes(row.previous_content if old else row.content)
+-    return dict(id=str(key), name=row.name, copy=version, revision=row.revision, size=size,
+-                sha256=digest, data=b64encode(data).decode(),
+-                mime_type=native_attachment.detect_type(row.name, data))
++    with blocks.snapshot(row, old) as stream:
++        mime = native_attachment.detect_type(row.name, stream)
++        stream.seek(0)
++        # One MCP embedded resource. Only the transfer encoding belongs in JSON.
++        encoded = BytesIO()
++        while part := stream.read(blocks.BLOCK):
++            encoded.write(b64encode(part))
++        return dict(id=str(key), name=row.name, copy=version, revision=row.revision, size=size,
++                    sha256=digest, data=encoded.getvalue().decode("ascii"), mime_type=mime)
+ 
+ 
+ def _zip(disk, identity, selection):
+     items = disk.selection(selection)
+-    revisions = {str(f.pk): f.revision for f in items}
+-    ticket = signing.dumps(dict(owner=disk.owner, revisions=revisions, identity=identity),
+-                           salt=EXPORT_SALT, compress=True)
++    now = timezone.now()
++    WorkspaceExport.objects.filter(expires__lte=now).delete()
++    ticket = WorkspaceExport.objects.create(
++        identity_id=identity, revisions={str(f.pk): f.revision for f in items},
++        expires=now + timedelta(seconds=EXPORT_LINK_SECONDS),
++    ).pk.hex
+     target = settings.PUBLIC_ORIGIN + reverse("workspace_export")
+     return dict(download_url=target + "?" + urlencode(dict(ticket=ticket)), filename=EXPORT_NAME,
+                 expires_in_seconds=EXPORT_LINK_SECONDS, mime_type="application/zip",
+@@ -105,7 +124,8 @@ def _apply(disk, identity, action, args, documents):
+     if action == "export":
+         return _zip(disk, identity, args.get("file_ids"))
+     if action == "create":
+-        item, fresh = disk.create(_string(args.get("name"), 255), _bytes(args))
++        with _inline(args) as stream:
++            item, fresh = disk.create(_string(args.get("name"), 255), stream)
+         return dict(file=describe(item), created=fresh)
+     key = _key(args.get("file_id"))
+     if action == "read":
+@@ -117,7 +137,8 @@ def _apply(disk, identity, action, args, documents):
+     if action == "rename":
+         value = _string(args.get("name"), 255)
+     if action == "update":
+-        value = _bytes(args)
++        with _inline(args) as stream:
++            return dict(file=describe(disk.change(key, version, action, stream)))
+     changed = disk.change(key, version, action, value)
+     return dict(deleted=changed) if action == "delete" else dict(file=describe(changed))
+ 
+@@ -126,17 +147,18 @@ def execute(owner, identity, action, args, receipt, authorize, record=None):
+     """Fetch originals before locking. Revalidate the grant and commit the receipt with the data."""
+     if not isinstance(action, str) or not isinstance(args, dict):
+         raise DiskError("invalid_request")
+-    documents = None
+-    if action in IMPORTS:
+-        documents = [native_attachment.read_attachment(args.get("file"), IMPORTS[action], receipt)]
+-    elif action == "import_attachment_batch":
+-        documents = native_attachment.read_attachment_batch(args.get("files"), receipt)
+-    with locked(owner):
++    disk = Disk(owner)
++    pending = nullcontext(None)
++    if action in IMPORTS or action == "import_attachment_batch":
++        authorize()
++        offered = args.get("files") if action == "import_attachment_batch" else [args.get("file")]
++        pending = native_attachment.originals(disk, offered, receipt, IMPORTS.get(action))
++    with pending as documents, locked(owner):
+         authorize()
+         if action == "quota":
+             response = quota(owner)
+         else:
+-            response = _apply(Disk(owner), identity, action, args, documents)
++            response = _apply(disk, identity, action, args, documents)
+             if action not in ("download", "export", "read"):
+                 response["quota"] = quota(owner)
+         if record:
+diff --git a/seller_plugin/disk/tools.py b/seller_plugin/disk/tools.py
+index 4c2d897..2b7a643 100644
+--- a/seller_plugin/disk/tools.py
++++ b/seller_plugin/disk/tools.py
+@@ -7,12 +7,10 @@ from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, To
+ from pydantic import ConfigDict, Field, ValidationError, WrapValidator
+ from typing_extensions import NotRequired, TypedDict
+ 
+-from ..workspace_contract import MAX_EXPORT_FILES, MAX_NATIVE_ATTACHMENTS
+ 
+ Name = Annotated[str, Field(min_length=1, max_length=255)]
+ Version = Annotated[int, Field(strict=True, ge=1, le=2147483647)]
+ Page = Annotated[int, Field(ge=1, le=1_000_000)]
+-Content = Annotated[str, Field(max_length=174764)]
+ Encoding = Literal["utf8", "base64"]
+ Reply = dict[str, Any]
+ 
+@@ -34,8 +32,7 @@ def _private(value, parse):
+ 
+ 
+ Single = Annotated[Original, WrapValidator(_private)]
+-Multiple = Annotated[list[Original], Field(min_length=2, max_length=MAX_NATIVE_ATTACHMENTS),
+-                     WrapValidator(_private)]
++Multiple = Annotated[list[Original], Field(min_length=1), WrapValidator(_private)]
+ 
+ 
+ def publish(server, send):
+@@ -58,21 +55,20 @@ def publish(server, send):
+         return await send("list", page=page, query=query)
+ 
+     @command()
+-    async def read_workspace_file(file_id: UUID, offset: Annotated[int, Field(ge=0, le=8388608)] = 0,
+-                                  size: Annotated[int, Field(ge=1, le=16384)] = 16384) -> Reply:
+-        """Read bytes as UTF-8 or base64. Continue at next_offset until it is null."""
++    async def read_workspace_file(file_id: UUID, offset: Annotated[int, Field(ge=0)] = 0,
++                                  size: Annotated[int, Field(ge=1)] | None = None) -> Reply:
++        """Read the current copy or any byte range as UTF-8 or base64. Omit size to read to EOF."""
+         return await send("read", file_id=str(file_id), offset=offset, size=size)
+ 
+     @command(writes=True)
+-    async def create_workspace_file(name: Name, content: Content, encoding: Encoding = "utf8") -> Reply:
+-        """Create a file of up to 128 KiB. Repeating the same name and data returns the existing file."""
++    async def create_workspace_file(name: Name, content: str, encoding: Encoding = "utf8") -> Reply:
++        """Create a file within the account quota. Repeating the same name and data returns the existing file."""
+         return await send("create", content=content, encoding=encoding, name=name)
+ 
+     @command(writes=True, destructive=True)
+-    async def update_workspace_file(file_id: UUID, revision: Version, content: Content,
++    async def update_workspace_file(file_id: UUID, revision: Version, content: str,
+                                     encoding: Encoding = "utf8") -> Reply:
+-        """Replace up to 128 KiB at this revision. Keep the current bytes as the previous copy,
+-        discarding any older copy. Both retained copies use storage."""
++        """Replace the specified revision within the account quota. The preceding copy counts toward storage."""
+         return await send("update", revision=revision, file_id=str(file_id), encoding=encoding, content=content)
+ 
+     @command(writes=True, destructive=True)
+@@ -91,13 +87,13 @@ def publish(server, send):
+         return await send("delete", revision=revision, file_id=str(file_id))
+ 
+     @command()
+-    async def export_workspace_data(file_ids: Annotated[list[UUID], Field(min_length=1, max_length=MAX_EXPORT_FILES)]) -> Reply:
++    async def export_workspace_data(file_ids: Annotated[list[UUID], Field(min_length=1)]) -> Reply:
+         """Prepare a short-lived ZIP link for the selected revisions. The owner signs in to download it."""
+         return await send("export", file_ids=list(map(str, file_ids)))
+ 
+     @command(binary=True)
+     async def download_workspace_file(file_id: UUID, copy: Literal["previous", "current"] = "current") -> CallToolResult:
+-        """Download either copy as a binary resource with SHA-256, up to 128 KiB."""
++        """Download the selected original in one response with its size and SHA-256."""
+         info = await send("download", copy=copy, file_id=str(file_id))
+         binary = BlobResourceContents(blob=info.pop("data"), mimeType=info["mime_type"],
+                                       uri=f"sellrum://workspace/files/{file_id}?copy={copy}")
+@@ -110,7 +106,7 @@ def publish(server, send):
+ 
+     @command(writes=True, attachment="files")
+     async def save_attached_files(files: Multiple) -> Reply:
+-        """Store two to four attachments as delivered by ChatGPT in a single batch. All files must fit and validate."""
++        """Store ChatGPT attachments together within the account quota. All files must fit and validate."""
+         return await send("import_attachment_batch", files=files)
+ 
+     @command(writes=True, attachment="file")
+diff --git a/seller_plugin/event_transport.py b/seller_plugin/event_transport.py
+index da7d259..f224258 100644
+--- a/seller_plugin/event_transport.py
++++ b/seller_plugin/event_transport.py
+@@ -295,7 +295,7 @@ def deliver():
+     return True
+ 
+ 
+-def event_app(server, resource, verifier):
++def event_app(server, resource, verifier, account_receiver):
+     original = server._mcp_server.get_capabilities
+ 
+     def capabilities(*args, **kwargs):
+@@ -308,22 +308,35 @@ def event_app(server, resource, verifier):
+         if scope["type"] != "http" or scope["method"] != "POST":
+             return await app(scope, receive, send)
+         req = Request(scope, receive)
++        # Inspect only event-sized envelopes. Let authenticated FastMCP read
++        # large RPCs directly, including chunked uploads without Content-Length.
++        event_window = 512 * 1024
++        length = req.headers.get("content-length", "")
++        if length.isdecimal() and (len(length) > 10 or int(length) > event_window):
++            return await app(scope, account_receiver(receive), send)
++
+         raw = bytearray()
+-        async for chunk in req.stream():
+-            raw.extend(chunk)
+-            if len(raw) > 512 * 1024:
+-                return await Response(status_code=413)(scope, receive, send)
+-        try:
+-            msg = json.loads(raw)
+-        except (ValueError, RecursionError):
+-            msg = None
++        while True:
++            part = await receive()
++            if part["type"] == "http.disconnect":
++                return
++            raw.extend(part.get("body", b""))
++            more = part.get("more_body", False)
++            if not more or len(raw) > event_window:
++                break
++        msg = None
++        if len(raw) <= event_window:
++            try:
++                msg = json.loads(raw)
++            except (ValueError, RecursionError):
++                pass
+         if not isinstance(msg, dict) or not str(msg.get("method", "")).startswith("events/"):
+-            queue = [{"type": "http.request", "body": bytes(raw), "more_body": False}]
++            queue = [{"type": "http.request", "body": bytes(raw), "more_body": more}]
+ 
+             async def replay():
+                 return queue.pop() if queue else await receive()
+ 
+-            return await app(scope, replay, send)
++            return await app(scope, account_receiver(replay), send)
+         if (
+             req.headers.get("host") != resource.netloc
+             or req.headers.get("origin") not in (None, "https://chatgpt.com", "https://" + resource.netloc)
+diff --git a/seller_plugin/migrations/0023_workspace_blocks.py b/seller_plugin/migrations/0023_workspace_blocks.py
+new file mode 100644
+index 0000000..31a7fef
+--- /dev/null
++++ b/seller_plugin/migrations/0023_workspace_blocks.py
+@@ -0,0 +1,99 @@
++# Generated by Django 5.2.20 on 2026-12-18 02:05
++
++import django.db.models.deletion
++import uuid
++from hashlib import sha256
++from django.db import migrations, models
++
++
++def verified(content, size, digest):
++    if content is None or len(content) != size or sha256(content).hexdigest() != digest:
++        raise ValueError("Workspace bytes do not match the stored size and SHA-256")
++    return bytes(content)
++
++
++def split_files(apps, editor):
++    files = apps.get_model("seller_plugin", "WorkspaceFile").objects.using(editor.connection.alias)
++    blocks = apps.get_model("seller_plugin", "WorkspaceBlock").objects.using(editor.connection.alias)
++    unit = 768 * 1024
++    for row in files.order_by("pk").iterator(chunk_size=1):
++        current = verified(row.content, row.size, row.digest)
++        versions = {row.digest: current}
++        if row.previous_digest:
++            previous = verified(row.previous_content, row.previous_size, row.previous_digest)
++            versions[row.previous_digest] = previous
++            try:
++                indexed = b"\0" not in previous and previous.decode("utf8") is not None
++            except UnicodeDecodeError:
++                indexed = False
++            files.filter(pk=row.pk).update(previous_text_indexed=indexed)
++        elif row.previous_content is not None or row.previous_size:
++            raise ValueError("Missing previous copy digest")
++        for digest, data in versions.items():
++            for offset in range(0, len(data), unit):
++                blocks.create(file_id=row.pk, digest=digest, offset=offset, data=data[offset:offset+unit])
++
++
++def merge_files(apps, editor):
++    files = apps.get_model("seller_plugin", "WorkspaceFile").objects.using(editor.connection.alias)
++    blocks = apps.get_model("seller_plugin", "WorkspaceBlock").objects.using(editor.connection.alias)
++    for row in files.order_by("pk").iterator(chunk_size=1):
++        def read(size, digest):
++            parts = blocks.filter(file_id=row.pk, digest=digest).order_by("offset")
++            return verified(b"".join(parts.values_list("data", flat=True).iterator(chunk_size=1)), size, digest)
++
++        files.filter(pk=row.pk).update(
++            content=read(row.size, row.digest),
++            previous_content=read(row.previous_size, row.previous_digest) if row.previous_digest else None,
++        )
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ('seller_plugin', '0022_direct_connection_status'),
++    ]
++
++    operations = [
++        migrations.AddField(
++            model_name='workspacefile',
++            name='previous_text_indexed',
++            field=models.BooleanField(default=False),
++        ),
++        migrations.CreateModel(
++            name='WorkspaceExport',
++            fields=[
++                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
++                ('revisions', models.JSONField()),
++                ('expires', models.DateTimeField(db_index=True)),
++                ('identity', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='seller_plugin.stageidentity')),
++            ],
++        ),
++        migrations.CreateModel(
++            name='WorkspaceBlock',
++            fields=[
++                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
++                ('digest', models.CharField(max_length=64)),
++                ('offset', models.PositiveBigIntegerField()),
++                ('data', models.BinaryField()),
++                ('file', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='seller_plugin.workspacefile')),
++            ],
++            options={
++                'constraints': [models.UniqueConstraint(fields=('file', 'digest', 'offset'), name='unique_workspace_block')],
++            },
++        ),
++        # Nullable during the transition so the reverse migration can add the
++        # columns to a populated table before writing verified contents back.
++        migrations.AlterField(
++            model_name="workspacefile", name="content", field=models.BinaryField(null=True),
++        ),
++        migrations.RunPython(split_files, merge_files),
++        migrations.RemoveField(
++            model_name='workspacefile',
++            name='content',
++        ),
++        migrations.RemoveField(
++            model_name='workspacefile',
++            name='previous_content',
++        ),
++    ]
+diff --git a/seller_plugin/models.py b/seller_plugin/models.py
+index 0fde2f0..c1ccf7a 100644
+--- a/seller_plugin/models.py
++++ b/seller_plugin/models.py
+@@ -164,11 +164,10 @@ class WorkspaceFile(models.Model):
+     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+     name = models.CharField(max_length=255)
+-    content = models.BinaryField()
+     size = models.PositiveBigIntegerField()
+     digest = models.CharField(max_length=64)
+     text_indexed = models.BooleanField(default=False)
+-    previous_content = models.BinaryField(null=True)
++    previous_text_indexed = models.BooleanField(default=False)
+     previous_size = models.PositiveBigIntegerField(default=0)
+     previous_digest = models.CharField(max_length=64, blank=True)
+     revision = models.PositiveIntegerField(default=1)
+@@ -518,3 +517,24 @@ class WorkspaceAdminChange(models.Model):
+     class Meta:
+         ordering = ["-created_at"]
+         indexes = [models.Index(fields=["account", "-created_at"], name="workspace_change_recent")]
++
++
++class WorkspaceBlock(models.Model):
++    """Bytes of one version, addressed only through its owner-scoped file."""
++    file = models.ForeignKey(WorkspaceFile, on_delete=models.CASCADE)
++    digest = models.CharField(max_length=64)
++    offset = models.PositiveBigIntegerField()
++    data = models.BinaryField()
++
++    class Meta:
++        constraints = [
++            models.UniqueConstraint(fields=("file", "digest", "offset"), name="unique_workspace_block"),
++        ]
++
++
++class WorkspaceExport(models.Model):
++    """Short-lived server-side selection. No file contents or bearer credentials."""
++    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
++    identity = models.ForeignKey(StageIdentity, on_delete=models.CASCADE)
++    revisions = models.JSONField()
++    expires = models.DateTimeField(db_index=True)
+diff --git a/seller_plugin/native_attachment.py b/seller_plugin/native_attachment.py
+index da654ac..5be9da1 100644
+--- a/seller_plugin/native_attachment.py
++++ b/seller_plugin/native_attachment.py
+@@ -3,10 +3,13 @@
+ from codecs import BOM_UTF16_BE, BOM_UTF16_LE, BOM_UTF32_BE, BOM_UTF32_LE
+ from datetime import datetime, timedelta, timezone
+ from hashlib import sha256
+-from io import BytesIO
++from codecs import getincrementaldecoder
++from contextlib import closing, contextmanager
++from pathlib import Path
++from tempfile import TemporaryDirectory
+ from http.client import HTTPSConnection, HTTPException
+ from ipaddress import ip_address
+-import json
++import ijson
+ import logging
+ import re
+ import socket
+@@ -14,9 +17,9 @@ from time import monotonic
+ from urllib.parse import parse_qs, urljoin, urlsplit
+ from zipfile import BadZipFile, ZipFile
+ 
+-from .disk.files import MAX_FILE_BYTES, filename
++from .disk.files import filename
+ from .disk.ledger import DiskError
+-from .workspace_contract import MAX_NATIVE_ATTACHMENTS
++from .disk.blocks import BLOCK
+ 
+ _PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+ _PNG_END = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
+@@ -52,7 +55,7 @@ _ATTACHMENT_TYPES = {
+     "text/markdown": ((".md", ".markdown"), "attachment_not_text"),
+ }
+ _LOG = logging.getLogger(__name__)
+-_DOWNLOAD_SECONDS = 10
++_IDLE_SECONDS = 10
+ _OPENAI_BLOB_HOSTS = frozenset(
+     f"oaisdmntpr{region}.blob.core.windows.net"
+     for region in (
+@@ -143,71 +146,99 @@ def _download_target(url, receipt, hop, *, position=1):
+     return host, path + ("?" + parsed.query if parsed.query else ""), origin
+ 
+ 
+-def _matches_webp(content):
++def _matches_webp(content, size):
+     if len(content) < 20 or content[:4] != b"RIFF" or content[8:12] != b"WEBP":
+         return False
+-    if int.from_bytes(content[4:8], "little") != len(content) - 8:
++    if int.from_bytes(content[4:8], "little") != size - 8:
+         return False
+     chunk = content[12:16]
+     chunk_size = int.from_bytes(content[16:20], "little")
+     chunk_end = 20 + chunk_size + (chunk_size % 2)
+-    if chunk_end > len(content):
++    if chunk_end > size:
+         return False
+     if chunk == b"VP8 ":
+         return chunk_size >= 10 and content[23:26] == b"\x9d\x01\x2a"
+     if chunk == b"VP8L":
+         return chunk_size >= 5 and content[20] == 0x2F
+-    return chunk == b"VP8X" and chunk_size == 10 and len(content) >= chunk_end + 8
++    return chunk == b"VP8X" and chunk_size == 10 and size >= chunk_end + 8
+ 
+ 
+-def _reject_json_constant(value):
+-    raise ValueError("Invalid JSON constant: " + value)
+-
+-
+-def _matches_text(content, mime_type):
+-    if content.startswith((BOM_UTF32_BE, BOM_UTF32_LE)):
++def _matches_text(stream, mime_type):
++    head = stream.read(4)
++    stream.seek(0)
++    encoding = "utf-8-sig"
++    if head.startswith((BOM_UTF32_BE, BOM_UTF32_LE)):
+         encoding = "utf-32"
+-    elif content.startswith((BOM_UTF16_BE, BOM_UTF16_LE)):
++    elif head.startswith((BOM_UTF16_BE, BOM_UTF16_LE)):
+         encoding = "utf-16"
+-    else:
+-        encoding = "utf-8-sig"
++    decode = getincrementaldecoder(encoding)()
+     try:
+-        decoded = content.decode(encoding)
+-        if _TEXT_CONTROLS.search(decoded):
+-            return False
++        while chunk := stream.read(BLOCK):
++            if _TEXT_CONTROLS.search(decode.decode(chunk)):
++                return False
++        decode.decode(b"", final=True)
+         if mime_type == "application/json":
+-            json.loads(decoded, parse_constant=_reject_json_constant)
+-    except (ValueError, RecursionError):
++            stream.seek(0)
++            decoder = getincrementaldecoder(encoding)()
++            with closing(ijson.basic_parse_coro(_discard_events())) as parser:
++                while data := stream.read(BLOCK):
++                    parser.send(decoder.decode(data).encode())
++        return True
++    except (ValueError, ijson.JSONError, OverflowError):
+         return False
+-    return True
+ 
+ 
+-def _matches_format(content, mime_type):
++@ijson.coroutine
++def _discard_events():
++    while True:
++        yield
++
++
++def _matches_format(stream, mime_type):
++    stream.seek(0)
+     if mime_type in _TEXT_INPUT_ALIASES:
+-        return _matches_text(content, mime_type)
++        return _matches_text(stream, mime_type)
++    size = stream.seek(0, 2)
++    stream.seek(0)
++    head = stream.read(32)
++    stream.seek(max(0, size - 16))
++    tail = stream.read()
+     office_part = _WORKSPACE_OFFICE_PARTS.get(mime_type)
+     if office_part:
+-        if not content.startswith(b"PK\x03\x04"):
++        if not head.startswith(b"PK\x03\x04"):
+             return False
+         try:
+-            with ZipFile(BytesIO(content)) as package:
++            with ZipFile(stream) as package:
+                 names = set(package.namelist())
+-        except (BadZipFile, ValueError):
++        except (BadZipFile, ValueError, OSError):
+             return False
+         return (
+             {"[Content_Types].xml", "_rels/.rels", office_part} <= names
+             and not any(name.lower().endswith("/vbaproject.bin") for name in names)
+         )
+     if mime_type == "application/pdf":
+-        return (
+-            re.match(rb"%PDF-[12]\.[0-9](?:\r\n|[\r\n])", content) is not None
+-            and content.rstrip(b" \t\r\n\f").endswith(b"%%EOF")
+-        )
++        if not re.match(rb"%PDF-[12]\.[0-9](?:\r\n|[\r\n])", head):
++            return False
++        end = size
++        while end:
++            offset = max(0, end - BLOCK)
++            stream.seek(offset)
++            data = stream.read(end - offset).rstrip(b" \t\r\n\f")
++            if data:
++                last = offset + len(data)
++                stream.seek(max(0, last - 5))
++                return last >= 5 and stream.read(5) == b"%%EOF"
++            end = offset
++        return False
++    return _matches_image(head, tail, size, mime_type)
++
++
++def _matches_image(head, tail, size, mime_type):
+     if mime_type == "image/jpeg":
+-        return len(content) >= 12 and content.startswith(b"\xff\xd8\xff") and content.endswith(b"\xff\xd9")
++        return size >= 12 and head.startswith(b"\xff\xd8\xff") and tail.endswith(b"\xff\xd9")
+     if mime_type == "image/webp":
+-        return _matches_webp(content)
+-    return mime_type == "image/png" and len(content) >= 45 and content.startswith(_PNG_START) and content.endswith(_PNG_END)
++        return _matches_webp(head, size)
++    return mime_type == "image/png" and size >= 45 and head.startswith(_PNG_START) and tail.endswith(_PNG_END)
+ 
+ 
+ def _compatible_mime(offered_type, mime_type):
+@@ -216,7 +247,7 @@ def _compatible_mime(offered_type, mime_type):
+     ) or offered_type in _TEXT_INPUT_ALIASES.get(mime_type, ())
+ 
+ 
+-def _read_original(response, deadline, mime_type, bad_format):
++def _read_original(response, stream, budget, mime_type, bad_format):
+     offered_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
+     if not _compatible_mime(offered_type, mime_type):
+         raise DiskError(bad_format, 422)
+@@ -225,23 +256,23 @@ def _read_original(response, deadline, mime_type, bad_format):
+     declared = response.getheader("Content-Length")
+     if declared is not None and (not declared.isascii() or not declared.isdecimal()):
+         raise DiskError("attachment_download_failed", 502)
+-    if declared is not None and (len(declared) > 9 or int(declared) > MAX_FILE_BYTES):
+-        raise DiskError("file_too_large", 413)
+-    content = bytearray()
+-    while monotonic() < deadline:
+-        chunk = response.read1(min(65536, MAX_FILE_BYTES + 1 - len(content)))
++    if declared is not None:
++        declared = declared.lstrip("0") or "0"
++        if len(declared) > len(str(budget)) or int(declared) > budget:
++            raise DiskError("quota_exceeded", 413)
++    while True:
++        chunk = response.read1(min(BLOCK, budget - stream.tell() + 1))
+         if not chunk:
+             break
+-        content.extend(chunk)
+-        if len(content) > MAX_FILE_BYTES:
+-            raise DiskError("file_too_large", 413)
+-    else:
+-        raise DiskError("attachment_download_failed", 502)
+-    if declared is not None and len(content) != int(declared):
++        if stream.tell() + len(chunk) > budget:
++            raise DiskError("quota_exceeded", 413)
++        stream.write(chunk)
++    size = stream.tell()
++    if declared is not None and size != int(declared):
+         raise DiskError("attachment_download_failed", 502)
+-    if not _matches_format(content, mime_type):
++    if not _matches_format(stream, mime_type):
+         raise DiskError(bad_format, 422)
+-    return bytes(content)
++    return size
+ 
+ 
+ def _declared_expiry(url):
+@@ -269,25 +300,22 @@ def _declared_expiry(url):
+         return "unknown"
+ 
+ 
+-def _download_attachment(url, receipt, mime_type, bad_format, deadline, *, position):
++def _download_attachment(url, receipt, mime_type, bad_format, stream, budget, *, position):
+     original_url = url
+     for hop in range(2):
+         host, path, origin = _download_target(url, receipt, hop, position=position)
+-        time_left = deadline - monotonic()
+-        if time_left <= 0:
+-            raise DiskError("attachment_download_failed", 502)
+-        connection = _AttachmentConnection(host, timeout=time_left)
++        connection = _AttachmentConnection(host, timeout=_IDLE_SECONDS)
+         try:
+             connection.request("GET", path, headers={
+                 "Accept": f"{mime_type}, {_BINARY_MIME}", "Accept-Encoding": "identity",
+             })
+             with connection.getresponse() as response:
+                 if response.status == 200:
+-                    data = _read_original(response, deadline, mime_type, bad_format)
++                    size = _read_original(response, stream, budget, mime_type, bad_format)
+                     _LOG.info("request_id=%s attachment_hop=%d source=%s bytes=%d attachment_index=%d "
+-                              "declared_expiry_utc=%s", receipt, hop, origin, len(data), position,
++                              "declared_expiry_utc=%s", receipt, hop, origin, size, position,
+                               _declared_expiry(original_url))
+-                    return data
++                    return size
+                 location = response.getheader("Location")
+                 if hop == 0 and response.status in (301, 302, 303, 307, 308) and location:
+                     url = urljoin(url, location)
+@@ -317,7 +345,7 @@ def _attachment_type(name, offered_type):
+     raise DiskError("attachment_type_unsupported", 422)
+ 
+ 
+-def read_attachment(attachment, mime_type, receipt="", *, deadline=None, position=1):
++def _metadata(attachment, mime_type, receipt):
+     if not re.fullmatch(r"[0-9a-f]{32}", receipt):
+         receipt = "-"
+     if not isinstance(attachment, dict) or not {"download_url", "file_id"} <= attachment.keys():
+@@ -339,25 +367,42 @@ def read_attachment(attachment, mime_type, receipt="", *, deadline=None, positio
+     if not isinstance(name, str) or not name.lower().endswith(extensions):
+         raise DiskError(bad_format, 422)
+     name = filename(name)
+-    if deadline is None:
+-        deadline = monotonic() + _DOWNLOAD_SECONDS
+-    content = _download_attachment(attachment["download_url"], receipt, mime_type, bad_format,
+-                                   deadline, position=position)
+-    return name, content, mime_type
+-
+-
+-def read_attachment_batch(attachments, receipt):
+-    if not isinstance(attachments, list) or not 2 <= len(attachments) <= MAX_NATIVE_ATTACHMENTS:
+-        raise DiskError("attachment_batch_size", 422)
+-    deadline = monotonic() + _DOWNLOAD_SECONDS
+-    return [read_attachment(item, None, receipt, deadline=deadline, position=index)
+-            for index, item in enumerate(attachments, start=1)]
+-
+-
+-def image_format(data):
++    return name, mime_type, bad_format, receipt
++
++
++@contextmanager
++def originals(disk, attachments, receipt, required_type=None):
++    """Fetch before acquiring the writer lock. Recheck grant and quota at commit."""
++    from .disk.ledger import quota
++    if not isinstance(attachments, list) or not attachments:
++        raise DiskError("attachment_batch_size")
++    free = quota(disk.owner)["remaining_bytes"]
++    with TemporaryDirectory(prefix="sellrum-") as directory:
++        staged = {}
++        batch = []
++        for i, item in enumerate(attachments):
++            name, mime, bad, rid = _metadata(item, required_type, receipt)
++            existing = disk.rows.filter(name=name).values_list("size", flat=True).first()
++            budget = max(existing or 0, staged.get(name, 0), free)
++            path = Path(directory) / str(i)
++            with path.open("w+b") as stream:
++                size = _download_attachment(item["download_url"], rid, mime, bad, stream, budget, position=i+1)
++            if name not in staged and existing is None:
++                free -= size
++            staged[name] = size
++            batch.append((name, path, mime))
++
++        def files():
++            for name, path, mime in batch:
++                with path.open("rb") as stream:
++                    yield name, stream, mime
++        yield files()
++
++
++def image_format(head, tail, size):
+     """Recognize image signatures on the file card even if a replacement kept the old name."""
+     for mime, label in (("image/jpeg", "JPEG"), ("image/png", "PNG"), ("image/webp", "WebP")):
+-        if _matches_format(data, mime):
++        if _matches_image(head, tail, size, mime):
+             return label
+     return None
+ 
+diff --git a/seller_plugin/settings.py b/seller_plugin/settings.py
+index 94f4c87..bd8a7c9 100644
+--- a/seller_plugin/settings.py
++++ b/seller_plugin/settings.py
+@@ -19,9 +19,9 @@ INSTALLED_APPS = [
+ MIDDLEWARE = [
+     "django.middleware.security.SecurityMiddleware",
+     "django.contrib.sessions.middleware.SessionMiddleware",
+-    "seller_plugin.workspace_views.limit_multipart",
+     "django.middleware.csrf.CsrfViewMiddleware",
+     "django.contrib.auth.middleware.AuthenticationMiddleware",
++    "seller_plugin.workspace_views.workspace_uploads",
+     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+ ]
+ TEMPLATES = [{
+diff --git a/seller_plugin/stage_disk.py b/seller_plugin/stage_disk.py
+index 020b9cf..5f8f33d 100644
+--- a/seller_plugin/stage_disk.py
++++ b/seller_plugin/stage_disk.py
+@@ -4,7 +4,6 @@ import httpx
+ from mcp.server.fastmcp.exceptions import ToolError
+ 
+ from .disk.tools import publish
+-from .workspace_contract import MAX_EXPORT_FILES, MAX_NATIVE_ATTACHMENTS
+ 
+ 
+ def register_workspace(mcp, cabinet_port, service_token, issuer):
+@@ -16,11 +15,10 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
+         "file_in_use": "This file is referenced by saved work.",
+         "file_missing": "File unavailable for this account.",
+         "quota_exceeded": "Workspace quota exceeded.",
+-        "file_too_large": "File exceeds the size limit for this tool.",
+         "changed_file": "File revision changed. Read the current revision.",
+         "name_taken": "This workspace already has a file with that name.",
+         "bad_name": "Use a filename without a directory or control characters.",
+-        "attachment_batch_size": f"Attach between 2 and {MAX_NATIVE_ATTACHMENTS} files.",
++        "attachment_batch_size": "Attach one or more files.",
+         "attachment_not_png": "Attach the original PNG file.",
+         "attachment_not_jpeg": "Attach the original JPEG file.",
+         "attachment_not_webp": "Attach the original WebP file.",
+@@ -35,8 +33,7 @@ def register_workspace(mcp, cabinet_port, service_token, issuer):
+         "attachment_link_unavailable": "Attach the original file again to obtain a fresh link.",
+         "attachment_download_failed": "The original attachment could not be downloaded.",
+         "no_previous": "No previous copy is available.",
+-        "invalid_export_selection": f"Select 1 to {MAX_EXPORT_FILES} distinct file IDs.",
+-        "export_too_large": "The selected files exceed the total size limit for ZIP downloads.",
++        "invalid_export_selection": "Select distinct file IDs.",
+         "invalid_request": "Invalid workspace request.",
+     }
+ 
+diff --git a/seller_plugin/telegram.py b/seller_plugin/telegram.py
+index cb7f65d..04429b0 100644
+--- a/seller_plugin/telegram.py
++++ b/seller_plugin/telegram.py
+@@ -19,6 +19,7 @@ from .accounts import language_for, consume_request_budget
+ from sellrum_core.context import Fault as Invalid, check_link
+ from .models import TelegramBinding, TelegramNotice, ScriptSchedule
+ from sellrum_core.storage import get_file
++from .disk import blocks
+ 
+ 
+ def status(owner):
+@@ -131,7 +132,7 @@ def receive(offset):
+ def send(owner, identity, request_key, text, file_id=None):
+     if not text.strip() or len(text) > (1024 if file_id else 4096):
+         raise Invalid("telegram_invalid_text")
+-    doc = get_file(owner, file_id, content=True) if file_id else None
++    doc = get_file(owner, file_id) if file_id else None
+     digest = hashlib.sha256(
+         (text + "\0" + (str(file_id) + ":" + doc.digest if doc else "")).encode()
+     ).hexdigest()
+@@ -171,7 +172,7 @@ def send(owner, identity, request_key, text, file_id=None):
+                 receipt = api(
+                     "sendDocument",
+                     {"chat_id": current.destination, "caption": text},
+-                    {"document": (doc.name, bytes(doc.content), "application/octet-stream")},
++                    {"document": (doc.name, b"".join(blocks.parts(doc)), "application/octet-stream")},
+                 )
+             else:
+                 receipt = api(
+diff --git a/seller_plugin/templates/seller_plugin/workspace.html b/seller_plugin/templates/seller_plugin/workspace.html
+index 555b510..d04a091 100644
+--- a/seller_plugin/templates/seller_plugin/workspace.html
++++ b/seller_plugin/templates/seller_plugin/workspace.html
+@@ -11,7 +11,6 @@
+   <label for="workspace-name">{{ t.name }}</label>
+   <input type="text" id="workspace-name" name="name" maxlength="255" placeholder="{{ t.name }}">
+   <button type="submit">{{ t.upload }}</button>
+-  <small>{{ t.max_size }}</small>
+   <p class="helptext">{{ t.original }}</p>
+ </form>
+ <form method="post">
+diff --git a/seller_plugin/workspace_contract.py b/seller_plugin/workspace_contract.py
+index b56345e..d22d1d6 100644
+--- a/seller_plugin/workspace_contract.py
++++ b/seller_plugin/workspace_contract.py
+@@ -1,8 +1,4 @@
+-"""Limits shared by the MCP schema and the workspace entry point."""
++"""Transport settings. Account capacity comes from disk.ledger."""
+ 
+-MAX_NATIVE_ATTACHMENTS = 4
+-MAX_EXPORT_FILES = 50
+-MAX_INLINE_DOWNLOAD_BYTES = 128 * 1024
+-MAX_EXPORT_BYTES = 64 * 1024 * 1024
+ EXPORT_LINK_SECONDS = 10 * 60
+ EXPORT_NAME = "sellrum-workspace.zip"
+diff --git a/seller_plugin/workspace_views.py b/seller_plugin/workspace_views.py
+index 92fe79d..d3fbd91 100644
+--- a/seller_plugin/workspace_views.py
++++ b/seller_plugin/workspace_views.py
+@@ -1,13 +1,14 @@
+ """Authenticated browser and Stage HTTP entry points for workspace files."""
+ 
+-from io import BytesIO
++from asyncio import to_thread
+ import json
+ import logging
+ from uuid import uuid4
+ 
+ from django.conf import settings
+ from django.contrib.auth.decorators import login_required
+-from django.core import signing
++from django.utils import timezone
++from django.core.files.uploadhandler import StopUpload, TemporaryFileUploadHandler
+ from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+ from django.shortcuts import redirect, render
+ from django.views.decorators.cache import never_cache
+@@ -15,13 +16,14 @@ from django.views.decorators.csrf import csrf_exempt
+ from django.views.decorators.http import require_GET, require_http_methods, require_POST
+ 
+ from . import native_attachment, permissions
+-from .disk.files import Disk, MAX_FILE_BYTES
++from .disk.files import Disk
++from .disk import blocks
+ from .disk.ledger import DiskError, quota
+-from .disk.service import EXPORT_SALT, execute
++from .disk.service import execute
+ from .accounts import language_for
+-from .models import StageIdentity
++from .models import StageIdentity, WorkspaceExport
+ from .sandbox import authenticate_stage, record_stage_success
+-from .workspace_contract import EXPORT_LINK_SECONDS, EXPORT_NAME
++from .workspace_contract import EXPORT_NAME
+ 
+ LOG = logging.getLogger(__name__)
+ 
+@@ -38,17 +40,16 @@ WORDS = {
+         "search": "Поиск по имени и тексту", "next": "Далее", "previous": "Назад",
+         "empty": "Файлы не найдены.", "download": "Скачать", "backup": "Предыдущая копия",
+         "export": "Скачать выбранные файлы в ZIP",
+-        "invalid_export_selection": "Выберите от 1 до 50 файлов для скачивания.",
+-        "export_too_large": "Общий размер выбранных файлов должен быть не больше 64 МиБ.",
++        "invalid_export_selection": "Выберите файлы для скачивания.",
+         "export_unavailable": "Выгрузка недоступна. Выберите файлы заново.",
+         "file_in_use": "Файл связан с сохранённым заданием.",
+         "file_missing": "Один из выбранных файлов недоступен.",
+         "replace": "Заменить содержимое", "rename": "Переименовать", "restore": "Восстановить",
+         "delete": "Удалить", "approve": "Подтверждаю удаление файла и предыдущей копии",
+-        "revision": "Версия", "size": "Размер, байт", "max_size": "До 8 МиБ на файл",
++        "revision": "Версия", "size": "Размер, байт", "export_all": "Скачать все файлы в ZIP",
+         "bad_name": "Проверьте название файла.", "name_taken": "Файл с таким названием уже есть.",
+         "changed_file": "Версия изменилась. Проверьте файл и повторите действие.",
+-        "file_too_large": "Файл больше 8 МиБ.", "quota_exceeded": "В хранилище недостаточно места.",
++        "quota_exceeded": "В хранилище недостаточно места.",
+         "confirmation_required": "Подтвердите удаление.", "no_previous": "Предыдущей копии нет.",
+         "invalid_request": "Проверьте данные формы.",
+     },
+@@ -64,33 +65,51 @@ WORDS = {
+         "search": "Атауы және мәтіні бойынша іздеу", "next": "Келесі", "previous": "Алдыңғы",
+         "empty": "Файлдар табылмады.", "download": "Жүктеп алу", "backup": "Алдыңғы көшірме",
+         "export": "Таңдалған файлдарды ZIP ретінде жүктеп алу",
+-        "invalid_export_selection": "Жүктеп алу үшін 1–50 файл таңдаңыз.",
+-        "export_too_large": "Таңдалған файлдардың жалпы көлемі 64 МиБ-тан аспауы керек.",
++        "invalid_export_selection": "Жүктеп алу үшін файлдарды таңдаңыз.",
+         "export_unavailable": "Жүктеп алу қолжетімсіз. Файлдарды қайта таңдаңыз.",
+         "file_in_use": "Файл сақталған тапсырмамен байланысты.",
+         "file_missing": "Таңдалған файлдардың бірі қолжетімсіз.",
+         "replace": "Мазмұнын ауыстыру", "rename": "Атауын өзгерту", "restore": "Қалпына келтіру",
+         "delete": "Жою", "approve": "Файлды және алдыңғы көшірмені жоюды растаймын",
+-        "revision": "Нұсқа", "size": "Өлшемі, байт", "max_size": "Бір файлға 8 МиБ дейін",
++        "revision": "Нұсқа", "size": "Өлшемі, байт", "export_all": "Барлық файлдарды ZIP ретінде жүктеу",
+         "bad_name": "Файл атауын тексеріңіз.", "name_taken": "Бұл атаумен файл бар.",
+         "changed_file": "Нұсқа өзгерді. Файлды тексеріп, әрекетті қайталаңыз.",
+-        "file_too_large": "Файл 8 МиБ-тан үлкен.", "quota_exceeded": "Қоймада орын жеткіліксіз.",
++        "quota_exceeded": "Қоймада орын жеткіліксіз.",
+         "confirmation_required": "Жоюды растаңыз.", "no_previous": "Алдыңғы көшірме жоқ.",
+         "invalid_request": "Пішін деректерін тексеріңіз.",
+     },
+ }
+ 
+ 
+-def limit_multipart(get_response):
++class DiskUpload(TemporaryFileUploadHandler):
++    """Bound the upload by account capacity. Headers and multipart boundaries are free."""
++    def receive_data_chunk(self, raw_data, start):
++        if start + len(raw_data) > self.request.disk_capacity:
++            self.request.over_quota = True
++            raise StopUpload()
++        return super().receive_data_chunk(raw_data, start)
++
++
++def workspace_uploads(get_response):
+     def respond(request):
+-        if request.content_type == "multipart/form-data":
+-            length = _integer(request.META.get("CONTENT_LENGTH"))
+-            if length is None or length > MAX_FILE_BYTES + 256 * 1024:
+-                return HttpResponse(WORDS[language_for(request)]["file_too_large"], status=413)
++        if request.content_type == "multipart/form-data" and request.path_info.startswith("/workspace/"):
++            if not request.user.is_authenticated:
++                return HttpResponse(status=403)
++            request.disk_capacity = Disk(request.user.pk).transfer_capacity()
++            request.upload_handlers = [DiskUpload(request)]
+         return get_response(request)
+     return respond
+ 
+ 
++class DiskResponse(FileResponse):
++    """Keep the original lazy FileResponse path for WSGI and stream under ASGI too."""
++    block_size = blocks.BLOCK
++
++    async def __aiter__(self):
++        while part := await to_thread(self.file_to_stream.read, self.block_size):
++            yield part
++
++
+ def _integer(value, *, default=None):
+     if isinstance(value, str) and value.isascii() and value.isdecimal() and len(value) <= 12:
+         return int(value)
+@@ -103,11 +122,11 @@ def _bad():
+ 
+ def _upload(request, field):
+     upload = request.FILES.get(field)
++    if getattr(request, "over_quota", False):
++        raise DiskError("quota_exceeded", 413)
+     if upload is None:
+         raise _bad()
+-    if upload.size > MAX_FILE_BYTES:
+-        raise DiskError("file_too_large", 413)
+-    return upload.name, upload.read()
++    return upload.name, upload
+ 
+ 
+ def _context(request, error=None):
+@@ -169,12 +188,14 @@ def file_detail(request, file_id):
+         except DiskError as problem:
+             error = problem
+     try:
+-        row = Disk(owner).get(file_id, current=True)
++        row = Disk(owner).get(file_id)
++        head = b"".join(blocks.parts(row, count=32))
++        tail = b"".join(blocks.parts(row, start=max(0, row.size - 16)))
++        image_format = native_attachment.image_format(head, tail, row.size)
+     except DiskError as problem:
+         raise Http404 from problem
+     return render(request, "seller_plugin/workspace_file.html",
+-                  {**_context(request, error), "file": row,
+-                   "image_format": native_attachment.image_format(row.content)},
++                  {**_context(request, error), "file": row, "image_format": image_format},
+                   status=error.status if error else 200)
+ 
+ 
+@@ -184,14 +205,12 @@ def file_detail(request, file_id):
+ def file_download(request, file_id):
+     previous = request.GET.get("copy") == "previous"
+     try:
+-        row = Disk(request.user.pk).get(file_id, current=not previous, previous=previous)
++        row = Disk(request.user.pk).get(file_id)
++        data = blocks.snapshot(row, previous)
+     except DiskError as error:
+         raise Http404 from error
+-    data = row.previous_content if previous else row.content
+-    if data is None:
+-        raise Http404
+     name = f"previous-{row.name}" if previous else row.name
+-    response = FileResponse(BytesIO(data), as_attachment=True, filename=name,
++    response = DiskResponse(data, as_attachment=True, filename=name,
+                             content_type="application/octet-stream")
+     response["X-Content-Type-Options"] = "nosniff"
+     return response
+@@ -217,20 +236,23 @@ def export_files(request):
+     identity = None
+     try:
+         if request.method == "POST":
+-            files = Disk(owner).selection(request.POST.getlist("file_ids"))
++            if request.POST.get("all") == "yes":
++                files = list(Disk(owner).rows)
++                if not files:
++                    raise DiskError("invalid_export_selection")
++            else:
++                files = Disk(owner).selection(request.POST.getlist("file_ids"))
+         else:
+-            try:
+-                ticket = request.GET.get("ticket", "")
+-                if not ticket or len(ticket) > 8192:
+-                    raise signing.BadSignature
+-                claim = signing.loads(ticket, salt=EXPORT_SALT, max_age=EXPORT_LINK_SECONDS)
+-            except signing.BadSignature:
+-                raise DiskError("export_unavailable", 404) from None
+-            if claim["owner"] != owner:
++            ticket = request.GET.get("ticket", "")
++            if len(ticket) != 32 or any(ch not in "0123456789abcdef" for ch in ticket):
++                raise DiskError("export_unavailable", 404)
++            claim = WorkspaceExport.objects.filter(
++                pk=ticket, identity__owner_id=owner, expires__gt=timezone.now()).first()
++            if claim is None:
+                 raise DiskError("export_unavailable", 404)
+-            identity = claim["identity"]
++            identity = claim.identity_id
+             _export_link_current(owner, identity)
+-            revisions = claim["revisions"]
++            revisions = claim.revisions
+             files = Disk(owner).selection(list(revisions))
+             if any(row.revision != revisions[str(row.pk)] for row in files):
+                 raise DiskError("changed_file", 409)
+@@ -245,7 +267,7 @@ def export_files(request):
+         return render(request, "seller_plugin/workspace_export_error.html",
+                       _context(request, problem), status=problem.status)
+ 
+-    response = FileResponse(archive, as_attachment=True, filename=EXPORT_NAME, content_type="application/zip")
++    response = DiskResponse(archive, as_attachment=True, filename=EXPORT_NAME, content_type="application/zip")
+     response["X-Content-Type-Options"] = "nosniff"
+     response["Referrer-Policy"] = "no-referrer"
+     receipt = uuid4().hex
+@@ -263,11 +285,8 @@ def stage_files(request):
+         owner = authenticate_stage(request)
+         if request.content_type != "application/json":
+             raise _bad()
+-        payload = request.read(256 * 1024 + 1)
+-        if len(payload) > 256 * 1024:
+-            raise DiskError("file_too_large", 413)
+         try:
+-            body = json.loads(payload)
++            body = json.load(request)
+         except (ValueError, RecursionError):
+             raise _bad() from None
+         if not isinstance(body, dict):
+diff --git a/sellrum_core/runtime.py b/sellrum_core/runtime.py
+index b42adca..dcc1dad 100644
+--- a/sellrum_core/runtime.py
++++ b/sellrum_core/runtime.py
+@@ -95,14 +95,15 @@ class Invocation:
+             storage._expected(storage.get_file(self.owner, file_id), version)
+ 
+     def _read(self, op, args):
+-        row = storage.get_file(self.owner, args[0], content=True)
++        row = storage.get_file(self.owner, args[0])
+         version = self._files.setdefault(row.pk, row.revision)
+         storage._expected(row, version)
+         offset, size = (0, row.size) if len(args) == 1 else args[1:]
+         if (type(offset) is not int or type(size) is not int or not 0 <= offset <= row.size
+                 or not 0 <= size <= MAX_REPLY):
+             raise Fault("invalid_file_range", 422)
+-        data = bytes(row.content[offset:offset+size])
++        from seller_plugin.disk import blocks
++        data = b"".join(blocks.parts(row, start=offset, count=size))
+         if op == "file_get":
+             return dict(file=storage.metadata(row), offset=offset, more=offset+len(data)<row.size,
+                         data=base64.b64encode(data).decode("ascii"))
+diff --git a/sellrum_core/server.py b/sellrum_core/server.py
+index 4986776..c824a0d 100644
+--- a/sellrum_core/server.py
++++ b/sellrum_core/server.py
+@@ -1,6 +1,7 @@
+ """Direct MCP front door. Each call resolves its own current account."""
+ from datetime import datetime
+ import logging
++import sys
+ from time import monotonic_ns
+ from typing import Any
+ from urllib.parse import urlsplit
+@@ -8,17 +9,20 @@ from uuid import UUID, uuid4
+ 
+ from asgiref.sync import sync_to_async
+ from django.conf import settings
+-from django.db import connections
++from django.db import close_old_connections, connections
+ from django.urls import resolve, Resolver404
+ from mcp.server.auth.middleware.auth_context import get_access_token
+ from mcp.server.auth.settings import AuthSettings
+ from mcp.server.fastmcp import FastMCP
+ from mcp.server.fastmcp.exceptions import ToolError
+-from mcp.server.transport_security import TransportSecuritySettings
++from mcp.server.transport_security import DEFAULT_MAX_REQUEST_BODY_SIZE, TransportSecuritySettings
+ from mcp.types import ToolAnnotations
+ from pydantic import Field
++from starlette.exceptions import HTTPException
+ from starlette.responses import Response
+ 
++from seller_plugin.disk.files import Disk
++
+ from seller_plugin import service_stats, telegram
+ from seller_plugin.disk.service import execute as disk_execute
+ from seller_plugin.disk.tools import publish
+@@ -271,6 +275,37 @@ def install(mcp):
+         tool.parameters["additionalProperties"] = False
+ 
+ 
++def _wire_budget(account):
++    # The SDK normally counts encoded JSON against a fixed request limit. Allow
++    # the whole quota even for escaped base64 (4 chars per 3 bytes, 6 per escape).
++    # Existing originals may still be retried after a reduction in quota.
++    try:
++        raw = Disk(account).transfer_capacity()
++        return DEFAULT_MAX_REQUEST_BODY_SIZE + 24 * ((raw + 2) // 3)
++    finally:
++        close_old_connections()
++
++
++def _account_receiver(receive):
++    """Count actual wire bytes after FastMCP authentication, including chunked requests."""
++    budget = DEFAULT_MAX_REQUEST_BODY_SIZE
++    received = 0
++
++    async def read():
++        nonlocal received, budget
++        message = await receive()
++        if message["type"] == "http.request":
++            received += len(message.get("body", b""))
++            if received > budget:
++                caller = get_access_token()
++                if budget == DEFAULT_MAX_REQUEST_BODY_SIZE and isinstance(caller, CabinetAccessToken):
++                    budget = await sync_to_async(_wire_budget, thread_sensitive=False)(int(caller.subject))
++                if received > budget:
++                    raise HTTPException(413, "Workspace quota exceeded")
++        return message
++    return read
++
++
+ def mount_mcp(cabinet):
+     address = urlsplit(settings.CHATGPT_MCP_URL)
+     path = address.path or "/"
+@@ -282,13 +317,13 @@ def mount_mcp(cabinet):
+         raise ValueError("MCP route overlaps cabinet")
+     verifier = CabinetTokenVerifier()
+     mcp = FastMCP("Sellrum", instructions=GUIDE, stateless_http=True, json_response=True,
+-                  streamable_http_path=path, token_verifier=verifier,
++                  streamable_http_path=path, token_verifier=verifier, max_request_body_size=sys.maxsize,
+                   auth=AuthSettings(issuer_url=settings.PUBLIC_ORIGIN, resource_server_url=settings.CHATGPT_MCP_URL,
+                                     required_scopes=[SCOPE],validate_token_resource=True),
+                   transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True,
+                       allowed_hosts=[address.netloc],allowed_origins=[settings.PUBLIC_ORIGIN,"https://chatgpt.com"]))
+     install(mcp)
+-    api = event_app(mcp, address, verifier)
++    api = event_app(mcp, address, verifier, _account_receiver)
+ 
+     async def app(scope, receive, send):
+         if scope["type"] == "lifespan":
+diff --git a/sellrum_core/storage.py b/sellrum_core/storage.py
+index ae99256..5070275 100644
+--- a/sellrum_core/storage.py
++++ b/sellrum_core/storage.py
+@@ -16,8 +16,8 @@ def _expected(row, revision):
+     return row
+ 
+ 
+-def get_file(owner, file_id, *, content=False, previous=False):
+-    return Disk(owner).get(uid(file_id), current=content, previous=previous)
++def get_file(owner, file_id):
++    return Disk(owner).get(uid(file_id))
+ 
+ 
+ def list_files(owner, query, page):

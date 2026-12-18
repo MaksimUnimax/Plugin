@@ -1,0 +1,391 @@
+--- a/tools/probe_workspace_quota.py
++++ b/tools/probe_workspace_quota.py
+@@ -1,6 +1,7 @@
+ """Exercise the actual ASGI cabinet, OAuth and MCP with installed fonts in a fresh database."""
+ 
+ import asyncio
++import json
+ import base64
+ import datetime
+ import hashlib
+@@ -15,7 +16,7 @@
+ from zipfile import ZipFile
+ from pathlib import Path
+ 
+-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++sys.path.insert(0, os.environ["ROOT"] + "/tools")
+ from probe_disk import ledger
+ from asgiref.sync import sync_to_async
+ from asgiref.testing import ApplicationCommunicator
+@@ -65,7 +66,9 @@
+ 
+ 
+ def client():
+-    return httpx.AsyncClient(transport=httpx.ASGITransport(app=application), base_url=origin)
++    return httpx.AsyncClient(
++        transport=httpx.ASGITransport(app=application), base_url=origin
++    )
+ 
+ 
+ async def login(c, i):
+@@ -73,7 +76,11 @@
+     r = await c.post(
+         "/login/",
+         headers={"Origin": origin},
+-        data={**HiddenFields(a.text).fields, "username": f"quota-{i}@example.test", "password": password},
++        data={
++            **HiddenFields(a.text).fields,
++            "username": f"quota-{i}@example.test",
++            "password": password,
++        },
+     )
+     assert r.status_code == 302, r.status_code
+ 
+@@ -102,7 +109,7 @@
+         .decode()
+         .rstrip("="),
+         "code_challenge_method": "S256",
+-        "scope": "sellrum.workspace offline_access",
++        "scope": "sellrum offline_access",
+     }
+     form = await c.get(meta["authorization_endpoint"], params=params)
+     res = await c.post(
+@@ -142,7 +149,13 @@
+ 
+ async def rpc(api, method, params):
+     r = await api.post(
+-        "/mcp", json={"jsonrpc": "2.0", "method": method, "params": params, "id": uuid.uuid4().hex}
++        "/mcp",
++        json={
++            "jsonrpc": "2.0",
++            "method": method,
++            "params": params,
++            "id": uuid.uuid4().hex,
++        },
+     )
+     assert r.status_code == 200, r.status_code
+     msg = r.json()
+@@ -161,7 +174,9 @@
+ 
+ 
+ async def upload(c, p, url="/workspace/", **fields):
+-    token = (await c.get("/workspace/")).cookies.get("csrftoken") or c.cookies["csrftoken"]
++    token = (await c.get("/workspace/")).cookies.get("csrftoken") or c.cookies[
++        "csrftoken"
++    ]
+     with p.open("rb") as src:
+         return await c.post(
+             url,
+@@ -192,7 +207,34 @@
+     assert r.status_code == 302
+     fid = r.headers["location"].split("/")[-2]
+     dl = await invoke(api, "download_workspace_file", file_id=fid)
+-    rd = await invoke(api, "read_workspace_file", file_id=fid, size=small.stat().st_size)
++    rd = await invoke(
++        api, "read_workspace_file", file_id=fid, size=small.stat().st_size
++    )
++    if "base" in sys.argv:
++        res = await api.post(
++            "/mcp",
++            json={
++                "jsonrpc": "2.0",
++                "id": 9,
++                "method": "tools/call",
++                "params": {
++                    "name": "create_workspace_file",
++                    "arguments": {
++                        "name": "copy.ttf",
++                        "content": base64.b64encode(small.read_bytes()).decode(),
++                        "encoding": "base64",
++                    },
++                },
++            },
++        )
++        print("Baseline POST", res.status_code)
++        assert (
++            p.status_code == 413
++            and all(x.get("isError") for x in (dl, rd))
++            and res.status_code == 413
++        )
++        print("BASELINE reproduced")
++        return
+     cr = await invoke(
+         api,
+         "create_workspace_file",
+@@ -200,10 +242,6 @@
+         content=base64.b64encode(small.read_bytes()).decode(),
+         encoding="base64",
+     )
+-    if "base" in sys.argv:
+-        assert p.status_code == 413 and all(x.get("isError") for x in (dl, rd, cr))
+-        print("BASELINE reproduced")
+-        return
+     assert p.status_code == 302
+     assert all(not x.get("isError") for x in (dl, rd, cr))
+     assert base64.b64decode(dl["content"][0]["resource"]["blob"]) == small.read_bytes()
+@@ -224,7 +262,9 @@
+     assert (await c.get(xy + "download/")).content == big.read_bytes()
+     assert (await c.get(xy + "download/?copy=previous")).status_code == 404
+     await sync_to_async(set_quota)(1, base + small.stat().st_size)
+-    assert (await upload(c, small, xy, action="replace", revision="1")).status_code == 302
++    assert (
++        await upload(c, small, xy, action="replace", revision="1")
++    ).status_code == 302
+     assert (await sync_to_async(quota)(1))["remaining_bytes"] == 0
+     assert (await c.get(xy + "download/?copy=previous")).content == big.read_bytes()
+     old = await invoke(api, "download_workspace_file", file_id=large, copy="previous")
+@@ -250,7 +290,7 @@
+         api,
+         "create_workspace_file",
+         name="over.txt",
+-        content=Path("docs/WORKSPACE-CONTRACT.md").read_text(),
++        content=Path(os.environ["ROOT"] + "/docs/WORKSPACE-CONTRACT.md").read_text(),
+     )
+     assert denied["isError"] and "quota_exceeded" in denied["content"][0]["text"]
+     assert (await sync_to_async(quota)(1))["used_bytes"] == base + small.stat().st_size
+@@ -269,7 +309,11 @@
+ 
+     # Export an actual directory of documents. Pick only distinct portable names.
+     await sync_to_async(set_quota)(1, None)
+-    by_name = {f.name: f for f in sorted(fonts.rglob("*.ttf")) if f.name not in (small.name, big.name)}
++    by_name = {
++        f.name: f
++        for f in sorted(fonts.rglob("*.ttf"))
++        if f.name not in (small.name, big.name)
++    }
+     chosen = sorted(by_name.values(), key=lambda f: -f.stat().st_size)[:180]
+     total = sum(f.stat().st_size for f in chosen)
+     assert total > 64 * 1024**2 and len(chosen) > 50
+@@ -291,7 +335,9 @@
+         for f in chosen:
+             assert archive.read(f.name) == f.read_bytes()
+     print("Q3 PASS", total, len(chosen), sha(result.content))
+-    renamed = await invoke(api, "rename_workspace_file", file_id=keys[0], name="renamed.ttf", revision=1)
++    renamed = await invoke(
++        api, "rename_workspace_file", file_id=keys[0], name="renamed.ttf", revision=1
++    )
+     assert renamed["structuredContent"]["file"]["revision"] == 2
+     assert (await c.get(link)).status_code == 409
+     await sync_to_async(atomicity)(large)
+@@ -323,7 +369,11 @@
+         result = await admin.post(
+             target,
+             headers={"Origin": origin, "X-CSRFToken": admin.cookies["csrftoken"]},
+-            data={"action": "save", "expected": str(before["limit_bytes"]), "limit_bytes": str(amount)},
++            data={
++                "action": "save",
++                "expected": str(before["limit_bytes"]),
++                "limit_bytes": str(amount),
++            },
+         )
+         assert result.status_code == 302
+     assert (await sync_to_async(quota)(1))["limit_bytes"] == amount
+@@ -331,7 +381,11 @@
+     assert res.status_code == 302
+     url = res.headers["location"]
+     get = await c.get(url + "download/")
+-    assert get.status_code == 200 and len(get.content) == size and sha(get.content) == digest
++    assert (
++        get.status_code == 200
++        and len(get.content) == size
++        and sha(get.content) == digest
++    )
+     del get
+     assert (await sync_to_async(quota)(1))["remaining_bytes"] == 0
+     data = await invoke(api, "download_workspace_file", file_id=url.split("/")[-2])
+@@ -385,12 +439,14 @@
+         targets = [("seller_plugin", version)]
+         migrator = MigrationExecutor(connection)
+         migrator.migrate(targets)
+-        return migrator.loader.project_state(targets).apps.get_model("seller_plugin", "WorkspaceFile")
++        return migrator.loader.project_state(targets).apps.get_model(
++            "seller_plugin", "WorkspaceFile"
++        )
+ 
+-    old, new = "0012_unified_workspace", "0013_workspace_blocks"
++    old, new = "0022_direct_connection_status", "0023_workspace_blocks"
+     legacy = apply(old)
+     a = small.read_bytes()
+-    b = Path("docs/WORKSPACE-CONTRACT.md").read_bytes()
++    b = Path(os.environ["ROOT"] + "/docs/WORKSPACE-CONTRACT.md").read_bytes()
+     ref = legacy.objects.create(
+         owner_id=1,
+         name=small.name,
+@@ -420,11 +476,18 @@
+     # The former write check counted decoded bytes, separately from schema length.
+     text = Path("/usr/share/iso-codes/json/iso_639-3.json").read_bytes()
+     copy = await invoke(
+-        api, "create_workspace_file", name="iso-excerpt.txt", content=text[:131072].decode()
++        api,
++        "create_workspace_file",
++        name="iso-excerpt.txt",
++        content=text[:131072].decode(),
+     )
+     key = copy["structuredContent"]["file"]["id"]
+     change = await invoke(
+-        api, "update_workspace_file", file_id=key, revision=1, content=text[:131073].decode()
++        api,
++        "update_workspace_file",
++        file_id=key,
++        revision=1,
++        content=text[:131073].decode(),
+     )
+     if "base" in sys.argv:
+         assert change["isError"] and "file_too_large" in change["content"][0]["text"]
+@@ -433,9 +496,9 @@
+         read = await invoke(api, "read_workspace_file", file_id=key)
+         assert read["structuredContent"]["content"].encode() == text[:131073]
+         assert read["structuredContent"]["next_offset"] is None
+-        assert (await invoke(api, "delete_workspace_file", file_id=key, revision=2))["structuredContent"][
+-            "deleted"
+-        ] == key
++        assert (await invoke(api, "delete_workspace_file", file_id=key, revision=2))[
++            "structuredContent"
++        ]["deleted"] == key
+         print("Q7 PASS 131072 -> 131073", sha(text[:131073]))
+     for path in [
+         root / "3200x1800.png",
+@@ -448,13 +511,17 @@
+         fid = resp.headers["location"].split("/")[-2]
+         result = await invoke(api, "download_workspace_file", file_id=fid)
+         if "base" in sys.argv:
+-            assert result["isError"] and "file_too_large" in result["content"][0]["text"]
++            assert (
++                result["isError"] and "file_too_large" in result["content"][0]["text"]
++            )
+             print("Q7 BASELINE", path.name, size)
+             continue
+         data = base64.b64decode(result["content"][0]["resource"]["blob"], validate=True)
+         meta = result["structuredContent"]
+         assert (
+-            path.read_bytes() == data and len(data) == meta["size"] == size and sha(data) == meta["sha256"]
++            path.read_bytes() == data
++            and len(data) == meta["size"] == size
++            and sha(data) == meta["sha256"]
+         )
+         if path.suffix == ".png":
+             assert meta["mime_type"] == "image/png"
+@@ -466,7 +533,9 @@
+             assert meta["mime_type"] == "application/json"
+             print("Q7 PASS", path.name, size, sha(data), meta["mime_type"])
+         offset = 786430
+-        sliced = await invoke(api, "read_workspace_file", file_id=fid, offset=offset, size=68571)
++        sliced = await invoke(
++            api, "read_workspace_file", file_id=fid, offset=offset, size=68571
++        )
+         payload = sliced["structuredContent"]
+         chunk = (
+             payload["content"].encode()
+@@ -478,6 +547,54 @@
+         assert removed["structuredContent"]["deleted"] == fid
+ 
+ 
++async def check_wire(c, api):
++    from sellrum_core.runtime import Invocation
++
++    data = big.read_bytes()
++    for chunked in (False, True):
++        args = {
++            "name": "font-wire.ttf",
++            "content": base64.b64encode(data).decode(),
++            "encoding": "base64",
++        }
++        frame = json.dumps(
++            {
++                "jsonrpc": "2.0",
++                "id": 9,
++                "method": "tools/call",
++                "params": {"name": "create_workspace_file", "arguments": args},
++            }
++        ).encode()
++
++        async def chunks():
++            for offset in range(0, len(frame), 131071):
++                yield frame[offset : offset + 131071]
++
++        r = await api.post(
++            "/mcp",
++            content=chunks() if chunked else frame,
++            headers={"content-type": "application/json"},
++        )
++        assert r.status_code == 200, r.status_code
++        created = r.json()["result"]
++        assert not created.get("isError"), str(created)[:180]
++        meta = created["structuredContent"]
++        fid = meta["file"]["id"]
++        assert meta["created"] and meta["file"]["size"] == len(data)
++        assert (await c.get("/workspace/" + fid + "/")).status_code == 200
++        call = Invocation(1)
++        out = await sync_to_async(call._read)("file_get", [fid, 786427, 40])
++        await sync_to_async(call.verify)()
++        assert base64.b64decode(out["data"]) == data[786427:786467]
++        d = await invoke(api, "download_workspace_file", file_id=fid)
++        assert base64.b64decode(d["content"][0]["resource"]["blob"]) == data
++        assert (await invoke(api, "delete_workspace_file", file_id=fid, revision=1))[
++            "structuredContent"
++        ]["deleted"] == fid
++        print("D7 PASS", chunked, len(frame), len(data), sha(data), meta["request_id"])
++    assert (await sync_to_async(quota)(1))["used_bytes"] == 0
++
++
+ async def main():
+     life = ApplicationCommunicator(application, {"type": "lifespan"})
+     await life.send_input({"type": "lifespan.startup"})
+@@ -487,6 +604,57 @@
+             await login(c, 1)
+             await login(other, 2)
+             await mcp_auth(c, api)
++            info = (await rpc(api, "tools/list", {}))["tools"]
++            names = sorted(i["name"] for i in info)
++            where = Path(os.environ["Q"]) / (
++                "original.json" if "base" in sys.argv else "candidate.json"
++            )
++            where.write_text(json.dumps(info, ensure_ascii=False, sort_keys=True))
++            assert names == [
++                "create_custom_tool",
++                "create_workspace_file",
++                "delete_user_tool",
++                "delete_workspace_file",
++                "download_workspace_file",
++                "export_workspace_data",
++                "get_cloud_event_status",
++                "get_plugin_permissions",
++                "get_storage_usage",
++                "get_store_capabilities",
++                "get_telegram_connection_status",
++                "get_usage_summary",
++                "get_workspace_overview",
++                "list_plugin_scripts",
++                "list_scheduled_calculations",
++                "list_workspace_files",
++                "marketplace_request",
++                "preview_user_tool",
++                "read_scheduled_calculation",
++                "read_user_tool",
++                "read_workspace_file",
++                "rename_workspace_file",
++                "restore_user_tool_version",
++                "restore_workspace_file",
++                "run_plugin_calculation",
++                "run_plugin_saved_calculation",
++                "save_attached_file",
++                "save_attached_files",
++                "save_attached_pdf",
++                "save_attached_png",
++                "schedule_saved_calculation",
++                "search_workspace_files",
++                "sellrum_onboarding_check",
++                "send_telegram_notification",
++                "stop_scheduled_calculation",
++                "update_user_tool_draft",
++                "update_workspace_file",
++            ], names
++            events = await rpc(api, "events/list", {})
++            assert events["events"][0]["name"] == "script.completed", events
++            await sync_to_async(call_command)("run_sellrum_jobs", once=True)
++            print("37/37 native SR15 tools, events/list, worker once empty OK")
++            if "--wire" in sys.argv:
++                await check_wire(c, api)
+             if "--formats" in sys.argv:
+                 await original_files(c, api)
+             await verify(c, other, api)
