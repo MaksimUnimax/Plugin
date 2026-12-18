@@ -96,9 +96,17 @@ def publish(server, send):
 
     @command()
     async def read_workspace_file(file_id: UUID, offset: Annotated[int, Field(ge=0)] = 0,
-                                  size: Annotated[int, Field(ge=1)] | None = None) -> Reply:
-        """Read the current copy or any byte range as UTF-8 or base64. Omit size to read to EOF."""
-        return await send("read", file_id=str(file_id), offset=offset, size=size)
+                                  size: Annotated[int, Field(ge=1)] | None = None,
+                                  copy: Literal["previous", "current"] = "current",
+                                  revision: Version | None = None) -> Reply:
+        """Read original bytes as UTF-8 or base64. Omit size to read to EOF.
+        For large files, set size in bytes and follow next_offset until null.
+        Keep the same copy and pass selection.revision as revision on each subsequent read.
+        A changed revision fails with changed_file. Discard partial data on a mismatch.
+        Verify the complete original against selection.size and selection.sha256.
+        """
+        return await send("read", file_id=str(file_id), offset=offset, size=size,
+                          copy=copy, revision=revision)
 
     @command(writes=True)
     async def create_workspace_file(name: Name, content: str, encoding: Encoding = "utf8") -> Reply:
@@ -134,14 +142,16 @@ def publish(server, send):
     @command()
     async def download_workspace_file(
         file_id: UUID, copy: Literal["previous", "current"] = "current",
-        delivery: Literal["embedded", "resource_link"] = "embedded",
+        delivery: Literal["embedded", "resource_link"] = "embedded", revision: Version | None = None,
     ) -> Annotated[CallToolResult, DownloadMetadata]:
-        """Get the selected original, size and SHA-256. Embedded returns the bytes in MCP.
-        For a downloadable attachment or a large original, resource_link returns a private
-        HTTPS resource for an authenticated owner or compatible authenticated client.
-        A link alone does not confirm receipt. Never request credentials in chat.
+        """Get the selected original, size and SHA-256. Optionally require a file revision.
+        Embedded returns all bytes in one MCP response. For large originals use
+        read_workspace_file with byte ranges, the same copy and a fixed revision.
+        resource_link returns only a private reference requiring a separate authenticated
+        fetch by a compatible client. Never request credentials in chat.
         """
-        info = await send("download", copy=copy, file_id=str(file_id), delivery=delivery)
+        info = await send("download", copy=copy, file_id=str(file_id), delivery=delivery,
+                          revision=revision)
         if delivery == "resource_link":
             link = ResourceLink(type="resource_link", uri=info.pop("uri"), name=info["name"],
                                 mimeType=info["mime_type"], size=info["size"])

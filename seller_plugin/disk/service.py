@@ -65,35 +65,48 @@ def _inline(args):
         yield stream
 
 
+def _selection(disk, key, args):
+    """Resolve the copy and the optional file revision under the same owner lock."""
+    copy = args.get("copy", "current")
+    if copy not in ("previous", "current"):
+        raise DiskError("invalid_request")
+    revision = args.get("revision")
+    if revision is not None:
+        revision = _integer(revision)
+    row = disk.get(key, revision=revision)
+    size, digest = (row.previous_size, row.previous_digest) if copy == "previous" else (row.size, row.digest)
+    if not digest:
+        raise DiskError("no_previous", 409)
+    return row, {"copy": copy, "revision": row.revision, "size": size, "sha256": digest}
+
+
 def _part(disk, key, args):
     start = _integer(args.get("offset", 0), 0)
     count = args.get("size")
     if count is not None:
         count = _integer(count)
-    row = disk.get(key)
-    data = b"" if start >= row.size else b"".join(blocks.parts(row, start=start, count=count))
+    row, selection = _selection(disk, key, args)
+    size = selection["size"]
+    previous = selection["copy"] == "previous"
+    data = b"" if start >= size else b"".join(blocks.parts(row, previous, start=start, count=count))
     stop = start + len(data)
     try:
         payload = dict(content=data.decode(), encoding="utf8")
     except UnicodeDecodeError:
         payload = dict(content=b64encode(data).decode(), encoding="base64")
-    return dict(**payload, file=describe(row), offset=start, next_offset=stop if stop < row.size else None)
+    return dict(**payload, file=describe(row), selection=selection, offset=start,
+                byte_count=len(data), next_offset=stop if stop < size else None)
 
 
-def _download(disk, key, version, delivery, identity):
+def _download(disk, key, args, identity):
+    delivery = args.get("delivery", "embedded")
     if delivery not in ("embedded", "resource_link"):
         raise DiskError("invalid_request")
-    if version not in ("previous", "current"):
-        raise DiskError("invalid_request")
-    row = disk.get(key)
-    old = version == "previous"
-    size, digest = (row.previous_size, row.previous_digest) if old else (row.size, row.digest)
-    if not digest:
-        raise DiskError("no_previous", 409)
-    with blocks.snapshot(row, old) as stream:
+    row, selection = _selection(disk, key, args)
+    version = selection["copy"]
+    with blocks.snapshot(row, version == "previous") as stream:
         mime = native_attachment.detect_type(row.name, stream)
-        info = dict(id=str(key), name=row.name, copy=version, revision=row.revision,
-                    size=size, sha256=digest, mime_type=mime)
+        info = dict(id=str(key), name=row.name, **selection, mime_type=mime)
         if delivery == "resource_link":
             from .resource import original_url
             return dict(**info, uri=original_url(row, identity, version))
@@ -140,8 +153,7 @@ def _apply(disk, identity, action, args, documents):
     if action == "read":
         return _part(disk, key, args)
     if action == "download":
-        return _download(disk, key, args.get("copy", "current"),
-                         args.get("delivery", "embedded"), identity)
+        return _download(disk, key, args, identity)
     version = _integer(args.get("revision"))
     value = None
     if action == "rename":

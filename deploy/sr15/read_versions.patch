@@ -1,0 +1,121 @@
+--- a/seller_plugin/disk/tools.py
++++ b/seller_plugin/disk/tools.py
+@@ -75,9 +75,17 @@
+ 
+     @command()
+     async def read_workspace_file(file_id: UUID, offset: Annotated[int, Field(ge=0)] = 0,
+-                                  size: Annotated[int, Field(ge=1)] | None = None) -> Reply:
+-        """Read the current copy or any byte range as UTF-8 or base64. Omit size to read to EOF."""
+-        return await send("read", file_id=str(file_id), offset=offset, size=size)
++                                  size: Annotated[int, Field(ge=1)] | None = None,
++                                  copy: Literal["previous", "current"] = "current",
++                                  revision: Version | None = None) -> Reply:
++        """Read original bytes as UTF-8 or base64. Omit size to read to EOF.
++        For large files, set size in bytes and follow next_offset until null.
++        Keep the same copy and pass selection.revision as revision on each subsequent read.
++        A changed revision fails with changed_file. Discard partial data on a mismatch.
++        Verify the complete original against selection.size and selection.sha256.
++        """
++        return await send("read", file_id=str(file_id), offset=offset, size=size,
++                          copy=copy, revision=revision)
+ 
+     @command(writes=True)
+     async def create_workspace_file(name: Name, content: str, encoding: Encoding = "utf8") -> Reply:
+@@ -113,14 +121,16 @@
+     @command()
+     async def download_workspace_file(
+         file_id: UUID, copy: Literal["previous", "current"] = "current",
+-        delivery: Literal["embedded", "resource_link"] = "embedded",
++        delivery: Literal["embedded", "resource_link"] = "embedded", revision: Version | None = None,
+     ) -> Annotated[CallToolResult, DownloadMetadata]:
+-        """Get the selected original, size and SHA-256. Embedded returns the bytes in MCP.
+-        For a downloadable attachment or a large original, resource_link returns a private
+-        HTTPS resource for an authenticated owner or compatible authenticated client.
+-        A link alone does not confirm receipt. Never request credentials in chat.
++        """Get the selected original, size and SHA-256. Optionally require a file revision.
++        Embedded returns all bytes in one MCP response. For large originals use
++        read_workspace_file with byte ranges, the same copy and a fixed revision.
++        resource_link returns only a private reference requiring a separate authenticated
++        fetch by a compatible client. Never request credentials in chat.
+         """
+-        info = await send("download", copy=copy, file_id=str(file_id), delivery=delivery)
++        info = await send("download", copy=copy, file_id=str(file_id), delivery=delivery,
++                          revision=revision)
+         if delivery == "resource_link":
+             link = ResourceLink(type="resource_link", uri=info.pop("uri"), name=info["name"],
+                                 mimeType=info["mime_type"], size=info["size"])
+--- a/seller_plugin/disk/service.py
++++ b/seller_plugin/disk/service.py
+@@ -65,35 +65,48 @@
+         yield stream
+ 
+ 
++def _selection(disk, key, args):
++    """Resolve the copy and the optional file revision under the same owner lock."""
++    copy = args.get("copy", "current")
++    if copy not in ("previous", "current"):
++        raise DiskError("invalid_request")
++    revision = args.get("revision")
++    if revision is not None:
++        revision = _integer(revision)
++    row = disk.get(key, revision=revision)
++    size, digest = (row.previous_size, row.previous_digest) if copy == "previous" else (row.size, row.digest)
++    if not digest:
++        raise DiskError("no_previous", 409)
++    return row, {"copy": copy, "revision": row.revision, "size": size, "sha256": digest}
++
++
+ def _part(disk, key, args):
+     start = _integer(args.get("offset", 0), 0)
+     count = args.get("size")
+     if count is not None:
+         count = _integer(count)
+-    row = disk.get(key)
+-    data = b"" if start >= row.size else b"".join(blocks.parts(row, start=start, count=count))
++    row, selection = _selection(disk, key, args)
++    size = selection["size"]
++    previous = selection["copy"] == "previous"
++    data = b"" if start >= size else b"".join(blocks.parts(row, previous, start=start, count=count))
+     stop = start + len(data)
+     try:
+         payload = dict(content=data.decode(), encoding="utf8")
+     except UnicodeDecodeError:
+         payload = dict(content=b64encode(data).decode(), encoding="base64")
+-    return dict(**payload, file=describe(row), offset=start, next_offset=stop if stop < row.size else None)
++    return dict(**payload, file=describe(row), selection=selection, offset=start,
++                byte_count=len(data), next_offset=stop if stop < size else None)
+ 
+ 
+-def _download(disk, key, version, delivery, identity):
++def _download(disk, key, args, identity):
++    delivery = args.get("delivery", "embedded")
+     if delivery not in ("embedded", "resource_link"):
+         raise DiskError("invalid_request")
+-    if version not in ("previous", "current"):
+-        raise DiskError("invalid_request")
+-    row = disk.get(key)
+-    old = version == "previous"
+-    size, digest = (row.previous_size, row.previous_digest) if old else (row.size, row.digest)
+-    if not digest:
+-        raise DiskError("no_previous", 409)
+-    with blocks.snapshot(row, old) as stream:
++    row, selection = _selection(disk, key, args)
++    version = selection["copy"]
++    with blocks.snapshot(row, version == "previous") as stream:
+         mime = native_attachment.detect_type(row.name, stream)
+-        info = dict(id=str(key), name=row.name, copy=version, revision=row.revision,
+-                    size=size, sha256=digest, mime_type=mime)
++        info = dict(id=str(key), name=row.name, **selection, mime_type=mime)
+         if delivery == "resource_link":
+             from .resource import original_url
+             return dict(**info, uri=original_url(row, identity, version))
+@@ -137,8 +150,7 @@
+     if action == "read":
+         return _part(disk, key, args)
+     if action == "download":
+-        return _download(disk, key, args.get("copy", "current"),
+-                         args.get("delivery", "embedded"), identity)
++        return _download(disk, key, args, identity)
+     version = _integer(args.get("revision"))
+     value = None
+     if action == "rename":
