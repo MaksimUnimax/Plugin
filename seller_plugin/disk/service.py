@@ -80,7 +80,9 @@ def _part(disk, key, args):
     return dict(**payload, file=describe(row), offset=start, next_offset=stop if stop < row.size else None)
 
 
-def _download(disk, key, version):
+def _download(disk, key, version, delivery, identity):
+    if delivery not in ("embedded", "resource_link"):
+        raise DiskError("invalid_request")
     if version not in ("previous", "current"):
         raise DiskError("invalid_request")
     row = disk.get(key)
@@ -90,13 +92,17 @@ def _download(disk, key, version):
         raise DiskError("no_previous", 409)
     with blocks.snapshot(row, old) as stream:
         mime = native_attachment.detect_type(row.name, stream)
+        info = dict(id=str(key), name=row.name, copy=version, revision=row.revision,
+                    size=size, sha256=digest, mime_type=mime)
+        if delivery == "resource_link":
+            from .resource import original_url
+            return dict(**info, uri=original_url(row, identity, version))
         stream.seek(0)
         # One MCP embedded resource. Only the transfer encoding belongs in JSON.
         encoded = BytesIO()
         while part := stream.read(blocks.BLOCK):
             encoded.write(b64encode(part))
-        return dict(id=str(key), name=row.name, copy=version, revision=row.revision, size=size,
-                    sha256=digest, data=encoded.getvalue().decode("ascii"), mime_type=mime)
+        return dict(**info, data=encoded.getvalue().decode("ascii"))
 
 
 def _zip(disk, identity, selection):
@@ -131,7 +137,8 @@ def _apply(disk, identity, action, args, documents):
     if action == "read":
         return _part(disk, key, args)
     if action == "download":
-        return _download(disk, key, args.get("copy", "current"))
+        return _download(disk, key, args.get("copy", "current"),
+                         args.get("delivery", "embedded"), identity)
     version = _integer(args.get("revision"))
     value = None
     if action == "rename":

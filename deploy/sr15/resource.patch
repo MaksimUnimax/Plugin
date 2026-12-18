@@ -1,0 +1,250 @@
+--- /dev/null
++++ b/seller_plugin/disk/resource.py
+@@ -0,0 +1,131 @@
++"""Authenticated HTTPS resources for the ordinary MCP download tool."""
++
++from urllib.parse import urlsplit
++
++from asgiref.sync import async_to_sync
++from django.conf import settings
++from django.core import signing
++from django.http import HttpResponse
++from django.urls import path, reverse
++from django.views.decorators.cache import never_cache
++from django.views.decorators.http import require_safe
++
++from .. import native_attachment
++from ..direct_oauth import workspace_link_active
++from ..models import StageIdentity
++from ..workspace_contract import EXPORT_LINK_SECONDS
++from . import blocks
++from .files import Disk
++from .ledger import DiskError
++
++
++def _signer(owner, identity, key, revision, copy):
++    # The reference authenticates the selection, never the reader. No OAuth
++    # credentials, internal account numbers, names or file contents in URLs.
++    return signing.TimestampSigner(
++        salt=f"sellrum.original.v1/{owner}/{identity}/{key}/{revision}/{copy}"
++    )
++
++
++def original_url(row, identity, copy):
++    if not settings.CHATGPT_OAUTH_ENABLED:
++        raise DiskError("resource_unavailable", 404)
++    if (
++        urlsplit(settings.CHATGPT_MCP_URL).netloc
++        != urlsplit(settings.PUBLIC_ORIGIN).netloc
++    ):
++        raise DiskError("resource_unavailable", 404)
++    proof = _signer(row.owner_id, identity, row.pk, row.revision, copy).sign("v1")
++    return settings.PUBLIC_ORIGIN + reverse(
++        "mcp_original", args=[row.pk, row.revision, copy, proof]
++    )
++
++
++def _reader(request, verifier, key, revision, copy, proof):
++    # A missing/invalid bearer must never downgrade to an ambient login.
++    if "Authorization" in request.headers:
++        scheme, _, secret = request.headers["Authorization"].partition(" ")
++        if scheme.lower() != "bearer" or not secret:
++            return None
++        access = async_to_sync(verifier.verify_token)(secret)
++        if not access or not access.subject:
++            return None
++        owner = int(access.subject)
++        if request.user.is_authenticated and request.user.pk != owner:
++            return None
++        identities = [access.identity_id]
++    elif request.user.is_authenticated:
++        owner = request.user.pk
++        identities = StageIdentity.objects.filter(
++            owner_id=owner,
++            issuer=settings.PUBLIC_ORIGIN,
++            channel=StageIdentity.Channel.DIRECT,
++            workspace_enabled=True,
++        ).values_list("pk", flat=True)
++    else:
++        return None
++
++    for identity in identities:
++        try:
++            version = _signer(owner, identity, key, revision, copy).unsign(
++                proof, max_age=EXPORT_LINK_SECONDS
++            )
++        except signing.BadSignature:
++            continue
++        if version == "v1" and workspace_link_active(owner, identity):
++            return owner, identity
++    return None
++
++
++@never_cache
++@require_safe
++def original(request, key, revision, copy, proof, verifier):
++    from ..workspace_views import DiskResponse
++
++    if (
++        not request.is_secure()
++        or request.GET
++        or copy not in ("previous", "current")
++        or request.get_host() != urlsplit(settings.PUBLIC_ORIGIN).netloc
++    ):
++        return HttpResponse(status=404)
++    reader = _reader(request, verifier, key, revision, copy, proof)
++    if reader is None:
++        return HttpResponse(status=404)
++    owner, identity = reader
++    disk = Disk(owner)
++    stream = None
++    try:
++        row = disk.get(key, revision=revision)
++        stream = blocks.snapshot(row, copy == "previous")
++        mime = native_attachment.detect_type(row.name, stream)
++        stream.seek(0)
++        # Revalidate after the potentially slow snapshot. Never serve a
++        # replacement or a partial file from an interrupted read.
++        disk.get(key, revision=revision)
++        if not workspace_link_active(owner, identity):
++            return HttpResponse(status=404)
++        response = DiskResponse(
++            stream, as_attachment=True, filename=row.name, content_type=mime
++        )
++        response["X-Content-Type-Options"] = "nosniff"
++        response["Content-Security-Policy"] = "default-src 'none'; sandbox"
++        response["Referrer-Policy"] = "no-referrer"
++        stream = None  # FileResponse owns it until disconnect or completion.
++        return response
++    except DiskError:
++        return HttpResponse(status=404)
++    finally:
++        if stream is not None:
++            stream.close()
++
++
++def original_route(verifier):
++    prefix = urlsplit(settings.CHATGPT_MCP_URL).path.strip("/")
++    return path(
++        (prefix + "/" if prefix else "")
++        + "files/<uuid:key>/<int:revision>/<str:copy>/<str:proof>",
++        original,
++        {"verifier": verifier},
++        name="mcp_original",
++    )
+--- a/seller_plugin/disk/service.py
++++ b/seller_plugin/disk/service.py
+@@ -80,7 +80,9 @@
+     return dict(**payload, file=describe(row), offset=start, next_offset=stop if stop < row.size else None)
+ 
+ 
+-def _download(disk, key, version):
++def _download(disk, key, version, delivery, identity):
++    if delivery not in ("embedded", "resource_link"):
++        raise DiskError("invalid_request")
+     if version not in ("previous", "current"):
+         raise DiskError("invalid_request")
+     row = disk.get(key)
+@@ -90,13 +92,17 @@
+         raise DiskError("no_previous", 409)
+     with blocks.snapshot(row, old) as stream:
+         mime = native_attachment.detect_type(row.name, stream)
++        info = dict(id=str(key), name=row.name, copy=version, revision=row.revision,
++                    size=size, sha256=digest, mime_type=mime)
++        if delivery == "resource_link":
++            from .resource import original_url
++            return dict(**info, uri=original_url(row, identity, version))
+         stream.seek(0)
+         # One MCP embedded resource. Only the transfer encoding belongs in JSON.
+         encoded = BytesIO()
+         while part := stream.read(blocks.BLOCK):
+             encoded.write(b64encode(part))
+-        return dict(id=str(key), name=row.name, copy=version, revision=row.revision, size=size,
+-                    sha256=digest, data=encoded.getvalue().decode("ascii"), mime_type=mime)
++        return dict(**info, data=encoded.getvalue().decode("ascii"))
+ 
+ 
+ def _zip(disk, identity, selection):
+@@ -131,7 +137,8 @@
+     if action == "read":
+         return _part(disk, key, args)
+     if action == "download":
+-        return _download(disk, key, args.get("copy", "current"))
++        return _download(disk, key, args.get("copy", "current"),
++                         args.get("delivery", "embedded"), identity)
+     version = _integer(args.get("revision"))
+     value = None
+     if action == "rename":
+--- a/seller_plugin/disk/tools.py
++++ b/seller_plugin/disk/tools.py
+@@ -7,6 +7,7 @@
+     BlobResourceContents,
+     CallToolResult,
+     EmbeddedResource,
++    ResourceLink,
+     ToolAnnotations,
+ )
+ from pydantic import BaseModel, ConfigDict, Field, ValidationError, WrapValidator
+@@ -20,7 +21,7 @@
+ 
+ 
+ class DownloadMetadata(BaseModel):
+-    """Describe the selected copy. File bytes stay in the single MCP resource."""
++    """Metadata common to embedded and authenticated HTTPS originals."""
+ 
+     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
+     id: str
+@@ -111,10 +112,19 @@
+ 
+     @command()
+     async def download_workspace_file(
+-        file_id: UUID, copy: Literal["previous", "current"] = "current"
++        file_id: UUID, copy: Literal["previous", "current"] = "current",
++        delivery: Literal["embedded", "resource_link"] = "embedded",
+     ) -> Annotated[CallToolResult, DownloadMetadata]:
+-        """Download the selected original in one response with its size and SHA-256."""
+-        info = await send("download", copy=copy, file_id=str(file_id))
++        """Get the selected original, size and SHA-256. Embedded returns the bytes in MCP.
++        For a downloadable attachment or a large original, resource_link returns a private
++        HTTPS resource for an authenticated owner or compatible authenticated client.
++        A link alone does not confirm receipt. Never request credentials in chat.
++        """
++        info = await send("download", copy=copy, file_id=str(file_id), delivery=delivery)
++        if delivery == "resource_link":
++            link = ResourceLink(type="resource_link", uri=info.pop("uri"), name=info["name"],
++                                mimeType=info["mime_type"], size=info["size"])
++            return CallToolResult(structuredContent=info, content=[link])
+         binary = BlobResourceContents(blob=info.pop("data"), mimeType=info["mime_type"],
+                                       uri=f"sellrum://workspace/files/{file_id}?copy={copy}")
+         return CallToolResult(structuredContent=info, content=[EmbeddedResource(type="resource", resource=binary)])
+--- a/seller_plugin/logging_filters.py
++++ b/seller_plugin/logging_filters.py
+@@ -4,6 +4,7 @@
+ import re
+ 
+ 
++_ORIGINAL_PATH = re.compile(r"(/files/)[0-9a-fA-F-]{36}/[^\s\"]+")
+ _ACCOUNT_LINK = re.compile(r"(/register/confirm/|/password/reset/)[^\s?]+")
+ _STAGE_QUERY = re.compile(r"(/chat/connect/return/)\?[^\s\"]+")
+ _WORKSPACE_QUERY = re.compile(r"(/workspace/)\?[^\s\"]+")
+@@ -14,6 +15,7 @@
+     def filter(self, record):
+         message = record.getMessage()
+         cleaned = _ACCOUNT_LINK.sub(r"\1[redacted]", message)
++        cleaned = _ORIGINAL_PATH.sub(r"\1[redacted]", cleaned)
+         cleaned = _STAGE_QUERY.sub(r"\1?[redacted]", cleaned)
+         cleaned = _WORKSPACE_QUERY.sub(r"\1?[redacted]", cleaned)
+         cleaned = _DIRECT_QUERY.sub(r"\1?[redacted]", cleaned)
+--- a/seller_plugin/urls.py
++++ b/seller_plugin/urls.py
+@@ -64,6 +64,10 @@
+     urlpatterns += [path("chat/connect/", views.chatgpt_connection, name="chatgpt_connection")]
+ 
+ if settings.CHATGPT_OAUTH_ENABLED:
++    from .direct_identity import CabinetTokenVerifier
++    from .disk.resource import original_route
++
++    urlpatterns.append(original_route(CabinetTokenVerifier()))
+     from .telegram import panel
+     urlpatterns.append(path("notifications/", panel, name="notifications"))
+     from .direct_oauth import metadata_routes, oauth_routes, revoke_cabinet_connection, update_cabinet_stores

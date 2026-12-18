@@ -68,6 +68,10 @@ elif settings.CHATGPT_LINK_ENABLED:
     urlpatterns += [path("chat/connect/", views.chatgpt_connection, name="chatgpt_connection")]
 
 if settings.CHATGPT_OAUTH_ENABLED:
+    from .direct_mcp import CabinetTokenVerifier
+    from .disk.resource import original_route
+
+    urlpatterns.append(original_route(CabinetTokenVerifier()))
     from .direct_oauth import metadata_routes, oauth_routes, revoke_cabinet_connection
 
     urlpatterns += [

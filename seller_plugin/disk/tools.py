@@ -7,6 +7,7 @@ from mcp.types import (
     BlobResourceContents,
     CallToolResult,
     EmbeddedResource,
+    ResourceLink,
     ToolAnnotations,
 )
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, WrapValidator
@@ -20,7 +21,7 @@ Reply = dict[str, Any]
 
 
 class DownloadMetadata(BaseModel):
-    """Describe the selected copy. File bytes stay in the single MCP resource."""
+    """Metadata common to embedded and authenticated HTTPS originals."""
 
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
     id: str
@@ -110,10 +111,19 @@ def publish(server, send):
 
     @command()
     async def download_workspace_file(
-        file_id: UUID, copy: Literal["previous", "current"] = "current"
+        file_id: UUID, copy: Literal["previous", "current"] = "current",
+        delivery: Literal["embedded", "resource_link"] = "embedded",
     ) -> Annotated[CallToolResult, DownloadMetadata]:
-        """Download the selected original in one response with its size and SHA-256."""
-        info = await send("download", copy=copy, file_id=str(file_id))
+        """Get the selected original, size and SHA-256. Embedded returns the bytes in MCP.
+        For a downloadable attachment or a large original, resource_link returns a private
+        HTTPS resource for an authenticated owner or compatible authenticated client.
+        A link alone does not confirm receipt. Never request credentials in chat.
+        """
+        info = await send("download", copy=copy, file_id=str(file_id), delivery=delivery)
+        if delivery == "resource_link":
+            link = ResourceLink(type="resource_link", uri=info.pop("uri"), name=info["name"],
+                                mimeType=info["mime_type"], size=info["size"])
+            return CallToolResult(structuredContent=info, content=[link])
         binary = BlobResourceContents(blob=info.pop("data"), mimeType=info["mime_type"],
                                       uri=f"sellrum://workspace/files/{file_id}?copy={copy}")
         return CallToolResult(structuredContent=info, content=[EmbeddedResource(type="resource", resource=binary)])
