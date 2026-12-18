@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EDITION = "2026-12-14"
 MANIFEST = "docs/rules/manifest.json"
-MANIFEST_SHA256 = "f3fb12a200835f1721aad02ce4e802c099d6308e776b5e209fce013b5d8870c9"
+MANIFEST_SHA256 = "c19fd47f9a9e143159c37e699a00e4c43fd4080070e4ecff903f02a013937f4e"
 START = ("AGENTS.md", "PROJECT.md")
 ACCEPTANCE = START + (
     "ACCEPTANCE.md",
