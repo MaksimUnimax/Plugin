@@ -141,6 +141,16 @@ def _apply(disk, identity, action, args, documents):
         items, more = disk.listing(_string(args.get("query", ""), 120, 0), page)
         return dict(files=list(map(describe, items)), next_page=page + 1 if more else None)
     if action == "export":
+        delivery = args.get("delivery", "link")
+        start = _integer(args.get("offset", 0), 0)
+        size = args.get("size")
+        snapshot = args.get("snapshot")
+        if delivery == "mcp":
+            from .export import archive_range
+            return archive_range(disk, identity, args.get("file_ids"), snapshot, start,
+                                 blocks.BLOCK if size is None else _integer(size))
+        if delivery != "link" or start or size is not None or snapshot is not None:
+            raise DiskError("invalid_request")
         return _zip(disk, identity, args.get("file_ids"))
     if action == "read_resource":
         from .resource import read_original

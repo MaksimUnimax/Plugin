@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from tempfile import TemporaryFile
 from unicodedata import category, normalize
 from uuid import UUID
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from django.db import connection
 
@@ -176,13 +176,17 @@ class Disk:
             raise DiskError("file_missing", 404)
         return sorted(items, key=lambda row: (row.name, row.pk))
 
-    def archive(self, items):
+    def archive(self, items, *, payload_offsets=None):
         out = TemporaryFile()
         try:
             with ZipFile(out, mode="w", allowZip64=True) as archive:
                 for ref in items:
                     row = self.get(ref.pk, revision=ref.revision)
-                    with archive.open(filename(row.name), "w", force_zip64=True) as entry:
+                    # Keep the stored ZIP deterministic across HTTP and MCP reads.
+                    info = ZipInfo(filename(row.name), date_time=(1980, 1, 1, 0, 0, 0))
+                    with archive.open(info, "w", force_zip64=True) as entry:
+                        if payload_offsets is not None:
+                            payload_offsets.append(out.tell())
                         for part in blocks.parts(row):
                             entry.write(part)
             out.seek(0)

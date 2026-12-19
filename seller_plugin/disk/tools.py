@@ -135,9 +135,22 @@ def publish(server, send):
         return await send("delete", revision=revision, file_id=str(file_id))
 
     @command()
-    async def export_workspace_data(file_ids: Annotated[list[UUID], Field(min_length=1)]) -> Reply:
-        """Prepare a short-lived ZIP link for the selected revisions. The owner signs in to download it."""
-        return await send("export", file_ids=list(map(str, file_ids)))
+    async def export_workspace_data(
+        file_ids: Annotated[list[UUID], Field(min_length=1)],
+        delivery: Literal["link", "mcp"] = "link",
+        offset: Annotated[int, Field(strict=True, ge=0)] = 0,
+        size: Annotated[int, Field(strict=True, ge=1)] | None = None,
+        snapshot: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None,
+    ) -> Reply:
+        """Export the current originals as one ZIP. For a ZIP in chat use delivery="mcp".
+        Decode each content field from base64. While next_offset is not null, call again
+        with the same file_ids, delivery="mcp", snapshot and offset=next_offset.
+        Discard partial data on changed_file. Check the complete ZIP against size and
+        sha256. Return the original ZIP without repacking. The default "link" only
+        prepares a short-lived link for a separate, signed-in owner download.
+        """
+        return await send("export", file_ids=list(map(str, file_ids)), delivery=delivery,
+                          offset=offset, size=size, snapshot=snapshot)
 
     @command()
     async def download_workspace_file(
