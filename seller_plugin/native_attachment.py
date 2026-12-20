@@ -16,6 +16,7 @@ from time import monotonic
 from urllib.parse import parse_qs, urljoin, urlsplit
 from zipfile import BadZipFile, ZipFile
 
+from .disk.archive import matches_zip
 from .disk.files import filename
 from .disk.ledger import DiskError
 from .disk.blocks import BLOCK
@@ -23,6 +24,8 @@ from .disk.blocks import BLOCK
 _PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
 _PNG_END = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
 _BINARY_MIME = "application/octet-stream"
+_ZIP_MIME = "application/zip"
+_ZIP_ALIASES = ("application/x-zip-compressed", "application/x-zip")
 _XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 _DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 _PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
@@ -40,6 +43,7 @@ _TEXT_INPUT_ALIASES = {
 }
 _TEXT_CONTROLS = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\x7f-\x9f]")
 _ATTACHMENT_TYPES = {
+    _ZIP_MIME: ((".zip",), "attachment_not_zip"),
     "image/png": ((".png",), "attachment_not_png"),
     "image/jpeg": ((".jpg", ".jpeg"), "attachment_not_jpeg"),
     "image/webp": ((".webp",), "attachment_not_webp"),
@@ -187,6 +191,8 @@ def _discard_events():
 
 def _matches_format(stream, mime_type):
     stream.seek(0)
+    if mime_type == _ZIP_MIME:
+        return matches_zip(stream)
     if mime_type in _TEXT_INPUT_ALIASES:
         return _matches_text(stream, mime_type)
     size = stream.seek(0, 2)
@@ -229,6 +235,8 @@ def _matches_format(stream, mime_type):
 
 
 def _compatible_mime(offered_type, mime_type):
+    if mime_type == _ZIP_MIME and offered_type in _ZIP_ALIASES:
+        return True
     return offered_type in (mime_type, _BINARY_MIME) or (
         mime_type in _WORKSPACE_OFFICE_PARTS and offered_type == "application/zip"
     ) or offered_type in _TEXT_INPUT_ALIASES.get(mime_type, ())
@@ -299,8 +307,11 @@ def _attachment_type(name, offered_type):
         for mime_type, (extensions, _) in _ATTACHMENT_TYPES.items():
             if name.lower().endswith(extensions):
                 return mime_type
-    if name is None and isinstance(offered_type, str) and offered_type.lower() in _ATTACHMENT_TYPES:
-        return offered_type.lower()
+    if name is None and isinstance(offered_type, str):
+        if offered_type.lower() in _ZIP_ALIASES:
+            return _ZIP_MIME
+        if offered_type.lower() in _ATTACHMENT_TYPES:
+            return offered_type.lower()
     raise DiskError("attachment_type_unsupported", 422)
 
 

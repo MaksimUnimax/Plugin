@@ -175,12 +175,12 @@ def publish(server, send):
 
     @command(writes=True, attachment="file")
     async def save_attached_file(file: Single) -> Reply:
-        """Store the supplied attachment as received. For an original PNG or PDF use the format-specific tool."""
+        """Store an attachment unchanged, including a ZIP as one file. For an original PNG or PDF use the format-specific tool."""
         return await send("import_attachment", file=file)
 
     @command(writes=True, attachment="files")
     async def save_attached_files(files: Multiple) -> Reply:
-        """Store ChatGPT attachments together within the account quota. All files must fit and validate."""
+        """Store attachments together, including intact ZIPs. All files must validate and fit within the account quota."""
         return await send("import_attachment_batch", files=files)
 
     @command(writes=True, attachment="file")

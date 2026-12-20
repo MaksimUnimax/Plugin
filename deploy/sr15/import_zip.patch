@@ -1,0 +1,140 @@
+--- a/seller_plugin/native_attachment.py
++++ b/seller_plugin/native_attachment.py
+@@ -16,6 +16,7 @@
+ from urllib.parse import parse_qs, urljoin, urlsplit
+ from zipfile import BadZipFile, ZipFile
+ 
++from .disk.archive import matches_zip
+ from .disk.files import filename
+ from .disk.ledger import DiskError
+ from .disk.blocks import BLOCK
+@@ -23,6 +24,8 @@
+ _PNG_START = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+ _PNG_END = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
+ _BINARY_MIME = "application/octet-stream"
++_ZIP_MIME = "application/zip"
++_ZIP_ALIASES = ("application/x-zip-compressed", "application/x-zip")
+ _XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ _DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+ _PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+@@ -40,6 +43,7 @@
+ }
+ _TEXT_CONTROLS = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\x7f-\x9f]")
+ _ATTACHMENT_TYPES = {
++    _ZIP_MIME: ((".zip",), "attachment_not_zip"),
+     "image/png": ((".png",), "attachment_not_png"),
+     "image/jpeg": ((".jpg", ".jpeg"), "attachment_not_jpeg"),
+     "image/webp": ((".webp",), "attachment_not_webp"),
+@@ -187,6 +191,8 @@
+ 
+ def _matches_format(stream, mime_type):
+     stream.seek(0)
++    if mime_type == _ZIP_MIME:
++        return matches_zip(stream)
+     if mime_type in _TEXT_INPUT_ALIASES:
+         return _matches_text(stream, mime_type)
+     size = stream.seek(0, 2)
+@@ -229,6 +235,8 @@
+ 
+ 
+ def _compatible_mime(offered_type, mime_type):
++    if mime_type == _ZIP_MIME and offered_type in _ZIP_ALIASES:
++        return True
+     return offered_type in (mime_type, _BINARY_MIME) or (
+         mime_type in _WORKSPACE_OFFICE_PARTS and offered_type == "application/zip"
+     ) or offered_type in _TEXT_INPUT_ALIASES.get(mime_type, ())
+@@ -299,8 +307,11 @@
+         for mime_type, (extensions, _) in _ATTACHMENT_TYPES.items():
+             if name.lower().endswith(extensions):
+                 return mime_type
+-    if name is None and isinstance(offered_type, str) and offered_type.lower() in _ATTACHMENT_TYPES:
+-        return offered_type.lower()
++    if name is None and isinstance(offered_type, str):
++        if offered_type.lower() in _ZIP_ALIASES:
++            return _ZIP_MIME
++        if offered_type.lower() in _ATTACHMENT_TYPES:
++            return offered_type.lower()
+     raise DiskError("attachment_type_unsupported", 422)
+ 
+ 
+--- a/seller_plugin/disk/tools.py
++++ b/seller_plugin/disk/tools.py
+@@ -175,12 +175,12 @@
+ 
+     @command(writes=True, attachment="file")
+     async def save_attached_file(file: Single) -> Reply:
+-        """Store the supplied attachment as received. For an original PNG or PDF use the format-specific tool."""
++        """Store an attachment unchanged, including a ZIP as one file. For an original PNG or PDF use the format-specific tool."""
+         return await send("import_attachment", file=file)
+ 
+     @command(writes=True, attachment="files")
+     async def save_attached_files(files: Multiple) -> Reply:
+-        """Store ChatGPT attachments together within the account quota. All files must fit and validate."""
++        """Store attachments together, including intact ZIPs. All files must validate and fit within the account quota."""
+         return await send("import_attachment_batch", files=files)
+ 
+     @command(writes=True, attachment="file")
+--- /dev/null
++++ b/seller_plugin/disk/archive.py
+@@ -0,0 +1,61 @@
++"""Verify ordinary ZIP attachments in place. Never extract or execute members."""
++import stat
++import struct
++import zlib
++from unicodedata import category, normalize
++from zipfile import BadZipFile, ZIP_DEFLATED, ZIP_STORED, ZipFile
++
++
++def _safe_member(entry):
++    name = entry.orig_filename
++    if name != entry.filename or any(c in ":\\" or category(c) == "Cc" for c in name):
++        return False
++    parts = name.removesuffix("/").split("/")
++    if any(part in ("", ".", "..") for part in parts):
++        return False
++    kind = stat.S_IFMT(entry.external_attr >> 16)
++    if kind and kind != (stat.S_IFDIR if entry.is_dir() else stat.S_IFREG):
++        return False
++    if entry.flag_bits & (1 | 0x20 | 0x40) or entry.volume:
++        return False  # encrypted, patched or multi-disk
++    if entry.is_dir() and entry.file_size:
++        return False
++    if entry.compress_type == ZIP_STORED:
++        return entry.file_size == entry.compress_size
++    return entry.compress_type == ZIP_DEFLATED
++
++
++def matches_zip(stream):
++    """Keep the original ZIP as a single object, including ZIP64 exports."""
++    stream.seek(0)
++    signature = stream.read(4)
++    if signature not in (b"PK\x03\x04", b"PK\x05\x06"):
++        return False
++    try:
++        with ZipFile(stream) as archive:
++            entries = archive.infolist()
++            if not entries:
++                return signature == b"PK\x05\x06" and archive.start_dir == 0
++            if min(entry.header_offset for entry in entries) != 0:
++                return False
++            names = set()
++            for entry in entries:
++                if not _safe_member(entry):
++                    return False
++                key = normalize("NFC", entry.filename.removesuffix("/"))
++                if key in names:
++                    return False
++                names.add(key)
++            # Opening each member checks local headers and overlapping entries.
++            # Streaming to EOF verifies CRC without retaining expanded contents.
++            for entry in entries:
++                with archive.open(entry) as part:
++                    count = 0
++                    while block := part.read(65536):
++                        count += len(block)
++                    if count != entry.file_size:
++                        return False
++            return True
++    except (BadZipFile, EOFError, NotImplementedError, OSError, OverflowError,
++            ValueError, struct.error, zlib.error):
++        return False
