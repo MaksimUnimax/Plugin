@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "sellrum": {
+      "type": "streamable-http",
+      "url": "https://sellrum.kz/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {"mode": "dcr"},
+            "baseScopes": ["sellrum"],
+            "defaultScopes": ["sellrum", "offline_access"]
+          }
+        }
+      }
+    }
+  }
+}

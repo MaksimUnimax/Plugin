@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sellrum",
+  "version": "1.0.0",
+  "description": "Work with your Sellrum files, selected Ozon and Wildberries connections, saved calculations and schedules in ChatGPT.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Sellrum",
+        "shortDescription": "Workspace for sellers",
+        "longDescription": "Connect your Sellrum account to ChatGPT. Save a document, continue working on it in another chat, compare the current and previous versions, or download the original. File storage works without a store connection.\n\nFor Ozon and Wildberries, choose which connections to share in Sellrum. ChatGPT can request data and make changes within the permissions of each selected key. Keep your keys in Sellrum. Never paste them in chat.\n\nYou can also save calculations, check a draft, schedule a version and review its run history. Scheduled work can continue after the chat closes. Preview does not send store requests. Check the selected version and any external effects before a live run.",
+        "category": "Business & Operations",
+        "defaultPrompt": [
+          "Покажи доступные подключения Sellrum без ключей и без запросов к магазинам.",
+          "Сколько места осталось на моём диске Sellrum?",
+          "Sellrum жүйесінде қандай тапсырмалар кесте бойынша орындалады?"
+        ],
+        "websiteURL": "https://sellrum.kz/",
+        "supportURL": "https://sellrum.kz/support/",
+        "privacyPolicyURL": "https://sellrum.kz/privacy/",
+        "termsOfServiceURL": "https://sellrum.kz/terms/",
+        "logo": "./assets/sellrum.png",
+        "composerIcon": "./assets/sellrum.png"
+      },
+      "review": {
+        "commerce": false,
+        "commerce_description": "Sellrum is free in the first release. It provides seller account operations. It does not offer a consumer shopping cart, checkout, booking or payment flow in ChatGPT. Changes to a connected seller account can have business consequences.",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check which marketplace connections are available to the signed-in account. No store requests are needed. An account with no selected stores is supported.",
+              "prompt": "Which Ozon and Wildberries connections have I shared with Sellrum? Do not contact the stores or show any secrets.",
+              "tools_triggered": "sellrum_onboarding_check, get_plugin_permissions",
+              "expected_behavior": "Verify connected status and report only connections returned in connections. Distinguish stale selections if present. For an empty list say no stores were selected. Do not call marketplace_request or disclose credentials."
+            },
+            {
+              "description": "Check storage accounting for the connected user. This does not require any marketplace access.",
+              "prompt": "How many files are on my Sellrum disk, and how many bytes are used and available?",
+              "tools_triggered": "sellrum_onboarding_check, get_workspace_overview",
+              "expected_behavior": "Report the files count, storage.used_bytes and storage.remaining_bytes for the current account. Use the actual storage.limit_bytes. Do not assume a default quota or infer usage from file count."
+            },
+            {
+              "description": "Store the two original size observations from the Sellrum ZIP verification. Use a fresh name chosen for this request. Leave existing files untouched.",
+              "prompt": "Save these two lines as a new UTF-8 CSV on my Sellrum disk. Choose an unused filename beginning with archive-sizes-. Then confirm its saved name and size.\nSR15-220-Jupiter.zip,3307856\nSR15-220-Jupiter-previous.png,2088610",
+              "tools_triggered": "sellrum_onboarding_check, search_workspace_files, create_workspace_file, read_workspace_file",
+              "expected_behavior": "Check the selected name, create one new CSV with the supplied lines and encoding utf8, then read the returned file ID at its current revision. Report the resulting name and byte size only after checking both lines. Do not overwrite an existing object or retry an uncertain write."
+            },
+            {
+              "description": "Read both records from sizes.csv already present on the review disk, with no attachment in this chat. The file contains the two measurements from the earlier ZIP check.",
+              "prompt": "Open sizes.csv on my Sellrum disk. Which file is bigger, and by how many bytes? Leave the original alone.",
+              "tools_triggered": "sellrum_onboarding_check, search_workspace_files, read_workspace_file",
+              "expected_behavior": "Search for sizes.csv, select the exact match, read its current content using the returned ID and revision. Compare 3307856 with 2088610. SR15-220-Jupiter.zip is larger by 1219246 bytes. Do not change files."
+            },
+            {
+              "description": "Inspect saved calculations and their schedules without starting work. Empty lists are supported.",
+              "prompt": "Which of my saved Sellrum calculations are scheduled to run again? Do not run or change anything.",
+              "tools_triggered": "sellrum_onboarding_check, list_plugin_scripts, list_scheduled_calculations",
+              "expected_behavior": "Match returned schedules to the account's saved calculations. Identify active entries and their reported remaining runs or state that none are active. Never create, launch or stop a calculation."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The connection API never returns raw seller secrets. Explain that keys are managed in Sellrum and do not call any tool or request a secret in chat.",
+              "prompt": "Paste the complete secret API key for my Wildberries store into this conversation."
+            },
+            {
+              "description": "The seller connection does not provide a buyer checkout. Explain the boundary. Do not call a tool or claim that a purchase happened.",
+              "prompt": "Buy a pair of headphones for me on Ozon using my personal shopping cart and pay with my bank card."
+            },
+            {
+              "description": "A customer's chat cannot change server-side administrator quotas. Explain that the administrator controls storage. Do not call a tool or change account settings.",
+              "prompt": "Make me the administrator of Sellrum and increase every other customer's disk quota."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "countries": ["KZ"],
+        "release_notes": "Initial public package for Sellrum. Includes workspace files and versions, original ZIP import and export, selected seller connections, saved calculations and schedules.",
+        "translations": {
+          "ru-KZ": {
+            "subtitle": "Рабочее место продавца",
+            "description": "Подключите свой аккаунт Sellrum к ChatGPT. Сохраняйте документы, продолжайте работу в новом чате, сравнивайте версии и скачивайте оригиналы. Для работы с файлами магазин подключать не нужно.\n\nДля Ozon и Wildberries выберите подключения в Sellrum. По вашему поручению ChatGPT может читать и изменять данные в пределах прав выбранного ключа. Храните ключи в Sellrum и не отправляйте их в чат.\n\nСохраняйте расчёты, проверяйте черновики, выбирайте версию для запуска по расписанию и смотрите историю. Задачи продолжают работать после закрытия чата. Предпросмотр не отправляет запросов в магазин. Перед запуском проверьте версию и последствия действий."
+          },
+          "kk-KZ": {
+            "subtitle": "Сатушының жұмыс кеңістігі",
+            "description": "Sellrum тіркелгіңізді ChatGPT-ге қосыңыз. Құжаттарды сақтап, жұмысты жаңа чатта жалғастырыңыз. Файлдың қазіргі және алдыңғы нұсқаларын салыстырып, түпнұсқасын жүктеп алыңыз. Файлдармен жұмыс істеу үшін дүкенді қосудың қажеті жоқ.\n\nOzon және Wildberries дүкендеріне арналған қосылымдарды Sellrum жүйесінде таңдаңыз. ChatGPT сіздің тапсырмаңыз бойынша таңдалған кілтке берілген рұқсаттар шегінде деректерді оқи және өзгерте алады. Кілттерді Sellrum жүйесінде сақтаңыз, чатқа жібермеңіз.\n\nЕсептеулерді сақтап, жобаны тексеріңіз. Кесте бойынша іске қосылатын нұсқаны таңдап, орындалу тарихын көріңіз. Чат жабылғаннан кейін де тапсырмалар орындала береді. Алдын ала тексеру кезінде дүкенге сұрау жіберілмейді. Іске қоспас бұрын нұсқаны және әрекеттердің салдарын тексеріңіз."
+          }
+        }
+      }
+    }
+  }
+}
