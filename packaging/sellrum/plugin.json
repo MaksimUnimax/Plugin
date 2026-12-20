@@ -7,6 +7,7 @@
     "com.openai": {
       "interface": {
         "displayName": "Sellrum",
+        "developerName": "Nikolai Saganenko",
         "shortDescription": "Workspace for sellers",
         "longDescription": "Connect your Sellrum account to ChatGPT. Save a document, continue working on it in another chat, compare the current and previous versions, or download the original. File storage works without a store connection.\n\nFor Ozon and Wildberries, choose which connections to share in Sellrum. ChatGPT can request data and make changes within the permissions of each selected key. Keep your keys in Sellrum. Never paste them in chat.\n\nYou can also save calculations, check a draft, schedule a version and review its run history. Scheduled work can continue after the chat closes. Preview does not send store requests. Check the selected version and any external effects before a live run.",
         "category": "Business & Operations",
@@ -75,7 +76,7 @@
         }
       },
       "publication": {
-        "countries": ["KZ"],
+        "countries": [],
         "release_notes": "Initial public package for Sellrum. Includes workspace files and versions, original ZIP import and export, selected seller connections, saved calculations and schedules.",
         "translations": {
           "ru-KZ": {

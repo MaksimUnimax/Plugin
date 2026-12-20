@@ -97,7 +97,8 @@ async def authorize(web, api, account, auth, origin):
     assert token.status_code == 200 and token.json().get("refresh_token"), ("token",token.status_code)
     api.headers["Authorization"] = "Bearer " + token.json()["access_token"]
     api.headers["Accept"] = "application/json, text/event-stream"
-    print("243 OAuth DCR + PKCE + issuer + offline_access OK")
+    print("OAuth DCR + PKCE + issuer + offline_access OK")
+    return meta, client, token.json()["refresh_token"]
 
 
 async def rpc(api, method, params):

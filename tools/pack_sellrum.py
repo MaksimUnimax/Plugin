@@ -74,6 +74,7 @@ def check(archive):
                 for name in item["tools_triggered"].split(", "):
                     require(name in tools, name)
     pub = ext["publication"]
+    require(pub.get("countries") == [], "owner requested all available countries")
     require(pub["release_notes"] and isinstance(review["commerce"], bool), "review metadata")
     require(set(pub["translations"]) == {"ru-KZ", "kk-KZ"}, "locales")
     for locale, v in pub["translations"].items():
@@ -81,7 +82,8 @@ def check(archive):
     missing = []
     if not string(listing.get("developerName"), 80):
         missing.append("developerName")
-    if urlparse(review.get("demo_recording_url", "")).scheme != "https":
+    demo = urlparse(review.get("demo_recording_url", ""))
+    if demo.scheme != "https" or not demo.hostname or demo.username is not None:
         missing.append("demo_recording_url")
     print("Archive content and metadata verified. Remote review cases not executed.")
     print("Missing package information:", ", ".join(missing) or "none")
